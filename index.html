@@ -20,11 +20,24 @@
   main { max-width: 860px; margin: 0 auto; padding: 48px 20px 72px; }
   h1 { font-size: clamp(1.7rem, 3.4vw, 2.3rem); line-height: 1.15; font-weight: 600; letter-spacing: -.01em; margin: 0 0 28px; }
   a { color: inherit; text-decoration: none; }
-  .pw { --c: var(--c0); margin: 0 0 18px; }
+  .pw { --c: var(--c0); position: relative; margin: 0 0 18px; }
   .p1 { --c: var(--c1); } .p2 { --c: var(--c2); } .p3 { --c: var(--c3); } .p4 { --c: var(--c4); }
-  .part { margin: 0; background: var(--panel); border: 1px solid var(--rule); border-left: 6px solid var(--c); border-radius: 0 10px 10px 0; overflow: hidden; }
+  .part { position: relative; z-index: 1; margin: 0; background: var(--panel); border: 1px solid var(--rule); border-left: 6px solid var(--c); border-radius: 0 10px 10px 0; overflow: hidden; }
   .part h2 { margin: 0; padding: 12px 16px 10px; font-size: 1.08rem; line-height: 1.3; font-weight: 600; background: color-mix(in srgb, var(--c) 9%, var(--panel)); border-bottom: 1px solid var(--rule); }
   .part h2 .pn { display: block; font-size: .74rem; letter-spacing: .09em; text-transform: uppercase; color: var(--c); margin-bottom: 2px; }
+  /* A graph in each margin, beside its part and beneath it in the stacking order, so it never covers the text: one
+     from the part's slides on the left and one from its labs on the right (tools/contents/README.md). It fills the
+     margin up to a largest size, shrinks with the window, and goes when the margin is too narrow. */
+  .deco { position: absolute; z-index: 0; top: 50%; transform: translateY(-50%); pointer-events: none;
+          width: min((100vw - 100%) / 2 - 44px, 390px); height: min(100%, 280px); }
+  .p0 .deco { height: min(100% + 60px, 280px); }   /* a one-week part: let its graphs stand taller than the box */
+  .deco.left { right: calc(100% + 26px); }
+  .deco.right { left: calc(100% + 26px); }
+  .deco img { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .deco.left img { object-position: right center; }
+  .deco.right img { object-position: left center; }
+  @media (max-width: 1180px) { .deco { display: none; } }
+  @media (min-width: 1181px) { h1 { text-align: center; } }   /* wide windows: the title is centered over the column */
   ul { list-style: none; margin: 0; padding: 0; }
   li.week { display: flex; gap: 16px; align-items: baseline; padding: 12px 16px; border-top: 1px solid var(--rule); }
   li.week:first-child { border-top: 0; }
@@ -51,6 +64,8 @@
 <main>
   <h1>The Theory of Production</h1>
   <div class="pw p0">
+    <picture class="deco left" aria-hidden="true"><source media="(prefers-color-scheme: dark)" srcset="images/part0-left-dark.webp"><img src="images/part0-left-light.webp" alt=""></picture>
+    <picture class="deco right" aria-hidden="true"><source media="(prefers-color-scheme: dark)" srcset="images/part0-right-dark.webp"><img src="images/part0-right-light.webp" alt=""></picture>
     <section class="part">
       <h2><span class="pn">Before Week 1</span>Mathematical Preliminaries</h2>
       <ul>
@@ -65,6 +80,8 @@
     </section>
   </div>
   <div class="pw p1">
+    <picture class="deco left" aria-hidden="true"><source media="(prefers-color-scheme: dark)" srcset="images/part1-left-dark.webp"><img src="images/part1-left-light.webp" alt=""></picture>
+    <picture class="deco right" aria-hidden="true"><source media="(prefers-color-scheme: dark)" srcset="images/part1-right-dark.webp"><img src="images/part1-right-light.webp" alt=""></picture>
     <section class="part">
       <h2><span class="pn">Part I</span>Technology</h2>
       <ul>
@@ -97,6 +114,8 @@
     </section>
   </div>
   <div class="pw p2">
+    <picture class="deco left" aria-hidden="true"><source media="(prefers-color-scheme: dark)" srcset="images/part2-left-dark.webp"><img src="images/part2-left-light.webp" alt=""></picture>
+    <picture class="deco right" aria-hidden="true"><source media="(prefers-color-scheme: dark)" srcset="images/part2-right-dark.webp"><img src="images/part2-right-light.webp" alt=""></picture>
     <section class="part">
       <h2><span class="pn">Part II</span>Cost</h2>
       <ul>
@@ -141,6 +160,8 @@
     </section>
   </div>
   <div class="pw p3">
+    <picture class="deco left" aria-hidden="true"><source media="(prefers-color-scheme: dark)" srcset="images/part3-left-dark.webp"><img src="images/part3-left-light.webp" alt=""></picture>
+    <picture class="deco right" aria-hidden="true"><source media="(prefers-color-scheme: dark)" srcset="images/part3-right-dark.webp"><img src="images/part3-right-light.webp" alt=""></picture>
     <section class="part">
       <h2><span class="pn">Part III</span>Profit and Supply</h2>
       <ul>
@@ -188,6 +209,8 @@
     </section>
   </div>
   <div class="pw p4">
+    <picture class="deco left" aria-hidden="true"><source media="(prefers-color-scheme: dark)" srcset="images/part4-left-dark.webp"><img src="images/part4-left-light.webp" alt=""></picture>
+    <picture class="deco right" aria-hidden="true"><source media="(prefers-color-scheme: dark)" srcset="images/part4-right-dark.webp"><img src="images/part4-right-light.webp" alt=""></picture>
     <section class="part">
       <h2><span class="pn">Part IV</span>General Equilibrium</h2>
       <ul>
