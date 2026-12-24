@@ -19,6 +19,9 @@
   body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 "IBM Plex Sans", -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; overflow-x: clip; }
   main { max-width: 860px; margin: 0 auto; padding: 48px 20px 72px; }
   h1 { font-size: clamp(1.7rem, 3.4vw, 2.3rem); line-height: 1.15; font-weight: 600; letter-spacing: -.01em; margin: 0 0 28px; }
+  h1 .sub { display: block; margin-top: 6px; font-size: .58em; font-weight: 500; letter-spacing: 0; color: var(--muted); }
+  h1.by { margin-bottom: 10px; }                                  /* the title with the author's line under it */
+  p.by { margin: 0 0 28px; font-size: 1rem; font-weight: 500; }
   a { color: inherit; text-decoration: none; }
   .pw { --c: var(--c0); position: relative; margin: 0 0 18px; }
   .p1 { --c: var(--c1); } .p2 { --c: var(--c2); } .p3 { --c: var(--c3); } .p4 { --c: var(--c4); }
@@ -37,7 +40,7 @@
   .deco.left img { object-position: right center; }
   .deco.right img { object-position: left center; }
   @media (max-width: 1180px) { .deco { display: none; } }
-  @media (min-width: 1181px) { h1 { text-align: center; } }   /* wide windows: the title is centered over the column */
+  @media (min-width: 1181px) { h1, p.by { text-align: center; } }   /* wide windows: the title is centered over the column */
   ul { list-style: none; margin: 0; padding: 0; }
   li.week { display: flex; gap: 16px; align-items: baseline; padding: 12px 16px; border-top: 1px solid var(--rule); }
   li.week:first-child { border-top: 0; }
@@ -62,7 +65,8 @@
 </head>
 <body>
 <main>
-  <h1>The Theory of Production</h1>
+  <h1 class="by">The Theory of Production <span class="sub">Technology, Cost, and Firm Behavior</span></h1>
+  <p class="by">S. Levkoff, PhD, CAP®</p>
   <div class="pw p0">
     <picture class="deco left" aria-hidden="true"><source media="(prefers-color-scheme: dark)" srcset="images/part0-left-dark.webp"><img src="images/part0-left-light.webp" alt=""></picture>
     <picture class="deco right" aria-hidden="true"><source media="(prefers-color-scheme: dark)" srcset="images/part0-right-dark.webp"><img src="images/part0-right-light.webp" alt=""></picture>
