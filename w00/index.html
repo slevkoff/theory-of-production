@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Week 0: The Mathematical Toolkit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../katex/katex.min.css">
+<script defer src="../katex/katex.min.js"></script>
+<script defer src="../katex/auto-render.min.js"></script>
+<style>
+/* Layout: one column of prose at 70ch with full-width lab sections (sticky controls left, canvases right); same token system as the class's gradient-descent lab. */
+:root{
+  --bg:#F3F6FA; --panel:#FFFFFF; --ink:#1B2733; --muted:#51606F; --rule:#D3DEE9; --rule-soft:#E6EDF4;
+  --truth:#C8372D; --fit:#003B70; --const:#2E7D32; --dots:#6B7C8D; --mean:#B45309; --median:#6D28D9; --bar:#C5D3E0; --noise:#6D28D9;
+  --accent:#0074C8; --accent-ink:#FFFFFF; --warn-bg:#FFF4E5; --warn-ink:#7A4B00; --ok-bg:#E6F4EA; --ok-ink:#1E6B3A; --bad-bg:#FBE9E7; --bad-ink:#8E2A22;
+  --focus:#0074C8;
+  --font:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  box-sizing:border-box;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#00182F; --panel:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --truth:#F0564A; --fit:#8CCBF0; --const:#7BD38F; --dots:#9DB0C3; --mean:#F2B46A; --median:#C4A6FF; --bar:#234A72; --noise:#C4A6FF;
+    --accent:#75BEE9; --accent-ink:#00182F; --warn-bg:#3A2A10; --warn-ink:#F2C37B; --ok-bg:#15301F; --ok-ink:#8FD3A4; --bad-bg:#3B1A17; --bad-ink:#F3A099;
+    --focus:#9FD2F1; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#00182F; --panel:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+  --truth:#F0564A; --fit:#8CCBF0; --const:#7BD38F; --dots:#9DB0C3; --mean:#F2B46A; --median:#C4A6FF; --bar:#234A72; --noise:#C4A6FF;
+  --accent:#75BEE9; --accent-ink:#00182F; --warn-bg:#3A2A10; --warn-ink:#F2C37B; --ok-bg:#15301F; --ok-ink:#8FD3A4; --bad-bg:#3B1A17; --bad-ink:#F3A099;
+  --focus:#9FD2F1; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit;}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+main{max-width:1180px;margin:0 auto;padding-block:28px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));}
+h1{font-size:clamp(1.7rem,3.4vw,2.5rem);line-height:1.15;font-weight:600;letter-spacing:-.01em;margin:0 0 10px;max-width:24ch;text-wrap:balance;}
+h2{font-size:1.4rem;font-weight:600;margin:56px 0 10px;letter-spacing:-.005em;text-wrap:balance;}
+h2 .partno{display:block;font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:4px;}
+h3{font-size:1.05rem;font-weight:600;margin:0 0 6px;}
+h2 + h3, .lab + h3{margin-top:28px;}
+p{margin:0 0 12px;max-width:70ch;}
+a{color:var(--accent);}
+.lede{font-size:1.08rem;color:var(--muted);max-width:66ch;}
+.toc{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.9rem;margin:6px 0 14px;padding:0;list-style:none;}
+.toc li a{text-decoration:none;border-bottom:1px solid var(--rule);}
+.math{font-family:"Times New Roman",Times,Georgia,serif;font-size:1.08em;font-style:italic;}
+.math b{font-style:normal;font-weight:600;}
+.math .r{font-style:normal;}
+.math .det,.det{color:var(--noise);} .math .sto,.sto{color:var(--truth);}
+.formula{margin:8px 0 14px;padding:12px 16px;background:var(--panel);border:1px solid var(--rule);border-radius:8px;overflow-x:auto;max-width:70ch;}
+.formula .math{font-size:1.15rem;}
+.formula p{margin:0;max-width:none;}
+.formula p + p{margin-top:8px;}
+
+/* ---------- the labs ---------- */
+.lab{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;align-items:start;margin-top:22px;}
+@media (max-width:860px){.lab{grid-template-columns:1fr;}}
+.controls{position:sticky;top:12px;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:16px 16px 14px;min-width:0;}
+@media (max-width:860px){.controls{position:static;}}
+.ctl{margin-bottom:14px;}
+.ctl:last-child{margin-bottom:0;}
+.ctl .t{display:block;font-weight:600;font-size:.92rem;margin-bottom:5px;}
+.ctl .hint{font-size:.8rem;color:var(--muted);margin-top:4px;line-height:1.35;}
+.row{display:flex;gap:8px;align-items:center;}
+.row > *{min-width:0;}
+input[type=number],input[type=text],select{font:inherit;font-size:.92rem;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:6px 8px;width:100%;}
+input[type=number]{font-variant-numeric:tabular-nums;}
+input[type=range]{width:100%;accent-color:var(--accent);margin:4px 0 0;}
+.seg{display:flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden;}
+.seg button{flex:1;font:inherit;font-size:.84rem;padding:6px 3px;background:var(--bg);color:var(--ink);border:0;border-right:1px solid var(--rule);cursor:pointer;white-space:nowrap;min-width:0;}
+.seg button:last-child{border-right:0;}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:600;}
+.seg.wrap{flex-wrap:wrap;}
+.seg.wrap button{flex:1 1 30%;border-bottom:1px solid var(--rule);}
+.seg.wrap button:nth-last-child(-n+3){border-bottom:0;}
+.seg.wrap button:nth-child(3n){border-right:0;}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:.92rem;cursor:pointer;}
+.check input{margin-top:5px;accent-color:var(--accent);}
+.params{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.params .g{display:flex;flex-direction:column;gap:2px;}
+.params .g span{font-size:.78rem;color:var(--muted);}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 16px;}
+.btns.one{grid-template-columns:1fr;}
+button.b{font:inherit;font-size:.95rem;font-weight:600;padding:9px 10px;border-radius:7px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer;}
+button.b.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);}
+.btns button.b.primary{grid-column:1 / -1;font-size:1.02rem;padding:11px;}
+button.b.secondary{border-color:var(--accent);color:var(--accent);background:var(--panel);font-size:.9rem;padding:7px 10px;}
+button.b:disabled{opacity:.45;cursor:default;}
+button.b.link{border:0;background:none;color:var(--accent);padding:2px 0;font-weight:500;font-size:.86rem;text-decoration:underline;text-underline-offset:3px;}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;}
+.resetrow{margin-top:10px;padding-top:10px;border-top:1px solid var(--rule-soft);}
+.seedbox{display:flex;gap:8px;align-items:center;}
+.seedbox input[type=number]{flex:1;}
+.seedbox .check{flex:none;white-space:nowrap;}
+
+.stage{display:flex;flex-direction:column;gap:16px;min-width:0;}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px 14px 10px;min-width:0;}
+.panel h3{font-size:.95rem;font-weight:600;margin:0 0 8px;color:var(--ink);}
+.panel .cap{font-size:.82rem;color:var(--muted);margin:6px 0 0;max-width:none;line-height:1.4;}
+canvas{display:block;width:100%;max-width:100%;}
+canvas.hero{height:400px;}
+@media (max-width:600px){canvas.hero{height:300px;}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media (max-width:700px){.two{grid-template-columns:1fr;}}
+.two canvas{height:280px;}
+canvas.mid{height:300px;}
+.legend{display:flex;gap:14px;font-size:.82rem;color:var(--muted);margin-top:8px;flex-wrap:wrap;}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px solid var(--fit);vertical-align:middle;margin-right:6px;}
+.legend i.truth{border-top-color:var(--truth);}
+.legend i.truth.dash{border-top-style:dashed;}
+.legend i.truth.dgp{border-top:5px dotted var(--truth);}
+.legend i.fit{border-top-color:var(--fit);}
+.legend i.fit.dash{border-top-style:dashed;}
+.legend i.const{border-top-color:var(--const);}
+.legend i.const.dash{border-top-style:dashed;}
+.legend i.mean{border-top:3px dotted var(--mean);}
+.legend i.median{border-top:3px dotted var(--median);}
+.legend i.bar{width:14px;height:12px;border:0;background:var(--bar);}
+.legend i.dot{width:8px;height:8px;border:0;border-radius:50%;background:var(--dots);}
+.legend i.faint{border-top:2px solid var(--fit);opacity:.35;}
+.legend.toggles label{display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--ink);}
+.legend.toggles label i{margin-right:0;}
+.legend.toggles input{margin:0;accent-color:var(--accent);}
+.legend.toggles label.off{color:var(--muted);text-decoration:line-through;}
+.legend i.band{width:14px;height:12px;border:0;background:var(--fit);opacity:.2;}
+.status{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px;margin-top:12px;padding-top:12px;border-top:1px solid var(--rule-soft);}
+.status.three{grid-template-columns:repeat(3,minmax(0,1fr));}
+@media (max-width:600px){.status,.status.three{grid-template-columns:repeat(2,minmax(0,1fr));}}
+.stat .k{font-size:.74rem;color:var(--muted);line-height:1.2;}
+.stat .v{font-size:1.15rem;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.stat .v.truth{color:var(--truth);} .stat .v.fit{color:var(--fit);} .stat .v.const{color:var(--const);}
+.statusline{margin-top:10px;font-size:.9rem;color:var(--muted);min-height:1.4em;}
+.draws{margin-top:8px;font-size:.86rem;color:var(--muted);font-variant-numeric:tabular-nums;font-family:var(--mono);word-break:break-word;}
+.draws b{color:var(--ink);font-family:var(--font);font-weight:600;}
+.badge{display:inline-block;font-size:.8rem;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--rule-soft);color:var(--muted);vertical-align:middle;}
+.badge.ok{background:var(--ok-bg);color:var(--ok-ink);}
+.badge.warn{background:var(--warn-bg);color:var(--warn-ink);}
+.badge.bad{background:var(--bad-bg);color:var(--bad-ink);}
+table.cmp{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.93rem;margin-top:4px;}
+table.cmp th,table.cmp td{text-align:right;padding:7px 10px;border-bottom:1px solid var(--rule-soft);}
+table.cmp th:first-child,table.cmp td:first-child{text-align:left;}
+table.cmp th{font-weight:600;font-size:.82rem;color:var(--muted);}
+table.cmp td.truth{color:var(--truth);font-weight:600;}
+table.cmp td.fit{color:var(--fit);font-weight:600;}
+table.cmp td.const{color:var(--const);font-weight:600;}
+table.cmp tr.sum td{border-top:2px solid var(--rule);}
+.cmp-wrap{overflow-x:auto;}
+.empty{color:var(--muted);font-size:.92rem;padding:10px 0 4px;}
+.popref{font-size:.86rem;color:var(--muted);margin-top:8px;line-height:1.5;}
+.popref b{color:var(--ink);font-weight:600;}
+
+/* ---------- prose blocks ---------- */
+.block{border-left:4px solid var(--rule);padding:10px 16px;margin:14px 0;background:var(--panel);border-radius:0 8px 8px 0;max-width:72ch;}
+.block p{max-width:none;}
+.block p:last-child{margin-bottom:0;}
+.block.try{border-color:var(--accent);}
+.block.think{border-color:var(--fit);}
+.block.gotcha{border-color:var(--truth);}
+.block.check{border-color:var(--const);}
+.block .tag{font-weight:600;font-size:.86rem;margin:0 0 4px;}
+.block.try .tag{color:var(--accent);}
+.block.think .tag{color:var(--fit);}
+.block.gotcha .tag{color:var(--truth);}
+.block.check .tag{color:var(--const);}
+.sol{margin-top:10px;border-top:1px dashed var(--rule);padding-top:6px;}
+.sol summary{cursor:pointer;font-weight:600;font-size:.86rem;color:var(--accent);list-style:none;display:inline-block;padding:3px 10px;border:1px solid var(--accent);border-radius:999px;user-select:none;}
+.sol summary::-webkit-details-marker{display:none;}
+.sol summary::before{content:'Show ';}
+.sol[open] summary::before{content:'Hide ';}
+.sol[open] summary{background:var(--accent);color:var(--accent-ink);}
+.sol p{margin:10px 0 2px;font-size:.95rem;max-width:none;}
+ol.q li .sol{margin-top:8px;}
+.exp{margin:26px 0;padding-top:4px;border-top:1px solid var(--rule);max-width:76ch;}
+.exp h3{margin-top:18px;}
+.settings{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.9rem;font-variant-numeric:tabular-nums;margin:6px 0 10px;align-items:center;}
+.settings span{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:3px 9px;}
+.elements{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0 6px;max-width:980px;}
+.elements div{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:12px 14px;font-size:.92rem;min-width:0;}
+.elements div > b{display:block;margin-bottom:4px;}
+.elements div > span{color:var(--muted);}
+ol.q{max-width:72ch;padding-left:22px;}
+ol.q li{margin-bottom:10px;}
+.code-seg{max-width:260px;margin:14px 0 10px;}
+.codewrap{max-width:980px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);overflow:hidden;margin-bottom:18px;}
+.codebar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 14px;border-bottom:1px solid var(--rule-soft);font-size:.88rem;font-weight:600;}
+.codebar em{font-style:normal;font-weight:400;color:var(--muted);margin-left:8px;}
+.codewrap pre{margin:0;padding:14px 16px;overflow:auto;max-height:72vh;font-family:var(--mono);font-size:12.5px;line-height:1.5;color:var(--ink);tab-size:4;}
+.codewrap code{font-family:inherit;}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;scroll-behavior:auto!important;}}
+/* ---------- show or hide one of two side-by-side panels ---------- */
+.phead{display:flex;align-items:center;justify-content:space-between;gap:6px 10px;flex-wrap:wrap;margin-bottom:6px;}
+.phead h3{margin:0;flex:1 1 150px;}
+.phead .paneseg{width:auto;flex:none;margin-left:auto;}
+.phead .paneseg button{flex:none;padding:3px 10px;font-size:.74rem;}
+.two > .panel[hidden]{display:none!important;}
+.two > .panel.span2{grid-column:1 / -1;}
+@media (max-width:700px){.phead .paneseg{display:none;}}
+
+
+/* a Checkpoint block is a block, not the flex row of a checkbox label */
+.block.check{display:block;cursor:default;font-size:inherit;gap:0;}
+/* ---------- this course: equations, and the Core or Extension mark on an experiment ---------- */
+.katex{font-size:1.06em;}
+.formula .katex-display{margin:.35em 0;}
+.formula{max-width:78ch;}
+.exp h3 .badge{margin-left:8px;font-size:.72rem;}
+.params label.g{cursor:default;}
+.params .g b{color:var(--ink);font-weight:600;}
+.legend .katex{font-size:1em;}
+.status{grid-template-columns:repeat(4,minmax(0,1fr));}
+@media (max-width:600px){.status,.status.three{grid-template-columns:repeat(2,minmax(0,1fr));}}
+.stat .v{font-size:1.05rem;}
+table.cmp td .math{font-size:1em;}
+</style>
+<style id="pa-uniform">
+/* pa-uniform: one style for every lab page. The same block is in every page, and it is the block the Predictive Analytics
+   course uses (copied from that course's Style/uniform.css on 15 December 2026), so the sites look alike.
+   Edit shared/uniform.css, then run   py shared/unify.py   from the course folder to write it into every lab page again.
+   Palette: University of San Diego. Founders Blue #003B70, Immaculata Blue #0074C8, Torero Blue #75BEE9, white and gray.
+   Blue carries the page itself (links, buttons, switches). Red, green, amber and purple are kept for data series and for right/wrong feedback. */
+:root{
+  --pa-font:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --pa-mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --pa-do:#0074C8; --pa-think:#003B70; --pa-gotcha:#C8372D; --pa-check:#2E7D32;
+  --bg:#F3F6FA; --panel:#FFFFFF; --surface:#FFFFFF; --ink:#1B2733; --muted:#51606F; --rule:#D3DEE9; --rule-soft:#E6EDF4;
+  --accent:#0074C8; --accent-ink:#FFFFFF; --focus:#0074C8;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --pa-do:#75BEE9; --pa-think:#A9D5F2; --pa-gotcha:#F0564A; --pa-check:#7BD38F;
+    --bg:#00182F; --panel:#06284A; --surface:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --accent:#75BEE9; --accent-ink:#00182F; --focus:#9FD2F1; }
+}
+:root[data-theme="dark"]{ --pa-do:#75BEE9; --pa-think:#A9D5F2; --pa-gotcha:#F0564A; --pa-check:#7BD38F;
+    --bg:#00182F; --panel:#06284A; --surface:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --accent:#75BEE9; --accent-ink:#00182F; --focus:#9FD2F1; }
+
+/* type: one family for text and headings; Times stays for mathematics where a page sets it */
+html body{font-family:var(--pa-font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+html h1,html h2,html h3,html h4{font-family:var(--pa-font);font-weight:600}
+html h1{font-size:clamp(1.7rem,3.4vw,2.5rem);line-height:1.15;letter-spacing:-.01em}
+html h2{font-size:1.4rem;line-height:1.2;letter-spacing:-.005em}
+html h3{font-size:1.05rem}
+html h2 .partno,html h2 .num{display:block;font-family:var(--pa-font);font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 4px}
+html code,html pre,html kbd,html samp{font-family:var(--pa-mono)}
+html a{color:var(--accent)}
+html button.primary,html button.b.primary,html .btn:not(.quiet){background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+
+/* Solution tabs: a pill that reads "Show Solution", then "Hide Solution" */
+html details.sol{margin:10px 0 2px;padding:0;border:0;border-radius:0;background:none}
+html details.sol summary,html details.sol[open] summary{cursor:pointer;font-family:var(--pa-font);font-weight:600;font-size:.86rem;line-height:1.5;color:var(--accent);list-style:none;display:inline-block;padding:3px 10px;margin:0;border:1px solid var(--accent);border-radius:999px;background:none;-webkit-user-select:none;user-select:none}
+html details.sol summary::-webkit-details-marker{display:none}
+html details.sol summary::before{content:'Show '}
+html details.sol[open] summary::before{content:'Hide '}
+html details.sol summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+html details.sol p,html details.sol .ans{font-size:.95rem}
+html ol.q details.sol{margin:8px 0 14px}
+
+/* Do this, Checkpoint, Think about it, Gotcha: white card, colored rule on the left, colored label */
+html .block{border-left:4px solid var(--rule);border-radius:0 8px 8px 0;padding:10px 16px;margin:14px 0}
+html .note.do,html .note.think,html .note.gotcha,html .note.check{border-left:4px solid var(--c);border-radius:0 8px 8px 0;padding:10px 16px;margin:14px 0}
+html .block{background:var(--panel)}
+html .block .tag,html .note .kind{display:block;font-family:var(--pa-font);font-weight:600;font-size:.86rem;margin:0 0 4px}
+html .block.try,html .block.dothis{border-left-color:var(--pa-do)}
+html .block.try .tag,html .block.dothis .tag{color:var(--pa-do)}
+html .block.think{border-left-color:var(--pa-think)}
+html .block.think .tag{color:var(--pa-think)}
+html .block.gotcha{border-left-color:var(--pa-gotcha)}
+html .block.gotcha .tag{color:var(--pa-gotcha)}
+html .block.check{border-left-color:var(--pa-check)}
+html .block.check .tag{color:var(--pa-check)}
+html .note.do,html .prompts .do{--c:var(--pa-do)}
+html .note.think,html .prompts .think{--c:var(--pa-think)}
+html .note.gotcha,html .prompts .gotcha{--c:var(--pa-gotcha)}
+html .note.check,html .prompts .check{--c:var(--pa-check)}
+
+/* legend entries that switch a plot element on and off: a checkbox, the key, the name; faded when off */
+html .legend{font-family:var(--pa-font);font-size:.82rem;color:var(--muted);gap:6px 14px}
+html label.lgck,html .legend.toggles label,html .legend label.tog,html .legend label.lgi{display:inline-flex!important;align-items:center;gap:6px!important;margin-left:0!important;cursor:pointer;-webkit-user-select:none;user-select:none;color:inherit!important;text-decoration:none!important}
+html label.lgck input,html .legend.toggles label input,html .legend label.tog input,html .legend label.lgi input{margin:0!important;width:14px;height:14px;accent-color:var(--accent);flex:none;order:-1}
+html label.lgck i,html .legend.toggles label i,html .legend label.tog i,html .legend label.lgi i{margin-right:0}
+html label.lgck:has(input:not(:checked)),html .legend.toggles label:has(input:not(:checked)),html .legend label.tog:has(input:not(:checked)),html .legend label.lgi:has(input:not(:checked)),html .legend label.off{opacity:.55!important}
+html .legend label[hidden]{display:none!important}
+
+/* the Hide / Both switch at the top of each plot window */
+html .paneseg,html .seg[data-pane-seg]{width:auto;flex:none;padding:0;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:none}
+html .paneseg button,html button[data-pane-mode]{flex:none;min-width:0;font:inherit;font-family:var(--pa-font);font-size:.74rem;font-weight:400;line-height:1.3;padding:3px 10px;margin:0;border:0;border-right:1px solid var(--rule);border-radius:0;background:var(--bg);color:var(--ink);cursor:pointer;white-space:nowrap}
+html .paneseg button+button,html button[data-pane-mode]+button[data-pane-mode]{border-left:0}
+html .paneseg button:last-child,html button[data-pane-mode]:last-child{border-right:0}
+html .paneseg button:hover,html button[data-pane-mode]:hover{background:var(--rule-soft,var(--bg))}
+html .seg button[aria-pressed="true"],html .paneseg button[aria-pressed="true"],html button[data-pane-mode][aria-pressed="true"]{background:var(--accent);color:var(--accent-ink,#fff);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<p class="slides-link" style="margin:0 0 0.6rem;font-size:0.95rem;"><a href="Week%200%20-%20The%20Mathematical%20Toolkit.pptx" download style="color:var(--accent);">Download the Week 0 slides (PowerPoint)</a> · <a href="problem-set.html" style="color:var(--accent);">Week 0 exercises</a></p>
+<h1>Week 0: The mathematical toolkit</h1>
+<p class="lede">The Theory of Production, Week 0. Five parts on the mathematics the course uses every week. You shrink a secant to a tangent and find turning points, take the partial derivatives of a function of two variables, test a set for convexity, solve a constrained maximum and read its multiplier, and see why the envelope theorem holds.</p>
+<ul class="toc">
+  <li><a href="#part1">Part 1. Slopes and turning points</a></li>
+  <li><a href="#part2">Part 2. Two variables</a></li>
+  <li><a href="#part3">Part 3. Convex sets</a></li>
+  <li><a href="#part4">Part 4. A constrained optimum</a></li>
+  <li><a href="#part5">Part 5. The envelope theorem</a></li>
+  <li><a href="#writeup">Write-up</a></li>
+  <li><a href="#scripts">R and Python scripts</a></li>
+</ul>
+<p>This lab follows the Week 0 deck. There is no recorded lecture for this week: the course's lectures begin with Week 1 and assume everything here. Work through it before Week 1 if any of it is new or rusty, and come back to a Part when a later week leans on it. Each Part says which weeks those are.</p>
+<p>The functions on this page are the course's own, met here first as mathematics with the economics left off:</p>
+<div class="elements">
+  <div><b>A bowl</b><span>\(f(x) = 5x + \dfrac{4{,}000}{x}\). In Week 3 this is an average cost, and its lowest point is the efficient scale.</span></div>
+  <div><b>A hill</b><span>\(f(x) = 300x - 5x^2 - 4{,}000\). In Week 6 a function of this kind is a profit, and its highest point is the output a firm chooses.</span></div>
+  <div><b>An S shape</b><span>\(f(x) = 100e^{-20/x}\). In Week 1 this is a production function whose marginal product rises and then falls.</span></div>
+  <div><b>Two variables</b><span>\(f(x, y) = x^{1/2}y^{1/2}\). From Week 1 on this is the Cobb-Douglas technology, with the inputs written as \(x\) and \(y\).</span></div>
+</div>
+<p>The general tools are written with \(x\) and \(y\). The weekly pages use the course's own letters: \(q\) for output, \(K\) and \(L\) for capital and labor, \(w\) and \(r\) for their prices.</p>
+<p>Every Do this, Checkpoint and Think about it prompt, and every write-up question, has a Solution tab underneath it. It stays closed until you open it; work the prompt first, then check. On each plot, the checkboxes in the legend hide or show each item. Where two panels sit side by side, the Hide and Both buttons above them let one panel take the full width. Experiments are marked Core or Extension; the Core ones cover what the Core weeks rely on.</p>
+
+<!-- =================================================================== PART 1 -->
+<h2 id="part1"><span class="partno">Part 1</span>Slopes and turning points</h2>
+<p>The derivative of a function at a point is the slope of its tangent line there. It is the limit of the slope of a secant, the straight line through two points of the curve, as the second point closes in on the first:</p>
+<div class="formula"><p>\[f'(x) = \lim_{h \to 0} \frac{f(x + h) - f(x)}{h}.\]</p></div>
+<p>Where the curve is smooth and reaches a highest or a lowest point away from the ends of its range, the tangent there is flat. That is the first-order condition, \(f'(x) = 0\). It does not say which of the two the point is. The second-order condition does: the point is a minimum if the slope is rising through zero, \(f''(x) \gt 0\), and a maximum if the slope is falling through zero, \(f''(x) \lt 0\).</p>
+<p>The left panel draws a curve, the secant from \(x\) to \(x + h\), and the tangent at \(x\). The right panel draws the slope itself, \(f'(x)\), against \(x\). A turning point of the curve on the left is a crossing of zero on the right.</p>
+
+<section class="lab" id="lab-a" aria-label="Interactive: a curve with its secant and tangent at a point, and its derivative, for a bowl, a hill and an S shape">
+  <div class="controls">
+    <div class="ctl">
+      <span class="t">Curve</span>
+      <div class="seg" role="group" aria-label="Choose a curve" id="a-fn"><button type="button" data-f="bowl" aria-pressed="true">Bowl</button><button type="button" data-f="hill">Hill</button><button type="button" data-f="s">S shape</button></div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="a-x">The point x: <span id="a-x-v">10</span></label>
+      <input type="range" id="a-x" min="10" max="90" step="1" value="10">
+    </div>
+    <div class="ctl">
+      <span class="t">Step of the secant, h</span>
+      <div class="seg" role="group" aria-label="Choose the step of the secant" id="a-step"><button type="button" data-s="10" aria-pressed="true">10</button><button type="button" data-s="5">5</button><button type="button" data-s="1">1</button><button type="button" data-s="0.1">0.1</button></div>
+    </div>
+    <div class="ctl">
+      <span class="t">Scales</span>
+      <div class="seg" role="group" aria-label="Choose plain or log scales" id="a-scale"><button type="button" data-sc="plain" aria-pressed="true">Plain</button><button type="button" data-sc="log">Log</button></div>
+      <div class="hint">Log scales are for the bowl and the S shape, which are positive everywhere.</div>
+    </div>
+    <div class="resetrow"><button class="b link" type="button" id="a-reset">Restore defaults</button></div>
+  </div>
+  <div class="stage">
+    <div class="two">
+      <div class="panel">
+        <div class="phead"><h3 id="a-left-title">The curve</h3><div class="seg paneseg" role="group" aria-label="Show or hide this panel"><button type="button" data-act="hide">Hide</button><button type="button" data-act="both" aria-pressed="true">Both</button></div></div>
+        <canvas id="a-left" role="img" aria-label="The curve with the point x, the secant from x to x plus h, and the tangent at x"></canvas>
+        <div class="legend toggles" data-for="a-left"><label><input type="checkbox" data-layer="f" checked><i class="fit"></i><span>the curve</span></label><label><input type="checkbox" data-layer="sec" checked><i class="truth dash"></i><span>secant from x to x + h</span></label><label><input type="checkbox" data-layer="tan" checked><i style="border-top:3px solid var(--mean)"></i><span>tangent at x</span></label></div>
+      </div>
+      <div class="panel">
+        <div class="phead"><h3 id="a-right-title">The slope, f′(x)</h3><div class="seg paneseg" role="group" aria-label="Show or hide this panel"><button type="button" data-act="hide">Hide</button><button type="button" data-act="both" aria-pressed="true">Both</button></div></div>
+        <canvas id="a-right" role="img" aria-label="The derivative of the curve against x, with the point x marked and a dotted line at zero"></canvas>
+        <div class="legend"><span><i style="border-top:3px solid var(--mean)"></i>the slope of the curve at each x</span></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="status">
+        <div class="stat"><div class="k">Curve</div><div class="v" id="a-name"></div></div>
+        <div class="stat"><div class="k">f(x)</div><div class="v fit" id="a-fx"></div></div>
+        <div class="stat"><div class="k">Slope of the secant</div><div class="v truth" id="a-sec"></div></div>
+        <div class="stat"><div class="k">Slope of the tangent, f′(x)</div><div class="v" id="a-tan" style="color:var(--mean)"></div></div>
+      </div>
+      <div class="status three">
+        <div class="stat"><div class="k">Second derivative, f″(x)</div><div class="v" id="a-d2"></div></div>
+        <div class="stat"><div class="k">Elasticity, x·f′(x)/f(x)</div><div class="v" id="a-el"></div></div>
+        <div class="stat"><div class="k">At this x the curve is</div><div class="v" id="a-kind"></div></div>
+      </div>
+      <p class="cap" id="a-note"></p>
+    </div>
+  </div>
+</section>
+
+<h3>Guided experiments</h3>
+<p>Each experiment loads settings into the panel above it. Press the button, follow the instructions, and record what you see; the write-up asks about it.</p>
+
+<div class="exp" id="exp1">
+  <h3>1. From a secant to the tangent <span class="badge">Core</span></h3>
+  <div class="settings"><span>bowl</span><span>x = 10</span><span>step of 10</span><button class="b link" data-lab="a" data-load='{"fn":"bowl","x":10,"h":10,"scale":"plain"}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the slope of the secant and the slope of the tangent. Then shrink the step to 5, to 1 and to 0.1, reading the slope of the secant each time.</p><details class="sol"><summary>Solution</summary><p>At \(x = 10\) the curve is at 450.000. The secant to \(x = 20\) has slope −15.0000. With a step of 5 it is −21.6667, with a step of 1 it is −31.3636, and with a step of 0.1 it is −34.6040. The tangent has slope −35.0000 throughout. The secant turns toward the tangent as the step shrinks, and the dashed red line closes on the amber one.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>By the power rule, \(f'(x) = 5 - 4{,}000/x^2\), which is \(-35\) at \(x = 10\).</p><details class="sol"><summary>Solution</summary><p>Write the second term as a power: \(4{,}000/x = 4{,}000x^{-1}\). The power rule, \(\frac{d}{dx}x^n = nx^{n-1}\), gives \(-4{,}000x^{-2}\) for it and 5 for \(5x\). So \(f'(x) = 5 - 4{,}000/x^2\), and at \(x = 10\) it is \(5 - 40 = -35\). The secant with a step of 10 is \((f(20) - f(10))/10 = (300 - 450)/10 = -15\).</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Every secant here is flatter than the tangent. Why, and for what shape of curve would the secant be steeper?</p><details class="sol"><summary>Solution</summary><p>The slope of a secant is the average of the curve's slopes between its two ends. On this stretch the curve is falling and getting flatter as \(x\) rises, so the slopes to the right of 10 are less steep than the slope at 10, and their average is less steep too. A curve whose descent gets steeper as \(x\) rises, such as the right half of the hill, has secants steeper than the tangent at the left end.</p></details></div>
+</div>
+
+<div class="exp" id="exp2">
+  <h3>2. The bottom of the bowl <span class="badge">Core</span></h3>
+  <div class="settings"><span>bowl</span><span>x = 20</span><span>step of 1</span><button class="b link" data-lab="a" data-load='{"fn":"bowl","x":20,"h":1,"scale":"plain"}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Move the point to the right, one unit at a time, and watch the slope of the tangent. Find the two values of \(x\) between which it changes sign, and read the curve's height and the second derivative at each.</p><details class="sol"><summary>Solution</summary><p>At \(x = 20\) the curve is at 300.000 and the slope is −5.0000. The slope rises toward zero as \(x\) rises. At \(x = 28\) it is −0.1020, with the curve at 282.857 and falling; at \(x = 29\) it is 0.2438, with the curve at 282.931 and rising. The lowest point lies between them. The second derivative is positive at both, 0.3644 and 0.3280. In the right panel the slope crosses zero from below between 28 and 29.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The first-order condition \(5 - 4{,}000/x^2 = 0\) gives \(x = 20\sqrt{2} = 28.28\), where \(f = 282.84\). The second derivative, \(8{,}000/x^3\), is positive, so this is a minimum.</p><details class="sol"><summary>Solution</summary><p>\(5 = 4{,}000/x^2\) gives \(x^2 = 800\), so \(x = \sqrt{800} = 20\sqrt{2} = 28.28\). There \(f = 5(28.28) + 4{,}000/28.28 = 141.42 + 141.42 = 282.84\). Differentiating \(f'\) again, \(f''(x) = 8{,}000x^{-3}\), which is positive for every positive \(x\): the slope is rising everywhere, so it crosses zero once and from below. The curve falls before that point and rises after it, which makes it the lowest point of the whole curve and not only of its neighborhood.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>In Week 3 this curve is the average cost of a firm whose total cost is \(C(q) = 5q^2 + 4{,}000\), with \(q\) in place of \(x\). The slope of the total cost is \(10q\). What does \(10q\) equal at the bottom of the bowl, and is that a coincidence?</p><details class="sol"><summary>Solution</summary><p>At \(q = 28.28\), \(10q = 282.84\), the height of the bowl at its lowest point. It is not a coincidence. The quotient rule gives the slope of \(C(q)/q\) as \(\big(C'(q)\,q - C(q)\big)/q^2 = \big(C'(q) - C(q)/q\big)/q\). It is zero exactly where the slope of the total, \(C'(q)\), equals the average, \(C(q)/q\). Week 3 names these the marginal cost and the average cost, and this is why the marginal cost curve cuts the average cost curve at its lowest point.</p></details></div>
+</div>
+
+<div class="exp" id="exp3">
+  <h3>3. The top of the hill <span class="badge">Core</span></h3>
+  <div class="settings"><span>hill</span><span>x = 20</span><span>step of 1</span><button class="b link" data-lab="a" data-load='{"fn":"hill","x":20,"h":1,"scale":"plain"}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the height and the slope at \(x = 20\), 30 and 40, and the second derivative.</p><details class="sol"><summary>Solution</summary><p>At \(x = 20\) the curve is at 0.000 and rising, with slope 100.0000. At \(x = 30\) it is at 500.000 with slope 0.0000, and the panel reports a maximum. At \(x = 40\) it is back at 0.000 with slope −100.0000. The second derivative is −10.0000 at every point. In the right panel the slope is a straight line falling through zero at 30.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The first-order condition \(300 - 10x = 0\) gives \(x = 30\), where \(f = 500\). The second derivative is \(-10\), so this is a maximum.</p><details class="sol"><summary>Solution</summary><p>\(f'(x) = 300 - 10x\), which is zero at \(x = 30\). There \(f = 300(30) - 5(900) - 4{,}000 = 9{,}000 - 4{,}500 - 4{,}000 = 500\). \(f''(x) = -10\): the slope falls as \(x\) rises, so it is positive before 30 and negative after. The curve rises to that point and falls from it.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>The bowl at its bottom and the hill at its top both have a slope of zero. What would go wrong for someone who found the point with a zero slope and stopped there?</p><details class="sol"><summary>Solution</summary><p>They would not know whether they had found the best point or the worst. The first-order condition picks out every flat point: maxima, minima, and flat points that are neither. Someone looking for the largest value of the bowl, or the smallest value of the hill, would be led by it to exactly the wrong place. The sign of the second derivative settles it, and in this course the shape of the problem usually does: a cost to be made small is a bowl, and a profit to be made large is a hill.</p></details></div>
+</div>
+
+<div class="exp" id="exp4">
+  <h3>4. Steepest is not highest <span class="badge">Core</span></h3>
+  <div class="settings"><span>S shape</span><span>x = 5</span><span>step of 1</span><button class="b link" data-lab="a" data-load='{"fn":"s","x":5,"h":1,"scale":"plain"}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the height, the slope and the second derivative at \(x = 5\), 10, 20 and 40. Watch the right panel as you go.</p><details class="sol"><summary>Solution</summary><p>At \(x = 5\): 1.832, slope 1.4653, second derivative 0.5861. At \(x = 10\): 13.534, slope 2.7067, second derivative 0.0000. At \(x = 20\): 36.788, slope 1.8394, second derivative −0.0920. At \(x = 40\): 60.653, slope 0.7582, second derivative −0.0284. The curve rises throughout. Its slope rises up to \(x = 10\) and falls after: the right panel is a hump with its top at 10.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>By the chain rule, \(f'(x) = \dfrac{2{,}000}{x^2}e^{-20/x}\). It is positive for every \(x \gt 0\), and it is largest where \(f''(x) = 0\), at \(x = 10\).</p><details class="sol"><summary>Solution</summary><p>The chain rule: the derivative of \(e^{g(x)}\) is \(e^{g(x)}g'(x)\). Here \(g(x) = -20/x = -20x^{-1}\), so \(g'(x) = 20/x^2\), and \(f'(x) = 100e^{-20/x}\cdot 20/x^2\). Both factors are positive, so there is no turning point. Differentiating again with the product rule, \(f''(x) = e^{-20/x}\left(\dfrac{40{,}000}{x^4} - \dfrac{4{,}000}{x^3}\right)\), which is zero where \(40{,}000/x^4 = 4{,}000/x^3\), at \(x = 10\). It is positive before and negative after, so the slope has its maximum there.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>The point \(x = 10\) is where the curve stops bending upward and starts bending downward. In Week 1 this curve is output against labor. What happens at 10 workers?</p><details class="sol"><summary>Solution</summary><p>The slope of output against labor is the marginal product of labor, the output added by one more worker. Up to 10 workers each new worker adds more than the one before; from 10 on each adds less. Ten workers is where diminishing marginal product sets in. Output keeps rising after that, toward 100 and never reaching it: a falling marginal product is not falling output. The point where the bending changes is called an inflection point.</p></details></div>
+</div>
+
+<div class="exp" id="exp5">
+  <h3>5. Log scales and the elasticity <span class="badge">Extension</span></h3>
+  <div class="settings"><span>S shape</span><span>x = 10</span><span>step of 1</span><span>log scales</span><button class="b link" data-lab="a" data-load='{"fn":"s","x":10,"h":1,"scale":"log"}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>The left panel now plots \(\ln f(x)\) against \(\ln x\), and the right panel the elasticity. Read the elasticity at \(x = 10\), 20 and 40. Then choose the bowl and read it at \(x = 10\), 28 and 40.</p><details class="sol"><summary>Solution</summary><p>S shape: 2.0000 at 10, 1.0000 at 20 and 0.5000 at 40. Bowl: −0.7778 at 10, −0.0101 at 28 and 0.3333 at 40. On the log scales the tangent's slope is the elasticity: for the S shape the curve gets flatter as \(x\) rises, and for the bowl the curve is still a bowl, flat at the same \(x\) as before.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The slope on log scales is \(\dfrac{d\ln f}{d\ln x} = \dfrac{x\,f'(x)}{f(x)}\), the percentage change in \(f\) for a one percent change in \(x\). For the S shape it is \(20/x\). For a power function \(ax^b\) it is \(b\) at every \(x\).</p><details class="sol"><summary>Solution</summary><p>\(d\ln f = f'(x)\,dx/f(x)\) and \(d\ln x = dx/x\), and their ratio is \(x f'(x)/f(x)\). For the S shape, \(x \cdot \frac{2{,}000}{x^2}e^{-20/x} \big/ 100e^{-20/x} = 20/x\): 2, 1 and 0.5 at 10, 20 and 40. For the bowl it is \((5x - 4{,}000/x)/(5x + 4{,}000/x) = (x^2 - 800)/(x^2 + 800)\), zero where \(x^2 = 800\). For \(f = ax^b\), \(\ln f = \ln a + b\ln x\): a straight line on log scales with slope \(b\).</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>The elasticity of the S shape is exactly 1 at \(x = 20\). What is true of a curve at a point where its elasticity is 1?</p><details class="sol"><summary>Solution</summary><p>An elasticity of 1 means \(x f'(x)/f(x) = 1\), so \(f'(x) = f(x)/x\): the slope of the curve equals the slope of the ray from the origin to the point. In Week 1 those are the marginal product and the average product of labor, and they are equal where the average product is at its highest, at 20 workers. Before 20 the elasticity is above 1 and the average is rising; after 20 it is below 1 and the average is falling.</p></details></div>
+</div>
+
+<!-- =================================================================== PART 2 -->
+<h2 id="part2"><span class="partno">Part 2</span>Two variables</h2>
+<p>A function of two variables has two slopes at each point. The partial derivative with respect to \(x\), written \(\partial f/\partial x\) or \(f_x\), is the slope in the \(x\) direction with \(y\) held fixed: differentiate as usual and treat \(y\) as a constant. The partial derivative \(f_y\) is the same with the roles exchanged. For a small step of \(dx\) in one direction and \(dy\) in the other, the change in \(f\) is close to the total differential,</p>
+<div class="formula"><p>\[df = f_x\,dx + f_y\,dy.\]</p></div>
+<p>A level curve holds the points where \(f\) takes one value. Along it \(df = 0\), so a step that stays on it has \(f_x\,dx + f_y\,dy = 0\), and the slope of the level curve is</p>
+<div class="formula"><p>\[\frac{dy}{dx} = -\frac{f_x}{f_y}.\]</p></div>
+<p>The left panel is a slice through the point: \(f\) against one variable with the other held fixed, and its tangent, whose slope is a partial derivative. The right panel is the plane of \(x\) and \(y\) with the level curves of \(f\), the tangent to the level curve through the point, and a step away from the point. Drag the point, or use the sliders.</p>
+
+<section class="lab" id="lab-b" aria-label="Interactive: a slice of a function of two variables with its tangent, and its level curves with a step away from a point">
+  <div class="controls">
+    <div class="ctl">
+      <span class="t">Function</span>
+      <div class="seg" role="group" aria-label="Choose a function" id="b-fn"><button type="button" data-f="cd" aria-pressed="true">x^½ · y^½</button><button type="button" data-f="xy">x · y</button></div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="b-x0">Base point, x: <span id="b-x0-v">4.0</span></label>
+      <input type="range" id="b-x0" min="1" max="6" step="0.5" value="4">
+      <label class="t" for="b-y0" style="margin-top:8px">Base point, y: <span id="b-y0-v">4.0</span></label>
+      <input type="range" id="b-y0" min="1" max="6" step="0.5" value="4">
+    </div>
+    <div class="ctl">
+      <span class="t">The slice varies</span>
+      <div class="seg" role="group" aria-label="Choose the variable that the slice varies" id="b-slice"><button type="button" data-sl="x" aria-pressed="true">x</button><button type="button" data-sl="y">y</button></div>
+    </div>
+    <div class="ctl">
+      <span class="t">The step</span>
+      <div class="seg" role="group" aria-label="Choose a free step or a step along the tangent to the level curve" id="b-mode"><button type="button" data-m="free" aria-pressed="true">Free</button><button type="button" data-m="tan" style="flex:1.6">Along the tangent</button></div>
+      <label class="t" for="b-dx" style="margin-top:8px">dx: <span id="b-dx-v">1.0</span></label>
+      <input type="range" id="b-dx" min="-2" max="2" step="0.1" value="1">
+      <label class="t" for="b-dy" style="margin-top:8px">dy: <span id="b-dy-v">1.0</span></label>
+      <input type="range" id="b-dy" min="-2" max="2" step="0.1" value="1">
+      <div class="hint">Along the tangent, dy is set to −(f_x / f_y)·dx.</div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="b-t">Scale the base point by t: <span id="b-t-v">1.00</span></label>
+      <input type="range" id="b-t" min="0.5" max="2" step="0.25" value="1">
+      <div class="hint">Moves the point along the ray from the origin.</div>
+    </div>
+    <div class="resetrow"><button class="b link" type="button" id="b-reset">Restore defaults</button></div>
+  </div>
+  <div class="stage">
+    <div class="two">
+      <div class="panel">
+        <div class="phead"><h3 id="b-left-title">The slice</h3><div class="seg paneseg" role="group" aria-label="Show or hide this panel"><button type="button" data-act="hide">Hide</button><button type="button" data-act="both" aria-pressed="true">Both</button></div></div>
+        <canvas id="b-left" role="img" aria-label="The function against one variable with the other held fixed, and its tangent at the point"></canvas>
+        <div class="legend toggles" data-for="b-left"><label><input type="checkbox" data-layer="f" checked><i class="fit"></i><span>the slice</span></label><label><input type="checkbox" data-layer="tan" checked><i style="border-top:3px solid var(--mean)"></i><span>its tangent: the slope is a partial derivative</span></label></div>
+      </div>
+      <div class="panel">
+        <div class="phead"><h3>Level curves</h3><div class="seg paneseg" role="group" aria-label="Show or hide this panel"><button type="button" data-act="hide">Hide</button><button type="button" data-act="both" aria-pressed="true">Both</button></div></div>
+        <canvas id="b-right" role="img" aria-label="The level curves of the function in the plane of x and y, the tangent to the level curve through the point, and a step away from the point"></canvas>
+        <div class="legend toggles" data-for="b-right"><label><input type="checkbox" data-layer="lev" checked><i class="const"></i><span>level curve through the point</span></label><label><input type="checkbox" data-layer="tan" checked><i style="border-top:3px solid var(--mean)"></i><span>its tangent</span></label><label><input type="checkbox" data-layer="step" checked><i class="truth"></i><span>the step, and the level curve it reaches</span></label><label><input type="checkbox" data-layer="ray" checked><i style="border-top:2px dotted var(--dots)"></i><span>ray from the origin</span></label><label><input type="checkbox" data-layer="map" checked><i style="border-top:2px solid var(--dots)"></i><span>other level curves</span></label></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="status">
+        <div class="stat"><div class="k">Function</div><div class="v" id="b-name"></div></div>
+        <div class="stat"><div class="k">The point (x, y)</div><div class="v" id="b-pt"></div></div>
+        <div class="stat"><div class="k">f at the point</div><div class="v const" id="b-f"></div></div>
+        <div class="stat"><div class="k">Slope of the level curve, −f_x / f_y</div><div class="v" id="b-slope" style="color:var(--mean)"></div></div>
+      </div>
+      <div class="status">
+        <div class="stat"><div class="k">f_x</div><div class="v" id="b-fx"></div></div>
+        <div class="stat"><div class="k">f_y</div><div class="v" id="b-fy"></div></div>
+        <div class="stat"><div class="k">The step: dx, dy</div><div class="v truth" id="b-step"></div></div>
+        <div class="stat"><div class="k">f_x·dx + f_y·dy</div><div class="v" id="b-df"></div></div>
+      </div>
+      <div class="status">
+        <div class="stat"><div class="k">True change in f over the step</div><div class="v truth" id="b-true"></div></div>
+        <div class="stat"><div class="k">Scale t</div><div class="v" id="b-tt"></div></div>
+        <div class="stat"><div class="k">f at the base point (t = 1)</div><div class="v" id="b-base"></div></div>
+        <div class="stat"><div class="k">f here ÷ f at the base point</div><div class="v" id="b-ratio"></div></div>
+      </div>
+      <p class="cap" id="b-note"></p>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp6">
+  <h3>6. Two slices, two slopes <span class="badge">Core</span></h3>
+  <div class="settings"><span>x^½ · y^½</span><span>point (4, 4)</span><span>no step</span><button class="b link" data-lab="b" data-load='{"fn":"cd","x0":4,"y0":4,"t":1,"dx":0,"dy":0,"mode":"free","slice":"x"}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read \(f\), \(f_x\) and \(f_y\) at (4, 4). Move the base point to (1, 4) and read them again, then to (1, 1). Switch the slice between \(x\) and \(y\) at each point and compare the two tangents.</p><details class="sol"><summary>Solution</summary><p>At (4, 4): \(f = 4.0000\) and both partial derivatives are 0.5000; the two slices are the same curve, \(2\sqrt{x}\) and \(2\sqrt{y}\). At (1, 4): \(f = 2.0000\), \(f_x = 1.0000\) and \(f_y = 0.2500\); the slice in \(x\) is steep at the point and the slice in \(y\) is nearly flat. At (1, 1): \(f = 1.0000\) and both are 0.5000 again.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>\(f_x = \tfrac12 x^{-1/2}y^{1/2}\) and \(f_y = \tfrac12 x^{1/2}y^{-1/2}\). Each partial derivative depends on both variables.</p><details class="sol"><summary>Solution</summary><p>For \(f_x\), treat \(y^{1/2}\) as a constant multiplying \(x^{1/2}\): the power rule gives \(\tfrac12 x^{-1/2}\), times \(y^{1/2}\). At (4, 4) that is \(\tfrac12 \cdot \tfrac12 \cdot 2 = 0.5\); at (1, 4) it is \(\tfrac12 \cdot 1 \cdot 2 = 1\); at (1, 1) it is 0.5. Between (1, 4) and (1, 1) only \(y\) changed, and \(f_x\) changed with it, from 1 to 0.5. Holding \(y\) fixed while differentiating does not remove \(y\) from the answer.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>From these three points: what happens to \(f_x\) when \(x\) rises with \(y\) fixed, and when \(y\) rises with \(x\) fixed? Week 1 gives both facts an economic reading. What might it be?</p><details class="sol"><summary>Solution</summary><p>From (1, 4) to (4, 4), \(x\) rises and \(f_x\) falls from 1 to 0.5. From (1, 1) to (1, 4), \(y\) rises and \(f_x\) rises from 0.5 to 1. In symbols, \(f_{xx} = -\tfrac14 x^{-3/2}y^{1/2} \lt 0\) and \(f_{xy} = \tfrac14 x^{-1/2}y^{-1/2} \gt 0\). With \(x\) as labor and \(y\) as capital, \(f_x\) is the marginal product of labor. It falls as more labor is added to a fixed plant, which is diminishing marginal product, and it rises when the plant gets more capital, because each worker has more to work with.</p></details></div>
+</div>
+
+<div class="exp" id="exp7">
+  <h3>7. A step in any direction <span class="badge">Core</span></h3>
+  <div class="settings"><span>x^½ · y^½</span><span>point (4, 4)</span><span>step (1, 1)</span><button class="b link" data-lab="b" data-load='{"fn":"cd","x0":4,"y0":4,"t":1,"dx":1,"dy":1,"mode":"free","slice":"x"}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read \(f_x\,dx + f_y\,dy\) and the true change in \(f\). Set \(dy\) to 0 and read both again. Then set \(dx\) to 2, and then to 0.1.</p><details class="sol"><summary>Solution</summary><p>Step (1, 1): the differential is 1.0000 and the true change is 1.00000. Step (1, 0): 0.5000 against 0.47214. Step (2, 0): 1.0000 against 0.89898. Step (0.1, 0): 0.0500 against 0.04969. The differential overstates the gain from \(x\) alone, by 0.02786 for a step of 1 and by 0.00031 for a step of 0.1.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>\(df = f_x\,dx + f_y\,dy\) uses the slopes at the starting point for the whole step. It is a first-order approximation: its error shrinks faster than the step does.</p><details class="sol"><summary>Solution</summary><p>With \(dy = 0\), \(df = 0.5\,dx\): the tangent to the slice. The slice \(2\sqrt{x}\) bends below its tangent, so the true change is smaller: \(2\sqrt5 - 4 = 0.47214\) for a step of 1. Cutting the step to a tenth cuts the error from 0.02786 to 0.00031, about a ninetieth. The error behaves like the square of the step, so the ratio of the true change to the differential goes to one as the step shrinks. That is the sense in which \(df\) is the change in \(f\) for a small step.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>For the step (1, 1) the differential was exact, though the step is not small. What is special about that direction?</p><details class="sol"><summary>Solution</summary><p>From (4, 4) the step (1, 1) moves along the ray from the origin: (5, 5) is 1.25 times (4, 4). Along a ray this function is a straight line, \(f(tx, ty) = t\,f(x, y)\), because \((tx)^{1/2}(ty)^{1/2} = t\,x^{1/2}y^{1/2}\). A tangent to a straight line is the line itself, so the first-order approximation has no error. In any other direction the function curves, and the differential is exact only in the limit. Experiment 9 returns to rays.</p></details></div>
+</div>
+
+<div class="exp" id="exp8">
+  <h3>8. The step that stays level <span class="badge">Core</span></h3>
+  <div class="settings"><span>x^½ · y^½</span><span>point (4, 4)</span><span>along the tangent, dx = 1</span><button class="b link" data-lab="b" data-load='{"fn":"cd","x0":4,"y0":4,"t":1,"dx":1,"dy":1,"mode":"tan","slice":"x"}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the slope of the level curve, the step, the differential and the true change in \(f\). Shrink \(dx\) to 0.5 and to 0.1. Then move the base point to (1, 4) and read the slope of the level curve there.</p><details class="sol"><summary>Solution</summary><p>At (4, 4) the slope of the level curve is −1.0000, so the step is (1.0, −1.000) and the differential is 0.0000. The true change is −0.12702: the step ends just below the level curve it started on. With \(dx = 0.5\) the true change is −0.03137, and with \(dx = 0.1\) it is −0.00125. At (1, 4) the slope of the level curve is −4.0000.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Setting \(df = 0\) gives \(dy/dx = -f_x/f_y\). For this function that is \(-y/x\).</p><details class="sol"><summary>Solution</summary><p>\(0 = f_x\,dx + f_y\,dy\) rearranges to \(dy/dx = -f_x/f_y\). Dividing \(f_x = \tfrac12 x^{-1/2}y^{1/2}\) by \(f_y = \tfrac12 x^{1/2}y^{-1/2}\) gives \(y/x\), so the slope is \(-y/x\): \(-1\) at (4, 4) and \(-4\) at (1, 4). The level curve through (4, 4) is \(xy = 16\), or \(y = 16/x\), and differentiating it directly gives \(-16/x^2 = -1\) at \(x = 4\). The two routes agree. The second needs the level curve solved for \(y\), which is not always possible; the first never does.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>The slope of the level curve is negative here. What about the function makes it so, and what does its size measure?</p><details class="sol"><summary>Solution</summary><p>Both partial derivatives are positive: more of either variable raises \(f\). To hold \(f\) fixed, a rise in one must be offset by a fall in the other, so the level curve slopes down. The size of the slope, \(f_x/f_y\), is how many units of \(y\) one unit of \(x\) is worth in keeping \(f\) where it is: 1 at (4, 4), and 4 at (1, 4), where \(x\) is scarce. In Week 2 the level curve is an isoquant and this slope is the marginal rate of technical substitution, \(MRTS = -MP_L/MP_K\).</p></details></div>
+</div>
+
+<div class="exp" id="exp9">
+  <h3>9. Along a ray <span class="badge">Extension</span></h3>
+  <div class="settings"><span>x^½ · y^½</span><span>base point (4, 4)</span><span>scale t = 2</span><button class="b link" data-lab="b" data-load='{"fn":"cd","x0":4,"y0":4,"t":2,"dx":0,"dy":0,"mode":"free","slice":"x"}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>The point is now twice the base point. Read \(f\), its ratio to \(f\) at the base point, \(f_x\), and the slope of the level curve. Set the scale to 0.5 and read them again. Then choose the function \(x \cdot y\) and repeat with scales of 2 and 0.5.</p><details class="sol"><summary>Solution</summary><p>\(x^{1/2}y^{1/2}\): at (8, 8), \(f = 8.0000\), twice its value of 4.0000 at the base point; at (2, 2), \(f = 2.0000\), half of it. \(f_x\) is 0.5000 at all three points. \(x \cdot y\): the base value is 16.0000; at (8, 8), \(f = 64.0000\), a ratio of 4.0000; at (2, 2), \(f = 4.0000\), a ratio of 0.2500. \(f_x\) is 8.0000, 4.0000 and 2.0000. For both functions the slope of the level curve is −1.0000 at every point of the ray.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>A function is homogeneous of degree \(k\) if \(f(tx, ty) = t^k f(x, y)\) for every \(t \gt 0\). \(x^{1/2}y^{1/2}\) is homogeneous of degree 1 and \(xy\) of degree 2. The partial derivatives of a function homogeneous of degree \(k\) are homogeneous of degree \(k - 1\).</p><details class="sol"><summary>Solution</summary><p>\((tx)^{1/2}(ty)^{1/2} = t^{1/2 + 1/2}x^{1/2}y^{1/2} = t\,f\): degree 1, so doubling both variables doubles \(f\). \((tx)(ty) = t^2xy\): degree 2, so doubling both multiplies \(f\) by 4. For the first, \(f_x = \tfrac12 (y/x)^{1/2}\) depends only on the ratio \(y/x\), which a common scale leaves alone: degree 0. For the second, \(f_x = y\), which doubles: degree 1. In both cases the ratio \(f_x/f_y\) is unchanged along a ray, because the two partial derivatives are scaled by the same factor.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>The slope of the level curve is the same all along a ray. What does that say about how the level curves of a homogeneous function are related to each other?</p><details class="sol"><summary>Solution</summary><p>Each level curve is a scaled copy of every other. Take one level curve, multiply every point on it by \(t\), and the result is another level curve, with the same slope where it crosses each ray. So one level curve tells the whole map. Week 2 asks what happens to output when every input is scaled together: degree 1 is constant returns to scale, a degree above 1 increasing returns and below 1 decreasing returns. Week 5 uses the fact that the slope depends only on the ratio of the inputs.</p></details></div>
+</div>
+
+<!-- =================================================================== PART 3 -->
+<h2 id="part3"><span class="partno">Part 3</span>Convex sets</h2>
+<p>A set is convex if, for any two of its points, every point on the straight segment between them is in the set too. A point on the segment from \(A\) to \(B\) is a weighted average of the two,</p>
+<div class="formula"><p>\[M = (1 - s)A + sB, \qquad 0 \le s \le 1,\]</p></div>
+<p>called a convex combination of \(A\) and \(B\). The definition says "any two": a set is convex only if the segment stays inside for every pair. A set with a dent or a hole is not convex, because some segment crosses the dent.</p>
+<p>The panel shades a set and draws the segment between two points \(A\) and \(B\): green where it lies in the set, dashed red where it does not. \(M\) is the point a share \(s\) of the way from \(A\) to \(B\). Drag \(A\) and \(B\), or use the sliders.</p>
+
+<section class="lab" id="lab-c" aria-label="Interactive: a set in the plane, two of its points, and the segment between them">
+  <div class="controls">
+    <div class="ctl">
+      <label class="t" for="c-set">The set</label>
+      <select id="c-set" aria-label="Choose a set">
+        <option value="disc">A disc</option>
+        <option value="tri">A triangle</option>
+        <option value="star">A star</option>
+        <option value="usqrt">Under the curve y = 3√x</option>
+        <option value="asq">Above the curve y = x²/10</option>
+        <option value="usq">Under the curve y = x²/10</option>
+        <option value="lens">The overlap of two discs</option>
+        <option value="both">Two discs together</option>
+      </select>
+    </div>
+    <div class="ctl">
+      <label class="t" for="c-ax">Point A (x, y): <span id="c-a-v">2.0, 5.0</span></label>
+      <input type="range" id="c-ax" min="0" max="10" step="0.1" value="2" aria-label="A, x">
+      <input type="range" id="c-ay" min="0" max="10" step="0.1" value="5" aria-label="A, y" style="margin-top:6px">
+    </div>
+    <div class="ctl">
+      <label class="t" for="c-bx">Point B (x, y): <span id="c-b-v">8.0, 5.0</span></label>
+      <input type="range" id="c-bx" min="0" max="10" step="0.1" value="8" aria-label="B, x">
+      <input type="range" id="c-by" min="0" max="10" step="0.1" value="5" aria-label="B, y" style="margin-top:6px">
+    </div>
+    <div class="ctl">
+      <label class="t" for="c-s">M's share of the way from A to B, s: <span id="c-s-v">0.50</span></label>
+      <input type="range" id="c-s" min="0" max="1" step="0.05" value="0.5">
+    </div>
+    <div class="resetrow"><button class="b link" type="button" id="c-reset">Restore defaults</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3>The segment test <span class="badge" id="c-badge"></span></h3>
+      <canvas id="c-plot" class="hero" role="img" aria-label="A shaded set, two points A and B, the segment between them, and a point M on the segment"></canvas>
+      <div class="legend toggles" data-for="c-plot"><label><input type="checkbox" data-layer="set" checked><i style="border-top:0;width:14px;height:10px;background:var(--const);opacity:.3"></i><span>the set</span></label><label><input type="checkbox" data-layer="seg" checked><i class="const"></i><span>the segment: green inside the set, dashed red outside</span></label><label><input type="checkbox" data-layer="m" checked><i style="border-top:0;width:9px;height:9px;border-radius:50%;background:var(--truth)"></i><span>M</span></label></div>
+    </div>
+    <div class="panel">
+      <div class="status">
+        <div class="stat"><div class="k">A</div><div class="v fit" id="c-A"></div></div>
+        <div class="stat"><div class="k">B</div><div class="v fit" id="c-B"></div></div>
+        <div class="stat"><div class="k">M = (1 − s)·A + s·B</div><div class="v" id="c-M"></div></div>
+        <div class="stat"><div class="k">Is M in the set?</div><div class="v" id="c-inM"></div></div>
+      </div>
+      <div class="status three">
+        <div class="stat"><div class="k">Share of the segment that lies in the set</div><div class="v" id="c-share"></div></div>
+      </div>
+      <p class="cap" id="c-note"></p>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp10">
+  <h3>10. A segment that stays inside <span class="badge">Core</span></h3>
+  <div class="settings"><span>a disc</span><span>A (2, 5)</span><span>B (8, 5)</span><button class="b link" data-lab="c" data-load='{"set":"disc","ax":2,"ay":5,"bx":8,"by":5,"s":0.5}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read where \(M\) is and what share of the segment lies in the disc. Move \(s\) from 0 to 1. Drag \(A\) and \(B\) to other places in the disc and try to make part of the segment leave it. Then choose the triangle and try again.</p><details class="sol"><summary>Solution</summary><p>With \(s = 0.5\), \(M\) is at (5.00, 5.00), the midpoint, and 100 percent of the segment is in the disc. As \(s\) runs from 0 to 1, \(M\) travels from \(A\) to \(B\) and stays inside throughout. No placing of \(A\) and \(B\) in the disc makes the segment leave it, and the same is true of the triangle, which starts with \(A\) at (2, 2) and \(B\) at (4, 8).</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>\(M = (1 - s)A + sB\) with \(s = 0.5\), \(A = (2, 5)\) and \(B = (8, 5)\) is \((5, 5)\). The disc and the triangle are convex sets.</p><details class="sol"><summary>Solution</summary><p>Coordinate by coordinate: \(0.5(2) + 0.5(8) = 5\) and \(0.5(5) + 0.5(5) = 5\). With \(s = 0.25\), \(M = 0.75(2, 5) + 0.25(8, 5) = (3.5, 5)\), a quarter of the way along. The weights are never negative and add to one, which is what keeps \(M\) between the two ends. A disc has no dent and no hole, and neither has a triangle: a straight line that enters one of them leaves it once and does not come back.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>You tried many pairs and none failed. Does that prove the disc is convex?</p><details class="sol"><summary>Solution</summary><p>No. The definition covers every pair of points, and there are infinitely many, so no number of trials is a proof; the trials only fail to find a counterexample. A proof takes two points that are in the set for the reason that defines it, and shows that the same reason holds for their weighted average. The Week 0 deck does this for the set of bundles a budget can buy, and the exercises do it for the overlap of two convex sets.</p></details></div>
+</div>
+
+<div class="exp" id="exp11">
+  <h3>11. One pair is enough <span class="badge">Core</span></h3>
+  <div class="settings"><span>a star</span><span>A (5, 9)</span><span>B (8.5, 6.2)</span><button class="b link" data-lab="c" data-load='{"set":"star","ax":5,"ay":9,"bx":8.5,"by":6.2,"s":0.5}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>\(A\) is in the top point of the star and \(B\) in the right-hand point. Read where \(M\) is, whether it is in the set, and the share of the segment inside. Then move \(B\) to (5, 4) and read them again.</p><details class="sol"><summary>Solution</summary><p>With \(B\) at (8.5, 6.2), \(M\) is at (6.75, 7.60) and is not in the star: the segment cuts across the gap between two points of the star, and only 14 percent of it lies inside. With \(B\) at (5, 4), \(M\) is at (5.00, 6.50) and is in the star, and 100 percent of the segment is inside: it runs straight down the top point into the middle.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The star is not convex. The first pair shows it; the second pair shows nothing.</p><details class="sol"><summary>Solution</summary><p>To show a set is not convex, one pair of its points with one point of their segment outside it is a complete argument: \(A = (5, 9)\), \(B = (8.5, 6.2)\) and the midpoint (6.75, 7.60). A pair whose segment stays inside is no evidence the other way, since a non-convex set has plenty of those. The two claims are not symmetric: "convex" is a statement about all pairs, and "not convex" about at least one.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Name three more shapes that are not convex, and say what they have in common with the star.</p><details class="sol"><summary>Solution</summary><p>A crescent, a ring (a disc with a hole in the middle), and the letter L, for example. Each has two points that cannot see each other from inside the set: the straight line between them crosses a dent or a hole. For the ring, take two points on opposite sides of the hole; for the L, the tips of its two arms.</p></details></div>
+</div>
+
+<div class="exp" id="exp12">
+  <h3>12. Under a curve and above a curve <span class="badge">Core</span></h3>
+  <div class="settings"><span>under y = 3√x</span><span>A (1, 2)</span><span>B (9, 8)</span><button class="b link" data-lab="c" data-load='{"set":"usqrt","ax":1,"ay":2,"bx":9,"by":8,"s":0.5}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the share of the segment inside the region under \(y = 3\sqrt{x}\), and try other pairs. Then choose the region above \(y = x^2/10\) and do the same. Then choose the region under \(y = x^2/10\).</p><details class="sol"><summary>Solution</summary><p>Under \(3\sqrt{x}\): 100 percent with \(A\) at (1, 2) and \(B\) at (9, 8), and for every other pair. Above \(x^2/10\), with \(A\) at (1, 1) and \(B\) at (9, 9): 100 percent again, and for every other pair. Under \(x^2/10\), with \(A\) at (3, 0.5) and \(B\) at (9, 8): only 15 percent of the segment is inside, and \(M\), at (6.00, 4.25), is not. The first two are convex and the third is not.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The region under the graph of a concave function is convex, and so is the region above the graph of a convex function. \(3\sqrt{x}\) is concave and \(x^2/10\) is convex.</p><details class="sol"><summary>Solution</summary><p>A function is concave if the chord between any two points of its graph lies on or below the graph, and convex if the chord lies on or above it. For a function with a second derivative, concave means \(f'' \le 0\) and convex means \(f'' \ge 0\): \((3\sqrt{x})'' = -\tfrac34 x^{-3/2} \lt 0\) and \((x^2/10)'' = \tfrac15 \gt 0\). Take two points under a concave graph. The segment between them lies under the chord joining the points of the graph above them, and the chord lies under the graph, so the segment is under the graph. Under a convex graph the argument fails: at \(x = 6\) the graph of \(x^2/10\) is at 3.6, and \(M\) is at 4.25, above it.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>In Week 1 the technology set is the region on and under the graph of the production function, output against labor. When is it convex? Which of this page's curves would give a technology set that is not?</p><details class="sol"><summary>Solution</summary><p>It is convex when the production function is concave, which for a smooth function means its slope never rises: diminishing marginal product throughout. \(3\sqrt{x}\) is of that kind. The S shape of Part 1 is not: up to \(x = 10\) its slope rises, so on that stretch it is convex, and the region under it has a dent there. A segment from the origin to a point high on the curve passes above the curve near the origin, through input and output combinations the technology cannot reach.</p></details></div>
+</div>
+
+<div class="exp" id="exp13">
+  <h3>13. Overlap and union <span class="badge">Core</span></h3>
+  <div class="settings"><span>the overlap of two discs</span><span>A (4, 4)</span><span>B (6, 6)</span><button class="b link" data-lab="c" data-load='{"set":"lens","ax":4,"ay":4,"bx":6,"by":6,"s":0.5}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>The set is the lens where two discs overlap. Read the share of the segment inside, and try other pairs in the lens. Then choose the two discs together.</p><details class="sol"><summary>Solution</summary><p>In the overlap, with \(A\) at (4, 4) and \(B\) at (6, 6), 100 percent of the segment is inside, and no pair in the lens fails. For the two discs together, with \(A\) at (1, 4.3) in one disc and \(B\) at (4.3, 1) in the other, \(M\) is at (2.65, 2.65) and is in neither disc: 40 percent of the segment is inside. The segment crosses the notch where the two circles meet.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The intersection of two convex sets is convex. Their union need not be.</p><details class="sol"><summary>Solution</summary><p>Take two points in the intersection. Both are in the first set, which is convex, so the whole segment between them is in the first set. Both are in the second set, which is convex, so the whole segment is in the second set. The segment is in both, which is to say in the intersection. For the union the argument breaks at the first step: \(A\) may be in one set only and \(B\) in the other only, and then neither set's convexity says anything about the segment.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Why would a course about firms care that an intersection of convex sets is convex?</p><details class="sol"><summary>Solution</summary><p>Because a firm's choices are usually limited by several conditions at once, and the set of choices that meet all of them is an intersection. In Week 3 the firm looks among the bundles that make at least a given output for the ones that cost no more than a given amount. Each of those two sets is convex for the technologies of this course, so their overlap is, and that is what makes the cheapest bundle a single well-behaved point of tangency and not one of several scattered candidates.</p></details></div>
+</div>
+
+<!-- =================================================================== PART 4 -->
+<h2 id="part4"><span class="partno">Part 4</span>A constrained optimum</h2>
+<p>Most choices in this course are the best point on a constraint and not the best point anywhere: the most output a budget allows, or the cheapest way to make a given output. The example here has small numbers:</p>
+<div class="formula"><p>\[\text{maximize } xy \quad \text{subject to} \quad 2x + y = 12.\]</p></div>
+<p>There are two ways to solve it. Substitution uses the constraint to remove one variable, \(y = 12 - 2x\), and maximizes what is left, \(x(12 - 2x)\), as in Part 1. The Lagrangian keeps both variables and adds a third, the multiplier \(\lambda\):</p>
+<div class="formula"><p>\[\mathcal{L}(x, y, \lambda) = xy + \lambda\,(12 - 2x - y),\]</p><p>\[\frac{\partial \mathcal{L}}{\partial x} = y - 2\lambda = 0, \qquad \frac{\partial \mathcal{L}}{\partial y} = x - \lambda = 0, \qquad \frac{\partial \mathcal{L}}{\partial \lambda} = 12 - 2x - y = 0.\]</p></div>
+<p>The first two conditions say that the level curve of the objective and the constraint have the same slope, a tangency. The third is the constraint itself.</p>
+<p>The left panel shows the constraint, the level curve of the objective through your point, and the level curve through the best point. The right panel shows the objective along the constraint, which is the function substitution leaves. Drag the point along the constraint, or use the slider.</p>
+
+<section class="lab" id="lab-d" aria-label="Interactive: a point on a constraint, the level curves of the objective, and the objective along the constraint">
+  <div class="controls">
+    <div class="ctl">
+      <span class="t">Problem</span>
+      <div class="seg" role="group" aria-label="Choose the problem" id="d-mode"><button type="button" data-m="max" aria-pressed="true">Maximize xy</button><button type="button" data-m="min">Minimize 2x + y</button></div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="d-lvl"><span id="d-lvl-name">The constraint: 2x + y =</span> <span id="d-lvl-v">12</span></label>
+      <input type="range" id="d-lvl" min="8" max="16" step="1" value="12">
+    </div>
+    <div class="ctl">
+      <label class="t" for="d-x">Your point (x, y): <span id="d-x-v">1.0, 10.00</span></label>
+      <input type="range" id="d-x" min="0.5" max="5.5" step="0.1" value="1">
+      <div class="hint">Slides the point along the constraint.</div>
+    </div>
+    <div class="resetrow"><button class="b link" type="button" id="d-reset">Restore defaults</button></div>
+  </div>
+  <div class="stage">
+    <div class="two">
+      <div class="panel">
+        <div class="phead"><h3 id="d-left-title">Maximize xy on the line 2x + y = 12</h3><div class="seg paneseg" role="group" aria-label="Show or hide this panel"><button type="button" data-act="hide">Hide</button><button type="button" data-act="both" aria-pressed="true">Both</button></div></div>
+        <canvas id="d-left" role="img" aria-label="The constraint, your point on it, the level curve of the objective through your point and the level curve through the best point"></canvas>
+        <div class="legend toggles" data-for="d-left"><label><input type="checkbox" data-layer="con" checked><i class="fit"></i><span>the constraint</span></label><label><input type="checkbox" data-layer="mine" checked><i class="truth dash"></i><span>the objective's level curve through your point</span></label><label><input type="checkbox" data-layer="best" checked><i class="const"></i><span>its level curve through the best point</span></label><label><input type="checkbox" data-layer="map" checked><i style="border-top:2px solid var(--dots)"></i><span>other level curves</span></label></div>
+      </div>
+      <div class="panel">
+        <div class="phead"><h3 id="d-right-title">xy along the constraint</h3><div class="seg paneseg" role="group" aria-label="Show or hide this panel"><button type="button" data-act="hide">Hide</button><button type="button" data-act="both" aria-pressed="true">Both</button></div></div>
+        <canvas id="d-right" role="img" aria-label="The objective at each point of the constraint, against x, with your point and the best point"></canvas>
+        <div class="legend"><span><i class="fit"></i>the objective at each point of the constraint</span><span><i class="const dash"></i>its best value</span></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="status">
+        <div class="stat"><div class="k">Your point (x, y)</div><div class="v" id="d-pt"></div></div>
+        <div class="stat"><div class="k" id="d-obj-k">xy at your point</div><div class="v truth" id="d-obj"></div></div>
+        <div class="stat"><div class="k">Steepness of the curve xy = constant at your point, y / x</div><div class="v" id="d-ratio"></div></div>
+        <div class="stat"><div class="k">Steepness of the line 2x + y = constant</div><div class="v" id="d-line"></div></div>
+      </div>
+      <div class="status">
+        <div class="stat"><div class="k">The best point (x, y)</div><div class="v const" id="d-best"></div></div>
+        <div class="stat"><div class="k" id="d-bv-k">The largest xy on the constraint</div><div class="v const" id="d-bv"></div></div>
+        <div class="stat"><div class="k">The multiplier</div><div class="v" id="d-mult"></div></div>
+        <div class="stat"><div class="k" id="d-gain-k">Gain in the largest xy if 12 becomes 13</div><div class="v" id="d-gain"></div></div>
+      </div>
+      <p class="cap" id="d-note"></p>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp14">
+  <h3>14. Along the constraint <span class="badge">Core</span></h3>
+  <div class="settings"><span>maximize xy</span><span>2x + y = 12</span><span>point (1, 10)</span><button class="b link" data-lab="d" data-load='{"mode":"max","lvl":12,"x":1}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Slide the point along the line to \(x = 1\), 2, 3, 4 and 5. At each, read \(xy\) and the two steepnesses, and look at how the dashed level curve meets the line.</p><details class="sol"><summary>Solution</summary><p>At (1, 10): \(xy = 10.000\), and the level curve's steepness is 10.000 against the line's 2.000. At (2, 8): 16.000 and 4.000. At (3, 6): 18.000 and 2.000. At (4, 4): 16.000 and 1.000. At (5, 2): 10.000 and 0.400. Away from (3, 6) the dashed level curve cuts through the line, steeper than it on the left and flatter on the right. At (3, 6) it touches the line and lies on the green curve. The right panel is a hill with its top at \(x = 3\).</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>By substitution, \(xy = x(12 - 2x) = 12x - 2x^2\), which is largest where \(12 - 4x = 0\): \(x = 3\), \(y = 6\) and \(xy = 18\).</p><details class="sol"><summary>Solution</summary><p>On the constraint, \(y = 12 - 2x\). The objective becomes a function of \(x\) alone, \(g(x) = 12x - 2x^2\), the hill in the right panel. \(g'(x) = 12 - 4x = 0\) at \(x = 3\), and \(g''(x) = -4 \lt 0\), so it is a maximum. Then \(y = 12 - 6 = 6\) and \(xy = 18\). At that point the slope of the level curve, \(-f_x/f_y = -y/x = -2\), equals the slope of the line.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>At (1, 10) the level curve is steeper than the line. Use that fact alone to say which way along the line \(xy\) rises.</p><details class="sol"><summary>Solution</summary><p>The steepness of the level curve, 10, is the amount of \(y\) that one more unit of \(x\) is worth in keeping \(xy\) fixed. The steepness of the line, 2, is the amount of \(y\) the constraint takes away for one more unit of \(x\). Moving right along the line gives up 2 of \(y\) for a unit of \(x\) that is worth 10 of \(y\), so \(xy\) rises. The argument works until the two steepnesses are equal. Past that point it runs the other way. A point where the level curve cuts the constraint cannot be the best one; only a tangency can.</p></details></div>
+</div>
+
+<div class="exp" id="exp15">
+  <h3>15. The multiplier <span class="badge">Core</span></h3>
+  <div class="settings"><span>maximize xy</span><span>2x + y = 12</span><span>point (3, 6)</span><button class="b link" data-lab="d" data-load='{"mode":"max","lvl":12,"x":3}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the best point, the largest \(xy\), the multiplier, and the gain if 12 becomes 13. Then raise the constraint to 13 and read the first three again.</p><details class="sol"><summary>Solution</summary><p>With 12: the best point is (3.00, 6.00), the largest \(xy\) is 18.000 and the multiplier is 3.0000. The gain from relaxing the constraint to 13 is 3.1250. With 13: the best point is (3.25, 6.50), the largest \(xy\) is 21.125, which is 18 plus 3.125, and the multiplier is 3.2500.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The Lagrangian's conditions give \(y = 2\lambda\) and \(x = \lambda\), so \(y = 2x\); with the constraint, \(x = 3\), \(y = 6\) and \(\lambda = 3\). In general the largest value is \(V(m) = m^2/8\) for the constraint \(2x + y = m\), and \(\lambda = m/4 = V'(m)\).</p><details class="sol"><summary>Solution</summary><p>From \(y - 2\lambda = 0\) and \(x - \lambda = 0\): \(y = 2\lambda = 2x\). Put that in the constraint: \(2x + 2x = m\), so \(x = m/4\), \(y = m/2\) and \(\lambda = x = m/4\). The largest value is \(V(m) = (m/4)(m/2) = m^2/8\): 18 at \(m = 12\) and 21.125 at \(m = 13\). Its derivative is \(V'(m) = m/4\), the multiplier. So the multiplier is the rate at which the best value rises as the constraint is relaxed.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>The multiplier at 12 is 3, and the gain from 12 to 13 is 3.125. Why are they not the same, and in what sense is the multiplier still the right number?</p><details class="sol"><summary>Solution</summary><p>The multiplier is a derivative, the slope of \(V(m)\) at \(m = 12\), and a whole unit is not a small step. Over the step the slope itself rises from 3 to 3.25, and the gain, 3.125, lies between the two. For a smaller step the match is closer: the scripts at the end of the page relax the constraint by 0.1 and find a gain of 3.0125 per unit. In Weeks 4 and 5 the multiplier of a cost-minimization problem is the cost of one more unit of output, the marginal cost, in exactly this sense.</p></details></div>
+</div>
+
+<div class="exp" id="exp16">
+  <h3>16. The problem turned round <span class="badge">Core</span></h3>
+  <div class="settings"><span>minimize 2x + y</span><span>xy = 18</span><span>point (1, 18)</span><button class="b link" data-lab="d" data-load='{"mode":"min","lvl":18,"x":1}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>The constraint is now the curve \(xy = 18\), and the objective is \(2x + y\), whose level curves are straight lines. Slide the point to \(x = 1\), 2, 3 and 4, reading \(2x + y\) and the two steepnesses. Then read the best point, the smallest \(2x + y\), the multiplier, and the rise if 18 becomes 19.</p><details class="sol"><summary>Solution</summary><p>At (1, 18): \(2x + y = 20.000\), and the curve's steepness is 18.000 against 2.000. At (2, 9): 13.000 and 4.500. At (3, 6): 12.000 and 2.000. At (4, 4.5): 12.500 and 1.125. The best point is (3.00, 6.00), the smallest \(2x + y\) is 12.000, and the multiplier is 0.3333. If 18 becomes 19 the smallest value rises by 0.3288. The right panel is now a bowl with its bottom at \(x = 3\).</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>\(\mathcal{L} = 2x + y + \mu\,(18 - xy)\) gives \(2 = \mu y\) and \(1 = \mu x\), so \(y = 2x\) again; with \(xy = 18\), \(x = 3\), \(y = 6\) and \(\mu = 1/3\).</p><details class="sol"><summary>Solution</summary><p>Dividing the first condition by the second, \(2 = y/x\): the same tangency as before, the steepness of the curve equal to the steepness of the lines. Then \(x \cdot 2x = 18\), so \(x^2 = 9\), \(x = 3\) and \(y = 6\), and \(\mu = 1/x = 1/3\). For a general level \(c\), \(x = \sqrt{c/2}\) and the smallest value is \(E(c) = 4x = 2\sqrt{2c}\), which is 12 at \(c = 18\). Its derivative is \(\sqrt{2/c} = 1/3\) there, the multiplier, and the rise from 18 to 19 is \(2\sqrt{38} - 12 = 0.3288\).</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Compare this problem's answer with experiment 15's. What is the same, what is different, and where does the course use the pair?</p><details class="sol"><summary>Solution</summary><p>The point is the same, (3, 6), and so is the tangency that picks it out. The roles are exchanged: the first problem's best value, 18, is the second problem's constraint, and the first problem's constraint, 12, is the second problem's best value. The multipliers are reciprocals, 3 and 1/3: one more unit of \(2x + y\) buys 3 of \(xy\), and one more unit of \(xy\) costs a third of a unit of \(2x + y\). With \(x\) and \(y\) as inputs, \(xy\) as output and \(2x + y\) as what the inputs cost, the first problem is the most output a budget can make and the second is the cheapest way to make an output. Weeks 3 and 4 solve the second, and Week 5 is about the relation between the two, which is called duality.</p></details></div>
+</div>
+
+<!-- =================================================================== PART 5 -->
+<h2 id="part5"><span class="partno">Part 5</span>The envelope theorem</h2>
+<p>The best value of a problem depends on the numbers in it. In Part 4 it was \(V(m) = m^2/8\). A function like that, the maximized value as a function of a parameter, is called a value function, and the course is full of them: the cost function of Week 3 and the profit function of Week 7 are both of this kind. The envelope theorem says how a value function changes when the parameter does.</p>
+<p>The example is</p>
+<div class="formula"><p>\[f(x; a) = a\sqrt{x} - x,\]</p></div>
+<p>where \(x\) is chosen and \(a\) is a parameter, given from outside. For each \(a\) there is a best \(x\), written \(x^*(a)\), and a maximized value \(V(a) = f(x^*(a); a)\). When \(a\) rises there are two effects on \(V\): the direct one, with \(x\) left where it is, and the indirect one, through the change in the best \(x\). The theorem says that the indirect effect is zero to first order:</p>
+<div class="formula"><p>\[\frac{dV}{da} = \frac{\partial f}{\partial a}\bigg|_{x = x^*(a)}.\]</p></div>
+<p>The left panel plots \(f\) against \(x\) for the chosen \(a\). The right panel plots values against \(a\): the blue line is \(f\) with \(x\) held where you set it, a straight line in \(a\), and the green curve is the maximized value \(V(a)\). The gray lines are the same for \(x\) held at 1, 4, 9 and 16.</p>
+
+<section class="lab" id="lab-e" aria-label="Interactive: a function of x for a chosen parameter a, and the maximized value against a with the line for a fixed x">
+  <div class="controls">
+    <div class="ctl">
+      <label class="t" for="e-a">The parameter a: <span id="e-a-v">4.0</span></label>
+      <input type="range" id="e-a" min="1" max="8" step="0.5" value="4">
+    </div>
+    <div class="ctl">
+      <label class="t" for="e-x">x held at: <span id="e-x-v">4.00</span></label>
+      <input type="range" id="e-x" min="0" max="16" step="0.0625" value="4">
+      <div class="hint">The blue line in the right panel is drawn for this x.</div>
+    </div>
+    <div class="ctl">
+      <button class="b" type="button" id="e-best">Set x to the best x for this a</button>
+    </div>
+    <div class="resetrow"><button class="b link" type="button" id="e-reset">Restore defaults</button></div>
+  </div>
+  <div class="stage">
+    <div class="two">
+      <div class="panel">
+        <div class="phead"><h3 id="e-left-title">f against x, with a = 4.0</h3><div class="seg paneseg" role="group" aria-label="Show or hide this panel"><button type="button" data-act="hide">Hide</button><button type="button" data-act="both" aria-pressed="true">Both</button></div></div>
+        <canvas id="e-left" role="img" aria-label="The function against x for the chosen a, with the x that is held and the best x"></canvas>
+        <div class="legend toggles" data-for="e-left"><label><input type="checkbox" data-layer="f" checked><i class="fit"></i><span>f(x; a) for this a</span></label><label><input type="checkbox" data-layer="best" checked><i class="const dash"></i><span>the best x</span></label></div>
+      </div>
+      <div class="panel">
+        <div class="phead"><h3>Values against a</h3><div class="seg paneseg" role="group" aria-label="Show or hide this panel"><button type="button" data-act="hide">Hide</button><button type="button" data-act="both" aria-pressed="true">Both</button></div></div>
+        <canvas id="e-right" role="img" aria-label="The maximized value against a, the straight line for the x that is held, and the lines for four other values of x"></canvas>
+        <div class="legend toggles" data-for="e-right"><label><input type="checkbox" data-layer="V" checked><i class="const"></i><span>the maximized value, V(a)</span></label><label><input type="checkbox" data-layer="line" checked><i class="fit"></i><span>f with x held where you set it</span></label><label><input type="checkbox" data-layer="fam" checked><i style="border-top:2px solid var(--dots)"></i><span>f with x held at 1, 4, 9 and 16</span></label></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="status">
+        <div class="stat"><div class="k">a</div><div class="v" id="e-A"></div></div>
+        <div class="stat"><div class="k">x held at</div><div class="v" id="e-X"></div></div>
+        <div class="stat"><div class="k">f(x; a)</div><div class="v fit" id="e-f"></div></div>
+        <div class="stat"><div class="k">The best x for this a</div><div class="v const" id="e-xs"></div></div>
+      </div>
+      <div class="status">
+        <div class="stat"><div class="k">The maximized value, V(a)</div><div class="v const" id="e-V"></div></div>
+        <div class="stat"><div class="k">V(a) − f(x; a)</div><div class="v" id="e-gap"></div></div>
+        <div class="stat"><div class="k">Slope of the blue line, √x</div><div class="v fit" id="e-sl"></div></div>
+        <div class="stat"><div class="k">Slope of V at this a</div><div class="v const" id="e-sv"></div></div>
+      </div>
+      <p class="cap" id="e-note"></p>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp17">
+  <h3>17. One x, many values of a <span class="badge">Core</span></h3>
+  <div class="settings"><span>a = 4</span><span>x held at 4</span><button class="b link" data-lab="e" data-load='{"a":4,"x":4}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read \(f\), the best \(x\) and the maximized value. Leave \(x\) at 4 and move \(a\) to 2, 3, 4.5, 5 and 6, reading \(f\), \(V(a)\) and the gap between them each time.</p><details class="sol"><summary>Solution</summary><p>At \(a = 4\) the best \(x\) is 4.0000, so \(x = 4\) is the best choice: \(f\) and \(V\) are both 4.0000 and the gap is 0.0000. With \(x\) left at 4: at \(a = 2\), \(f = 0.0000\) against \(V = 1.0000\); at \(a = 3\), 2.0000 against 2.2500; at \(a = 4.5\), 5.0000 against 5.0625; at \(a = 5\), 6.0000 against 6.2500; at \(a = 6\), 8.0000 against 9.0000. The gaps are 1.0000, 0.2500, 0.0625, 0.2500 and 1.0000. The blue line touches the green curve at \(a = 4\) and lies under it everywhere else.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The first-order condition \(\dfrac{a}{2\sqrt{x}} - 1 = 0\) gives \(x^*(a) = a^2/4\) and \(V(a) = a^2/4\). With \(x\) held at 4, \(f = 2a - 4\).</p><details class="sol"><summary>Solution</summary><p>\(\partial f/\partial x = \tfrac12 a x^{-1/2} - 1 = 0\) gives \(\sqrt{x} = a/2\), so \(x^* = a^2/4\); the second derivative, \(-\tfrac14 a x^{-3/2}\), is negative, so it is a maximum. Then \(V(a) = a \cdot \tfrac{a}{2} - \tfrac{a^2}{4} = \tfrac{a^2}{4}\). With \(x = 4\), \(f = a\sqrt4 - 4 = 2a - 4\), a straight line in \(a\) with slope 2. The gap is \(a^2/4 - 2a + 4 = (a - 4)^2/4\): zero at \(a = 4\), and a quarter of the squared distance from 4 elsewhere, which gives 0.0625 at 4.5 and 1 at 2 and at 6.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Could the line for some fixed \(x\) ever lie above the green curve at some \(a\)?</p><details class="sol"><summary>Solution</summary><p>No. \(V(a)\) is the largest value \(f\) can take at that \(a\) over every choice of \(x\), so it is at least as large as the value for any particular \(x\). Each line lies on or under the curve and touches it only at the \(a\) for which its \(x\) is the best one. The curve is the upper edge of the whole family of lines, which is where the theorem gets its name: the curve is their envelope.</p></details></div>
+</div>
+
+<div class="exp" id="exp18">
+  <h3>18. The same slope where they touch <span class="badge">Core</span></h3>
+  <div class="settings"><span>a = 6</span><span>x held at 9</span><button class="b link" data-lab="e" data-load='{"a":6,"x":9}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the slope of the blue line and the slope of \(V\). Set \(a\) to 2 and press the button that sets \(x\) to the best \(x\); read the two slopes again. Then set \(a\) to 4 without changing \(x\), and read the slopes and the gap.</p><details class="sol"><summary>Solution</summary><p>With \(a = 6\) and \(x = 9\), the best \(x\) for that \(a\): both slopes are 3.0000 and the gap is 0.0000. With \(a = 2\) and \(x\) set to its best value, 1: both slopes are 1.0000. With \(a = 4\) and \(x\) still at 1, the line's slope is 1.0000 and the slope of \(V\) is 2.0000, and the gap is 1.0000: the line crosses under the curve at an angle. The slopes agree exactly where the line touches the curve, and only there.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>\(V'(a) = a/2\), and the direct effect of \(a\) at the best \(x\) is \(\partial f/\partial a = \sqrt{x^*} = a/2\). They are equal: the envelope theorem.</p><details class="sol"><summary>Solution</summary><p>By the chain rule, \(\dfrac{dV}{da} = \dfrac{\partial f}{\partial x}\dfrac{dx^*}{da} + \dfrac{\partial f}{\partial a}\), both evaluated at \(x = x^*(a)\). The first term is the indirect effect, through the change in the best \(x\). But \(x^*\) is where \(\partial f/\partial x = 0\): that is the first-order condition. So the first term is zero whatever \(dx^*/da\) is, and \(dV/da = \partial f/\partial a = \sqrt{x^*}\). Here \(\sqrt{a^2/4} = a/2\), and differentiating \(V = a^2/4\) directly gives \(a/2\) as well.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>From experiment 17: when \(a\) rises from 4 to 4.5, the value with \(x\) left at 4 rises from 4 to 5, and the maximized value rises from 4 to 5.0625. How much of the gain comes from adjusting \(x\), and why is it so small?</p><details class="sol"><summary>Solution</summary><p>Of the gain of 1.0625, the direct effect is 1 and adjusting \(x\) from 4 to 5.0625 adds 0.0625. It is small because near its top a hill is flat: at the best \(x\), a small change in \(x\) changes \(f\) by almost nothing, so having the wrong \(x\) by a little costs very little. The gain from adjusting grows with the square of the change in \(a\), 0.0625 for a change of 0.5 and 1 for a change of 2, and so it vanishes from the derivative.</p></details></div>
+</div>
+
+<div class="exp" id="exp19">
+  <h3>19. A profit and its slope <span class="badge">Extension</span></h3>
+  <div class="settings"><span>a = 6</span><span>x held at 9</span><button class="b link" data-lab="e" data-load='{"a":6,"x":9}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the page's function as a firm's profit. The firm buys \(x\) units of an input at a price of 1 each, makes \(\sqrt{x}\) units of output, and sells them at a price of \(a\). For \(a = 2\), 4 and 6, set \(x\) to the best \(x\) and read it, the maximized profit and the slope of \(V\).</p><details class="sol"><summary>Solution</summary><p>At a price of 2: the best input is 1.0000, the profit 1.0000 and the slope 1.0000. At 4: 4.0000, 4.0000 and 2.0000. At 6: 9.0000, 9.0000 and 3.0000. The output \(\sqrt{x^*}\) is 1, 2 and 3 units. At each price the slope of the maximized profit is the number of units the firm chooses to sell.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Profit is \(a\sqrt{x} - x\), revenue less cost. Its maximized value is \(V(a) = a^2/4\), and \(V'(a) = a/2 = \sqrt{x^*}\), the output supplied at the price \(a\).</p><details class="sol"><summary>Solution</summary><p>The direct effect of a higher price is that each unit already being sold earns more: \(\partial f/\partial a = \sqrt{x}\), the output. By the envelope theorem that is the whole of \(V'(a)\), because the firm's adjustment of its input has no first-order effect on profit. So the firm's supply can be read off its profit function by differentiating it with respect to the price. Week 7 uses this result.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>The green curve bends upward: \(V\) is a convex function of \(a\). What does the picture of lines under the curve say about why?</p><details class="sol"><summary>Solution</summary><p>A firm that could not adjust would earn along one straight line as the price changed. A firm that can adjust does at least as well as every one of those lines at every price, so its profit is the upper edge of a family of straight lines, and the upper edge of straight lines can only bend upward. In words: when the price rises the firm gains on what it was already selling and then gains a little more by selling more; when the price falls it loses on what it was selling and then recovers a little by selling less. Either way the adjustment helps.</p></details></div>
+</div>
+
+<!-- =================================================================== WRITE-UP -->
+<h2 id="writeup">Write-up</h2>
+<ol class="q">
+  <li>From experiments 1 to 4, report the slope of the secant from \(x = 10\) on the bowl for steps of 10, 1 and 0.1 and the slope of the tangent. Then, for each of the three curves, give the point where the slope is zero or say that there is none, and say what the second derivative tells you there.<details class="sol"><summary>Solution</summary><p>Secants: −15.0000, −31.3636 and −34.6040, closing on the tangent's −35.0000. Bowl: the slope is zero at \(x = 20\sqrt2 = 28.28\), between the −0.1020 at 28 and the 0.2438 at 29; the second derivative is positive, so it is a minimum, of 282.84. Hill: zero at \(x = 30\); the second derivative is −10, so it is a maximum, of 500. S shape: the slope is positive at every \(x\), so there is no turning point; the second derivative is zero at \(x = 10\), where the slope is steepest, 2.7067.</p></details></li>
+  <li>From experiments 6 to 8, report \(f\), \(f_x\) and \(f_y\) of \(x^{1/2}y^{1/2}\) at (4, 4) and at (1, 4), and the slope of the level curve at each. For the steps (1, 0) and (0.1, 0) from (4, 4), report the differential and the true change, and say in two sentences what the comparison shows.<details class="sol"><summary>Solution</summary><p>At (4, 4): 4.0000, 0.5000 and 0.5000, and the slope of the level curve is −1.0000. At (1, 4): 2.0000, 1.0000 and 0.2500, and the slope is −4.0000. Step (1, 0): differential 0.5000, true change 0.47214. Step (0.1, 0): 0.0500 and 0.04969. The differential uses the slopes at the starting point for the whole step, so it is an approximation. Its error falls from 0.02786 to 0.00031 when the step is cut to a tenth, much faster than the step, which is why it is exact in the limit.</p></details></li>
+  <li>From experiments 10 to 13, make a list of the eight sets and say of each whether it is convex. For each set that is not, give a pair of its points and a point on the segment between them that is outside the set.<details class="sol"><summary>Solution</summary><p>Convex: the disc, the triangle, the region under \(y = 3\sqrt{x}\), the region above \(y = x^2/10\), and the overlap of two discs. Not convex: the star, with \(A = (5, 9)\), \(B = (8.5, 6.2)\) and the midpoint (6.75, 7.60) outside; the region under \(y = x^2/10\), with \(A = (3, 0.5)\), \(B = (9, 8)\) and the midpoint (6.00, 4.25) above the curve, which is at 3.6 there; and the two discs together, with \(A = (1, 4.3)\), \(B = (4.3, 1)\) and the midpoint (2.65, 2.65) in neither disc.</p></details></li>
+  <li>From experiments 14 and 15, give the best point, the largest \(xy\) and the multiplier for the constraint \(2x + y = 12\), and the gain when 12 becomes 13. State what the multiplier measures.<details class="sol"><summary>Solution</summary><p>The best point is (3, 6), where the level curve of \(xy\) is tangent to the line: both have a steepness of 2. The largest \(xy\) is 18 and the multiplier is 3. With 13 the largest value is 21.125, a gain of 3.125. The multiplier is the rate at which the best value rises as the constraint is relaxed, \(V'(m) = m/4\); it is exact for a small change, and for a whole unit the gain lies between the multiplier at 12 and the multiplier at 13, which is 3.25.</p></details></li>
+  <li>From experiment 16, give the best point, the smallest \(2x + y\) and the multiplier for the constraint \(xy = 18\), and say how this problem is related to the one in question 4.<details class="sol"><summary>Solution</summary><p>The best point is (3, 6) again, the smallest \(2x + y\) is 12 and the multiplier is 0.3333, one third. The two problems share their solution and their tangency condition, \(y/x = 2\). Each problem's best value is the other's constraint, and their multipliers are reciprocals. The first finds the most \(xy\) for a given \(2x + y\); the second finds the least \(2x + y\) for a given \(xy\).</p></details></li>
+  <li>From experiments 17 and 18, report \(f\) with \(x\) held at 4 and the maximized value \(V(a)\) at \(a = 4\), 4.5 and 6. Give the slope of the line for \(x = 4\) and the slope of \(V\) at \(a = 4\), and state the envelope theorem in a sentence.<details class="sol"><summary>Solution</summary><p>At \(a = 4\): 4.0000 and 4.0000. At 4.5: 5.0000 and 5.0625. At 6: 8.0000 and 9.0000. The line for \(x = 4\) has slope \(\sqrt4 = 2\), and the slope of \(V\) at \(a = 4\) is \(a/2 = 2\). The envelope theorem: the derivative of a maximized value with respect to a parameter is the partial derivative of the objective with respect to that parameter, taken at the best choice, because at the best choice a small change in the choice itself has no first-order effect.</p></details></li>
+</ol>
+
+<h2 id="checklist">Before you move on</h2>
+<p>You are ready for the Week 0 exercises and for Week 1 if you can do each of these without the page open.</p>
+<ol class="q">
+  <li>Differentiate a power, a product, a quotient, an exponential and a logarithm, and a function of a function.</li>
+  <li>Find the turning points of a function of one variable from the first-order condition, and tell a maximum from a minimum with the second derivative.</li>
+  <li>Take the partial derivatives of a function of two variables, write its total differential, and find the slope of a level curve.</li>
+  <li>State what makes a set convex, show that a set is not convex with one pair of points, and say why the region under a concave function is convex.</li>
+  <li>Solve a constrained maximum or minimum in two variables by substitution and with a Lagrangian, and say what the multiplier measures.</li>
+  <li>State the envelope theorem and use it to differentiate a maximized value.</li>
+</ol>
+
+<h2 id="scripts">Check the algebra in R or Python</h2>
+<p>There is no data set this week, so the scripts do not replicate an analysis. They compute the page's numbers a second way, so that you can check your own algebra against a machine. Each one takes the secants, slopes and second derivatives of Part 1, the partial derivatives and steps of Part 2, runs the segment test of Part 3 on the page's eight sets, solves both problems of Part 4, and tabulates the lines and the maximized value of Part 5. The Python script does the calculus symbolically, with sympy. The R script uses base R's own symbolic derivative and its one-variable optimizer. Run them a section at a time and change the numbers.</p>
+<div class="seg code-seg" role="group" aria-label="Choose a language">
+  <button type="button" data-lang="r" aria-pressed="true">R</button>
+  <button type="button" data-lang="py" aria-pressed="false">Python</button>
+</div>
+<div class="codewrap" id="code-r">
+  <div class="codebar"><span>week00_toolkit.R <em>base R, no packages required</em></span><button class="b link copy" type="button" data-target="src-r">Copy script</button></div>
+  <pre><code id="src-r"><!-- script:week00_toolkit.R --># Week 0, the mathematical toolkit: the numbers of the lab page, computed a second way.
+#
+# There is no data set this week. Each PART below is one Part of the lab, and prints the numbers its panel shows:
+# slopes and turning points of three curves, the partial derivatives and the total differential of a function of
+# two variables, the segment test for a convex set, a constrained maximum with its multiplier, and the envelope
+# theorem. Base R, no packages. Run it a section at a time and change the numbers.
+
+# ---------------------------------------------------------------- PART 1: slopes and turning points
+cat("PART 1. Slopes and turning points\n")
+bowl  &lt;- expression(5 * x + 4000 / x)                 # Week 3's average cost, with q written as x
+hill  &lt;- expression(300 * x - 5 * x^2 - 4000)         # revenue of 300 a unit less a cost of 5x^2 + 4,000
+shape &lt;- expression(100 * exp(-20 / x))               # Week 1's S-shaped technology, with L written as x
+at &lt;- function(e, x) eval(e[[1]], list(x = x))
+d1 &lt;- function(e) as.expression(D(e[[1]], "x"))       # R differentiates an expression symbolically
+d2 &lt;- function(e) d1(d1(e))
+
+cat(" bowl 5x + 4000/x: the secant from x = 10, and the tangent\n")
+for (h in c(10, 5, 1, 0.1)) cat(sprintf("   step %4.1f: secant slope %8.4f\n", h, (at(bowl, 10 + h) - at(bowl, 10)) / h))
+cat("   derivative:", deparse(d1(bowl)[[1]]), sprintf(" at 10: %.4f\n", at(d1(bowl), 10)))
+cat(sprintf("   slope at 28: %.4f   at 29: %.4f\n", at(d1(bowl), 28), at(d1(bowl), 29)))
+xmin &lt;- uniroot(function(x) at(d1(bowl), x), c(1, 100), tol = 1e-12)$root
+cat(sprintf("   slope is zero at x = %.4f (20 sqrt(2) = %.4f), where the curve is at %.4f\n", xmin, 20 * sqrt(2), at(bowl, xmin)))
+cat(sprintf("   second derivative there: %.4f (positive: a minimum)\n", at(d2(bowl), xmin)))
+
+cat(" hill 300x - 5x^2 - 4000\n")
+for (v in c(20, 30, 40)) cat(sprintf("   x = %d: value %7.1f, slope %6.1f\n", v, at(hill, v), at(d1(hill), v)))
+cat(sprintf("   slope is zero at x = %.0f; second derivative %.0f (negative: a maximum)\n",
+            uniroot(function(x) at(d1(hill), x), c(1, 60))$root, at(d2(hill), 30)))
+
+cat(" S shape 100 exp(-20/x)\n")
+for (v in c(5, 10, 20, 40))
+  cat(sprintf("   x = %2d: value %7.3f, slope %.4f, second derivative %8.4f\n", v, at(shape, v), at(d1(shape), v), at(d2(shape), v)))
+cat(sprintf("   the slope is steepest where the second derivative is zero, at x = %.4f\n",
+            uniroot(function(x) at(d2(shape), x), c(5, 20), tol = 1e-12)$root))
+
+cat(" on log scales the slope is the elasticity, x f'(x) / f(x)\n")
+el &lt;- function(e, x) x * at(d1(e), x) / at(e, x)
+cat("   bowl    ", paste(sprintf("%.4f at %d", el(bowl, c(10, 28, 40)), c(10, 28, 40)), collapse = "  "), "\n")
+cat("   S shape ", paste(sprintf("%.4f at %d", el(shape, c(10, 20, 40)), c(10, 20, 40)), collapse = "  "), "\n")
+
+# ---------------------------------------------------------------- PART 2: two variables
+cat("\nPART 2. Two variables\n")
+fns &lt;- list("x^(1/2) y^(1/2)" = expression(x^0.5 * y^0.5), "x y" = expression(x * y))
+for (name in names(fns)) {
+  f &lt;- fns[[name]]; fx &lt;- D(f[[1]], "x"); fy &lt;- D(f[[1]], "y")
+  cat(" f =", name, "  f_x =", deparse(fx), "  f_y =", deparse(fy), "\n")
+  for (p in list(c(4, 4), c(1, 4))) {
+    v &lt;- list(x = p[1], y = p[2])
+    cat(sprintf("   at (%d, %d): f = %.4f, f_x = %.4f, f_y = %.4f, slope of the level curve = %.4f\n",
+                p[1], p[2], eval(f[[1]], v), eval(fx, v), eval(fy, v), -eval(fx, v) / eval(fy, v)))
+  }
+  ratio &lt;- eval(f[[1]], list(x = 8, y = 8)) / eval(f[[1]], list(x = 4, y = 4))
+  cat(sprintf("   f(2x, 2y) / f(x, y) = %.4f, which is 2 to the power %.0f\n", ratio, log(ratio) / log(2)))
+}
+f &lt;- function(x, y) sqrt(x * y)
+cat(" steps from (4, 4) with f = x^(1/2) y^(1/2): f_x dx + f_y dy against the true change\n")
+steps &lt;- rbind(c(1, 1), c(1, 0), c(2, 0), c(0.1, 0), c(1, -1), c(0.5, -0.5), c(0.1, -0.1))
+for (i in seq_len(nrow(steps))) {
+  dx &lt;- steps[i, 1]; dy &lt;- steps[i, 2]
+  cat(sprintf("   dx = %4.1f, dy = %4.1f: differential %7.4f, true change %8.5f\n", dx, dy, 0.5 * dx + 0.5 * dy, f(4 + dx, 4 + dy) - f(4, 4)))
+}
+
+# ---------------------------------------------------------------- PART 3: convex sets
+cat("\nPART 3. Convex sets: the share of the segment from A to B that lies in the set\n")
+in_polygon &lt;- function(px, py, pts) {
+  inside &lt;- FALSE; n &lt;- nrow(pts)
+  for (i in seq_len(n)) {
+    a &lt;- pts[i, ]; b &lt;- pts[if (i == n) 1 else i + 1, ]
+    if ((a[2] &gt; py) != (b[2] &gt; py) &amp;&amp; px &lt; a[1] + (py - a[2]) * (b[1] - a[1]) / (b[2] - a[2])) inside &lt;- !inside
+  }
+  inside
+}
+k &lt;- 0:9; r &lt;- rep(c(4.5, 1.8), 5)
+STAR &lt;- cbind(5 + r * cos((90 + 36 * k) * pi / 180), 5 + r * sin((90 + 36 * k) * pi / 180))
+TRI &lt;- rbind(c(1, 1), c(9, 2), c(4, 9))
+disc &lt;- function(px, py, cx, cy, r) (px - cx)^2 + (py - cy)^2 &lt;= r * r + 1e-9
+SETS &lt;- list(
+  "disc"                 = function(px, py) disc(px, py, 5, 5, 4),
+  "triangle"             = function(px, py) in_polygon(px, py, TRI),
+  "star"                 = function(px, py) in_polygon(px, py, STAR),
+  "under 3 sqrt(x)"      = function(px, py) px &gt;= 0 &amp;&amp; px &lt;= 10 &amp;&amp; py &gt;= -1e-9 &amp;&amp; py &lt;= 3 * sqrt(px) + 1e-9,
+  "above x^2/10"         = function(px, py) px &gt;= 0 &amp;&amp; px &lt;= 10 &amp;&amp; py &gt;= px * px / 10 - 1e-9 &amp;&amp; py &lt;= 10,
+  "under x^2/10"         = function(px, py) px &gt;= 0 &amp;&amp; px &lt;= 10 &amp;&amp; py &gt;= -1e-9 &amp;&amp; py &lt;= px * px / 10 + 1e-9,
+  "overlap of two discs" = function(px, py) disc(px, py, 3.5, 6.5, 3.4) &amp;&amp; disc(px, py, 6.5, 3.5, 3.4),
+  "two discs together"   = function(px, py) disc(px, py, 3.5, 6.5, 3.4) || disc(px, py, 6.5, 3.5, 3.4))
+PAIRS &lt;- list(c(2, 5, 8, 5), c(2, 2, 4, 8), c(5, 9, 8.5, 6.2), c(1, 2, 9, 8), c(1, 1, 9, 9), c(3, 0.5, 9, 8), c(4, 4, 6, 6), c(1, 4.3, 4.3, 1))
+for (j in seq_along(SETS)) {
+  p &lt;- PAIRS[[j]]; s &lt;- (0:1000) / 1000
+  inside &lt;- mapply(SETS[[j]], p[1] + (p[3] - p[1]) * s, p[2] + (p[4] - p[2]) * s)
+  mid &lt;- c((p[1] + p[3]) / 2, (p[2] + p[4]) / 2)
+  cat(sprintf("   %-21s A (%g, %g)  B (%g, %g)  midpoint (%.2f, %.2f) %-7s  %3.0f percent of the segment inside\n",
+              names(SETS)[j], p[1], p[2], p[3], p[4], mid[1], mid[2], if (SETS[[j]](mid[1], mid[2])) "inside" else "OUTSIDE", 100 * mean(inside)))
+}
+
+# ---------------------------------------------------------------- PART 4: a constrained optimum
+cat("\nPART 4. Maximize xy subject to 2x + y = m\n")
+cat(" along the constraint with m = 12\n")
+for (px in 1:5) {
+  py &lt;- 12 - 2 * px
+  cat(sprintf("   x = %d, y = %2d: xy = %2d, f_x / f_y = y / x = %5.2f (the constraint's is 2)\n", px, py, px * py, py / px))
+}
+# substitute the constraint into the objective and maximize over x alone
+best &lt;- function(m) { x &lt;- optimize(function(x) x * (m - 2 * x), c(0, m / 2), maximum = TRUE, tol = 1e-10)$maximum; c(x, m - 2 * x) }
+V &lt;- function(m) prod(best(m))
+for (m in c(12, 13)) {
+  b &lt;- best(m)
+  cat(sprintf("   m = %d: x = %.2f, y = %.2f, V = %.3f, multiplier f_x / 2 = y / 2 = %.2f\n", m, b[1], b[2], V(m), b[2] / 2))
+}
+cat(sprintf("   V(13) - V(12) = %.3f; (V(12.1) - V(12)) / 0.1 = %.4f; the multiplier at 12 is 3\n", V(13) - V(12), (V(12.1) - V(12)) / 0.1))
+
+cat(" the problem turned round: minimize 2x + y subject to xy = c\n")
+for (px in 1:5) {
+  py &lt;- 18 / px
+  cat(sprintf("   x = %d, y = %5.2f: 2x + y = %5.2f, y / x = %5.2f\n", px, py, 2 * px + py, py / px))
+}
+cheapest &lt;- function(c) { x &lt;- optimize(function(x) 2 * x + c / x, c(0.1, 20), tol = 1e-10)$minimum; c(x, c / x) }
+E &lt;- function(c) { b &lt;- cheapest(c); 2 * b[1] + b[2] }
+b &lt;- cheapest(18)
+cat(sprintf("   c = 18: x = %.2f, y = %.2f, E = %.2f, multiplier 2 / y = %.4f; E(19) - E(18) = %.4f\n", b[1], b[2], E(18), 2 / b[2], E(19) - E(18)))
+
+# ---------------------------------------------------------------- PART 5: the envelope theorem
+cat("\nPART 5. The envelope theorem: f(x; a) = a sqrt(x) - x\n")
+fa &lt;- function(x, a) a * sqrt(x) - x
+xstar &lt;- function(a) optimize(function(x) fa(x, a), c(0, 100), maximum = TRUE, tol = 1e-10)$maximum
+Va &lt;- function(a) fa(xstar(a), a)
+cat(" the line for x held at 4, against the maximized value\n")
+for (a in c(2, 3, 4, 4.5, 5, 6)) cat(sprintf("   a = %3.1f: line %6.4f, V %6.4f, gap %6.4f\n", a, fa(4, a), Va(a), Va(a) - fa(4, a)))
+for (a in c(2, 4, 6))
+  cat(sprintf("   a = %d: best x = %4.1f, slope of its line sqrt(x*) = %.1f, slope of V = %.1f (a/2 = %.1f)\n",
+              a, xstar(a), sqrt(xstar(a)), (Va(a + 1e-4) - Va(a - 1e-4)) / 2e-4, a / 2))<!-- /script --></code></pre>
+</div>
+<div class="codewrap" id="code-py" hidden>
+  <div class="codebar"><span>week00_toolkit.py <em>needs numpy and sympy</em></span><button class="b link copy" type="button" data-target="src-py">Copy script</button></div>
+  <pre><code id="src-py"><!-- script:week00_toolkit.py -->"""Week 0, the mathematical toolkit: the numbers of the lab page, computed a second way.
+
+There is no data set this week. Each PART below is one Part of the lab, and prints the numbers its panel shows:
+slopes and turning points of three curves, the partial derivatives and the total differential of a function of
+two variables, the segment test for a convex set, a constrained maximum with its multiplier, and the envelope
+theorem. Needs numpy and sympy. Run it a section at a time and change the numbers.
+"""
+import numpy as np
+import sympy as sp
+
+# ---------------------------------------------------------------- PART 1: slopes and turning points
+print("PART 1. Slopes and turning points")
+x = sp.symbols("x", positive=True)
+bowl = 5 * x + 4000 / x                      # Week 3's average cost, with q written as x
+hill = 300 * x - 5 * x**2 - 4000             # revenue of 300 a unit less a cost of 5x^2 + 4,000
+s_shape = 100 * sp.exp(-20 / x)              # Week 1's S-shaped technology, with L written as x
+
+
+def at(expr, value):
+    return float(expr.subs(x, value))
+
+
+print(" bowl 5x + 4000/x: the secant from x = 10, and the tangent")
+for h in (10, 5, 1, 0.1):
+    print("   step %4.1f: secant slope %8.4f" % (h, (at(bowl, 10 + h) - at(bowl, 10)) / h))
+print("   derivative:", sp.diff(bowl, x), " at 10: %.4f" % at(sp.diff(bowl, x), 10))
+print("   slope at 28: %.4f   at 29: %.4f" % (at(sp.diff(bowl, x), 28), at(sp.diff(bowl, x), 29)))
+xmin = sp.solve(sp.diff(bowl, x), x)[0]
+print("   slope is zero at x =", xmin, "= %.4f, where the curve is at %.4f" % (float(xmin), at(bowl, xmin)))
+print("   second derivative:", sp.diff(bowl, x, 2), " there: %.4f (positive: a minimum)" % at(sp.diff(bowl, x, 2), xmin))
+
+print(" hill 300x - 5x^2 - 4000")
+for v in (20, 30, 40):
+    print("   x = %d: value %7.1f, slope %6.1f" % (v, at(hill, v), at(sp.diff(hill, x), v)))
+print("   slope is zero at x =", sp.solve(sp.diff(hill, x), x)[0], "; second derivative", sp.diff(hill, x, 2), "(negative: a maximum)")
+
+print(" S shape 100 exp(-20/x)")
+for v in (5, 10, 20, 40):
+    print("   x = %2d: value %7.3f, slope %.4f, second derivative %8.4f" % (v, at(s_shape, v), at(sp.diff(s_shape, x), v), at(sp.diff(s_shape, x, 2), v)))
+print("   the slope is steepest where the second derivative is zero, at x =", sp.solve(sp.diff(s_shape, x, 2), x)[0])
+
+print(" on log scales the slope is the elasticity, x f'(x) / f(x)")
+for name, f, points in (("bowl", bowl, (10, 28, 40)), ("S shape", s_shape, (10, 20, 40))):
+    e = sp.simplify(x * sp.diff(f, x) / f)
+    print("   %-8s %s:" % (name, e), "  ".join("%.4f at %d" % (at(e, v), v) for v in points))
+
+# ---------------------------------------------------------------- PART 2: two variables
+print("\nPART 2. Two variables")
+X, Y, t = sp.symbols("x y t", positive=True)
+for name, f in (("x^(1/2) y^(1/2)", sp.sqrt(X) * sp.sqrt(Y)), ("x y", X * Y)):
+    fx, fy = sp.diff(f, X), sp.diff(f, Y)
+    print(" f =", name, "  f_x =", fx, "  f_y =", fy)
+    for px, py in ((4, 4), (1, 4)):
+        v = {X: px, Y: py}
+        print("   at (%d, %d): f = %.4f, f_x = %.4f, f_y = %.4f, slope of the level curve = %.4f"
+              % (px, py, f.subs(v), fx.subs(v), fy.subs(v), -fx.subs(v) / fy.subs(v)))
+    degree = sp.simplify(sp.log(f.subs({X: t * X, Y: t * Y}) / f) / sp.log(t))
+    print("   f(tx, ty) / f(x, y) = t to the power", degree, "; at t = 2 the ratio is %.4f" % float(2**degree))
+
+f = lambda a, b: np.sqrt(a * b)
+print(" steps from (4, 4) with f = x^(1/2) y^(1/2): f_x dx + f_y dy against the true change")
+for dx, dy in ((1, 1), (1, 0), (2, 0), (0.1, 0), (1, -1), (0.5, -0.5), (0.1, -0.1)):
+    print("   dx = %4.1f, dy = %4.1f: differential %7.4f, true change %8.5f" % (dx, dy, 0.5 * dx + 0.5 * dy, f(4 + dx, 4 + dy) - f(4, 4)))
+
+# ---------------------------------------------------------------- PART 3: convex sets
+print("\nPART 3. Convex sets: the share of the segment from A to B that lies in the set")
+
+
+def in_polygon(px, py, pts):
+    inside = False
+    for (x1, y1), (x2, y2) in zip(pts, pts[1:] + pts[:1]):
+        if (y1 &gt; py) != (y2 &gt; py) and px &lt; x1 + (py - y1) * (x2 - x1) / (y2 - y1):
+            inside = not inside
+    return inside
+
+
+STAR = [(5 + r * np.cos(np.radians(90 + 36 * k)), 5 + r * np.sin(np.radians(90 + 36 * k)))
+        for k, r in zip(range(10), [4.5, 1.8] * 5)]
+disc = lambda px, py, cx, cy, r: (px - cx) ** 2 + (py - cy) ** 2 &lt;= r * r + 1e-9
+SETS = {
+    "disc": lambda px, py: disc(px, py, 5, 5, 4),
+    "triangle": lambda px, py: in_polygon(px, py, [(1, 1), (9, 2), (4, 9)]),
+    "star": lambda px, py: in_polygon(px, py, STAR),
+    "under 3 sqrt(x)": lambda px, py: 0 &lt;= px &lt;= 10 and -1e-9 &lt;= py &lt;= 3 * np.sqrt(px) + 1e-9,
+    "above x^2/10": lambda px, py: 0 &lt;= px &lt;= 10 and px * px / 10 - 1e-9 &lt;= py &lt;= 10,
+    "under x^2/10": lambda px, py: 0 &lt;= px &lt;= 10 and -1e-9 &lt;= py &lt;= px * px / 10 + 1e-9,
+    "overlap of two discs": lambda px, py: disc(px, py, 3.5, 6.5, 3.4) and disc(px, py, 6.5, 3.5, 3.4),
+    "two discs together": lambda px, py: disc(px, py, 3.5, 6.5, 3.4) or disc(px, py, 6.5, 3.5, 3.4),
+}
+PAIRS = [("disc", (2, 5), (8, 5)), ("triangle", (2, 2), (4, 8)), ("star", (5, 9), (8.5, 6.2)),
+         ("under 3 sqrt(x)", (1, 2), (9, 8)), ("above x^2/10", (1, 1), (9, 9)), ("under x^2/10", (3, 0.5), (9, 8)),
+         ("overlap of two discs", (4, 4), (6, 6)), ("two discs together", (1, 4.3), (4.3, 1))]
+for name, A, B in PAIRS:
+    inside = [SETS[name](A[0] + (B[0] - A[0]) * i / 1000, A[1] + (B[1] - A[1]) * i / 1000) for i in range(1001)]
+    mid = ((A[0] + B[0]) / 2, (A[1] + B[1]) / 2)
+    print("   %-21s A %-10s B %-10s midpoint (%.2f, %.2f) %-7s  %3.0f percent of the segment inside"
+          % (name, A, B, mid[0], mid[1], "inside" if SETS[name](*mid) else "OUTSIDE", 100 * sum(inside) / 1001))
+
+# ---------------------------------------------------------------- PART 4: a constrained optimum
+print("\nPART 4. Maximize xy subject to 2x + y = m")
+print(" along the constraint with m = 12")
+for px in (1, 2, 3, 4, 5):
+    py = 12 - 2 * px
+    print("   x = %d, y = %2d: xy = %2d, f_x / f_y = y / x = %5.2f (the constraint's is 2)" % (px, py, px * py, py / px))
+lam, m = sp.symbols("lambda m", positive=True)
+L = X * Y + lam * (m - 2 * X - Y)
+sol = sp.solve([sp.diff(L, X), sp.diff(L, Y), sp.diff(L, lam)], [X, Y, lam], dict=True)[0]
+V = sp.simplify((X * Y).subs(sol))
+print(" the Lagrangian's three conditions give x =", sol[X], ", y =", sol[Y], ", multiplier =", sol[lam])
+print(" maximized value V(m) =", V, "; dV/dm =", sp.diff(V, m))
+for mm in (12, 13):
+    print("   m = %d: x = %.2f, y = %.2f, V = %.3f, multiplier %.2f" % (mm, sol[X].subs(m, mm), sol[Y].subs(m, mm), V.subs(m, mm), sol[lam].subs(m, mm)))
+print("   V(13) - V(12) = %.3f; (V(12.1) - V(12)) / 0.1 = %.4f; the multiplier at 12 is 3" % (V.subs(m, 13) - V.subs(m, 12), (V.subs(m, 12.1) - V.subs(m, 12)) / 0.1))
+
+print(" the problem turned round: minimize 2x + y subject to xy = c")
+for px in (1, 2, 3, 4, 5):
+    py = 18 / px
+    print("   x = %d, y = %5.2f: 2x + y = %5.2f, y / x = %5.2f" % (px, py, 2 * px + py, py / px))
+mu, c = sp.symbols("mu c", positive=True)
+L2 = 2 * X + Y + mu * (c - X * Y)
+sol2 = sp.solve([sp.diff(L2, X), sp.diff(L2, Y), sp.diff(L2, mu)], [X, Y, mu], dict=True)[0]
+E = sp.simplify((2 * X + Y).subs(sol2))
+print(" x =", sol2[X], ", y =", sol2[Y], ", multiplier =", sol2[mu], "; minimized value E(c) =", E)
+print("   c = 18: x = %.2f, y = %.2f, E = %.2f, multiplier %.4f; E(19) - E(18) = %.4f"
+      % (sol2[X].subs(c, 18), sol2[Y].subs(c, 18), E.subs(c, 18), sol2[mu].subs(c, 18), E.subs(c, 19) - E.subs(c, 18)))
+
+# ---------------------------------------------------------------- PART 5: the envelope theorem
+print("\nPART 5. The envelope theorem: f(x; a) = a sqrt(x) - x")
+a = sp.symbols("a", positive=True)
+fa = a * sp.sqrt(x) - x
+xstar = sp.solve(sp.diff(fa, x), x)[0]
+Va = sp.simplify(fa.subs(x, xstar))
+print(" best x =", xstar, "; maximized value V(a) =", Va, "; dV/da =", sp.diff(Va, a),
+      "; the direct effect at the best x, sqrt(x*) =", sp.simplify(sp.diff(fa, a).subs(x, xstar)))
+print(" the line for x held at 4, against the maximized value")
+for aa in (2, 3, 4, 4.5, 5, 6):
+    line = float(fa.subs({a: aa, x: 4}))
+    print("   a = %3.1f: line %6.4f, V %6.4f, gap %6.4f" % (aa, line, float(Va.subs(a, aa)), float(Va.subs(a, aa)) - line))
+for aa in (2, 4, 6):
+    xs = float(xstar.subs(a, aa))
+    print("   a = %d: best x = %4.1f, slope of its line sqrt(x*) = %.1f, slope of V = a/2 = %.1f" % (aa, xs, np.sqrt(xs), aa / 2))<!-- /script --></code></pre>
+</div>
+</main>
+
+<script>
+(function(){
+'use strict';
+/* ============================================================ utilities */
+const $=id=>document.getElementById(id);
+const fmt=(v,d=2)=>Number.isFinite(v)?v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}):'–';
+const sig=v=>!Number.isFinite(v)?'–':(Math.abs(v)<1?v.toPrecision(3):fmt(v,2));
+const pair=(L,K)=>fmt(L,2)+', '+(K<1?K.toFixed(3):fmt(K,2));
+function theme(){const s=getComputedStyle(document.documentElement);const g=k=>s.getPropertyValue(k).trim();
+  return {ink:g('--ink'),muted:g('--muted'),rule:g('--rule'),ruleSoft:g('--rule-soft'),truth:g('--truth'),fit:g('--fit'),constc:g('--const'),dots:g('--dots'),mean:g('--mean'),median:g('--median'),panel:g('--panel')};}
+function alpha(hex,a){const h=hex.replace('#','');const n=parseInt(h.length===3?h.split('').map(c=>c+c).join(''):h,16);return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`;}
+function niceCeil(v){if(!(v>0))return 1;const mag=Math.pow(10,Math.floor(Math.log10(v)));const r=v/mag;const steps=[1,1.2,1.5,2,2.5,3,4,5,6,8,10];for(const s of steps)if(r<=s+1e-9)return s*mag;return 10*mag;}
+function niceTicks(lo,hi,count){const span=hi-lo;if(!(span>0))return[lo];const raw=span/count;const mag=Math.pow(10,Math.floor(Math.log10(raw)));const r=raw/mag;const step=(r<1.5?1:r<3?2:r<7?5:10)*mag;const t=[];for(let v=Math.ceil(lo/step-1e-9)*step;v<=hi+step*1e-9;v+=step)t.push(Math.abs(v)<step*1e-9?0:v);return t;}
+function tickFmt(v){const a=Math.abs(v);if(a>=1000)return Math.round(v).toLocaleString('en-US');if(Number.isInteger(v))return String(v);if(a>=10)return v.toFixed(1);return (+v.toFixed(3)).toString();}
+
+/* ============================================================ canvas frame */
+function setupCanvas(canvas){const dpr=window.devicePixelRatio||1;const r=canvas.getBoundingClientRect();const w=Math.max(40,Math.round(r.width)),h=Math.max(40,Math.round(r.height));
+  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}
+  const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);return{ctx,w,h};}
+function frame(canvas,o){
+  const {ctx,w,h}=setupCanvas(canvas);const th=theme();
+  const L=o.left??52,R=o.right??14,T=o.top??12,B=o.bottom??(o.xlabel?38:24);
+  const pw=w-L-R,ph=h-T-B;
+  const X=x=>L+(x-o.xmin)/(o.xmax-o.xmin)*pw;
+  const Y=y=>T+ph-(y-o.ymin)/(o.ymax-o.ymin)*ph;
+  const xInv=px=>o.xmin+(px-L)/pw*(o.xmax-o.xmin);
+  const yInv=py=>o.ymin+(T+ph-py)/ph*(o.ymax-o.ymin);
+  ctx.clearRect(0,0,w,h);
+  ctx.font='11px "IBM Plex Sans",sans-serif';ctx.lineWidth=1;
+  const xt=niceTicks(o.xmin,o.xmax,Math.max(3,Math.floor(pw/70)));
+  const yt=niceTicks(o.ymin,o.ymax,Math.max(3,Math.floor(ph/50)));
+  ctx.strokeStyle=th.ruleSoft;
+  for(const v of yt){ctx.beginPath();ctx.moveTo(L,Y(v));ctx.lineTo(L+pw,Y(v));ctx.stroke();}
+  for(const v of xt){ctx.beginPath();ctx.moveTo(X(v),T);ctx.lineTo(X(v),T+ph);ctx.stroke();}
+  ctx.strokeStyle=th.rule;ctx.beginPath();ctx.moveTo(L,T);ctx.lineTo(L,T+ph);ctx.lineTo(L+pw,T+ph);ctx.stroke();
+  ctx.fillStyle=th.muted;ctx.textAlign='center';ctx.textBaseline='top';
+  for(const v of xt)ctx.fillText(tickFmt(v),X(v),T+ph+4);
+  ctx.textAlign='right';ctx.textBaseline='middle';
+  for(const v of yt)ctx.fillText(tickFmt(v),L-5,Y(v));
+  if(o.xlabel){ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillText(o.xlabel,L+pw/2,h-2);}
+  if(o.ylabel){ctx.save();ctx.translate(11,T+ph/2);ctx.rotate(-Math.PI/2);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(o.ylabel,0,0);ctx.restore();}
+  const clip=()=>{ctx.save();ctx.beginPath();ctx.rect(L,T,pw,ph);ctx.clip();};
+  const unclip=()=>ctx.restore();
+  /* a curve y = f(x) between x0 and x1; values outside the frame are clipped, not drawn to */
+  const curve=(f,color,width,dash,x0,x1,n)=>{clip();ctx.strokeStyle=color;ctx.lineWidth=width||2;ctx.setLineDash(dash||[]);ctx.beginPath();const N=n||400;const a=x0??o.xmin,b=x1??o.xmax;let pen=false;
+    for(let i=0;i<=N;i++){const x=a+(b-a)*i/N;const y=f(x);if(!Number.isFinite(y)){pen=false;continue;}
+      const yy=Math.max(o.ymin-3*(o.ymax-o.ymin),Math.min(o.ymax+3*(o.ymax-o.ymin),y));if(!pen){ctx.moveTo(X(x),Y(yy));pen=true;}else ctx.lineTo(X(x),Y(yy));}
+    ctx.stroke();ctx.setLineDash([]);unclip();};
+  const poly=(pts,color,width,dash)=>{clip();ctx.strokeStyle=color;ctx.lineWidth=width||2;ctx.setLineDash(dash||[]);ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(X(p[0]),Y(p[1])):ctx.moveTo(X(p[0]),Y(p[1])));ctx.stroke();ctx.setLineDash([]);unclip();};
+  const seg=(x1,y1,x2,y2,color,width,dash)=>poly([[x1,y1],[x2,y2]],color,width,dash);
+  const dot=(x,y,color,r,ring)=>{ctx.save();ctx.fillStyle=color;ctx.beginPath();ctx.arc(X(x),Y(y),r||4.5,0,2*Math.PI);ctx.fill();if(ring){ctx.strokeStyle=th.panel;ctx.lineWidth=2;ctx.stroke();}ctx.restore();};
+  const label=(x,y,text,color,dx,dy,align)=>{ctx.save();ctx.fillStyle=color;ctx.font='600 11px "IBM Plex Sans",sans-serif';ctx.textAlign=align||'left';ctx.textBaseline='middle';ctx.fillText(text,X(x)+(dx??7),Y(y)+(dy??-9));ctx.restore();};
+  return{ctx,X,Y,xInv,yInv,L,T,pw,ph,w,h,th,curve,poly,seg,dot,label};
+}
+const redrawAll=[];
+function watch(canvases,fn){redrawAll.push(fn);const ro=new ResizeObserver(()=>fn());canvases.forEach(c=>ro.observe(c));}
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>redrawAll.forEach(f=>f()));
+new MutationObserver(()=>redrawAll.forEach(f=>f())).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+/* ============================================================ small interface helpers */
+function segSet(el,attr,value){el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[attr]===String(value))));}
+function segOn(el,attr,fn){el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!el.contains(b))return;segSet(el,attr,b.dataset[attr]);fn(b.dataset[attr]);});}
+function layer(canvasId,name){const box=document.querySelector(`.legend[data-for="${canvasId}"] input[data-layer="${name}"]`);return !box||box.checked;}
+function setLayer(canvasId,name,on){const box=document.querySelector(`.legend[data-for="${canvasId}"] input[data-layer="${name}"]`);if(box){box.checked=on;box.closest('label').classList.toggle('off',!on);}}
+function legends(canvasId,fn){document.querySelectorAll(`.legend[data-for="${canvasId}"] input[data-layer]`).forEach(box=>box.addEventListener('change',()=>{box.closest('label').classList.toggle('off',!box.checked);fn();}));}
+function num(id,fallback){const v=parseFloat($(id).value);return Number.isFinite(v)&&v>0?v:fallback;}
+/* drag on a canvas: fn gets the pointer position in canvas pixels */
+function draggable(canvas,fn){let down=false;const at=e=>{const r=canvas.getBoundingClientRect();fn(e.clientX-r.left,e.clientY-r.top);};
+  canvas.style.touchAction='none';canvas.style.cursor='grab';
+  canvas.addEventListener('pointerdown',e=>{down=true;canvas.setPointerCapture(e.pointerId);at(e);});
+  canvas.addEventListener('pointermove',e=>{if(down)at(e);});
+  const up=()=>{down=false;};canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);}
+const labs={};
+
+/* numbers as the page writes them: a true minus sign, and no minus on a zero */
+const fm=(v,d)=>{const s=fmt(v,d);return /^-0(\.0+)?$/.test(s)?s.slice(1):s.replace('-','−');};
+
+/* ============================================================ PART 1: slopes and turning points */
+(function(){
+  /* the three curves: a bowl (Week 3's average cost), a hill (a profit) and the S shape of Week 1 */
+  const FN={
+    bowl:{name:'5x + 4,000/x',f:x=>5*x+4000/x,d1:x=>5-4000/(x*x),d2:x=>8000/(x*x*x),lo:10,hi:90,from:4,xmax:100,ymin:0,ymax:800,dmin:-40,dmax:10,emin:-1,emax:1,def:10,
+      note:'The slope is zero at x = 20√2 = 28.28, where the curve is at its lowest, 282.84. The second derivative is positive there.'},
+    hill:{name:'300x − 5x² − 4,000',f:x=>300*x-5*x*x-4000,d1:x=>300-10*x,d2:()=>-10,lo:5,hi:55,from:0,xmax:60,ymin:-4000,ymax:1000,dmin:-300,dmax:300,emin:-1,emax:1,def:20,
+      note:'The slope is zero at x = 30, where the curve is at its highest, 500. The second derivative is −10 everywhere.'},
+    s:{name:'100·e^(−20/x)',f:x=>100*Math.exp(-20/x),d1:x=>2000/(x*x)*Math.exp(-20/x),d2:x=>Math.exp(-20/x)*(40000/Math.pow(x,4)-4000/Math.pow(x,3)),lo:2,hi:90,from:1,xmax:100,ymin:0,ymax:100,dmin:0,dmax:3,emin:0,emax:4,def:5,
+      note:'The slope is never zero for x > 0, so there is no turning point. It is steepest at x = 10, where the second derivative changes sign.'}
+  };
+  const DEF={fn:'bowl',x:10,h:10,scale:'plain'};const S=Object.assign({},DEF);
+  const left=$('a-left'),right=$('a-right'),seg=$('a-fn'),steps=$('a-step'),scales=$('a-scale');
+  function write(){const C=FN[S.fn];if(S.fn==='hill')S.scale='plain';segSet(seg,'f',S.fn);segSet(steps,'s',S.h);segSet(scales,'sc',S.scale);
+    const el=$('a-x');el.min=C.lo;el.max=C.hi;el.step=1;S.x=Math.max(C.lo,Math.min(C.hi,S.x));el.value=S.x;
+    scales.querySelector('[data-sc="log"]').disabled=S.fn==='hill';}
+  function draw(){
+    const C=FN[S.fn],{x,h}=S;const log=S.scale==='log';const y=C.f(x),s1=C.d1(x),s2=C.d2(x),x2=x+h,y2=C.f(x2),sec=(y2-y)/h,el=y>0?x*s1/y:NaN;
+    $('a-x-v').textContent=x;$('a-left-title').textContent=log?'The curve on log scales':'The curve';$('a-right-title').textContent=log?'The elasticity, x·f′(x)/f(x)':'The slope, f′(x)';
+    let F,th;
+    if(!log){
+      F=frame(left,{xmin:0,xmax:C.xmax,ymin:C.ymin,ymax:C.ymax,xlabel:'x',ylabel:'f(x)',left:58});th=F.th;
+      if(C.ymin<0)F.seg(0,0,C.xmax,0,th.rule,1);
+      if(layer('a-left','f'))F.curve(C.f,th.fit,2.5,null,C.from,C.xmax,600);
+      if(layer('a-left','sec')){F.seg(x-0.25*C.xmax,y-sec*0.25*C.xmax,x2+0.25*C.xmax,y2+sec*0.25*C.xmax,th.truth,1.5,[5,4]);F.dot(x2,y2,th.truth,4,true);}
+      if(layer('a-left','tan'))F.seg(0,y-s1*x,C.xmax,y+s1*(C.xmax-x),th.mean,2);
+      F.dot(x,y,th.ink,5.5,true);
+      F=frame(right,{xmin:0,xmax:C.xmax,ymin:C.dmin,ymax:C.dmax,xlabel:'x',ylabel:'f′(x)',left:58});th=F.th;
+      F.seg(0,0,C.xmax,0,th.muted,1,[3,3]);
+      F.curve(C.d1,th.mean,2.5,null,C.from,C.xmax,600);F.dot(x,s1,th.ink,5.5,true);
+    }else{
+      const u0=Math.log(C.lo),u1=Math.log(C.xmax),g=u=>Math.log(C.f(Math.exp(u)));let lo=Infinity,hi=-Infinity;
+      for(let i=0;i<=200;i++){const v=g(u0+(u1-u0)*i/200);lo=Math.min(lo,v);hi=Math.max(hi,v);}
+      const pad=0.08*(hi-lo);const u=Math.log(x),v=Math.log(y);
+      F=frame(left,{xmin:u0,xmax:u1,ymin:lo-pad,ymax:hi+pad,xlabel:'ln x',ylabel:'ln f(x)',left:58});th=F.th;
+      if(layer('a-left','f'))F.curve(g,th.fit,2.5,null,u0,u1,600);
+      if(layer('a-left','sec')){const uu=Math.log(x2),vv=Math.log(y2);F.seg(u,v,uu,vv,th.truth,1.5,[5,4]);F.dot(uu,vv,th.truth,4,true);}
+      if(layer('a-left','tan'))F.seg(u0,v-el*(u-u0),u1,v+el*(u1-u),th.mean,2);
+      F.dot(u,v,th.ink,5.5,true);
+      F=frame(right,{xmin:0,xmax:C.xmax,ymin:C.emin,ymax:C.emax,xlabel:'x',ylabel:'elasticity',left:58});th=F.th;
+      F.seg(0,0,C.xmax,0,th.muted,1,[3,3]);if(C.emax>1)F.seg(0,1,C.xmax,1,th.muted,1,[3,3]);
+      F.curve(t=>t*C.d1(t)/C.f(t),th.mean,2.5,null,C.lo,C.xmax,600);F.dot(x,el,th.ink,5.5,true);
+    }
+    $('a-name').textContent=C.name;$('a-fx').textContent=fm(y,3);$('a-sec').textContent=fm(sec,4);$('a-tan').textContent=fm(s1,4);
+    $('a-d2').textContent=fm(s2,4);$('a-el').textContent=Number.isFinite(el)?fm(el,4):'–';
+    $('a-kind').textContent=Math.abs(s1)<1e-9?(s2>0?'a minimum':'a maximum'):(s1>0?'rising':'falling');
+    $('a-note').textContent=`The secant from x = ${x} to x = ${+x2.toFixed(1)} has slope ${fm(sec,4)}; the tangent at ${x} has slope ${fm(s1,4)}. ${C.note}`
+      +(log?' On log scales the slope of the tangent is the elasticity.':'');
+  }
+  $('a-x').addEventListener('input',()=>{S.x=+$('a-x').value;draw();});
+  segOn(seg,'f',v=>{S.fn=v;S.x=FN[v].def;write();draw();});
+  segOn(steps,'s',v=>{S.h=+v;draw();});
+  segOn(scales,'sc',v=>{S.scale=v;write();draw();});
+  legends('a-left',draw);
+  function load(o){Object.assign(S,o);write();draw();}
+  $('a-reset').addEventListener('click',()=>load(DEF));
+  labs.a={load};watch([left,right],draw);write();draw();
+})();
+
+/* ============================================================ PART 2: two variables */
+(function(){
+  const FN={
+    cd:{name:'x^½ · y^½',f:(x,y)=>Math.sqrt(Math.max(0,x)*Math.max(0,y)),fx:(x,y)=>0.5*Math.sqrt(y/x),fy:(x,y)=>0.5*Math.sqrt(x/y),levels:[2,4,6,8,10],lev:c=>(x=>c*c/x)},
+    xy:{name:'x · y',f:(x,y)=>x*y,fx:(x,y)=>y,fy:(x,y)=>x,levels:[4,16,36,64,100],lev:c=>(x=>c/x)}
+  };
+  const DEF={fn:'cd',x0:4,y0:4,t:1,dx:1,dy:1,mode:'free',slice:'x'};const S=Object.assign({},DEF);const M=12;let F2=null;
+  const left=$('b-left'),right=$('b-right'),seg=$('b-fn'),modes=$('b-mode'),slices=$('b-slice');
+  function write(){segSet(seg,'f',S.fn);segSet(modes,'m',S.mode);segSet(slices,'sl',S.slice);
+    $('b-x0').value=S.x0;$('b-y0').value=S.y0;$('b-t').value=S.t;$('b-dx').value=S.dx;$('b-dy').value=S.dy;}
+  function draw(){
+    const C=FN[S.fn];const px=S.t*S.x0,py=S.t*S.y0;const f0=C.f(px,py),fx=C.fx(px,py),fy=C.fy(px,py);
+    const dx=S.dx,dy=S.mode==='tan'?-(fx/fy)*dx:S.dy;const f1=C.f(px+dx,py+dy),df=fx*dx+fy*dy,base=C.f(S.x0,S.y0);
+    $('b-x0-v').textContent=fm(S.x0,1);$('b-y0-v').textContent=fm(S.y0,1);$('b-t-v').textContent=fm(S.t,2);$('b-dx-v').textContent=fm(dx,1);$('b-dy-v').textContent=fm(dy,S.mode==='tan'?3:1);
+    $('b-dy').disabled=S.mode==='tan';
+    const sx=S.slice==='x';const g=u=>sx?C.f(u,py):C.f(px,u);const at=sx?px:py,sl=sx?fx:fy;
+    $('b-left-title').textContent=sx?`The slice with y held at ${fm(py,2)}`:`The slice with x held at ${fm(px,2)}`;
+    let F=frame(left,{xmin:0,xmax:M,ymin:0,ymax:niceCeil(1.05*g(M)),xlabel:sx?'x':'y',ylabel:'f',left:56});let th=F.th;
+    if(layer('b-left','f'))F.curve(g,th.fit,2.5,null,0,M,600);
+    if(layer('b-left','tan'))F.seg(0,f0-sl*at,M,f0+sl*(M-at),th.mean,2);
+    F.dot(at,f0,th.ink,5.5,true);
+    F=frame(right,{xmin:0,xmax:M,ymin:0,ymax:M,xlabel:'x',ylabel:'y'});th=F.th;F2=F;
+    const lev=v=>C.lev(v);
+    if(layer('b-right','map'))C.levels.forEach(c=>F.curve(lev(c),alpha(th.dots,0.7),1.2,null,0.02,M,600));
+    if(layer('b-right','ray'))F.seg(0,0,M,M*py/px,th.dots,1,[2,3]);
+    if(layer('b-right','lev'))F.curve(lev(f0),th.constc,3,null,0.02,M,600);
+    if(layer('b-right','tan')){const m=-fx/fy;F.seg(0,py-m*px,M,py+m*(M-px),th.mean,2);}
+    if(layer('b-right','step')&&(dx!==0||dy!==0)){if(f1>0)F.curve(lev(f1),th.truth,1.5,[5,4],0.02,M,600);F.seg(px,py,px+dx,py+dy,th.truth,2.5);F.dot(px+dx,py+dy,th.truth,4.5,true);}
+    F.dot(px,py,th.ink,6,true);
+    $('b-name').textContent=C.name;$('b-pt').textContent=`${fm(px,2)}, ${fm(py,2)}`;$('b-f').textContent=fm(f0,4);$('b-fx').textContent=fm(fx,4);$('b-fy').textContent=fm(fy,4);
+    $('b-slope').textContent=fm(-fx/fy,4);$('b-step').textContent=`${fm(dx,1)}, ${fm(dy,S.mode==='tan'?3:1)}`;$('b-df').textContent=fm(df,4);$('b-true').textContent=fm(f1-f0,5);
+    $('b-base').textContent=fm(base,4);$('b-ratio').textContent=fm(f0/base,4);$('b-tt').textContent=fm(S.t,2);
+    const gap=f1-f0-df;
+    $('b-note').textContent=(dx===0&&dy===0)?'There is no step. Set dx or dy to take one.'+(S.t!==1?` The point is ${fm(S.t,2)} times the base point (${fm(S.x0,1)}, ${fm(S.y0,1)}), and f is ${fm(f0/base,4)} times its value there.`:''):(S.mode==='tan'?`The step runs along the tangent to the level curve, so f_x·dx + f_y·dy is zero. The true change is ${fm(f1-f0,5)}: the level curve bends away from its tangent. `
+      :`The differential adds the change from x alone, ${fm(fx*dx,4)}, to the change from y alone, ${fm(fy*dy,4)}. It ${Math.abs(gap)<5e-6?'matches the true change':'misses the true change by '+fm(Math.abs(gap),5)}. `)
+      +(S.t!==1?`The point is ${fm(S.t,2)} times the base point (${fm(S.x0,1)}, ${fm(S.y0,1)}), and f is ${fm(f0/base,4)} times its value there.`:'');
+  }
+  ['x0','y0','t','dx','dy'].forEach(k=>$('b-'+k).addEventListener('input',()=>{S[k]=+$('b-'+k).value;draw();}));
+  segOn(seg,'f',v=>{S.fn=v;draw();});
+  segOn(modes,'m',v=>{S.mode=v;draw();});
+  segOn(slices,'sl',v=>{S.slice=v;draw();});
+  draggable(right,(px,py)=>{if(!F2)return;const r=v=>Math.max(1,Math.min(6,Math.round(v/S.t*2)/2));S.x0=r(F2.xInv(px));S.y0=r(F2.yInv(py));write();draw();});
+  legends('b-left',draw);legends('b-right',draw);
+  function load(o){Object.assign(S,o);write();draw();}
+  $('b-reset').addEventListener('click',()=>load(DEF));
+  labs.b={load};watch([left,right],draw);write();draw();
+})();
+
+/* ============================================================ PART 3: convex sets */
+(function(){
+  const circle=(cx,cy,r)=>Array.from({length:121},(_,i)=>[cx+r*Math.cos(2*Math.PI*i/120),cy+r*Math.sin(2*Math.PI*i/120)]);
+  const graph=(g,close)=>Array.from({length:201},(_,i)=>[i/20,g(i/20)]).concat(close);
+  const STAR=Array.from({length:10},(_,k)=>{const r=k%2?1.8:4.5,a=(90+36*k)*Math.PI/180;return[5+r*Math.cos(a),5+r*Math.sin(a)];});
+  const TRI=[[1,1],[9,2],[4,9]];
+  function inPoly(px,py,pts){let ins=false;for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];
+    if((a[1]>py)!==(b[1]>py)&&px<a[0]+(py-a[1])*(b[0]-a[0])/(b[1]-a[1]))ins=!ins;}return ins;}
+  const disc=(px,py,cx,cy,r)=>(px-cx)*(px-cx)+(py-cy)*(py-cy)<=r*r+1e-9;
+  const D1=[3.5,6.5,3.4],D2=[6.5,3.5,3.4];
+  /* each set: its name, whether it is convex, a test for membership, the outlines to draw, and a pair of points to start from */
+  const SETS={
+    disc:{name:'a disc',convex:true,inside:(x,y)=>disc(x,y,5,5,4),polys:[circle(5,5,4)],pair:[2,5,8,5]},
+    tri:{name:'a triangle',convex:true,inside:(x,y)=>inPoly(x,y,TRI),polys:[TRI],pair:[2,2,4,8]},
+    star:{name:'a star',convex:false,inside:(x,y)=>inPoly(x,y,STAR),polys:[STAR],pair:[5,9,8.5,6.2]},
+    usqrt:{name:'the region under y = 3√x',convex:true,inside:(x,y)=>x>=0&&x<=10&&y>=-1e-9&&y<=3*Math.sqrt(x)+1e-9,polys:[graph(x=>3*Math.sqrt(x),[[10,0],[0,0]])],pair:[1,2,9,8]},
+    asq:{name:'the region above y = x²/10',convex:true,inside:(x,y)=>x>=0&&x<=10&&y>=x*x/10-1e-9&&y<=10,polys:[graph(x=>x*x/10,[[10,10],[0,10]])],pair:[1,1,9,9]},
+    usq:{name:'the region under y = x²/10',convex:false,inside:(x,y)=>x>=0&&x<=10&&y>=-1e-9&&y<=x*x/10+1e-9,polys:[graph(x=>x*x/10,[[10,0]])],pair:[3,0.5,9,8]},
+    lens:{name:'the overlap of two discs',convex:true,inside:(x,y)=>disc(x,y,...D1)&&disc(x,y,...D2),polys:[circle(...D1),circle(...D2)],op:'and',pair:[4,4,6,6]},
+    both:{name:'two discs together',convex:false,inside:(x,y)=>disc(x,y,...D1)||disc(x,y,...D2),polys:[circle(...D1),circle(...D2)],op:'or',pair:[1,4.3,4.3,1]}
+  };
+  const DEF={set:'disc',ax:2,ay:5,bx:8,by:5,s:0.5};const S=Object.assign({},DEF);let F=null,grab='A';
+  const canvas=$('c-plot');
+  function write(){$('c-set').value=S.set;['ax','ay','bx','by','s'].forEach(k=>$('c-'+k).value=S[k]);}
+  function badge(kind,text){const el=$('c-badge');el.textContent=text;el.className='badge '+kind;}
+  function draw(){
+    const C=SETS[S.set],{ax,ay,bx,by,s}=S;
+    $('c-a-v').textContent=`${fm(ax,1)}, ${fm(ay,1)}`;$('c-b-v').textContent=`${fm(bx,1)}, ${fm(by,1)}`;$('c-s-v').textContent=fm(s,2);
+    /* equal scales on the two axes, so that a disc is round: the plot is a square, centered in the canvas */
+    const box=canvas.getBoundingClientRect(),side=Math.max(40,Math.min(Math.round(box.height)-50,Math.round(box.width)-66)),pad=Math.max(52,(Math.round(box.width)-side)/2);
+    F=frame(canvas,{xmin:0,xmax:10,ymin:0,ymax:10,xlabel:'x',ylabel:'y',left:pad,right:Math.round(box.width)-pad-side});const th=F.th,c=F.ctx;
+    const trace=pts=>{pts.forEach((p,i)=>i?c.lineTo(F.X(p[0]),F.Y(p[1])):c.moveTo(F.X(p[0]),F.Y(p[1])));c.closePath();};
+    if(layer('c-plot','set')){c.save();c.beginPath();c.rect(F.L,F.T,F.pw,F.ph);c.clip();c.fillStyle=alpha(th.constc,0.18);
+      if(C.op==='and'){c.beginPath();trace(C.polys[0]);c.clip();c.beginPath();trace(C.polys[1]);c.fill();}
+      else{c.beginPath();C.polys.forEach(trace);c.fill('nonzero');}
+      c.restore();
+      C.polys.forEach(p=>F.poly(p.concat([p[0]]),alpha(th.constc,C.op?0.45:0.9),1.5));}
+    let count=0;const N=1000;const runs=[];let cur=null;
+    for(let i=0;i<=N;i++){const x=ax+(bx-ax)*i/N,y=ay+(by-ay)*i/N,ins=C.inside(x,y);if(ins)count++;
+      if(!cur||cur.ins!==ins){if(cur)cur.pts.push([x,y]);cur={ins,pts:[[x,y]]};runs.push(cur);}else cur.pts.push([x,y]);}
+    if(layer('c-plot','seg'))runs.forEach(r=>F.poly(r.pts,r.ins?th.constc:th.truth,3,r.ins?null:[6,4]));
+    const mx=ax+(bx-ax)*s,my=ay+(by-ay)*s,inA=C.inside(ax,ay),inB=C.inside(bx,by),inM=C.inside(mx,my),share=Math.round(100*count/(N+1));
+    F.dot(ax,ay,th.fit,6,true);F.label(ax,ay,'A',th.fit,9,-9);F.dot(bx,by,th.fit,6,true);F.label(bx,by,'B',th.fit,9,-9);
+    if(layer('c-plot','m')){F.dot(mx,my,inM?th.constc:th.truth,5.5,true);F.label(mx,my,'M',inM?th.constc:th.truth,9,-9);}
+    $('c-A').textContent=`${fm(ax,1)}, ${fm(ay,1)}`;$('c-B').textContent=`${fm(bx,1)}, ${fm(by,1)}`;$('c-M').textContent=`${fm(mx,2)}, ${fm(my,2)}`;
+    $('c-inM').textContent=inM?'yes':'no';$('c-inM').className='v '+(inM?'const':'truth');$('c-share').textContent=share+' percent';
+    const same=Math.hypot(ax-bx,ay-by)<1e-9;
+    if(!inA||!inB){badge('warn',(!inA?'A':'B')+' is not in the set');$('c-note').textContent='The test starts from two points of the set. Move the point that is outside back into the shaded region.';}
+    else if(same){badge('','A and B are the same point');$('c-note').textContent='Move A and B apart.';}
+    else if(share<100){badge('bad','The segment leaves the set');
+      $('c-note').textContent=`A and B are both in ${C.name}, and ${100-share} percent of the segment between them is not. One such pair is enough: this set is not convex.`;}
+    else{badge('ok','This segment stays inside');
+      $('c-note').textContent=C.convex?`The whole segment from A to B lies in ${C.name}. This set is convex: every pair of its points gives the same answer.`
+        :`The whole segment from A to B lies in ${C.name}. That does not make the set convex: it takes every pair, and another pair of points in this set will fail.`;}
+  }
+  ['ax','ay','bx','by','s'].forEach(k=>$('c-'+k).addEventListener('input',()=>{S[k]=+$('c-'+k).value;draw();}));
+  $('c-set').addEventListener('change',()=>{S.set=$('c-set').value;const p=SETS[S.set].pair;S.ax=p[0];S.ay=p[1];S.bx=p[2];S.by=p[3];write();draw();});
+  canvas.addEventListener('pointerdown',e=>{if(!F)return;const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+    grab=Math.hypot(F.X(S.bx)-x,F.Y(S.by)-y)<Math.hypot(F.X(S.ax)-x,F.Y(S.ay)-y)?'B':'A';},true);
+  draggable(canvas,(px,py)=>{if(!F)return;const r=v=>Math.max(0,Math.min(10,Math.round(v*10)/10));const x=r(F.xInv(px)),y=r(F.yInv(py));
+    if(grab==='B'){S.bx=x;S.by=y;}else{S.ax=x;S.ay=y;}write();draw();});
+  legends('c-plot',draw);
+  function load(o){Object.assign(S,o);write();draw();}
+  $('c-reset').addEventListener('click',()=>load(DEF));
+  labs.c={load};watch([canvas],draw);write();draw();
+})();
+
+/* ============================================================ PART 4: a constrained optimum */
+(function(){
+  /* max: maximize xy subject to 2x + y = m.  min: minimize 2x + y subject to xy = c. */
+  const DEF={mode:'max',lvl:12,x:1};const S=Object.assign({},DEF);const XM=10,YM=18;let F1=null;
+  const left=$('d-left'),right=$('d-right'),modes=$('d-mode');
+  function limits(){return S.mode==='max'?{lo:0.5,hi:S.lvl/2-0.5}:{lo:1,hi:9};}
+  function write(){segSet(modes,'m',S.mode);const l=$('d-lvl');if(S.mode==='max'){l.min=8;l.max=16;l.step=1;}else{l.min=8;l.max=32;l.step=2;}l.value=S.lvl;
+    const lim=limits(),el=$('d-x');el.min=lim.lo;el.max=lim.hi;el.step=0.1;S.x=Math.max(lim.lo,Math.min(lim.hi,S.x));el.value=S.x;}
+  function draw(){
+    const max=S.mode==='max',k=S.lvl,x=S.x,y=max?k-2*x:k/x;
+    const xs=max?k/4:Math.sqrt(k/2),ys=2*xs,best=max?k*k/8:2*Math.sqrt(2*k),mult=max?k/4:Math.sqrt(2/k);
+    const obj=max?x*y:2*x+y,next=max?(k+1)*(k+1)/8:2*Math.sqrt(2*(k+1));
+    $('d-lvl-name').textContent=max?'The constraint: 2x + y =':'The constraint: xy =';$('d-lvl-v').textContent=k;$('d-x-v').textContent=`${fm(x,1)}, ${fm(y,2)}`;
+    $('d-left-title').textContent=max?`Maximize xy on the line 2x + y = ${k}`:`Minimize 2x + y on the curve xy = ${k}`;
+    $('d-right-title').textContent=max?'xy along the constraint':'2x + y along the constraint';
+    let F=frame(left,{xmin:0,xmax:XM,ymin:0,ymax:YM,xlabel:'x',ylabel:'y'});let th=F.th;F1=F;
+    const hyper=c=>(u=>c/u),line=c=>(u=>c-2*u);
+    if(max){
+      if(layer('d-left','map'))[4,8,12,24,32].forEach(c=>F.curve(hyper(c),alpha(th.dots,0.6),1.2,null,0.02,XM,600));
+      if(layer('d-left','con'))F.seg(0,k,k/2,0,th.fit,3);
+      if(layer('d-left','mine'))F.curve(hyper(obj),th.truth,1.8,[5,4],0.02,XM,600);
+      if(layer('d-left','best')){F.curve(hyper(best),th.constc,2.5,null,0.02,XM,600);F.dot(xs,ys,th.constc,5.5,true);}
+    }else{
+      if(layer('d-left','map'))[4,8,16,20].forEach(c=>F.curve(line(c),alpha(th.dots,0.6),1.2,null,0,XM,2));
+      if(layer('d-left','con'))F.curve(hyper(k),th.fit,3,null,0.02,XM,600);
+      if(layer('d-left','mine'))F.curve(line(obj),th.truth,1.8,[5,4],0,XM,2);
+      if(layer('d-left','best')){F.curve(line(best),th.constc,2.5,null,0,XM,2);F.dot(xs,ys,th.constc,5.5,true);}
+    }
+    F.dot(x,y,th.ink,6,true);
+    const g=max?(u=>u*(k-2*u)):(u=>2*u+k/u);const lim=limits();
+    F=frame(right,{xmin:0,xmax:max?8:XM,ymin:0,ymax:max?niceCeil(1.15*best):niceCeil(2.4*best),xlabel:'x',ylabel:max?'xy':'2x + y'});th=F.th;
+    F.curve(g,th.fit,2.5,null,max?0:0.3,max?k/2:XM,600);
+    F.seg(0,best,max?8:XM,best,th.constc,1.2,[4,4]);F.dot(xs,best,th.constc,5.5,true);F.dot(x,obj,th.ink,5.5,true);
+    $('d-pt').textContent=`${fm(x,1)}, ${fm(y,2)}`;$('d-obj-k').textContent=max?'xy at your point':'2x + y at your point';$('d-obj').textContent=fm(obj,3);
+    $('d-ratio').textContent=fm(y/x,3);$('d-line').textContent='2.000';
+    $('d-best').textContent=`${fm(xs,2)}, ${fm(ys,2)}`;$('d-bv-k').textContent=max?'The largest xy on the constraint':'The smallest 2x + y on the constraint';$('d-bv').textContent=fm(best,3);
+    $('d-mult').textContent=fm(mult,4);$('d-gain-k').textContent=max?`Gain in the largest xy if ${k} becomes ${k+1}`:`Rise in the smallest 2x + y if ${k} becomes ${k+1}`;$('d-gain').textContent=fm(next-best,4);
+    const d=y/x-2;
+    $('d-note').textContent=Math.abs(d)<1e-9?`At your point the curve xy = constant and the line 2x + y = constant have the same steepness, 2: they are tangent. This is the best point on the constraint.`
+      :(max?`At your point the level curve of xy is ${d>0?'steeper':'flatter'} than the constraint (${fm(y/x,2)} against 2), so it cuts through the line. Moving ${d>0?'right':'left'} along the line reaches a higher level curve.`
+           :`At your point the constraint curve is ${d>0?'steeper':'flatter'} than the lines 2x + y = constant (${fm(y/x,2)} against 2), so the line through your point cuts through the curve. Moving ${d>0?'right':'left'} along the curve reaches a lower line.`);
+  }
+  $('d-x').addEventListener('input',()=>{S.x=+$('d-x').value;draw();});
+  $('d-lvl').addEventListener('input',()=>{S.lvl=+$('d-lvl').value;write();draw();});
+  segOn(modes,'m',v=>{S.mode=v;S.lvl=v==='max'?12:18;S.x=1;write();draw();});
+  draggable(left,px=>{if(!F1)return;const lim=limits();S.x=Math.max(lim.lo,Math.min(lim.hi,Math.round(F1.xInv(px)*10)/10));$('d-x').value=S.x;draw();});
+  legends('d-left',draw);
+  function load(o){Object.assign(S,o);write();draw();}
+  $('d-reset').addEventListener('click',()=>load(DEF));
+  labs.d={load};watch([left,right],draw);write();draw();
+})();
+
+/* ============================================================ PART 5: the envelope theorem */
+(function(){
+  const DEF={a:4,x:4};const S=Object.assign({},DEF);const XM=20,AM=8;
+  const left=$('e-left'),right=$('e-right');
+  const f=(x,a)=>a*Math.sqrt(x)-x;
+  function write(){$('e-a').value=S.a;$('e-x').value=S.x;}
+  function draw(){
+    const {a,x}=S;const xs=a*a/4,V=a*a/4,val=f(x,a);
+    const xt=(+x.toFixed(4)).toString();$('e-a-v').textContent=fm(a,1);$('e-x-v').textContent=xt;
+    $('e-left-title').textContent=`f against x, with a = ${fm(a,1)}`;
+    let F=frame(left,{xmin:0,xmax:XM,ymin:-8,ymax:18,xlabel:'x',ylabel:'f(x; a)'});let th=F.th;
+    F.seg(0,0,XM,0,th.rule,1);
+    if(layer('e-left','f'))F.curve(u=>f(u,a),th.fit,2.5,null,0,XM,600);
+    if(layer('e-left','best')){F.seg(xs,-8,xs,V,th.constc,1.2,[4,4]);F.dot(xs,V,th.constc,5.5,true);}
+    F.dot(x,val,th.ink,5.5,true);
+    F=frame(right,{xmin:0,xmax:AM,ymin:-4,ymax:16,xlabel:'a',ylabel:'value'});th=F.th;
+    F.seg(0,0,AM,0,th.rule,1);
+    if(layer('e-right','fam'))[1,4,9,16].forEach(u=>{F.seg(0,-u,AM,AM*Math.sqrt(u)-u,alpha(th.dots,0.7),1.2);});
+    if(layer('e-right','V'))F.curve(u=>u*u/4,th.constc,3,null,0,AM,400);
+    if(layer('e-right','line'))F.seg(0,-x,AM,AM*Math.sqrt(x)-x,th.fit,2.5);
+    F.seg(a,-4,a,16,th.muted,1,[3,3]);
+    if(layer('e-right','V'))F.dot(a,V,th.constc,5.5,true);
+    if(layer('e-right','line'))F.dot(a,val,th.ink,5.5,true);
+    $('e-A').textContent=fm(a,1);$('e-X').textContent=xt;$('e-f').textContent=fm(val,4);$('e-xs').textContent=fm(xs,4);
+    $('e-V').textContent=fm(V,4);$('e-gap').textContent=fm(V-val,4);$('e-sl').textContent=fm(Math.sqrt(x),4);$('e-sv').textContent=fm(a/2,4);
+    $('e-note').textContent=Math.abs(x-xs)<1e-9?`x is the best x for this a. The line for x = ${xt} touches the curve of maximized values here, and the two have the same slope, ${fm(a/2,4)}.`
+      :`With a = ${fm(a,1)} the best x is ${fm(xs,4)}. Holding x at ${xt} gives ${fm(val,4)}, which is ${fm(V-val,4)} below the maximized value. The line for this x lies under the curve.`;
+  }
+  ['a','x'].forEach(k=>$('e-'+k).addEventListener('input',()=>{S[k]=+$('e-'+k).value;draw();}));
+  $('e-best').addEventListener('click',()=>{S.x=S.a*S.a/4;write();draw();});
+  legends('e-left',draw);legends('e-right',draw);
+  function load(o){Object.assign(S,o);write();draw();}
+  $('e-reset').addEventListener('click',()=>load(DEF));
+  labs.e={load};watch([left,right],draw);write();draw();
+})();
+
+/* show one of two side-by-side panels at full width, or both */
+document.querySelectorAll('.two').forEach(two=>{
+  const panes=[...two.querySelectorAll(':scope > .panel')];
+  two.addEventListener('click',e=>{const b=e.target.closest('.paneseg button');if(!b)return;const me=b.closest('.panel'),other=panes.find(p=>p!==me);
+    if(b.dataset.act==='hide'){me.hidden=true;other.hidden=false;other.classList.add('span2');}else{panes.forEach(p=>{p.hidden=false;p.classList.remove('span2');});}
+    const both=panes.every(p=>!p.hidden);
+    panes.forEach(p=>p.querySelectorAll('.paneseg button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.act==='both'&&both))));
+  });
+});
+
+/* ============================================================ settings buttons, the script tabs, the equations */
+document.querySelectorAll('button[data-lab][data-load]').forEach(b=>b.addEventListener('click',()=>{
+  labs[b.dataset.lab].load(JSON.parse(b.dataset.load));
+  $('lab-'+b.dataset.lab).scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+}));
+const codeSeg=document.querySelector('.code-seg');
+if(codeSeg)segOn(codeSeg,'lang',lang=>{$('code-r').hidden=lang!=='r';$('code-py').hidden=lang!=='py';});
+document.querySelectorAll('button.copy').forEach(b=>b.addEventListener('click',()=>{
+  navigator.clipboard.writeText($(b.dataset.target).textContent).then(()=>{const t=b.textContent;b.textContent='Copied';setTimeout(()=>{b.textContent=t;},1500);});
+}));
+window.addEventListener('DOMContentLoaded',()=>{
+  if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code'],throwOnError:false});
+});
+})();
+</script>
+</body>
+</html>

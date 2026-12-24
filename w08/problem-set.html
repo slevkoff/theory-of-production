@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Week 8 Problem Set: Revealed Profit Maximization and Market Welfare</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../katex/katex.min.css">
+<script defer src="../katex/katex.min.js"></script>
+<script defer src="../katex/auto-render.min.js"></script>
+<style>
+/* The problem-set page: one column of prose in the lab pages' type and colors, with a Solution under every part.
+   Printed, it is the questions alone. */
+:root{
+  --bg:#F3F6FA; --panel:#FFFFFF; --ink:#1B2733; --muted:#51606F; --rule:#D3DEE9; --rule-soft:#E6EDF4;
+  --accent:#0074C8; --accent-ink:#FFFFFF; --fit:#003B70; --truth:#C8372D; --const:#2E7D32; --mean:#B45309; --focus:#0074C8;
+  --font:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  box-sizing:border-box;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#00182F; --panel:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --accent:#75BEE9; --accent-ink:#00182F; --fit:#8CCBF0; --truth:#F0564A; --const:#7BD38F; --mean:#F2B46A; --focus:#9FD2F1; color-scheme:dark;
+  }
+}
+*,*::before,*::after{box-sizing:inherit;}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;}
+main{max-width:820px;margin:0 auto;padding:28px 18px 80px;}
+h1{font-size:clamp(1.6rem,3.2vw,2.2rem);line-height:1.15;font-weight:600;letter-spacing:-.01em;margin:0 0 10px;text-wrap:balance;}
+h2{font-size:1.3rem;font-weight:600;margin:44px 0 8px;}
+h2 .partno{display:block;font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:4px;}
+h3{font-size:1.05rem;font-weight:600;margin:30px 0 6px;}
+h3 .tag{font-size:.72rem;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--rule-soft);color:var(--muted);margin-left:8px;vertical-align:middle;}
+p{margin:0 0 12px;}
+a{color:var(--accent);}
+.links{font-size:.95rem;margin:0 0 .6rem;}
+.lede{font-size:1.06rem;color:var(--muted);}
+.katex{font-size:1.06em;}
+.katex-display{margin:.6em 0;overflow-x:auto;overflow-y:hidden;}
+.problem{border-top:1px solid var(--rule);margin-top:26px;}
+ol.parts{list-style:lower-alpha;padding-left:26px;margin:10px 0 0;}
+ol.parts > li{margin:0 0 14px;padding:10px 14px;background:var(--panel);border:1px solid var(--rule);border-radius:8px;}
+ol.parts > li::marker{font-weight:600;color:var(--accent);}
+ol.parts > li > p:last-of-type{margin-bottom:0;}
+.sol{margin-top:10px;border-top:1px dashed var(--rule);padding-top:6px;}
+.sol summary{cursor:pointer;font-weight:600;font-size:.86rem;color:var(--accent);list-style:none;display:inline-block;padding:3px 10px;border:1px solid var(--accent);border-radius:999px;user-select:none;}
+.sol summary::-webkit-details-marker{display:none;}
+.sol summary::before{content:'Show ';}
+.sol[open] summary::before{content:'Hide ';}
+.sol[open] summary{background:var(--accent);color:var(--accent-ink);}
+.sol p{margin:10px 0 2px;font-size:.96rem;}
+.sol table{display:block;max-width:100%;overflow-x:auto;border-collapse:collapse;font-size:.94rem;margin:8px 0 4px;font-variant-numeric:tabular-nums;}
+.sol th,.sol td{padding:5px 12px;border-bottom:1px solid var(--rule-soft);text-align:left;}
+.sol th{font-weight:600;color:var(--muted);font-size:.84rem;}
+figure{margin:10px 0 4px;}
+figure svg{display:block;max-width:420px;width:100%;height:auto;}
+figcaption{font-size:.84rem;color:var(--muted);margin-top:4px;}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 4px;}
+.tools button{font:inherit;font-size:.88rem;font-weight:600;padding:6px 12px;border-radius:7px;border:1px solid var(--accent);background:var(--panel);color:var(--accent);cursor:pointer;}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;}
+@media print{
+  :root{--bg:#fff;--panel:#fff;--ink:#000;--muted:#333;--rule:#bbb;--accent:#000;}
+  body{font-size:11.5pt;}
+  main{max-width:none;padding:0;}
+  .sol,.tools,.links,.screen-only{display:none!important;}
+  ol.parts > li{border:0;padding:2px 0;break-inside:avoid;}
+  .problem{break-inside:auto;}
+  h2,h3{break-after:avoid;break-inside:avoid;}
+  h2{margin-top:22pt;}
+  a{color:inherit;text-decoration:none;}
+}
+</style>
+</head>
+<body>
+<main>
+<p class="links"><a href="./">Week 8 lab</a> · <a href="Week%208%20-%20Revealed%20Profit%20Maximization%20and%20Market%20Welfare.pptx" download>Week 8 slides (PowerPoint)</a> · <a href="problem-set.pdf">Questions only (PDF)</a></p>
+<h1>Week 8 problem set: Revealed profit maximization and market welfare</h1>
+<p class="lede">The Theory of Production, Week 8. Ten statements to evaluate and eight problems on testing observed choices for profit maximization, a market's equilibrium, total surplus, price floors and ceilings, taxes and subsidies, and trade.</p>
+<p>Throughout, a firm produces output \(q\) from labor \(L\) and capital \(K\) at the prices \(p\), \(w\) and \(r\); a superscript names the period of an observation, so \(q^2\) is the output of period 2. In a market, \(Q\) is the quantity traded. The demand curve read by its height is the marginal benefit \(MB(Q)\) and the supply curve read by its height is the marginal cost \(MC(Q)\). Consumer surplus is \(CS\), producer surplus is \(PS\) and total surplus is \(TS\); deadweight loss is the fall in total surplus below its highest value. With a tax or a subsidy, buyers pay \(P_B\) and sellers receive \(P_S\); a subscript always marks a price, so that \(P_S\) is never producer surplus.</p>
+<p class="screen-only">Every part has a Solution underneath it. It stays closed until you open it: work the part first, then check. The parts marked Extension go beyond what the Week 8 lectures cover.</p>
+<div class="tools"><button type="button" id="open-all">Show all solutions</button><button type="button" id="close-all">Hide all solutions</button></div>
+
+<h2 id="part1"><span class="partno">Part I</span>Evaluate each statement</h2>
+<p>Say whether each statement is true, false or true only under a condition, and explain. Use a diagram or an equation where it helps.</p>
+<ol class="parts">
+  <!-- source: Problem Set 4, Part I, statement a. Its written solution is rewritten from Deck 3, slide 196. -->
+  <li class="ps-part"><p>Even if a firm's behavior satisfies the weak axiom of revealed profit maximization, it is generally not possible to recover the underlying technology by observing its prices and its choices of inputs and output over time.</p>
+  <details class="sol"><summary>Solution</summary>
+  <p>False, provided the technology does not change between observations. If the firm maximizes profit, then in each period no feasible plan earns more at that period's prices than the plan it chose. So the whole technology set lies on or below that period's isoprofit line, the line through the observed choice with a slope equal to that period's real wage.</p>
+  <figure>
+  <svg viewBox="0 0 420 300" role="img" aria-label="Three observed choices, each with a straight isoprofit line through it, and the region under all three lines shaded; a dashed curve inside the region touches each line at its point">
+    <line x1="46" y1="262" x2="404" y2="262" stroke="var(--rule)" stroke-width="1.5"/><line x1="46" y1="262" x2="46" y2="22" stroke="var(--rule)" stroke-width="1.5"/><text x="404" y="284" font-size="12" fill="var(--muted)" text-anchor="end">labor L</text><text x="52" y="18" font-size="12" fill="var(--muted)">output q</text><polygon points="46.0,262.0 46.0,214.0 48.2,212.5 50.5,211.0 52.7,209.5 55.0,208.0 57.2,206.5 59.4,205.0 61.7,203.5 63.9,202.0 66.1,200.5 68.4,199.0 70.6,197.5 72.8,196.0 75.1,194.5 77.3,193.0 79.6,191.5 81.8,190.0 84.0,188.5 86.3,187.0 88.5,185.5 90.8,184.0 93.0,182.5 95.2,181.0 97.5,179.5 99.7,178.0 101.9,176.5 104.2,175.0 106.4,173.5 108.7,172.0 110.9,170.5 113.1,169.0 115.4,167.5 117.6,166.0 119.8,164.5 122.1,163.0 124.3,161.5 126.5,160.0 128.8,158.5 131.0,157.0 133.3,155.5 135.5,154.0 137.7,152.8 140.0,151.6 142.2,150.4 144.4,149.2 146.7,148.0 148.9,146.8 151.2,145.6 153.4,144.4 155.6,143.2 157.9,142.0 160.1,140.8 162.4,139.6 164.6,138.4 166.8,137.2 169.1,136.0 171.3,134.8 173.5,133.6 175.8,132.4 178.0,131.2 180.2,130.0 182.5,128.8 184.7,127.6 187.0,126.4 189.2,125.2 191.4,124.0 193.7,122.8 195.9,121.6 198.2,120.4 200.4,119.2 202.6,118.0 204.9,116.8 207.1,115.6 209.3,114.4 211.6,113.2 213.8,112.0 216.0,111.2 218.3,110.4 220.5,109.6 222.8,108.8 225.0,108.0 227.2,107.2 229.5,106.4 231.7,105.6 234.0,104.8 236.2,104.0 238.4,103.2 240.7,102.4 242.9,101.6 245.1,100.8 247.4,100.0 249.6,99.2 251.8,98.4 254.1,97.6 256.3,96.8 258.6,96.0 260.8,95.2 263.0,94.4 265.3,93.6 267.5,92.8 269.8,92.0 272.0,91.2 274.2,90.4 276.5,89.6 278.7,88.8 280.9,88.0 283.2,87.2 285.4,86.4 287.6,85.6 289.9,84.8 292.1,84.0 294.4,83.2 296.6,82.4 298.8,81.6 301.1,80.8 303.3,80.0 305.6,79.2 307.8,78.4 310.0,77.6 312.3,76.8 314.5,76.0 316.7,75.2 319.0,74.4 321.2,73.6 323.4,72.8 325.7,72.0 327.9,71.2 330.2,70.4 332.4,69.6 334.6,68.8 336.9,68.0 339.1,67.2 341.3,66.4 343.6,65.6 345.8,64.8 348.1,64.0 350.3,63.2 352.5,62.4 354.8,61.6 357.0,60.8 359.2,60.0 361.5,59.2 363.7,58.4 366.0,57.6 368.2,56.8 370.4,56.0 372.7,55.2 374.9,54.4 377.2,53.6 379.4,52.8 381.6,52.0 383.9,51.2 386.1,50.4 388.3,49.6 390.6,48.8 392.8,48.0 395.1,47.2 397.3,46.4 399.5,45.6 401.8,44.8 404.0,44.0 404.0,262.0" fill="var(--const)" fill-opacity="0.14"/><polyline points="46.0,262.0 48.2,245.0 50.5,238.0 52.7,232.6 55.0,228.1 57.2,224.1 59.4,220.4 61.7,217.1 63.9,214.0 66.1,211.1 68.4,208.3 70.6,205.7 72.8,203.2 75.1,200.8 77.3,198.5 79.6,196.3 81.8,194.1 84.0,192.0 86.3,190.0 88.5,188.0 90.8,186.1 93.0,184.2 95.2,182.4 97.5,180.6 99.7,178.9 101.9,177.1 104.2,175.5 106.4,173.8 108.7,172.2 110.9,170.6 113.1,169.0 115.4,167.5 117.6,166.0 119.8,164.5 122.1,163.0 124.3,161.6 126.5,160.2 128.8,158.8 131.0,157.4 133.3,156.0 135.5,154.7 137.7,153.3 140.0,152.0 142.2,150.7 144.4,149.4 146.7,148.2 148.9,146.9 151.2,145.7 153.4,144.4 155.6,143.2 157.9,142.0 160.1,140.8 162.4,139.6 164.6,138.5 166.8,137.3 169.1,136.1 171.3,135.0 173.5,133.9 175.8,132.8 178.0,131.6 180.2,130.5 182.5,129.5 184.7,128.4 187.0,127.3 189.2,126.2 191.4,125.2 193.7,124.1 195.9,123.1 198.2,122.1 200.4,121.0 202.6,120.0 204.9,119.0 207.1,118.0 209.3,117.0 211.6,116.0 213.8,115.0 216.0,114.1 218.3,113.1 220.5,112.1 222.8,111.2 225.0,110.2 227.2,109.3 229.5,108.3 231.7,107.4 234.0,106.5 236.2,105.5 238.4,104.6 240.7,103.7 242.9,102.8 245.1,101.9 247.4,101.0 249.6,100.1 251.8,99.2 254.1,98.3 256.3,97.5 258.6,96.6 260.8,95.7 263.0,94.9 265.3,94.0 267.5,93.1 269.8,92.3 272.0,91.4 274.2,90.6 276.5,89.8 278.7,88.9 280.9,88.1 283.2,87.3 285.4,86.5 287.6,85.6 289.9,84.8 292.1,84.0 294.4,83.2 296.6,82.4 298.8,81.6 301.1,80.8 303.3,80.0 305.6,79.2 307.8,78.4 310.0,77.7 312.3,76.9 314.5,76.1 316.7,75.3 319.0,74.6 321.2,73.8 323.4,73.0 325.7,72.3 327.9,71.5 330.2,70.8 332.4,70.0 334.6,69.3 336.9,68.5 339.1,67.8 341.3,67.0 343.6,66.3 345.8,65.6 348.1,64.8 350.3,64.1 352.5,63.4 354.8,62.6 357.0,61.9 359.2,61.2 361.5,60.5 363.7,59.8 366.0,59.1 368.2,58.4 370.4,57.6 372.7,56.9 374.9,56.2 377.2,55.5 379.4,54.8 381.6,54.2 383.9,53.5 386.1,52.8 388.3,52.1 390.6,51.4 392.8,50.7 395.1,50.0 397.3,49.4 399.5,48.7 401.8,48.0 404.0,47.3" fill="none" stroke="var(--const)" stroke-width="2" stroke-dasharray="5 4"/><line x1="46.0" y1="202.0" x2="404.0" y2="22.0" stroke="var(--fit)" stroke-width="1.8"/><circle cx="157.9" cy="142.0" r="4.5" fill="var(--fit)"/><line x1="46.0" y1="214.0" x2="404.0" y2="22.0" stroke="var(--median, #8E5BD9)" stroke-width="1.8"/><circle cx="117.6" cy="166.0" r="4.5" fill="var(--median, #8E5BD9)"/><line x1="46.0" y1="172.0" x2="404.0" y2="44.0" stroke="var(--mean)" stroke-width="1.8"/><circle cx="297.7" cy="82.0" r="4.5" fill="var(--mean)"/><text x="157.9" y="162.0" font-size="12" font-weight="600" fill="var(--fit)" text-anchor="middle">1</text><text x="117.6" y="186.0" font-size="12" font-weight="600" fill="var(--median, #8E5BD9)" text-anchor="middle">2</text><text x="297.7" y="102.0" font-size="12" font-weight="600" fill="var(--mean)" text-anchor="middle">3</text><text x="278.7" y="208.0" font-size="12" font-weight="600" fill="var(--const)" text-anchor="middle">the technology lies here</text><text x="399.5" y="110.8" font-size="12" fill="var(--const)" text-anchor="end">the true frontier (dashed)</text>
+  </svg>
+  <figcaption>Each period's line has the slope of that period's real wage. A profit-maximizing firm's technology lies under every one of them; the dashed curve is the technology that produced these choices.</figcaption></figure>
+  <p>Each observation is one such line, and the technology lies under all of them at once. With few observations the region under the lines is a loose bound. With many, taken at many different prices, the lines wrap the frontier more and more closely, and their lower edge approaches it. What is recovered is a bound from above that tightens with each observation. The two things that would defeat this are the ones the axiom assumes away: a technology that changes, and a firm that does not maximize.</p>
+  </details></li>
+
+  <!-- new: the law of supply from revealed profit maximization (Deck 3, slide 199; video 12, 14:08) -->
+  <li class="ps-part"><p>If the price of a firm's output rises between two periods and no other price changes, a profit-maximizing firm with an unchanged technology cannot reduce its output.</p>
+  <details class="sol"><summary>Solution</summary>
+  <p>True. For any two periods, profit maximization with a constant technology implies</p>
+  <p>\[\Delta p\,\Delta q - \Delta w\,\Delta L \;\ge\; 0.\]</p>
+  <p>If the wage does not change, \(\Delta w = 0\) and what is left is \(\Delta p\,\Delta q \ge 0\). With \(\Delta p \gt 0\) this says \(\Delta q \ge 0\): output rises or stays where it is. The supply curve of a profit-maximizing firm cannot slope downward. Nothing about the technology was used, only that it is the same in both periods.</p>
+  </details></li>
+
+  <!-- new: adjustment toward equilibrium (Deck 4, slides 11 to 14 and 38; video 12, 56:41) -->
+  <li class="ps-part"><p>When the price in a competitive market is above its equilibrium level, the government has to act to bring it down.</p>
+  <details class="sol"><summary>Solution</summary>
+  <p>False. Above the equilibrium price sellers offer more than buyers want. The unsold goods cost them shelf space and warehouse space, so each seller has a reason to cut the price a little and sell what the others cannot. The price falls until the excess supply is gone. Below the equilibrium price it is buyers who are left out, and they bid the price up. The market reaches its equilibrium through the self-interest of the people in it, which is what the invisible hand refers to.</p>
+  <p>The policies a government might use here, a price control, a tax or a subsidy, each hold the market away from equilibrium. What a market does need from a government is that property rights are defined, enforced and interpreted, so that there is something to trade.</p>
+  </details></li>
+
+  <!-- new: total surplus and the price (Deck 4, slides 29 and 30; video 12, 1:11:26) -->
+  <li class="ps-part"><p>The total surplus in a market depends on the price at which the good is traded.</p>
+  <details class="sol"><summary>Solution</summary>
+  <p>False, for a given quantity. When \(Q\) units are traded at a price \(p\),</p>
+  <p>\[CS = \int_0^Q MB(s)\,ds - pQ, \qquad PS = pQ - \int_0^Q MC(s)\,ds,\]</p>
+  <p>and adding them, the payment \(pQ\) cancels:</p>
+  <p>\[TS = \int_0^Q \bigl(MB(s) - MC(s)\bigr)\,ds.\]</p>
+  <p>What buyers pay is what sellers receive, so the price moves surplus from one group to the other and leaves the total where it was. Total surplus depends on how many units are traded. A price matters for total surplus only through its effect on that quantity, which is how a price floor or ceiling does harm.</p>
+  </details></li>
+
+  <!-- new: a price floor and sellers (Deck 4, slides 42 and 43; video 13, 24:47 to 25:09) -->
+  <li class="ps-part"><p>A binding price floor always makes sellers better off.</p>
+  <details class="sol"><summary>Solution</summary>
+  <p>False. A floor above the equilibrium price does two things to sellers. They receive more for each unit they still sell, and they sell fewer units, since at the higher price buyers want less and no one can be made to buy. The first is a gain and the second a loss.</p>
+  <p>For a floor a little above the equilibrium price the gain is larger, and sellers are better off at the buyers' expense. As the floor rises the units sold keep shrinking, and at a floor as high as the top of the demand curve nothing is sold at all. In the market \(MB = 100 - Q\), \(MC = Q\), producer surplus is 1,250 with no floor, 1,600 with a floor of 60 and 850 with a floor of 90 (Problem 5).</p>
+  </details></li>
+
+  <!-- new: tax incidence (the slides that replace Deck 4, slides 54 to 60; video 13, 55:42 to 57:53) -->
+  <li class="ps-part"><p>A tax that is collected from sellers is borne by sellers.</p>
+  <details class="sol"><summary>Solution</summary>
+  <p>False. A per-unit tax puts a wedge between the price buyers pay and the price sellers keep, \(P_B - P_S = \tau\), and the quantity traded is the one at which \(MB(Q) - MC(Q) = \tau\). Neither equation says who hands the money over, so the quantity and both prices are the same whether the tax is collected from buyers or from sellers.</p>
+  <p>How the wedge is split is decided by the two curves. Buyers' price rises by \(\tfrac{b}{b + d}\tau\) and sellers' price falls by \(\tfrac{d}{b + d}\tau\), where \(b\) and \(d\) are the slopes of the demand and the supply curve. The side with the steeper, less elastic curve bears more, because it is the side that finds it harder to leave the market. A tax collected from sellers falls mostly on buyers when demand is the less elastic of the two.</p>
+  </details></li>
+
+  <!-- new: a subsidy and total surplus (Deck 4, slides 76 to 86; video 13, 1:12:53 to 1:13:59) -->
+  <li class="ps-part"><p>A subsidy makes buyers and sellers both better off, so it raises total surplus.</p>
+  <details class="sol"><summary>Solution</summary>
+  <p>The first half is true and the conclusion is false. With a subsidy buyers pay less than before and sellers receive more, and more units are traded: consumer surplus and producer surplus both rise. The subsidy has to be paid for, though, and what the government pays out is larger than what the two groups gain.</p>
+  <p>The difference is the deadweight loss. The subsidy pushes the quantity above the equilibrium quantity, and each unit beyond it costs more to make than it is worth to its buyer; it is traded only because the subsidy covers the gap. In the market \(MB = 100 - Q\), \(MC = Q\) with a subsidy of 10, buyers and sellers gain 262.5 each, the government pays 550, and total surplus falls by 25 (Problem 7).</p>
+  </details></li>
+
+  <!-- source: Problem Set 5 (summer 2019), Part I, statement a -->
+  <li class="ps-part"><p><span style="font-size:.72rem;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--rule-soft);color:var(--muted);margin-right:6px;vertical-align:middle;">Extension</span> In the model of a small open economy, trade makes everyone better off.</p>
+  <details class="sol"><summary>Solution</summary>
+  <p>False. Opening to trade raises total surplus, and it also changes who has it. If the world price is above the price the closed market reaches, the price at home rises: sellers gain and buyers lose. If the world price is below it, the price at home falls: buyers gain and sellers lose. In both cases the group that gains gains more than the other loses, so the country as a whole is better off, in the sense that the winners could compensate the losers and still be ahead. The losers are worse off unless that compensation is paid.</p>
+  </details></li>
+
+  <!-- source: Problem Set 5 (summer 2019), Part I, statement b -->
+  <li class="ps-part"><p><span style="font-size:.72rem;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--rule-soft);color:var(--muted);margin-right:6px;vertical-align:middle;">Extension</span> In the model of a small open economy, if the world price is above the price the closed home market would reach, the country will be a net exporter of the good, because foreign producers have a comparative advantage.</p>
+  <details class="sol"><summary>Solution</summary>
+  <p>The first part is true and the reason is the wrong way round. At a world price above the home price, sellers at home want to sell more than buyers at home want to buy, and the difference is exported. The country exports because its own producers can make the good for less than it sells for in the rest of the world: the price the closed market reaches measures the cost of the good at home. The comparative advantage is the home producers', not the foreign ones'.</p>
+  </details></li>
+
+  <!-- source: Problem Set 5 (summer 2019), Part I, statement c -->
+  <li class="ps-part"><p><span style="font-size:.72rem;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--rule-soft);color:var(--muted);margin-right:6px;vertical-align:middle;">Extension</span> Because competition with foreign producers threatens jobs at home, trade restrictions can raise welfare and will protect those jobs.</p>
+  <details class="sol"><summary>Solution</summary>
+  <p>In this model a trade restriction lowers total surplus. A tariff raises the price at home above the world price. Sellers at home gain and the government collects revenue, and buyers lose more than the two gain together: the difference is a deadweight loss, from goods made at home at a cost above the world price and from purchases given up (Problem 8).</p>
+  <p>The tariff does raise output in the protected industry, and with it the work done there. The model, which looks at one market, cannot follow what that costs elsewhere: buyers who pay more for this good have less to spend on others, and the labor and capital drawn into the protected industry are taken from other uses, exporting industries among them. So the claim about jobs in one industry can be granted, and the claim about welfare cannot.</p>
+  </details></li>
+</ol>
+
+<h2 id="part2"><span class="partno">Part II</span>Problems</h2>
+
+<section class="problem" id="p1">
+  <!-- source: Problem Set 4, Part II, #3, with its data repaired (decision 12): the outputs of periods 2 and 3 were 85 and 70, and part c had a wage of 30 and 15 units. -->
+  <h3>Problem 1. Three observations of one firm</h3>
+  <p>A firm produces one output from labor and capital. Its technology does not change. In three periods its prices and its choices were observed, except for three numbers that are missing:</p>
+  <p>\[\begin{array}{c|ccc|ccc} \text{period} & p & w & r & q & L & K \\ \hline 1 & 50 & 20 & 30 & 100 & 30 & 20 \\ 2 & 40 & 20 & 25 & 96 & L^2 & 25 \\ 3 & 75 & w^3 & 35 & 110 & 25 & K^3 \end{array}\]</p>
+  <ol class="parts">
+    <li class="ps-part"><p>Using periods 1 and 2 only, find the range of values of \(L^2\) for which the firm's choices are consistent with the weak axiom of revealed profit maximization.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>With two inputs the axiom says that in each period the firm's own plan earns at least as much, at that period's prices, as the other period's plan would:</p>
+    <p>\[p^tq^t - w^tL^t - r^tK^t \;\ge\; p^tq^s - w^tL^s - r^tK^s.\]</p>
+    <p>At period 1's prices: \(50(100) - 20(30) - 30(20) = 3{,}800\) for its own plan, and \(50(96) - 20L^2 - 30(25) = 4{,}050 - 20L^2\) for period 2's plan. So \(3{,}800 \ge 4{,}050 - 20L^2\), which gives \(L^2 \ge 12.5\).</p>
+    <p>At period 2's prices: \(40(96) - 20L^2 - 25(25) = 3{,}215 - 20L^2\) for its own plan, and \(40(100) - 20(30) - 25(20) = 2{,}900\) for period 1's plan. So \(3{,}215 - 20L^2 \ge 2{,}900\), which gives \(L^2 \le 15.75\).</p>
+    <p>\[12.5 \;\le\; L^2 \;\le\; 15.75.\]</p>
+    <p>Below 12.5 workers, period 2's plan would have been the better one in period 1; above 15.75, period 1's plan would have been the better one in period 2.</p>
+    </details></li>
+    <li class="ps-part"><p>Suppose \(L^2\) is at the centre of the range found in part a. Using periods 2 and 3 only, what must be true of \(w^3\) and \(K^3\) for the firm's choices to be consistent with the axiom?</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>The centre is \(L^2 = 14.125\). At period 2's prices its own plan earns \(3{,}215 - 20(14.125) = 2{,}932.5\), and period 3's plan would earn \(40(110) - 20(25) - 25K^3 = 3{,}900 - 25K^3\). So</p>
+    <p>\[2{,}932.5 \ge 3{,}900 - 25K^3 \quad\Longrightarrow\quad K^3 \ge 38.7.\]</p>
+    <p>At period 3's prices its own plan earns \(75(110) - 25w^3 - 35K^3\), and period 2's plan would earn \(75(96) - 14.125w^3 - 35(25) = 6{,}325 - 14.125w^3\). So</p>
+    <p>\[8{,}250 - 25w^3 - 35K^3 \ge 6{,}325 - 14.125w^3 \quad\Longrightarrow\quad 10.875\,w^3 + 35K^3 \le 1{,}925.\]</p>
+    <p>Period 3 must have used at least 38.7 units of capital, and its wage and its capital together are bounded above. Since \(K^3 \ge 38.7\), the second condition also gives \(w^3 \le (1{,}925 - 35 \times 38.7)/10.875 \approx 52.5\); and since the wage is not negative, \(K^3 \le 55\).</p>
+    </details></li>
+    <li class="ps-part"><p>Now suppose \(w^3 = 50\) and \(K^3 = 40\). What happens to the range of part a when all three periods are used together? Explain.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>Every pair of periods has to pass, in both directions. Periods 1 and 2 give \(12.5 \le L^2 \le 15.75\), as before. Periods 2 and 3, with \(L^2\) left open:</p>
+    <p>At period 2's prices, \(3{,}215 - 20L^2 \ge 40(110) - 20(25) - 25(40) = 2{,}900\), so \(L^2 \le 15.75\) again.</p>
+    <p>At period 3's prices, the firm's own plan earns \(8{,}250 - 50(25) - 35(40) = 5{,}600\), and period 2's plan would earn \(75(96) - 50L^2 - 35(25) = 6{,}325 - 50L^2\). So \(5{,}600 \ge 6{,}325 - 50L^2\), which gives \(L^2 \ge 14.5\).</p>
+    <p>Periods 1 and 3 do not involve \(L^2\), and they pass: \(3{,}800 \ge 50(110) - 20(25) - 30(40) = 3{,}800\), and \(5{,}600 \ge 75(100) - 50(30) - 35(20) = 5{,}300\).</p>
+    <p>\[14.5 \;\le\; L^2 \;\le\; 15.75.\]</p>
+    <p>The range is narrower. A third observation adds restrictions and can take none away: each new period is one more plan that every other period's choice has to beat at its own prices. This is the same reason that more observations pin down the technology more closely.</p>
+    </details></li>
+  </ol>
+</section>
+
+<section class="problem" id="p2">
+  <!-- new: the comparative statics of revealed profit maximization (Deck 3, slides 197 to 200) -->
+  <h3>Problem 2. The test in differences</h3>
+  <p>A firm with one variable input, labor, is observed in two periods, \(s\) and \(t\). Its technology is the same in both and it maximizes profit in each. Write \(\Delta\) for a change from period \(s\) to period \(t\), so that \(\Delta p = p^t - p^s\).</p>
+  <ol class="parts">
+    <li class="ps-part"><p>Write the two inequalities that the weak axiom of revealed profit maximization gives for this pair of periods, and show that together they imply \(\Delta p\,\Delta q - \Delta w\,\Delta L \ge 0\).</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>In each period the firm's own choice earns at least as much as the other period's choice would, at that period's prices:</p>
+    <p>\[p^tq^t - w^tL^t \ge p^tq^s - w^tL^s, \qquad p^sq^s - w^sL^s \ge p^sq^t - w^sL^t.\]</p>
+    <p>Move every term of the second to the other side, \(-p^sq^t + w^sL^t \ge -p^sq^s + w^sL^s\), and add it to the first:</p>
+    <p>\[(p^t - p^s)\,q^t - (w^t - w^s)\,L^t \;\ge\; (p^t - p^s)\,q^s - (w^t - w^s)\,L^s.\]</p>
+    <p>That is \(\Delta p\,q^t - \Delta w\,L^t \ge \Delta p\,q^s - \Delta w\,L^s\). Collecting terms, \(\Delta p\,(q^t - q^s) - \Delta w\,(L^t - L^s) \ge 0\):</p>
+    <p>\[\Delta p\,\Delta q - \Delta w\,\Delta L \ge 0.\]</p>
+    </details></li>
+    <li class="ps-part"><p>Between the two periods the price of output rises by 3 and the wage rises by 4, and the firm uses 6 fewer workers. What can be said about its output?</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>\(\Delta p = 3\), \(\Delta w = 4\), \(\Delta L = -6\). The inequality is</p>
+    <p>\[3\,\Delta q - 4(-6) \ge 0 \quad\Longrightarrow\quad \Delta q \ge -8.\]</p>
+    <p>Output may rise, or fall by up to 8 units. If it fell by more than 8, the firm was not maximizing profit in at least one of the two periods, or its technology changed. The condition is necessary and not sufficient: data can pass it and still fail one of the two inequalities it was built from.</p>
+    </details></li>
+    <li class="ps-part"><p>What does the inequality say when only the price of output changes? When only the wage changes?</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>If only the price changes, \(\Delta w = 0\) and \(\Delta p\,\Delta q \ge 0\): output moves in the same direction as its price, or does not move. This is the law of supply. If only the wage changes, \(\Delta p = 0\) and \(-\Delta w\,\Delta L \ge 0\), that is, \(\Delta w\,\Delta L \le 0\): labor moves in the opposite direction to the wage, or does not move. This is the law of demand for an input.</p>
+    <p>Weeks 6 and 7 reached both by differentiating a first-order condition, which needed a production function with a falling marginal product. Here they follow from two observations and the assumption of profit maximization, for any technology whatever.</p>
+    </details></li>
+  </ol>
+</section>
+
+<section class="problem" id="p3">
+  <!-- new: a market built from its two sides, on the pattern of Deck 4, slides 8 to 14 -->
+  <h3>Problem 3. A market and its price</h3>
+  <p>An industry has 100 identical firms, each with the supply rule \(q = p/4\) that Week 7 found for the technology \(K^{1/4}L^{1/4}\) at \(w = r = 1\). The market demand is</p>
+  <p>\[Q^D(p) = \frac{10{,}000}{p}.\]</p>
+  <ol class="parts">
+    <li class="ps-part"><p>Find the market supply, the equilibrium price and quantity, and the output of each firm.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>The market supplies 100 times what one firm does: \(Q^S(p) = 100 \times p/4 = 25p\). In equilibrium,</p>
+    <p>\[25p = \frac{10{,}000}{p} \quad\Longrightarrow\quad p^2 = 400 \quad\Longrightarrow\quad p^* = 20, \quad Q^* = 500.\]</p>
+    <p>Each firm makes \(20/4 = 5\) units. This is the deck's Example 1.</p>
+    </details></li>
+    <li class="ps-part"><p>Find the excess supply at a price of 25 and at a price of 16. In each case say which way the price is pushed, and by whom.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>At 25: \(Q^S = 625\) and \(Q^D = 400\), an excess supply of 225. Sellers are left with goods they cannot sell, and they lower the price to move them.</p>
+    <p>At 16: \(Q^S = 400\) and \(Q^D = 625\), an excess demand of 225. Buyers who cannot find the good offer more for it, and sellers accept.</p>
+    <p>In both cases the price moves toward 20, where neither group has a reason to change it.</p>
+    </details></li>
+    <li class="ps-part"><p>Buyers' incomes rise and the demand becomes \(Q^D = 22{,}500/p\). Find the new equilibrium and what happens to each firm's output and profit. (Each firm's profit is \(p^2/8\).)</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>\(25p = 22{,}500/p\) gives \(p^2 = 900\), so \(p^* = 30\) and \(Q^* = 750\). Each firm makes \(30/4 = 7.5\) units, up from 5, and earns \(30^2/8 = 112.5\), up from \(20^2/8 = 50\).</p>
+    <p>The demand curve moved and the supply curve did not: the market moved along its supply curve to a higher price and a larger quantity. With profit this high other firms would want to enter, which is Week 7's subject; here the number of firms is held at 100.</p>
+    </details></li>
+  </ol>
+</section>
+
+<section class="problem" id="p4">
+  <!-- new: total surplus and the surplus-maximizing quantity (Deck 4, slides 29 to 39) -->
+  <h3>Problem 4. The quantity that maximizes total surplus</h3>
+  <p>In a competitive market the demand and supply curves, read by their heights, are</p>
+  <p>\[MB(Q) = 100 - Q, \qquad MC(Q) = Q.\]</p>
+  <ol class="parts">
+    <li class="ps-part"><p>Find total surplus as a function of the quantity traded, the quantity that maximizes it, and its highest value. Compare that quantity with the market's equilibrium.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>\[TS(Q) = \int_0^Q \bigl((100 - s) - s\bigr)\,ds = 100Q - Q^2.\]</p>
+    <p>\(TS'(Q) = 100 - 2Q = MB(Q) - MC(Q)\), which is zero at \(Q^* = 50\); the second derivative is \(-2\), so it is a maximum, and \(TS(50) = 2{,}500\).</p>
+    <p>The market's equilibrium is where demand meets supply, \(100 - Q = Q\): also 50 units, at a price of 50. The quantity a competitive market trades when left alone is the one that makes the gains from trade as large as possible.</p>
+    </details></li>
+    <li class="ps-part"><p>Find the deadweight loss if 40 units are traded, and if 60 units are traded. What is lost in each case?</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>\(TS(40) = 4{,}000 - 1{,}600 = 2{,}400\) and \(TS(60) = 6{,}000 - 3{,}600 = 2{,}400\). The deadweight loss is 100 in both cases.</p>
+    <figure>
+  <svg viewBox="0 0 420 300" role="img" aria-label="Demand and supply crossing at 50 units, with a shaded triangle between them from 40 to 50 units and another from 50 to 60 units">
+    <line x1="46" y1="262" x2="404" y2="262" stroke="var(--rule)" stroke-width="1.5"/><line x1="46" y1="262" x2="46" y2="22" stroke="var(--rule)" stroke-width="1.5"/><text x="404" y="284" font-size="12" fill="var(--muted)" text-anchor="end">quantity Q</text><text x="52" y="18" font-size="12" fill="var(--muted)">dollars per unit</text><polygon points="189.2,118.0 225.0,142.0 189.2,166.0" fill="var(--truth)" fill-opacity="0.45"/><polygon points="225.0,142.0 260.8,118.0 260.8,166.0" fill="var(--mean)" fill-opacity="0.5"/><line x1="46.0" y1="22.0" x2="404.0" y2="262.0" stroke="var(--truth)" stroke-width="2.2"/><line x1="46.0" y1="262.0" x2="404.0" y2="22.0" stroke="var(--fit)" stroke-width="2.2"/><line x1="189.2" y1="118.0" x2="189.2" y2="262.0" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3"/><line x1="260.8" y1="118.0" x2="260.8" y2="262.0" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3"/><line x1="225.0" y1="142.0" x2="225.0" y2="262.0" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3"/><circle cx="225.0" cy="142.0" r="4.5" fill="var(--ink)"/><line x1="189.2" y1="262" x2="189.2" y2="267" stroke="var(--rule)" stroke-width="1.5"/><text x="189.2" y="281.0" font-size="12" fill="var(--muted)" text-anchor="middle">40</text><line x1="225.0" y1="262" x2="225.0" y2="267" stroke="var(--rule)" stroke-width="1.5"/><text x="225.0" y="281.0" font-size="12" fill="var(--muted)" text-anchor="middle">50</text><line x1="260.8" y1="262" x2="260.8" y2="267" stroke="var(--rule)" stroke-width="1.5"/><text x="260.8" y="281.0" font-size="12" fill="var(--muted)" text-anchor="middle">60</text><line x1="41" y1="142.0" x2="46" y2="142.0" stroke="var(--rule)" stroke-width="1.5"/><text x="38.0" y="146.0" font-size="12" fill="var(--muted)" text-anchor="end">50</text><text x="182.0" y="146.0" font-size="12" font-weight="600" fill="var(--truth)" text-anchor="end">100</text><text x="268.0" y="146.0" font-size="12" font-weight="600" fill="var(--mean)" text-anchor="start">100</text><text x="99.7" y="36.4" font-size="12" font-weight="600" fill="var(--truth)" text-anchor="start">MB = 100 − Q</text><text x="400.4" y="74.8" font-size="12" font-weight="600" fill="var(--fit)" text-anchor="end">MC = Q</text><text x="139.1" y="250.0" font-size="12" fill="var(--truth)" text-anchor="middle">trades missed</text><text x="318.1" y="250.0" font-size="12" fill="var(--mean)" text-anchor="middle">bad trades made</text>
+  </svg>
+  <figcaption>At 40 units the triangle on the left is lost: units worth more than they cost are not traded. At 60 units the triangle on the right is lost: units that cost more than they are worth are traded.</figcaption></figure>
+    <p>At 40 units the loss is on the units from 40 to 50, which are not traded. Each is worth more to a buyer than it costs to make: these are good trades that are missed. At 60 units the loss is on the units from 50 to 60, which are traded. Each costs more to make than it is worth to its buyer: these are bad trades that are made. Each loss is a triangle of base 10 and height 20.</p>
+    </details></li>
+    <li class="ps-part"><p>Fifty units are traded. Find consumer surplus and producer surplus when the price is 50, and when it is 40. What changes and what does not?</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>The buyers' total benefit from 50 units is \(\int_0^{50}(100 - s)\,ds = 3{,}750\), and the sellers' variable cost is \(\int_0^{50} s\,ds = 1{,}250\).</p>
+    <p>At a price of 50: \(CS = 3{,}750 - 2{,}500 = 1{,}250\) and \(PS = 2{,}500 - 1{,}250 = 1{,}250\).</p>
+    <p>At a price of 40: \(CS = 3{,}750 - 2{,}000 = 1{,}750\) and \(PS = 2{,}000 - 1{,}250 = 750\).</p>
+    <p>The lower price moves \(10 \times 50 = 500\) from sellers to buyers. Total surplus is 2,500 at both prices: it depends on the quantity and not on the price.</p>
+    </details></li>
+  </ol>
+</section>
+
+<section class="problem" id="p5">
+  <!-- new: a price floor and a price ceiling (Deck 4, slides 40 to 49) -->
+  <h3>Problem 5. A price floor and a price ceiling</h3>
+  <p>The market is the one of Problem 4, \(MB(Q) = 100 - Q\) and \(MC(Q) = Q\). Without intervention it trades 50 units at a price of 50, and consumer surplus and producer surplus are 1,250 each.</p>
+  <ol class="parts">
+    <li class="ps-part"><p>The government sets a price floor of 60. Find the quantity traded, consumer surplus, producer surplus and the deadweight loss. Who gains and who loses?</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>At a price of 60 buyers want \(100 - 60 = 40\) units and sellers would like to sell 60. No one can be made to buy, so 40 units are traded.</p>
+    <figure>
+  <svg viewBox="0 0 420 300" role="img" aria-label="Demand and supply with a price floor of 60 above the equilibrium price of 50. Forty units are traded. Five areas are lettered: A above the floor, B between the floor and 50, D below 50, and the triangles C and E between 40 and 50 units">
+    <line x1="46" y1="262" x2="404" y2="262" stroke="var(--rule)" stroke-width="1.5"/><line x1="46" y1="262" x2="46" y2="22" stroke="var(--rule)" stroke-width="1.5"/><text x="404" y="284" font-size="12" fill="var(--muted)" text-anchor="end">quantity Q</text><text x="52" y="18" font-size="12" fill="var(--muted)">dollars per unit</text><polygon points="46.0,118.0 46.0,22.0 189.2,118.0" fill="var(--fit)" fill-opacity="0.25"/><polygon points="46.0,142.0 189.2,142.0 189.2,118.0 46.0,118.0" fill="var(--const)" fill-opacity="0.4"/><polygon points="46.0,262.0 189.2,166.0 189.2,142.0 46.0,142.0" fill="var(--const)" fill-opacity="0.2"/><polygon points="189.2,118.0 225.0,142.0 189.2,142.0" fill="var(--truth)" fill-opacity="0.45"/><polygon points="189.2,142.0 225.0,142.0 189.2,166.0" fill="var(--truth)" fill-opacity="0.3"/><line x1="46.0" y1="22.0" x2="404.0" y2="262.0" stroke="var(--truth)" stroke-width="2.2"/><line x1="46.0" y1="262.0" x2="404.0" y2="22.0" stroke="var(--fit)" stroke-width="2.2"/><line x1="46.0" y1="118.0" x2="404.0" y2="118.0" stroke="var(--muted)" stroke-width="1.8" stroke-dasharray="6 4"/><line x1="189.2" y1="118.0" x2="189.2" y2="262.0" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3"/><line x1="46.0" y1="142.0" x2="225.0" y2="142.0" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3"/><line x1="225.0" y1="142.0" x2="225.0" y2="262.0" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3"/><circle cx="189.2" cy="118.0" r="4.5" fill="var(--ink)"/><line x1="189.2" y1="262" x2="189.2" y2="267" stroke="var(--rule)" stroke-width="1.5"/><text x="189.2" y="281.0" font-size="12" fill="var(--muted)" text-anchor="middle">40</text><line x1="225.0" y1="262" x2="225.0" y2="267" stroke="var(--rule)" stroke-width="1.5"/><text x="225.0" y="281.0" font-size="12" fill="var(--muted)" text-anchor="middle">50</text><line x1="41" y1="142.0" x2="46" y2="142.0" stroke="var(--rule)" stroke-width="1.5"/><text x="38.0" y="146.0" font-size="12" fill="var(--muted)" text-anchor="end">50</text><line x1="41" y1="118.0" x2="46" y2="118.0" stroke="var(--rule)" stroke-width="1.5"/><text x="38.0" y="122.0" font-size="12" fill="var(--muted)" text-anchor="end">60</text><text x="89.0" y="93.2" font-size="12" font-weight="600" fill="var(--ink)" text-anchor="middle">A</text><text x="117.6" y="134.0" font-size="12" font-weight="600" fill="var(--ink)" text-anchor="middle">B</text><text x="201.0" y="137.6" font-size="12" font-weight="600" fill="var(--ink)" text-anchor="middle">C</text><text x="103.3" y="189.2" font-size="12" font-weight="600" fill="var(--ink)" text-anchor="middle">D</text><text x="201.0" y="154.4" font-size="12" font-weight="600" fill="var(--ink)" text-anchor="middle">E</text><text x="393.3" y="111.0" font-size="12" font-weight="600" fill="var(--muted)" text-anchor="end">the floor</text><text x="400.4" y="74.8" font-size="12" font-weight="600" fill="var(--fit)" text-anchor="end">MC = Q</text>
+  </svg>
+  <figcaption>Without the floor buyers have A + B + C and sellers D + E. With it buyers keep A = 800, sellers have B + D = 400 + 1,200, and C + E = 100 is lost.</figcaption></figure>
+    <p>\(CS = \tfrac12 \times 40 \times 40 = 800\). \(PS = 60 \times 40 - \tfrac12 \times 40^2 = 1{,}600\). Total surplus is 2,400 and the deadweight loss is 100.</p>
+    <p>Buyers lose 450: 400 that they now pay to sellers on the 40 units still traded (B) and 50 on the units they no longer buy (C). Sellers gain 350: the 400 from buyers less 50 on the units they no longer sell (E). The 100 that neither has, C + E, is the deadweight loss.</p>
+    </details></li>
+    <li class="ps-part"><p>Repeat part a for a floor of 90. Are sellers better off than with no floor?</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>Buyers want \(100 - 90 = 10\) units. \(CS = \tfrac12 \times 10 \times 10 = 50\) and \(PS = 90 \times 10 - \tfrac12 \times 10^2 = 850\). Total surplus is 900 and the deadweight loss is 1,600.</p>
+    <p>Sellers have 850, less than the 1,250 they had with no floor. They receive 40 more on each unit, and they sell only 10 units where they sold 50. A floor set too high hurts the sellers it was meant to help.</p>
+    </details></li>
+    <li class="ps-part"><p>In place of a floor, the government sets a price ceiling of 40. Find the quantity traded, consumer surplus, producer surplus and the deadweight loss.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>At a price of 40 sellers offer 40 units and buyers would like 60. No one can be made to sell, so 40 units are traded.</p>
+    <p>\(PS = \tfrac12 \times 40 \times 40 = 800\). \(CS = \int_0^{40}(100 - s - 40)\,ds = 2{,}400 - 800 = 1{,}600\). Total surplus is 2,400 and the deadweight loss is 100.</p>
+    <p>This is part a with buyers and sellers changing places: buyers gain 350, sellers lose 450, and the same 100 is lost on the same ten units. Under a floor the short side of the market is the buyers; under a ceiling it is the sellers.</p>
+    </details></li>
+    <li class="ps-part"><p><span style="font-size:.72rem;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--rule-soft);color:var(--muted);margin-right:6px;vertical-align:middle;">Extension</span> Which price floor gives sellers the largest producer surplus?</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>With a floor \(f\) above 50 the quantity is \(100 - f\), and</p>
+    <p>\[PS(f) = f\,(100 - f) - \tfrac12 (100 - f)^2 = 200f - \tfrac32 f^2 - 5{,}000.\]</p>
+    <p>\(PS'(f) = 200 - 3f = 0\) gives \(f = 200/3 \approx 66.67\), and the second derivative is negative. There the quantity is 33.33 and \(PS \approx 1{,}666.67\), against 1,250 with no floor.</p>
+    <p>Up to 66.67 the higher price on each unit outweighs the units lost; beyond it the units lost outweigh the higher price. The floor that is best for sellers leaves a deadweight loss of \(\tfrac12 \times 16.67 \times 33.33 \approx 277.78\): the sellers' gain of about 417 costs buyers about 694.</p>
+    </details></li>
+  </ol>
+</section>
+
+<section class="problem" id="p6">
+  <!-- new: a tax and a subsidy with numbers of the set's own (Deck 4, slides 68 to 75) -->
+  <h3>Problem 6. A tax and a subsidy</h3>
+  <p>In a competitive market</p>
+  <p>\[MB(Q) = 120 - 2Q, \qquad MC(Q) = Q.\]</p>
+  <ol class="parts">
+    <li class="ps-part"><p>Find the equilibrium quantity and price with no tax, and consumer surplus, producer surplus and total surplus.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>\(120 - 2Q = Q\) gives \(Q^* = 40\) and \(P^* = 40\). \(CS = \tfrac12 \times 40 \times (120 - 40) = 1{,}600\), \(PS = \tfrac12 \times 40 \times 40 = 800\), and \(TS = 2{,}400\).</p>
+    </details></li>
+    <li class="ps-part"><p>The government levies a tax of 12 on each unit. Find the quantity traded, the price buyers pay, the price sellers receive and the revenue.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>The tax is a wedge between the two prices, \(P_B - P_S = 12\), so the quantity solves \(MB(Q) - MC(Q) = 12\):</p>
+    <p>\[120 - 2Q - Q = 12 \quad\Longrightarrow\quad Q = 36.\]</p>
+    <p>\(P_B = 120 - 2(36) = 48\) and \(P_S = 36\). The revenue is \(12 \times 36 = 432\). It makes no difference whether buyers or sellers hand the tax over: the wedge equation does not say.</p>
+    <figure>
+  <svg viewBox="0 0 420 300" role="img" aria-label="A steep demand curve and a supply curve from the origin. A tax of 12 fits between them at 36 units: buyers pay 48 and sellers receive 36. The revenue is a rectangle and the deadweight loss a small triangle between 36 and 40 units">
+    <line x1="46" y1="262" x2="404" y2="262" stroke="var(--rule)" stroke-width="1.5"/><line x1="46" y1="262" x2="46" y2="22" stroke="var(--rule)" stroke-width="1.5"/><text x="404" y="284" font-size="12" fill="var(--muted)" text-anchor="end">quantity Q</text><text x="52" y="18" font-size="12" fill="var(--muted)">dollars per unit</text><polygon points="46.0,195.5 230.1,195.5 230.1,173.4 46.0,173.4" fill="var(--fit)" fill-opacity="0.28"/><polygon points="230.1,173.4 250.6,188.2 230.1,195.5" fill="var(--truth)" fill-opacity="0.5"/><line x1="46.0" y1="40.5" x2="352.9" y2="262.0" stroke="var(--truth)" stroke-width="2.2"/><line x1="46.0" y1="262.0" x2="404.0" y2="132.8" stroke="var(--fit)" stroke-width="2.2"/><line x1="230.1" y1="195.5" x2="230.1" y2="173.4" stroke="var(--mean)" stroke-width="4"/><line x1="230.1" y1="195.5" x2="230.1" y2="262.0" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3"/><line x1="250.6" y1="188.2" x2="250.6" y2="262.0" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3"/><circle cx="230.1" cy="173.4" r="4.5" fill="var(--truth)"/><circle cx="230.1" cy="195.5" r="4.5" fill="var(--fit)"/><line x1="230.1" y1="262" x2="230.1" y2="267" stroke="var(--rule)" stroke-width="1.5"/><text x="230.1" y="281.0" font-size="12" fill="var(--muted)" text-anchor="middle">36</text><line x1="268.5" y1="262" x2="268.5" y2="267" stroke="var(--rule)" stroke-width="1.5"/><text x="268.5" y="281.0" font-size="12" fill="var(--muted)" text-anchor="middle">40</text><line x1="41" y1="173.4" x2="46" y2="173.4" stroke="var(--rule)" stroke-width="1.5"/><text x="38.0" y="177.4" font-size="12" fill="var(--muted)" text-anchor="end">48</text><line x1="41" y1="195.5" x2="46" y2="195.5" stroke="var(--rule)" stroke-width="1.5"/><text x="38.0" y="199.5" font-size="12" fill="var(--muted)" text-anchor="end">36</text><text x="132.9" y="188.5" font-size="12" font-weight="600" fill="var(--fit)" text-anchor="middle">revenue 432</text><text x="242.9" y="147.5" font-size="12" font-weight="600" fill="var(--truth)" text-anchor="start">loss 24</text><text x="97.1" y="55.2" font-size="12" font-weight="600" fill="var(--truth)" text-anchor="start">MB = 120 − 2Q</text><text x="398.9" y="177.1" font-size="12" font-weight="600" fill="var(--fit)" text-anchor="end">MC = Q</text>
+  </svg>
+  <figcaption>The tax fits between the two curves at 36 units. Buyers' price rises by 8 and sellers' falls by 4: the steeper curve bears more.</figcaption></figure>
+    </details></li>
+    <li class="ps-part"><p>How is the burden of the tax shared between buyers and sellers, and why is it shared that way?</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>Buyers pay 48 where they paid 40: 8 more. Sellers receive 36 where they received 40: 4 less. Buyers bear two thirds of the tax and sellers one third.</p>
+    <p>The quantity falls by 4. Along the demand curve, whose slope is 2, that raises the buyers' price by 8; along the supply curve, whose slope is 1, it lowers the sellers' price by 4. The demand curve is the steeper, so buyers bear more: their share is \(2/(2 + 1)\). At the equilibrium point the demand curve is the less elastic of the two, and the less elastic side of a market bears more of a tax.</p>
+    </details></li>
+    <li class="ps-part"><p>Find consumer surplus, producer surplus and total surplus with the tax, counting the revenue, and the deadweight loss.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>\(CS = \tfrac12 \times 36 \times (120 - 48) = 1{,}296\). \(PS = \tfrac12 \times 36 \times 36 = 648\). With the revenue of 432, total surplus is 2,376.</p>
+    <p>The deadweight loss is \(2{,}400 - 2{,}376 = 24\): the triangle between the two curves over the 4 units no longer traded, \(\tfrac12 \times 12 \times 4\). Buyers lose 304 and sellers 152, 456 together, of which 432 reaches the government.</p>
+    </details></li>
+    <li class="ps-part"><p>In place of the tax, the government pays a subsidy of 12 on each unit. Find the quantity, the two prices, what the subsidy costs, and the deadweight loss.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>A subsidy is a negative tax: sellers receive more than buyers pay, \(P_S - P_B = 12\), so \(MB(Q) - MC(Q) = -12\):</p>
+    <p>\[120 - 3Q = -12 \quad\Longrightarrow\quad Q = 44.\]</p>
+    <p>\(P_B = 120 - 88 = 32\) and \(P_S = 44\). The subsidy costs \(12 \times 44 = 528\).</p>
+    <p>\(CS = \tfrac12 \times 44 \times 88 = 1{,}936\) and \(PS = \tfrac12 \times 44 \times 44 = 968\). Total surplus is \(1{,}936 + 968 - 528 = 2{,}376\), so the deadweight loss is again 24. Buyers gain 336 and sellers 168, 504 together, and the government pays 528 for it.</p>
+    </details></li>
+  </ol>
+</section>
+
+<section class="problem" id="p7">
+  <!-- new: the subsidy's surplus analysis in the deck's Example 2 (Deck 4, slides 73 to 86), which video 13 passes over -->
+  <h3>Problem 7. Where a subsidy's loss comes from</h3>
+  <p>In the market \(MB(Q) = 100 - Q\), \(MC(Q) = Q\) of Problems 4 and 5, the government pays a subsidy of 10 on every unit traded.</p>
+  <ol class="parts">
+    <li class="ps-part"><p>Find the quantity traded, the price buyers pay and the price sellers receive.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>\(P_S - P_B = 10\), so \(MC(Q) - MB(Q) = 10\): \(Q - (100 - Q) = 10\) gives \(Q = 55\). Buyers pay \(P_B = 100 - 55 = 45\) and sellers receive \(P_S = 55\). The quantity is above the 50 units of the free market: of a floor, a ceiling, a tax and a subsidy, the subsidy is the only one that raises it.</p>
+    </details></li>
+    <li class="ps-part"><p>Find consumer surplus and producer surplus with the subsidy. How much does each group gain?</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>\(CS = \tfrac12 \times 55 \times (100 - 45) = 1{,}512.5\) and \(PS = \tfrac12 \times 55 \times 55 = 1{,}512.5\). Each was 1,250 before, so buyers gain 262.5 and sellers gain 262.5.</p>
+    <figure>
+  <svg viewBox="0 0 420 300" role="img" aria-label="Demand and supply near their crossing at 50 units. With a subsidy of 10, 55 units are traded; sellers receive 55 and buyers pay 45. The band between 50 and 55 is the sellers' gain, the band between 45 and 50 the buyers' gain, and a triangle to the right of 50 units is the deadweight loss">
+    <line x1="46" y1="262" x2="404" y2="262" stroke="var(--rule)" stroke-width="1.5"/><line x1="46" y1="262" x2="46" y2="22" stroke="var(--rule)" stroke-width="1.5"/><text x="404" y="284" font-size="12" fill="var(--muted)" text-anchor="end">quantity Q</text><text x="52" y="18" font-size="12" fill="var(--muted)">dollars per unit</text><polygon points="46.0,142.0 284.7,142.0 308.5,166.0 46.0,166.0" fill="var(--fit)" fill-opacity="0.3"/><polygon points="46.0,142.0 284.7,142.0 308.5,118.0 46.0,118.0" fill="var(--const)" fill-opacity="0.3"/><polygon points="284.7,142.0 308.5,118.0 308.5,166.0" fill="var(--truth)" fill-opacity="0.5"/><line x1="165.3" y1="22.0" x2="404.0" y2="262.0" stroke="var(--truth)" stroke-width="2.2"/><line x1="165.3" y1="262.0" x2="404.0" y2="22.0" stroke="var(--fit)" stroke-width="2.2"/><line x1="308.5" y1="166.0" x2="308.5" y2="118.0" stroke="var(--mean)" stroke-width="4"/><line x1="284.7" y1="142.0" x2="284.7" y2="262.0" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3"/><line x1="308.5" y1="166.0" x2="308.5" y2="262.0" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3"/><circle cx="308.5" cy="118.0" r="4.5" fill="var(--fit)"/><circle cx="308.5" cy="166.0" r="4.5" fill="var(--truth)"/><line x1="277.5" y1="262" x2="277.5" y2="267" stroke="var(--rule)" stroke-width="1.5"/><text x="277.5" y="281.0" font-size="12" fill="var(--muted)" text-anchor="middle">50</text><line x1="315.7" y1="262" x2="315.7" y2="267" stroke="var(--rule)" stroke-width="1.5"/><text x="315.7" y="281.0" font-size="12" fill="var(--muted)" text-anchor="middle">55</text><line x1="41" y1="166.0" x2="46" y2="166.0" stroke="var(--rule)" stroke-width="1.5"/><text x="38.0" y="170.0" font-size="12" fill="var(--muted)" text-anchor="end">45</text><line x1="41" y1="142.0" x2="46" y2="142.0" stroke="var(--rule)" stroke-width="1.5"/><text x="38.0" y="146.0" font-size="12" fill="var(--muted)" text-anchor="end">50</text><line x1="41" y1="118.0" x2="46" y2="118.0" stroke="var(--rule)" stroke-width="1.5"/><text x="38.0" y="122.0" font-size="12" fill="var(--muted)" text-anchor="end">55</text><text x="141.5" y="134.0" font-size="12" font-weight="600" fill="var(--const)" text-anchor="middle">sellers gain 262.5</text><text x="141.5" y="158.0" font-size="12" font-weight="600" fill="var(--fit)" text-anchor="middle">buyers gain 262.5</text><text x="318.1" y="146.0" font-size="12" font-weight="600" fill="var(--truth)" text-anchor="start">loss 25</text><text x="189.2" y="36.4" font-size="12" font-weight="600" fill="var(--truth)" text-anchor="start">MB</text><text x="399.2" y="74.8" font-size="12" font-weight="600" fill="var(--fit)" text-anchor="end">MC</text>
+  </svg>
+  <figcaption>The government pays the whole height between 45 and 55 on all 55 units: 550. Of that, 262.5 reaches sellers and 262.5 reaches buyers. The triangle, 25, is the cost of units that cost more than they are worth.</figcaption></figure>
+    <p>In the figure each group's gain is the band between the old price and its new price, out to the curve it trades along.</p>
+    </details></li>
+    <li class="ps-part"><p>Find what the subsidy costs the government, total surplus, and the deadweight loss.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>The government pays 10 on each of 55 units: 550. Total surplus counts that as a cost, since someone has to pay it:</p>
+    <p>\[TS = 1{,}512.5 + 1{,}512.5 - 550 = 2{,}475.\]</p>
+    <p>The deadweight loss is \(2{,}500 - 2{,}475 = 25\). The two groups gain 525 between them and the subsidy costs 550. Adding the two surpluses and stopping there would count the area between the two prices twice, once for each group, and would miss that it is all paid for by the subsidy.</p>
+    </details></li>
+    <li class="ps-part"><p>Which units account for the deadweight loss? Compare with a tax of 10 in the same market, which leaves 45 units traded.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>The units from 50 to 55. Each costs more to make than it is worth to its buyer: the 55th costs 55 and is worth 45. They are traded only because the subsidy covers the difference, and the surplus they destroy is the triangle \(\tfrac12 \times 10 \times 5 = 25\) to the right of the equilibrium quantity.</p>
+    <p>A tax of 10 loses 25 as well, on the units from 45 to 50, each worth more than it costs and no longer traded: the triangle to the left. The tax prevents good trades and the subsidy encourages bad ones. These are the two sources of deadweight loss, and the two policies sit on opposite sides of the quantity that maximizes total surplus.</p>
+    </details></li>
+  </ol>
+</section>
+
+<section class="problem" id="p8">
+  <!-- source: Problem Set 5 (summer 2019), Part II, #1 -->
+  <h3>Problem 8. A small open economy <span style="font-size:.72rem;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--rule-soft);color:var(--muted);margin-right:6px;vertical-align:middle;">Extension</span></h3>
+  <p>A home market may trade with the rest of the world as a small open economy: it can buy or sell any amount at the world price without changing that price. Demand and supply at home are</p>
+  <p>\[Q^D = 200 - 2P, \qquad Q^S = \tfrac12 P.\]</p>
+  <ol class="parts">
+    <li class="ps-part"><p>Find the equilibrium price and quantity with no trade, and the intercepts of the two curves.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>\(200 - 2P = \tfrac12 P\) gives \(\tfrac52 P = 200\), so \(P^* = 80\) and \(Q^* = 40\). Read by their heights the curves are \(P = 100 - Q/2\), which meets the price axis at 100 and the quantity axis at 200, and \(P = 2Q\), which starts at the origin.</p>
+    </details></li>
+    <li class="ps-part"><p>Find consumer surplus, producer surplus and total surplus with no trade.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>\(CS = \tfrac12 \times 40 \times (100 - 80) = 400\). \(PS = \tfrac12 \times 40 \times 80 = 1{,}600\). \(TS = 2{,}000\).</p>
+    </details></li>
+    <li class="ps-part"><p>The world price is 90. Find the quantities demanded and supplied at home. Does the country export or import the good?</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>At a price of 90, \(Q^D = 200 - 180 = 20\) and \(Q^S = 45\). Sellers at home make 25 units more than buyers at home take: the country exports 25 units.</p>
+    </details></li>
+    <li class="ps-part"><p>Find consumer surplus and producer surplus in part c. Who gains from trade and who loses, compared with no trade?</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>\(CS = \tfrac12 \times 20 \times 10 = 100\) and \(PS = \tfrac12 \times 45 \times 90 = 2{,}025\); \(TS = 2{,}125\).</p>
+    <p>Buyers lose 300: the price they pay rose from 80 to 90. Sellers gain 425. The country gains 125, the triangle between the two curves above the old price.</p>
+    </details></li>
+    <li class="ps-part"><p>The world price is 50 instead. Find the quantities demanded and supplied at home. Does the country export or import the good?</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>At a price of 50, \(Q^D = 100\) and \(Q^S = 25\). Buyers at home take 75 units more than sellers at home make: the country imports 75 units.</p>
+    </details></li>
+    <li class="ps-part"><p>Find consumer surplus and producer surplus in part e. Who gains from trade and who loses, compared with no trade?</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>\(CS = \tfrac12 \times 100 \times 50 = 2{,}500\) and \(PS = \tfrac12 \times 25 \times 50 = 625\); \(TS = 3{,}125\).</p>
+    <p>Buyers gain 2,100 and sellers lose 975. The country gains 1,125. In both cases one group loses and the country gains; which group it is depends on the direction of trade.</p>
+    </details></li>
+    <li class="ps-part"><p>Starting from part e, the government puts a tariff of 10 on each unit imported. Find the deadweight loss and where it comes from, and the revenue raised.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>The price at home rises to \(50 + 10 = 60\). Then \(Q^D = 80\) and \(Q^S = 30\), and imports fall from 75 to 50. The revenue is \(10 \times 50 = 500\).</p>
+    <figure>
+  <svg viewBox="0 0 420 300" role="img" aria-label="The home demand and supply curves, which cross at a price of 80. At the world price of 50 the country imports. A tariff raises the price at home to 60: the revenue is a rectangle between the quantities 30 and 80, with a small triangle of loss on its left and a larger one on its right">
+    <line x1="46" y1="262" x2="404" y2="262" stroke="var(--rule)" stroke-width="1.5"/><line x1="46" y1="262" x2="46" y2="22" stroke="var(--rule)" stroke-width="1.5"/><text x="404" y="284" font-size="12" fill="var(--muted)" text-anchor="end">quantity Q</text><text x="52" y="18" font-size="12" fill="var(--muted)">price</text><polygon points="99.7,142.0 189.2,142.0 189.2,118.0 99.7,118.0" fill="var(--median, #8E5BD9)" fill-opacity="0.4"/><polygon points="90.8,142.0 99.7,118.0 99.7,142.0" fill="var(--truth)" fill-opacity="0.55"/><polygon points="189.2,118.0 225.0,142.0 189.2,142.0" fill="var(--truth)" fill-opacity="0.55"/><line x1="46.0" y1="22.0" x2="404.0" y2="262.0" stroke="var(--truth)" stroke-width="2.2"/><line x1="46.0" y1="262.0" x2="135.5" y2="22.0" stroke="var(--fit)" stroke-width="2.2"/><line x1="46.0" y1="142.0" x2="404.0" y2="142.0" stroke="var(--mean)" stroke-width="2"/><line x1="46.0" y1="118.0" x2="404.0" y2="118.0" stroke="var(--mean)" stroke-width="2" stroke-dasharray="6 4"/><line x1="99.7" y1="118.0" x2="99.7" y2="262.0" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3"/><line x1="189.2" y1="118.0" x2="189.2" y2="262.0" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3"/><line x1="225.0" y1="142.0" x2="225.0" y2="262.0" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3"/><circle cx="117.6" cy="70.0" r="4.5" fill="var(--muted)"/><line x1="99.7" y1="262" x2="99.7" y2="267" stroke="var(--rule)" stroke-width="1.5"/><text x="99.7" y="281.0" font-size="12" fill="var(--muted)" text-anchor="middle">30</text><line x1="189.2" y1="262" x2="189.2" y2="267" stroke="var(--rule)" stroke-width="1.5"/><text x="189.2" y="281.0" font-size="12" fill="var(--muted)" text-anchor="middle">80</text><line x1="225.0" y1="262" x2="225.0" y2="267" stroke="var(--rule)" stroke-width="1.5"/><text x="225.0" y="281.0" font-size="12" fill="var(--muted)" text-anchor="middle">100</text><line x1="41" y1="142.0" x2="46" y2="142.0" stroke="var(--rule)" stroke-width="1.5"/><text x="38.0" y="146.0" font-size="12" fill="var(--muted)" text-anchor="end">50</text><line x1="41" y1="118.0" x2="46" y2="118.0" stroke="var(--rule)" stroke-width="1.5"/><text x="38.0" y="122.0" font-size="12" fill="var(--muted)" text-anchor="end">60</text><line x1="41" y1="70.0" x2="46" y2="70.0" stroke="var(--rule)" stroke-width="1.5"/><text x="38.0" y="74.0" font-size="12" fill="var(--muted)" text-anchor="end">80</text><line x1="46.0" y1="70.0" x2="117.6" y2="70.0" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3"/><text x="144.4" y="134.0" font-size="12" font-weight="600" fill="var(--ink)" text-anchor="middle">revenue 500</text><text x="71.1" y="134.0" font-size="12" font-weight="600" fill="var(--truth)" text-anchor="middle">25</text><text x="232.2" y="134.0" font-size="12" font-weight="600" fill="var(--truth)" text-anchor="start">100</text><text x="400.4" y="158.0" font-size="12" font-weight="600" fill="var(--mean)" text-anchor="end">world price</text><text x="400.4" y="111.0" font-size="12" font-weight="600" fill="var(--mean)" text-anchor="end">with the tariff</text><text x="142.7" y="31.6" font-size="12" font-weight="600" fill="var(--fit)" text-anchor="start">supply</text><text x="314.5" y="187.6" font-size="12" font-weight="600" fill="var(--truth)" text-anchor="start">demand</text>
+  </svg>
+  <figcaption>The tariff raises the price at home from 50 to 60. The rectangle is its revenue. The left triangle is the cost of making 5 more units at home; the right one is the value of the 20 units buyers give up.</figcaption></figure>
+    <p>\(CS = \tfrac12 \times 80 \times 40 = 1{,}600\) and \(PS = \tfrac12 \times 30 \times 60 = 900\). With the revenue, \(TS = 3{,}000\), against 3,125 under free trade: a deadweight loss of 125.</p>
+    <p>It has two sources. Sellers at home make 5 more units, from 25 to 30, each at a cost above the 50 for which it could be bought abroad: \(\tfrac12 \times 10 \times 5 = 25\). Buyers give up 20 units, from 100 down to 80, each worth more to them than 50: \(\tfrac12 \times 10 \times 20 = 100\). Buyers lose 900; sellers gain 275 and the government 500.</p>
+    </details></li>
+  </ol>
+</section>
+</main>
+<script>
+document.getElementById('open-all').addEventListener('click',()=>document.querySelectorAll('details.sol').forEach(d=>{d.open=true;}));
+document.getElementById('close-all').addEventListener('click',()=>document.querySelectorAll('details.sol').forEach(d=>{d.open=false;}));
+window.addEventListener('DOMContentLoaded',()=>{
+  if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false});
+});
+</script>
+</body>
+</html>

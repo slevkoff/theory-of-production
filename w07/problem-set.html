@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Week 7 Problem Set: Long-Run Profit, the Competitive Industry and Producer Surplus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../katex/katex.min.css">
+<script defer src="../katex/katex.min.js"></script>
+<script defer src="../katex/auto-render.min.js"></script>
+<style>
+/* The problem-set page: one column of prose in the lab pages' type and colors, with a Solution under every part.
+   Printed, it is the questions alone. */
+:root{
+  --bg:#F3F6FA; --panel:#FFFFFF; --ink:#1B2733; --muted:#51606F; --rule:#D3DEE9; --rule-soft:#E6EDF4;
+  --accent:#0074C8; --accent-ink:#FFFFFF; --fit:#003B70; --truth:#C8372D; --const:#2E7D32; --mean:#B45309; --focus:#0074C8;
+  --font:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  box-sizing:border-box;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#00182F; --panel:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --accent:#75BEE9; --accent-ink:#00182F; --fit:#8CCBF0; --truth:#F0564A; --const:#7BD38F; --mean:#F2B46A; --focus:#9FD2F1; color-scheme:dark;
+  }
+}
+*,*::before,*::after{box-sizing:inherit;}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;}
+main{max-width:820px;margin:0 auto;padding:28px 18px 80px;}
+h1{font-size:clamp(1.6rem,3.2vw,2.2rem);line-height:1.15;font-weight:600;letter-spacing:-.01em;margin:0 0 10px;text-wrap:balance;}
+h2{font-size:1.3rem;font-weight:600;margin:44px 0 8px;}
+h2 .partno{display:block;font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:4px;}
+h3{font-size:1.05rem;font-weight:600;margin:30px 0 6px;}
+h3 .tag{font-size:.72rem;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--rule-soft);color:var(--muted);margin-left:8px;vertical-align:middle;}
+p{margin:0 0 12px;}
+a{color:var(--accent);}
+.links{font-size:.95rem;margin:0 0 .6rem;}
+.lede{font-size:1.06rem;color:var(--muted);}
+.katex{font-size:1.06em;}
+.katex-display{margin:.6em 0;overflow-x:auto;overflow-y:hidden;}
+.problem{border-top:1px solid var(--rule);margin-top:26px;}
+ol.parts{list-style:lower-alpha;padding-left:26px;margin:10px 0 0;}
+ol.parts > li{margin:0 0 14px;padding:10px 14px;background:var(--panel);border:1px solid var(--rule);border-radius:8px;}
+ol.parts > li::marker{font-weight:600;color:var(--accent);}
+ol.parts > li > p:last-of-type{margin-bottom:0;}
+.sol{margin-top:10px;border-top:1px dashed var(--rule);padding-top:6px;}
+.sol summary{cursor:pointer;font-weight:600;font-size:.86rem;color:var(--accent);list-style:none;display:inline-block;padding:3px 10px;border:1px solid var(--accent);border-radius:999px;user-select:none;}
+.sol summary::-webkit-details-marker{display:none;}
+.sol summary::before{content:'Show ';}
+.sol[open] summary::before{content:'Hide ';}
+.sol[open] summary{background:var(--accent);color:var(--accent-ink);}
+.sol p{margin:10px 0 2px;font-size:.96rem;}
+.sol table{display:block;max-width:100%;overflow-x:auto;border-collapse:collapse;font-size:.94rem;margin:8px 0 4px;font-variant-numeric:tabular-nums;}
+.sol th,.sol td{padding:5px 12px;border-bottom:1px solid var(--rule-soft);text-align:left;}
+.sol th{font-weight:600;color:var(--muted);font-size:.84rem;}
+figure{margin:10px 0 4px;}
+figure svg{display:block;max-width:420px;width:100%;height:auto;}
+figcaption{font-size:.84rem;color:var(--muted);margin-top:4px;}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 4px;}
+.tools button{font:inherit;font-size:.88rem;font-weight:600;padding:6px 12px;border-radius:7px;border:1px solid var(--accent);background:var(--panel);color:var(--accent);cursor:pointer;}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;}
+@media print{
+  :root{--bg:#fff;--panel:#fff;--ink:#000;--muted:#333;--rule:#bbb;--accent:#000;}
+  body{font-size:11.5pt;}
+  main{max-width:none;padding:0;}
+  .sol,.tools,.links,.screen-only{display:none!important;}
+  ol.parts > li{border:0;padding:2px 0;break-inside:avoid;}
+  .problem{break-inside:auto;}
+  h2,h3{break-after:avoid;break-inside:avoid;}
+  h2{margin-top:22pt;}
+  a{color:inherit;text-decoration:none;}
+}
+</style>
+</head>
+<body>
+<main>
+<p class="links"><a href="./">Week 7 lab</a> · <a href="Week%207%20-%20Long-Run%20Profit%2C%20the%20Competitive%20Industry%20and%20Producer%20Surplus.pptx" download>Week 7 slides (PowerPoint)</a> · <a href="problem-set.pdf">Questions only (PDF)</a></p>
+<h1>Week 7 problem set: Long-run profit, the competitive industry and producer surplus</h1>
+<p class="lede">The Theory of Production, Week 7. Ten statements to evaluate and eight problems on the firm when every input can be chosen: the long-run problem and returns to scale, the profit function and Hotelling's lemma, market supply, entry and exit, and producer surplus.</p>
+<p>Throughout, a firm produces output \(q\) from capital \(K\) and labor \(L\) and takes the prices \(p\), \(w\) and \(r\) of its output and its inputs as given. In the long run it chooses all three of \(q\), \(K\) and \(L\). The conditional input demands, \(L(q, w, r)\) and \(K(q, w, r)\), are the cost-minimizing inputs for a given output, and \(C(q, w, r)\) is their cost. The unconditional input demands, \(L(p, w, r)\) and \(K(p, w, r)\), and the supply rule, \(q(p, w, r)\), are the profit-maximizing choices, and the profit function \(\pi(p, w, r)\) is the profit they give. Producer surplus is revenue less variable cost; it differs from profit by the fixed cost. \(N\) is the number of firms in an industry and \(Q\) the market quantity.</p>
+<p class="screen-only">Every part has a Solution underneath it. It stays closed until you open it: work the part first, then check. The two problems marked Extension go beyond what the Week 7 lectures ask for.</p>
+<div class="tools"><button type="button" id="open-all">Show all solutions</button><button type="button" id="close-all">Hide all solutions</button></div>
+
+<h2 id="part1"><span class="partno">Part I</span>Evaluate each statement</h2>
+<p>Say whether each statement is true, false or true only under a condition, and explain. Use a diagram or an equation where it helps.</p>
+<ol class="parts">
+  <!-- source: Problem Set 3, Part I, statement c -->
+  <li class="ps-part"><p>The existence of a profit-maximizing level of output for a firm in perfect competition is consistent with a technology that has constant returns to scale.</p>
+  <details class="sol"><summary>Solution</summary>
+  <p>False in the long run, when every input can be varied. Suppose a plan \((q, K, L)\) were the best one and earned a profit \(\pi = pq - wL - rK\). With constant returns, \(\lambda\) times the inputs makes \(\lambda\) times the output, so the plan scaled by \(\lambda\) earns</p>
+  <p>\[p\lambda q - w\lambda L - r\lambda K = \lambda\pi.\]</p>
+  <p>If \(\pi\) is positive, twice the plan earns twice as much, so the plan was not the best one: profit can be scaled up without limit. If \(\pi\) is negative, half the plan loses half as much, and the firm does best by producing nothing. The one case that is left is a profit of exactly zero at every scale, which needs the price to equal the constant cost of a unit; then every output is as good as any other, and nothing pins the output down.</p>
+  <p>For \(q = K^{1/2}L^{1/2}\) a unit costs \(2\sqrt{wr}\) at any output. Above that price the firm wants to be infinitely large, below it the firm makes nothing, and at it the output is indeterminate. The same argument, more strongly, rules out increasing returns. Only a technology with decreasing returns to scale has a long-run profit maximum with a positive, finite output. In the short run a constant-returns technology can have one, as Week 6's firm did, because the fixed plant gives the variable input a falling marginal product.</p>
+  </details></li>
+
+  <!-- source: Practice Midterm 2A, Part I, statement a -->
+  <li class="ps-part"><p>A linear production technology is consistent with the existence of a unique profit-maximizing level of output for a perfectly competitive firm.</p>
+  <details class="sol"><summary>Solution</summary>
+  <p>False, for any firm that produces. A linear technology, \(q = aL + bK\), has constant marginal products, so each unit of output costs the same to make as the last: marginal cost is a constant \(c\), in the long run and in the short run alike (with capital fixed, \(MC = w/a\)). Profit changes by \(p - c\) with every unit, and there are three cases. If \(p \gt c\), every unit adds to profit and the firm wants an unlimited output. If \(p = c\), every output gives the same profit. If \(p \lt c\), every unit loses money and the firm makes nothing.</p>
+  <p>Only in the last case is the best output unique, and it is zero. At no price is there a single positive output that is best. The second-order condition, \(MC'(q) \gt 0\), fails at every output: marginal cost does not rise.</p>
+  </details></li>
+
+  <!-- source: Problem Set 3, Part I, statement d -->
+  <li class="ps-part"><p>The solution to the firm's profit maximization problem implies cost minimization in its use of inputs.</p>
+  <details class="sol"><summary>Solution</summary>
+  <p>True. The long-run problem is \(\max_{K, L}\; pf(K, L) - wL - rK\), with the first-order conditions</p>
+  <p>\[p \cdot MP_L = w, \qquad p \cdot MP_K = r.\]</p>
+  <p>Dividing the first by the second,</p>
+  <p>\[\frac{MP_L}{MP_K} = \frac{w}{r},\]</p>
+  <p>which is the tangency of an isoquant with an isocost line: the first-order condition of cost minimization. So the profit-maximizing bundle is the cheapest bundle for the output it makes.</p>
+  <p>The same follows without calculus. Suppose a firm were maximizing profit and not minimizing cost. Then it could make the same output, and so the same revenue, with a cheaper bundle, and its profit would rise. That contradicts its having been at a maximum.</p>
+  </details></li>
+
+  <!-- source: Practice Midterm 2B, Part I, statement a -->
+  <li class="ps-part"><p>The first-order conditions of the cost minimization problem imply that the firm is at the solution to its profit maximization problem.</p>
+  <details class="sol"><summary>Solution</summary>
+  <p>False. It is the other way round. Cost minimization has one condition, \(MP_L/MP_K = w/r\), and it holds at the cheapest bundle for every output: a whole line of bundles, one for each output. Profit maximization has two conditions, \(p \cdot MP_L = w\) and \(p \cdot MP_K = r\). They imply the first, and they also fix the output, which the first does not mention; the price of output is not even in it.</p>
+  <p>For \(q = K^{1/3}L^{1/3}\) at \((p, w, r) = (6, 1, 1)\), the bundles \((1, 1)\), \((4, 4)\) and \((8, 8)\) all have \(MP_L/MP_K = K/L = 1 = w/r\), so each is the cheapest way to make its output. Their profits are 4, 7.12 and 8. Only the last maximizes profit: there \(p \cdot MP_L = 6 \cdot \tfrac13 \cdot 4/8 = 1 = w\). A firm can minimize the cost of the wrong output.</p>
+  </details></li>
+
+  <!-- source: Problem Set 4, Part I, statement f -->
+  <li class="ps-part"><p>If a firm's marginal cost is decreasing at every level of output, then a perfectly competitive firm could scale up production and achieve an unbounded profit.</p>
+  <details class="sol"><summary>Solution</summary>
+  <p>True, provided the price is above marginal cost at some output. The price is constant for a competitive firm, so each extra unit adds \(p - MC(q)\) to profit. Where the first-order condition holds, \(p = MC(q)\), the second-order condition fails, since \(MC'(q) \lt 0\): that output is a profit minimum. Beyond it marginal cost is below the price and keeps falling, so every further unit adds more to profit than the one before. Profit rises without limit as output grows, and no output is the best one.</p>
+  <p>The condition matters. If marginal cost falls and still stays above the price at every output, every unit loses money and the firm makes nothing. Falling marginal cost at every output is what increasing returns to scale produce in the long run.</p>
+  </details></li>
+
+  <!-- source: Practice Midterm 2A, Part I, statement b -->
+  <li class="ps-part"><p>One should expect an industry with heavy patent protection to be close to the perfectly competitive end of the range of market structures.</p>
+  <details class="sol"><summary>Solution</summary>
+  <p>False. Perfect competition needs firms with the same technology selling the same product, and it needs entry to be free, so that any profit draws in new firms until it is gone. A patent is a legal barrier to entry: it gives one firm the sole right to a product or a method, and others may not copy it however large the profit. An industry built on patents has firms with different technologies, each protected from the entry that the zero-profit condition relies on. It lies toward the monopoly end.</p>
+  </details></li>
+
+  <!-- source: Problem Set 4, Part I, statement c -->
+  <li class="ps-part"><p>Since a perfectly competitive firm makes zero profit in the long run, there is no reason to enter such an industry to begin with.</p>
+  <details class="sol"><summary>Solution</summary>
+  <p>False, for two reasons.</p>
+  <p>Profit is zero only once entry has finished. While the price is above the lowest average cost, the firms in the industry earn a profit, and a firm that enters early earns it too until others follow. It should expect the profit to shrink; that is a reason to enter early, not a reason to stay out.</p>
+  <p>And the profit that goes to zero is economic profit, which counts every cost, including what the owners' money and time would have earned in their next best use. A firm with zero economic profit pays its owners exactly that much. Its accounting profit, which leaves those implicit costs out, is still positive.</p>
+  </details></li>
+
+  <!-- source: Problem Set 4, Part I, statement e -->
+  <li class="ps-part"><p>As more firms enter an industry, we should generally expect the industry's marginal cost curve to become less elastic.</p>
+  <details class="sol"><summary>Solution</summary>
+  <p>False. The industry's marginal cost curve is its supply curve. With \(N\) identical firms, each supplying \(q(p)\), the market supplies \(Q(p) = N q(p)\), so at any price the market curve lies \(N\) times as far to the right as one firm's. Adding firms makes it flatter: a given rise in the price brings out more units than before.</p>
+  <figure>
+  <svg viewBox="0 0 420 300" role="img" aria-label="Three supply curves through the origin, for one, two and four identical firms: each is flatter than the last, and at a given price the quantities are in the ratio one to two to four">
+    <line x1="46" y1="262" x2="404" y2="262" stroke="var(--rule)" stroke-width="1.5"/><line x1="46" y1="262" x2="46" y2="22" stroke="var(--rule)" stroke-width="1.5"/><text x="404" y="284" font-size="12" fill="var(--muted)" text-anchor="end">quantity</text><text x="52" y="18" font-size="12" fill="var(--muted)">price</text><line x1="46.0" y1="166.0" x2="404.0" y2="166.0" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3"/><line x1="41" y1="166.0" x2="46" y2="166.0" stroke="var(--rule)" stroke-width="1.5"/><text x="38.0" y="170.0" font-size="12" fill="var(--muted)" text-anchor="end">p</text><line x1="46.0" y1="262.0" x2="225.0" y2="22.0" stroke="var(--muted)" stroke-width="2"/><circle cx="117.6" cy="166.0" r="4.5" fill="var(--muted)"/><line x1="117.6" y1="166.0" x2="117.6" y2="262.0" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3"/><line x1="117.6" y1="262" x2="117.6" y2="267" stroke="var(--rule)" stroke-width="1.5"/><text x="117.6" y="281.0" font-size="12" fill="var(--muted)" text-anchor="middle">q</text><text x="199.9" y="36.4" font-size="12" font-weight="600" fill="var(--muted)" text-anchor="end">one firm</text><line x1="46.0" y1="262.0" x2="404.0" y2="22.0" stroke="var(--fit)" stroke-width="2.5"/><circle cx="189.2" cy="166.0" r="4.5" fill="var(--fit)"/><line x1="189.2" y1="166.0" x2="189.2" y2="262.0" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3"/><line x1="189.2" y1="262" x2="189.2" y2="267" stroke="var(--rule)" stroke-width="1.5"/><text x="189.2" y="281.0" font-size="12" fill="var(--muted)" text-anchor="middle">2q</text><text x="339.6" y="36.4" font-size="12" font-weight="600" fill="var(--fit)" text-anchor="end">two firms</text><line x1="46.0" y1="262.0" x2="404.0" y2="142.0" stroke="var(--truth)" stroke-width="2.5"/><circle cx="332.4" cy="166.0" r="4.5" fill="var(--truth)"/><line x1="332.4" y1="166.0" x2="332.4" y2="262.0" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3"/><line x1="332.4" y1="262" x2="332.4" y2="267" stroke="var(--rule)" stroke-width="1.5"/><text x="332.4" y="281.0" font-size="12" fill="var(--muted)" text-anchor="middle">4q</text><text x="400.4" y="127.6" font-size="12" font-weight="600" fill="var(--truth)" text-anchor="end">four firms</text>
+  </svg>
+  <figcaption>At any price the market supplies N times what one firm does. More firms turn the curve about its starting point; they do not shift it sideways.</figcaption></figure>
+  <p>It does not become less elastic. Taking logs, \(\ln Q = \ln N + \ln q(p)\), so the elasticity of market supply with respect to the price is the elasticity of one firm's supply, whatever the number of firms. For the supply \(q = p/c\) it is 1 for one firm and for a thousand. "Flatter" is a statement about the slope, in units; "elastic" is a statement about percentage changes. Entry changes the first and leaves the second alone.</p>
+  </details></li>
+
+  <!-- new: the long-run exit rule (Deck 3, slide 154; video 11, 11:58) -->
+  <li class="ps-part"><p>A firm that keeps producing in the short run at a price below its average cost will also stay in its industry in the long run.</p>
+  <details class="sol"><summary>Solution</summary>
+  <p>False, if the price stays where it is. In the short run the fixed cost is paid whether the firm produces or not, so the firm compares the price with its average variable cost: it produces if \(p \ge AVC\), since then its producer surplus is not negative, even when \(p \lt AC\) and it makes a loss. In the long run no cost is fixed. The firm can leave and pay nothing, so it compares the price with its average cost, and leaves if \(p \lt AC\), that is, if profit is negative.</p>
+  <p>Week 6's firm, with \(C(q) = 5q^2 + 4{,}000\), is an example. At a price of 100 it makes 10 units and loses 3,500, which is better than the 4,000 it would lose by shutting down. Its lowest average cost is 282.84. If the price stays at 100, then when its plant comes up for renewal it does not renew it. The two rules are one rule: produce if the price covers the average of the costs that can still be avoided.</p>
+  </details></li>
+
+  <!-- new: producer surplus and profit when the price changes (Deck 3, slide 188; video 11, 49:34) -->
+  <li class="ps-part"><p>When the price of its output rises, a firm's producer surplus rises by less than its profit does, because of the fixed cost.</p>
+  <details class="sol"><summary>Solution</summary>
+  <p>False. They rise by the same amount. Profit is producer surplus less the fixed cost, \(\pi(p) = PS(p) - F\), at every price. So</p>
+  <p>\[\pi(p_2) - \pi(p_1) = \bigl(PS(p_2) - F\bigr) - \bigl(PS(p_1) - F\bigr) = PS(p_2) - PS(p_1).\]</p>
+  <p>The fixed cost is in both terms and cancels. The levels differ, by \(F\) at every price; the changes do not. This is why the effect of a price change on a seller is measured with producer surplus: it can be read off the supply curve alone, as the area to the left of the curve between the two prices, with no need to know the fixed cost.</p>
+  </details></li>
+</ol>
+
+<h2 id="part2"><span class="partno">Part II</span>Problems</h2>
+
+<section class="problem" id="p1">
+  <!-- source: Problem Set 3, Part II, #1, part h, which is part c here. Parts a and b are new and lead to it. -->
+  <h3>Problem 1. Week 6's firm in the long run</h3>
+  <p>The Week 6 set solved the short-run problem of a firm with the technology</p>
+  <p>\[q = f(K, L) = K^{1/2}L^{1/2},\]</p>
+  <p>a wage of \(w = 100\) and a price of capital of \(r = 1{,}000\): with a plant of 100 units it supplied \(q^* = p/2\). Now both inputs can be varied. The Week 4 set found the cost-minimizing bundle for this firm, \(L = \sqrt{10}\,q\) and \(K = q/\sqrt{10}\), and so its long-run cost function,</p>
+  <p>\[C(q) = 200\sqrt{10}\;q \approx 632.46\,q.\]</p>
+  <ol class="parts">
+    <li class="ps-part"><p>Write the firm's long-run profit as a function of its output. Find the profit at outputs of 0, 100 and 200 units when the price is 500, when it is \(200\sqrt{10}\), and when it is 700.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>\[\pi(q) = pq - C(q) = \bigl(p - 200\sqrt{10}\bigr)\,q \approx (p - 632.46)\,q.\]</p>
+    <p>At a price of 500 each unit loses 132.46: the profit is 0, −13,246 and −26,491. At a price of \(200\sqrt{10}\) the profit is 0 at every output. At a price of 700 each unit earns 67.54: the profit is 0, 6,754 and 13,509.</p>
+    </details></li>
+    <li class="ps-part"><p>What output maximizes profit at each of the three prices?</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>At 500, zero: profit falls with every unit. At \(200\sqrt{10}\), any output: all give a profit of zero. At 700, none: profit rises with every unit, so whatever output is named, a larger one earns more.</p>
+    </details></li>
+    <li class="ps-part"><p>Why would one not expect a well-defined solution to this firm's long-run profit maximization problem?</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>The technology has constant returns to scale: \((\lambda K)^{1/2}(\lambda L)^{1/2} = \lambda q\). So the cost of a unit is the same at every output, marginal cost is the constant \(200\sqrt{10}\), and the profit is a straight line in output. The first-order condition \(p = MC\) either holds at no output or holds at every output, and the second-order condition, \(MC'(q) \gt 0\), fails everywhere. There is no supply rule: the firm's output is zero, anything or unbounded, as part b found.</p>
+    <p>In the short run the same firm had \(C(q) = q^2 + 100{,}000\) and \(MC = 2q\), which rises, because with the plant fixed each extra unit took more labor than the last. The fixed plant gave the problem its solution. For a long-run solution the technology itself must have decreasing returns to scale.</p>
+    </details></li>
+  </ol>
+</section>
+
+<section class="problem" id="p2">
+  <!-- source: Problem Set 4, Part II, #2 (Deck 3, slide 133 names it) -->
+  <h3>Problem 2. From the profit function back to the technology</h3>
+  <p>A competitive firm produces one output from labor and capital. Its profit function is</p>
+  <p>\[\pi(p, w, r) = \frac{p^3}{27\,wr}.\]</p>
+  <ol class="parts">
+    <li class="ps-part"><p>Use Hotelling's lemma to find the firm's supply rule, \(q(p, w, r)\).</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>\[q(p, w, r) = \frac{\partial \pi}{\partial p} = \frac{3p^2}{27\,wr} = \frac{p^2}{9\,wr}.\]</p>
+    </details></li>
+    <li class="ps-part"><p>Use Hotelling's lemma to find the unconditional input demands, \(L(p, w, r)\) and \(K(p, w, r)\).</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>\[L(p, w, r) = -\frac{\partial \pi}{\partial w} = \frac{p^3}{27\,w^2r}, \qquad K(p, w, r) = -\frac{\partial \pi}{\partial r} = \frac{p^3}{27\,wr^2}.\]</p>
+    <p>The minus signs are there because the inputs enter profit as costs: a higher input price lowers profit, and the demands are positive.</p>
+    </details></li>
+    <li class="ps-part"><p>Use parts a and b to find the conditional input demands, \(L(q, w, r)\) and \(K(q, w, r)\). (Use the inverse of the supply rule to remove the price of output from the demands.)</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>Solving the supply rule for the price, \(p = 3\sqrt{wr\,q}\), so \(p^3 = 27\,(wr)^{3/2}q^{3/2}\). Substituting into part b:</p>
+    <p>\[L(q, w, r) = \frac{27\,(wr)^{3/2}q^{3/2}}{27\,w^2r} = q^{3/2}\sqrt{\frac{r}{w}}, \qquad K(q, w, r) = q^{3/2}\sqrt{\frac{w}{r}}.\]</p>
+    <p>The supply rule is the link between the two kinds of demand: put the firm's own choice of output into a conditional demand and it becomes the unconditional one, and the step can be run backwards.</p>
+    </details></li>
+    <li class="ps-part"><p>Use the conditional demands to recover the production function, \(q = f(K, L)\).</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>Each demand can be solved for the ratio of input prices:</p>
+    <p>\[\sqrt{\frac{w}{r}} = \frac{q^{3/2}}{L} \qquad\text{and}\qquad \sqrt{\frac{w}{r}} = \frac{K}{q^{3/2}}.\]</p>
+    <p>Setting them equal removes the prices: \(q^3 = KL\), so</p>
+    <p>\[q = K^{1/3}L^{1/3}.\]</p>
+    <p>This is the deck's Example 1 run in reverse. The exponents add to two thirds: decreasing returns to scale, as a technology with a profit function must have.</p>
+    </details></li>
+  </ol>
+</section>
+
+<section class="problem" id="p3">
+  <!-- source: Problem Set 3, Part II, #2, parts a, b, e, f, g and h. Parts c and d, and the first step of e, are in the Week 5 set. -->
+  <h3>Problem 3. A cost function, a profit function and the same answer twice</h3>
+  <p>A competitive firm's long-run cost function is</p>
+  <p>\[C(q, w, r) = q^{\theta}\sqrt{wr},\]</p>
+  <p>where \(\theta \gt 1\) is a parameter. The Week 5 set recovered the technology behind it, \(q = 2^{1/\theta}\,(KL)^{1/(2\theta)}\).</p>
+  <ol class="parts">
+    <li class="ps-part"><p>Write the firm's profit maximization problem with output as the choice, and find the supply rule \(q(p, w, r)\). Where does the solution use \(\theta \gt 1\)?</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>\[\max_q\; pq - q^{\theta}\sqrt{wr} \quad\Longrightarrow\quad p = \theta q^{\theta - 1}\sqrt{wr} \quad\Longrightarrow\quad q(p, w, r) = \left(\frac{p}{\theta\sqrt{wr}}\right)^{\frac{1}{\theta - 1}}.\]</p>
+    <p>The second-order condition is \(-\theta(\theta - 1)q^{\theta - 2}\sqrt{wr} \lt 0\), which holds only if \(\theta \gt 1\): marginal cost must rise. At \(\theta = 1\) marginal cost is constant and there is no supply rule; below 1 marginal cost falls, and the first-order condition picks out a profit minimum. In the technology, \(\theta \gt 1\) is decreasing returns to scale: the exponents add to \(1/\theta\).</p>
+    </details></li>
+    <li class="ps-part"><p>Put the supply rule into the objective to find the profit function, \(\pi(p, w, r)\).</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>At the best output the first-order condition gives \(q^{\theta}\sqrt{wr} = pq/\theta\): the cost is the fraction \(1/\theta\) of the revenue. So</p>
+    <p>\[\pi(p, w, r) = pq - \frac{pq}{\theta} = \frac{\theta - 1}{\theta}\,p\,q(p, w, r) = \frac{\theta - 1}{\theta}\;p^{\frac{\theta}{\theta - 1}}\,\bigl(\theta\sqrt{wr}\bigr)^{-\frac{1}{\theta - 1}}.\]</p>
+    <p>It is positive, it rises with \(p\) and falls with \(w\) and \(r\), and its exponents add to one: \(\tfrac{\theta}{\theta - 1} - \tfrac{1}{\theta - 1} = 1\), so it is homogeneous of degree one in prices.</p>
+    </details></li>
+    <li class="ps-part"><p>Rewrite the problem of part a with the inputs \(K\) and \(L\) as the choice variables.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>With the technology in place of the cost function,</p>
+    <p>\[\max_{K, L}\; p\,2^{1/\theta}\,(KL)^{\frac{1}{2\theta}} - wL - rK.\]</p>
+    <p>This is the same firm described from the other side: the cost function and the production function hold the same information.</p>
+    </details></li>
+    <li class="ps-part"><p>Solve the problem of part c for the unconditional input demands, \(L(p, w, r)\) and \(K(p, w, r)\). (They are not the conditional demands of the Week 5 set, which depend on output.)</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>The first-order conditions are</p>
+    <p>\[\frac{1}{2\theta}\,\frac{pq}{L} = w, \qquad \frac{1}{2\theta}\,\frac{pq}{K} = r, \qquad\text{so}\qquad L = \frac{pq}{2\theta w}, \quad K = \frac{pq}{2\theta r},\]</p>
+    <p>where \(q\) stands for \(2^{1/\theta}(KL)^{1/(2\theta)}\). Put these into the production function:</p>
+    <p>\[q = 2^{1/\theta}\left(\frac{pq}{2\theta}\right)^{\frac{1}{\theta}}(wr)^{-\frac{1}{2\theta}} = \left(\frac{pq}{\theta\sqrt{wr}}\right)^{\frac{1}{\theta}}.\]</p>
+    <p>Raising both sides to the power \(\theta\) and dividing by \(q\), \(q^{\theta - 1} = p/(\theta\sqrt{wr})\): the supply rule of part a. The demands are then</p>
+    <p>\[L(p, w, r) = \frac{p\,q(p, w, r)}{2\theta\,w}, \qquad K(p, w, r) = \frac{p\,q(p, w, r)}{2\theta\,r}, \qquad q(p, w, r) = \left(\frac{p}{\theta\sqrt{wr}}\right)^{\frac{1}{\theta - 1}}.\]</p>
+    <p>Each input's bill, \(wL\) and \(rK\), is the fraction \(1/(2\theta)\) of the revenue.</p>
+    </details></li>
+    <li class="ps-part"><p>Check your answer to part d by applying Hotelling's lemma to the profit function of part b.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>In \(\pi = \tfrac{\theta - 1}{\theta}\,p\,q\), the wage enters only through \(q\), with the exponent \(-\tfrac{1}{2(\theta - 1)}\). So</p>
+    <p>\[\frac{\partial \pi}{\partial w} = \frac{\theta - 1}{\theta}\,p \cdot \left(-\frac{1}{2(\theta - 1)}\right)\frac{q}{w} = -\frac{pq}{2\theta w}, \qquad\text{and}\qquad -\frac{\partial \pi}{\partial w} = \frac{pq}{2\theta w} = L(p, w, r).\]</p>
+    <p>The same steps with \(r\) give \(K(p, w, r) = pq/(2\theta r)\). And since \(\pi\) is a constant times \(p^{\theta/(\theta - 1)}\), \(\partial\pi/\partial p = \tfrac{\theta}{\theta - 1}\,\pi/p = q\). Solving the problem and differentiating the profit function give the same three functions.</p>
+    </details></li>
+    <li class="ps-part"><p>Suppose that, in place of the cost function, you were given the profit function directly as \(\pi(p, w, r) = A\,p^{\gamma}\,w^{-\delta}\,r^{-(1 - \delta)}\), with \(A \gt 0\). Explain how to find the supply rule, and say what \(\gamma\) must be if this is a profit function.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>By Hotelling's lemma the supply rule is the derivative with respect to the price of output:</p>
+    <p>\[q(p, w, r) = \frac{\partial \pi}{\partial p} = \gamma A\,p^{\gamma - 1}\,w^{-\delta}\,r^{-(1 - \delta)}.\]</p>
+    <p>No maximization problem needs to be solved: the profit function already has the firm's best response built into it. A profit function is homogeneous of degree one in prices, so its exponents must add to one: \(\gamma - \delta - (1 - \delta) = 1\), which gives \(\gamma = 2\). The supply rule is then linear in the price. Problem 8 has a profit function of this form, with \(\delta = \tfrac12\).</p>
+    </details></li>
+  </ol>
+</section>
+
+<section class="problem" id="p4">
+  <!-- source: Problem Set 4, Part II, #1, parts e and f, which are parts a and b here. Parts c and d are new. -->
+  <h3>Problem 4. From one firm to the industry</h3>
+  <p>The Week 6 set found the supply of a firm with the cost function \(C(q) = \tfrac{c}{2}q^2\), where \(c \gt 0\):</p>
+  <p>\[q(p) = \frac{p}{c}.\]</p>
+  <p>Now there are \(N\) identical firms of this kind in a perfectly competitive market.</p>
+  <ol class="parts">
+    <li class="ps-part"><p>Find the industry's marginal cost curve, which is its inverse supply curve. How does its slope compare with one firm's as the number of firms changes?</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>Each firm supplies \(p/c\), so the market supplies \(Q = Np/c\). Solving for the price,</p>
+    <p>\[p(Q) = \frac{c}{N}\,Q.\]</p>
+    <p>One firm's marginal cost curve is \(p = cq\), with slope \(c\). The industry's has slope \(c/N\): the more firms, the flatter it is. Both start from the origin, so adding firms turns the curve about the origin and does not shift it sideways (see the figure under statement h of Part I).</p>
+    </details></li>
+    <li class="ps-part"><p>The market demand is \(Q = \alpha - \beta p\). The market is in a short-run equilibrium at the price \(p\). Find the number of firms in the industry, \(N(c, \alpha, \beta, p)\).</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>In equilibrium the quantity supplied equals the quantity demanded:</p>
+    <p>\[\frac{Np}{c} = \alpha - \beta p \quad\Longrightarrow\quad N = \frac{c\,(\alpha - \beta p)}{p} = \frac{\alpha c}{p} - \beta c.\]</p>
+    <p>This is the number of firms that clears the market at the price \(p\). Nothing here says that those firms want to stay: with this cost function each earns \(p^2/(2c)\), which is positive at any price.</p>
+    </details></li>
+    <li class="ps-part"><p>Suppose each firm must also pay an amount \(F \gt 0\) to be in the industry, whatever it produces, so that \(C(q) = \tfrac{c}{2}q^2 + F\). Find the price at which no firm wants to enter or to leave, the output of each firm at that price, and the number of firms.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>No firm wants to enter or leave when profit is zero, \(p = AC\), and each firm is doing its best, \(p = MC\). With \(MC = cq\) and \(AC = \tfrac{c}{2}q + F/q\):</p>
+    <p>\[cq = \frac{c}{2}\,q + \frac{F}{q} \quad\Longrightarrow\quad q = \sqrt{\frac{2F}{c}}, \qquad p = cq = \sqrt{2cF}.\]</p>
+    <p>This is the output at which average cost is lowest, and the price is that lowest average cost. The market then buys \(\alpha - \beta\sqrt{2cF}\) units, and the number of firms is that quantity divided by one firm's output:</p>
+    <p>\[N = \frac{\alpha - \beta\sqrt{2cF}}{\sqrt{2F/c}}.\]</p>
+    <p>It is the formula of part b at the price \(\sqrt{2cF}\). The price and the size of a firm come from cost alone; demand decides only how many firms there are.</p>
+    </details></li>
+    <li class="ps-part"><p>Let \(c = 4\), \(F = 50\) and \(Q = 10{,}000 - p\). Find the long-run price, the output of each firm and the number of firms. Then demand rises to \(Q = 20{,}000 - p\). Find the price and each firm's profit before any firm has entered, and the price and the number of firms in the new long-run equilibrium. What does the long-run supply curve of this industry look like?</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>\(q = \sqrt{100/4} = 5\) and \(p = \sqrt{2 \cdot 4 \cdot 50} = 20\). The market buys \(10{,}000 - 20 = 9{,}980\) units, so \(N = 9{,}980/5 = 1{,}996\). These are the numbers of the deck's Example 2.</p>
+    <p>When demand rises, the 1,996 firms supply \(1{,}996\,p/4 = 499p\) in all. Setting \(499p = 20{,}000 - p\) gives \(p = 40\). Each firm makes \(40/4 = 10\) units and earns \(400 - 2 \cdot 10^2 - 50 = 150\).</p>
+    <figure>
+  <svg viewBox="0 0 420 300" role="img" aria-label="One firm's marginal cost and average cost. At a price of 40 it makes 10 units and its profit is a rectangle between the price and its average cost of 25; at a price of 20 it makes 5 units, where average cost is lowest, and earns nothing">
+    <line x1="46" y1="262" x2="404" y2="262" stroke="var(--rule)" stroke-width="1.5"/><line x1="46" y1="262" x2="46" y2="22" stroke="var(--rule)" stroke-width="1.5"/><text x="404" y="284" font-size="12" fill="var(--muted)" text-anchor="end">output q</text><text x="52" y="18" font-size="12" fill="var(--muted)">dollars per unit</text><polygon points="46.0,102.0 301.7,102.0 301.7,162.0 46.0,162.0" fill="var(--const)" fill-opacity="0.25"/><polyline points="69.0,32.6 71.1,50.5 73.2,65.5 75.3,78.3 77.4,89.2 79.5,98.8 81.6,107.1 83.7,114.4 85.8,120.9 87.9,126.7 90.0,131.9 92.0,136.5 94.1,140.7 96.2,144.5 98.3,147.9 100.4,151.0 102.5,153.8 104.6,156.4 106.7,158.8 108.8,160.9 110.9,162.9 113.0,164.7 115.1,166.4 117.2,167.9 119.3,169.3 121.4,170.6 123.4,171.7 125.5,172.8 127.6,173.8 129.7,174.7 131.8,175.6 133.9,176.3 136.0,177.0 138.1,177.7 140.2,178.2 142.3,178.8 144.4,179.2 146.5,179.7 148.6,180.1 150.7,180.4 152.8,180.7 154.9,181.0 156.9,181.2 159.0,181.4 161.1,181.6 163.2,181.7 165.3,181.8 167.4,181.9 169.5,182.0 171.6,182.0 173.7,182.0 175.8,182.0 177.9,182.0 180.0,181.9 182.1,181.8 184.2,181.8 186.3,181.7 188.4,181.5 190.4,181.4 192.5,181.3 194.6,181.1 196.7,180.9 198.8,180.7 200.9,180.5 203.0,180.3 205.1,180.1 207.2,179.8 209.3,179.6 211.4,179.3 213.5,179.1 215.6,178.8 217.7,178.5 219.8,178.2 221.9,177.9 223.9,177.6 226.0,177.3 228.1,176.9 230.2,176.6 232.3,176.3 234.4,175.9 236.5,175.6 238.6,175.2 240.7,174.8 242.8,174.4 244.9,174.1 247.0,173.7 249.1,173.3 251.2,172.9 253.3,172.5 255.4,172.1 257.4,171.7 259.5,171.2 261.6,170.8 263.7,170.4 265.8,170.0 267.9,169.5 270.0,169.1 272.1,168.6 274.2,168.2 276.3,167.7 278.4,167.3 280.5,166.8 282.6,166.4 284.7,165.9 286.8,165.4 288.8,165.0 290.9,164.5 293.0,164.0 295.1,163.5 297.2,163.0 299.3,162.6 301.4,162.1 303.5,161.6 305.6,161.1 307.7,160.6 309.8,160.1 311.9,159.6 314.0,159.1 316.1,158.6 318.2,158.1 320.3,157.6 322.3,157.0 324.4,156.5 326.5,156.0 328.6,155.5 330.7,155.0 332.8,154.4 334.9,153.9 337.0,153.4 339.1,152.9 341.2,152.3 343.3,151.8 345.4,151.3 347.5,150.7 349.6,150.2 351.7,149.6 353.8,149.1 355.8,148.6 357.9,148.0 360.0,147.5 362.1,146.9 364.2,146.4 366.3,145.8 368.4,145.3 370.5,144.7 372.6,144.2 374.7,143.6 376.8,143.1 378.9,142.5 381.0,141.9 383.1,141.4 385.2,140.8 387.3,140.3 389.3,139.7 391.4,139.1 393.5,138.6 395.6,138.0 397.7,137.4 399.8,136.9 401.9,136.3 404.0,135.7" fill="none" stroke="var(--muted)" stroke-width="2"/><line x1="46.0" y1="262.0" x2="404.0" y2="38.0" stroke="var(--truth)" stroke-width="2.2"/><line x1="46.0" y1="102.0" x2="404.0" y2="102.0" stroke="var(--fit)" stroke-width="2.5"/><line x1="46.0" y1="182.0" x2="404.0" y2="182.0" stroke="var(--fit)" stroke-width="2" stroke-dasharray="6 4"/><line x1="301.7" y1="102.0" x2="301.7" y2="262.0" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3"/><line x1="173.9" y1="182.0" x2="173.9" y2="262.0" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3"/><circle cx="301.7" cy="102.0" r="4.5" fill="var(--const)"/><circle cx="173.9" cy="182.0" r="4.5" fill="var(--const)"/><line x1="173.9" y1="262" x2="173.9" y2="267" stroke="var(--rule)" stroke-width="1.5"/><text x="173.9" y="281.0" font-size="12" fill="var(--muted)" text-anchor="middle">5</text><line x1="301.7" y1="262" x2="301.7" y2="267" stroke="var(--rule)" stroke-width="1.5"/><text x="301.7" y="281.0" font-size="12" fill="var(--muted)" text-anchor="middle">10</text><line x1="41" y1="182.0" x2="46" y2="182.0" stroke="var(--rule)" stroke-width="1.5"/><text x="38.0" y="186.0" font-size="12" fill="var(--muted)" text-anchor="end">20</text><line x1="41" y1="162.0" x2="46" y2="162.0" stroke="var(--rule)" stroke-width="1.5"/><text x="38.0" y="166.0" font-size="12" fill="var(--muted)" text-anchor="end">25</text><line x1="41" y1="102.0" x2="46" y2="102.0" stroke="var(--rule)" stroke-width="1.5"/><text x="38.0" y="106.0" font-size="12" fill="var(--muted)" text-anchor="end">40</text><text x="337.5" y="50.0" font-size="12" font-weight="600" fill="var(--truth)" text-anchor="end">MC</text><text x="401.4" y="154.4" font-size="12" font-weight="600" fill="var(--muted)" text-anchor="end">AC</text><text x="171.3" y="134.0" font-size="12" font-weight="600" fill="var(--const)" text-anchor="middle">profit 150</text><text x="94.6" y="95.0" font-size="12" font-weight="600" fill="var(--fit)" text-anchor="start">price before entry</text><text x="401.4" y="197.0" font-size="12" font-weight="600" fill="var(--fit)" text-anchor="end">long-run price</text>
+  </svg>
+  <figcaption>At a price of 40 each firm earns (40 − 25) × 10 = 150. Entry lowers the price to 20, the lowest average cost, where marginal cost crosses it.</figcaption></figure>
+    <p>The profit draws in new firms, each entry turns the market supply curve down, and the price falls until it is 20 again and profit is zero. Then the market buys \(20{,}000 - 20 = 19{,}980\) units and \(N = 19{,}980/5 = 3{,}996\). Each firm is back at 5 units.</p>
+    <p>The two long-run equilibria have the same price. Joining them gives the long-run supply curve: a flat line at 20, the lowest average cost. In the long run a larger demand is met by more firms of the same size at the same price.</p>
+    </details></li>
+  </ol>
+</section>
+
+<section class="problem" id="p5">
+  <!-- new: producer surplus, and Hotelling's lemma backwards (Deck 3, slides 165 to 191; video 11, 31:50 to 59:35) -->
+  <h3>Problem 5. Producer surplus, and Hotelling's lemma backwards</h3>
+  <p>The firm of Weeks 3 and 6 has the short-run cost function</p>
+  <p>\[C(q) = 5q^2 + 4{,}000,\]</p>
+  <p>so its marginal cost is \(MC(q) = 10q\) and its supply is \(q(p) = p/10\).</p>
+  <ol class="parts">
+    <li class="ps-part"><p>The price is 100. Find the firm's producer surplus as the area between the price and its marginal cost curve, and compare it with its profit.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>At a price of 100 the firm sells 10 units.</p>
+    <p>\[PS = \int_0^{10} (100 - 10q)\,dq = \Bigl[100q - 5q^2\Bigr]_0^{10} = 1{,}000 - 500 = 500.\]</p>
+    <p>It is revenue, 1,000, less variable cost, 500. Profit is \(500 - 4{,}000 = -3{,}500\): the two differ by the fixed cost.</p>
+    </details></li>
+    <li class="ps-part"><p>The price rises to 300. Find the change in the firm's producer surplus twice: along the quantity axis, as the gain on the units it already sold plus the gain on the units it adds; and along the price axis, as an integral of the supply.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>At 300 the firm sells 30 units. The 10 units it already sold each bring in 200 more: \(10 \times 200 = 2{,}000\). The 20 units it adds earn the gap between the new price and their marginal cost:</p>
+    <p>\[\int_{10}^{30} (300 - 10q)\,dq = \Bigl[300q - 5q^2\Bigr]_{10}^{30} = 4{,}500 - 2{,}500 = 2{,}000.\]</p>
+    <p>Together, \(\Delta PS = 4{,}000\).</p>
+    <figure>
+  <svg viewBox="0 0 420 300" role="img" aria-label="Marginal cost as a line from the origin, with prices of 100 and 300. The producer surplus at 100 is a triangle of 500; the gain is a rectangle of 2,000 on the first 10 units and a triangle of 2,000 on the next 20">
+    <line x1="46" y1="262" x2="404" y2="262" stroke="var(--rule)" stroke-width="1.5"/><line x1="46" y1="262" x2="46" y2="22" stroke="var(--rule)" stroke-width="1.5"/><text x="404" y="284" font-size="12" fill="var(--muted)" text-anchor="end">output q</text><text x="52" y="18" font-size="12" fill="var(--muted)">dollars per unit</text><polygon points="46.0,262.0 145.4,195.3 46.0,195.3" fill="var(--fit)" fill-opacity="0.22"/><polygon points="46.0,195.3 145.4,195.3 145.4,62.0 46.0,62.0" fill="var(--const)" fill-opacity="0.25"/><polygon points="145.4,195.3 344.3,62.0 145.4,62.0" fill="var(--mean)" fill-opacity="0.35"/><line x1="46.0" y1="262.0" x2="404.0" y2="22.0" stroke="var(--truth)" stroke-width="2.2"/><line x1="46.0" y1="195.3" x2="404.0" y2="195.3" stroke="var(--fit)" stroke-width="2.2"/><line x1="46.0" y1="62.0" x2="404.0" y2="62.0" stroke="var(--fit)" stroke-width="2.2"/><line x1="145.4" y1="195.3" x2="145.4" y2="262.0" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3"/><line x1="344.3" y1="62.0" x2="344.3" y2="262.0" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3"/><circle cx="145.4" cy="195.3" r="4.5" fill="var(--ink)"/><circle cx="344.3" cy="62.0" r="4.5" fill="var(--ink)"/><line x1="145.4" y1="262" x2="145.4" y2="267" stroke="var(--rule)" stroke-width="1.5"/><text x="145.4" y="281.0" font-size="12" fill="var(--muted)" text-anchor="middle">10</text><line x1="344.3" y1="262" x2="344.3" y2="267" stroke="var(--rule)" stroke-width="1.5"/><text x="344.3" y="281.0" font-size="12" fill="var(--muted)" text-anchor="middle">30</text><line x1="41" y1="195.3" x2="46" y2="195.3" stroke="var(--rule)" stroke-width="1.5"/><text x="38.0" y="199.3" font-size="12" fill="var(--muted)" text-anchor="end">100</text><line x1="41" y1="62.0" x2="46" y2="62.0" stroke="var(--rule)" stroke-width="1.5"/><text x="38.0" y="66.0" font-size="12" fill="var(--muted)" text-anchor="end">300</text><text x="77.8" y="220.7" font-size="12" font-weight="600" fill="var(--fit)" text-anchor="middle">500</text><text x="95.7" y="132.0" font-size="12" font-weight="600" fill="var(--const)" text-anchor="middle">2,000</text><text x="210.1" y="98.7" font-size="12" font-weight="600" fill="var(--mean)" text-anchor="middle">2,000</text><text x="359.2" y="32.0" font-size="12" font-weight="600" fill="var(--truth)" text-anchor="end">MC = 10q</text>
+  </svg>
+  <figcaption>The rectangle is the gain on the 10 units already sold; the triangle is the gain on the 20 units added. Together they are the strip to the left of the supply curve between the two prices.</figcaption></figure>
+    <p>Along the price axis the same area is the strip to the left of the supply curve between the two prices:</p>
+    <p>\[\Delta PS = \int_{100}^{300} \frac{p}{10}\,dp = \left[\frac{p^2}{20}\right]_{100}^{300} = 4{,}500 - 500 = 4{,}000.\]</p>
+    <p>Profit rises from −3,500 to \(9{,}000 - 4{,}500 - 4{,}000 = 500\), also by 4,000.</p>
+    </details></li>
+    <li class="ps-part"><p>Starting from the supply \(q(p) = p/10\) alone, what can you say about the firm's profit function? What more do you need to pin it down, and at what price is this firm's profit zero?</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>By Hotelling's lemma the supply is the derivative of the profit function with respect to the price, so the profit function is an antiderivative of the supply:</p>
+    <p>\[\pi(p) = \int \frac{p}{10}\,dp = \frac{p^2}{20} + k.\]</p>
+    <p>The supply curve fixes how profit changes with the price, and leaves the constant \(k\) open. The constant is minus the fixed cost: at a price of zero the firm sells nothing and loses its fixed cost, so \(k = -4{,}000\) and</p>
+    <p>\[\pi(p) = \frac{p^2}{20} - 4{,}000.\]</p>
+    <p>The first term is the producer surplus. Profit is zero where \(p^2 = 80{,}000\), at \(p = 282.84\), the firm's lowest average cost. In the long run there is no fixed cost, the constant is zero, and the supply curve gives the whole profit function.</p>
+    </details></li>
+    <li class="ps-part"><p>The firm of Problem 2 has no fixed cost. With \(w = r = 1\) its supply is \(q(p) = p^2/9\), so its marginal cost is \(MC(q) = 3\sqrt{q}\). Find its producer surplus at a price of 6 along the quantity axis and along the price axis, and compare it with its profit. Is the area a triangle?</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>At a price of 6 it sells \(36/9 = 4\) units. Along the quantity axis,</p>
+    <p>\[PS = \int_0^4 \bigl(6 - 3\sqrt{q}\bigr)\,dq = \Bigl[6q - 2q^{3/2}\Bigr]_0^4 = 24 - 16 = 8.\]</p>
+    <p>Along the price axis, from a price of zero,</p>
+    <p>\[PS = \int_0^6 \frac{p^2}{9}\,dp = \left[\frac{p^3}{27}\right]_0^6 = 8.\]</p>
+    <p>The profit function of Problem 2 gives \(6^3/27 = 8\): with no fixed cost, producer surplus is profit. The area is not a triangle. Half the base times the height would be \(\tfrac12 \times 4 \times 6 = 12\); the marginal cost curve bows upward and cuts 4 out of it. Producer surplus is the integral, whatever the shape of marginal cost.</p>
+    </details></li>
+  </ol>
+</section>
+
+<section class="problem" id="p6">
+  <!-- source: Practice Final, Part II, #2. Its stem says "specified by the total cost function" and gives a production function. -->
+  <h3>Problem 6. A technology whose inputs do not interact</h3>
+  <p>A firm produces one output from two inputs with the long-run production function</p>
+  <p>\[q = f(K, L) = L^{1/2} + \ln K.\]</p>
+  <p>The prices \(p\), \(w\) and \(r\) are competitive and positive.</p>
+  <ol class="parts">
+    <li class="ps-part"><p>Find the profit-maximizing input demands as functions of the prices.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>\[\max_{K, L}\; p\bigl(L^{1/2} + \ln K\bigr) - wL - rK.\]</p>
+    <p>The marginal product of each input does not depend on the other, so each first-order condition can be solved on its own:</p>
+    <p>\[\frac{p}{2\sqrt{L}} = w \;\Longrightarrow\; L(p, w, r) = \left(\frac{p}{2w}\right)^2, \qquad \frac{p}{K} = r \;\Longrightarrow\; K(p, w, r) = \frac{p}{r}.\]</p>
+    <p>Both marginal products fall as their input rises, so the second-order conditions hold.</p>
+    </details></li>
+    <li class="ps-part"><p>Find the supply rule.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>Putting the demands into the production function,</p>
+    <p>\[q(p, w, r) = \frac{p}{2w} + \ln\frac{p}{r}.\]</p>
+    </details></li>
+    <li class="ps-part"><p>Find the firm's maximized profit as a function of the prices. Is it a profit function at every set of prices?</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>\[\pi = p\left(\frac{p}{2w} + \ln\frac{p}{r}\right) - w\left(\frac{p}{2w}\right)^2 - r\,\frac{p}{r} = \frac{p^2}{4w} + p\left(\ln\frac{p}{r} - 1\right).\]</p>
+    <p>This is the profit of the plan that satisfies the first-order conditions. It is negative when the price of output is low next to the price of capital: with \(p = r\), for example, it is \(p^2/(4w) - p\), which is negative whenever \(p \lt 4w\). A firm in the long run can always leave and earn zero, so its profit function is the larger of this expression and zero. Where the expression is positive it is the profit function, and Hotelling's lemma can be checked on it: \(\partial\pi/\partial p = p/(2w) + \ln(p/r)\), the supply rule of part b.</p>
+    </details></li>
+  </ol>
+</section>
+
+<section class="problem" id="p7">
+  <!-- source: Practice Midterm 2A, Part II, #1 (the deck's Example 2: Deck 3, slides 99 to 108) -->
+  <h3>Problem 7. A CES technology <span style="font-size:.72rem;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--rule-soft);color:var(--muted);margin-right:6px;vertical-align:middle;">Extension</span></h3>
+  <p>A competitive firm has the long-run technology</p>
+  <p>\[q = f(K, L) = \bigl(K^{1/2} + L^{1/2}\bigr)^{\beta},\]</p>
+  <p>where \(0 \lt \beta \lt 1\).</p>
+  <ol class="parts">
+    <li class="ps-part"><p>Solve the profit maximization problem for the unconditional input demands, \(L(p, w, r)\) and \(K(p, w, r)\).</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>\[\max_{K, L}\; p\bigl(K^{1/2} + L^{1/2}\bigr)^{\beta} - wL - rK.\]</p>
+    <p>The first-order conditions are</p>
+    <p>\[\frac{p\beta}{2}\bigl(K^{1/2} + L^{1/2}\bigr)^{\beta - 1}L^{-1/2} = w, \qquad \frac{p\beta}{2}\bigl(K^{1/2} + L^{1/2}\bigr)^{\beta - 1}K^{-1/2} = r.\]</p>
+    <p>Dividing the first by the second, \((K/L)^{1/2} = w/r\), so</p>
+    <p>\[K = \left(\frac{w}{r}\right)^2 L.\]</p>
+    <p>Then \(K^{1/2} + L^{1/2} = L^{1/2}(1 + w/r) = L^{1/2}\,\tfrac{w + r}{r}\). Putting this into the first condition,</p>
+    <p>\[\frac{p\beta}{2}\left(\frac{w + r}{r}\right)^{\beta - 1} L^{\frac{\beta - 2}{2}} = w \quad\Longrightarrow\quad L^{\frac{2 - \beta}{2}} = \frac{p\beta}{2w}\left(\frac{r}{w + r}\right)^{1 - \beta},\]</p>
+    <p>and so</p>
+    <p>\[L(p, w, r) = \left(\frac{p\beta}{2w}\right)^{\frac{2}{2 - \beta}}\left(\frac{r}{w + r}\right)^{\frac{2 - 2\beta}{2 - \beta}}, \qquad K(p, w, r) = \left(\frac{p\beta}{2r}\right)^{\frac{2}{2 - \beta}}\left(\frac{w}{w + r}\right)^{\frac{2 - 2\beta}{2 - \beta}}.\]</p>
+    <p>The second is \((w/r)^2\) times the first; it is also the first with \(w\) and \(r\) exchanged, as the symmetry of the technology requires.</p>
+    </details></li>
+    <li class="ps-part"><p>Use part a to find the supply rule, \(q(p, w, r)\).</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>From part a, \(K^{1/2} + L^{1/2} = L^{1/2}\,\tfrac{w + r}{r}\), and \(L^{1/2} = \bigl(\tfrac{p\beta}{2w}\bigr)^{\frac{1}{2 - \beta}}\bigl(\tfrac{r}{w + r}\bigr)^{\frac{1 - \beta}{2 - \beta}}\). So</p>
+    <p>\[K^{1/2} + L^{1/2} = \left(\frac{p\beta}{2w}\right)^{\frac{1}{2 - \beta}}\left(\frac{w + r}{r}\right)^{\frac{1}{2 - \beta}} = \left(\frac{\beta\,p\,(w + r)}{2wr}\right)^{\frac{1}{2 - \beta}},\]</p>
+    <p>using \(1 - \tfrac{1 - \beta}{2 - \beta} = \tfrac{1}{2 - \beta}\). Raising it to the power \(\beta\),</p>
+    <p>\[q(p, w, r) = \left(\frac{\beta\,p\,(w + r)}{2wr}\right)^{\frac{\beta}{2 - \beta}}.\]</p>
+    <p>With \(\beta = \tfrac12\) and \((p, w, r) = (6, 1, 1)\) this is \(3^{1/3} = 1.442\), the number in the Week 7 lab.</p>
+    </details></li>
+    <li class="ps-part"><p>Find the elasticity of supply with respect to the price of output, \(\partial \ln q / \partial \ln p\).</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>Taking logs, \(\ln q = \tfrac{\beta}{2 - \beta}\ln p\) plus terms without \(p\). So</p>
+    <p>\[\frac{\partial \ln q}{\partial \ln p} = \frac{\beta}{2 - \beta}.\]</p>
+    <p>It is the same at every price, it is below 1 for every \(\beta\) below 1, and it rises with \(\beta\). The returns to scale of this technology are \(\beta/2\): the closer they are to constant, the flatter marginal cost is and the more the firm's output responds to the price.</p>
+    </details></li>
+  </ol>
+</section>
+
+<section class="problem" id="p8">
+  <!-- source: Practice Midterm 2B, Part II, #1 -->
+  <h3>Problem 8. Another profit function <span style="font-size:.72rem;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--rule-soft);color:var(--muted);margin-right:6px;vertical-align:middle;">Extension</span></h3>
+  <p>A competitive firm's long-run profit function is</p>
+  <p>\[\pi(p, w, r) = \frac{p^2}{4\sqrt{wr}}.\]</p>
+  <ol class="parts">
+    <li class="ps-part"><p>Find the firm's supply rule.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>By Hotelling's lemma,</p>
+    <p>\[q(p, w, r) = \frac{\partial \pi}{\partial p} = \frac{p}{2\sqrt{wr}}.\]</p>
+    <p>Solved for the price, it is the firm's marginal cost: \(p = 2\sqrt{wr}\;q\). Profit is positive at every positive price, so the firm never leaves.</p>
+    </details></li>
+    <li class="ps-part"><p>What is the elasticity of the firm's profit with respect to each input price?</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>\(\ln \pi = 2\ln p - \tfrac12\ln w - \tfrac12\ln r - \ln 4\), so</p>
+    <p>\[\frac{\partial \ln \pi}{\partial \ln w} = -\frac12, \qquad \frac{\partial \ln \pi}{\partial \ln r} = -\frac12.\]</p>
+    <p>A rise of 1 percent in either input price lowers profit by half of 1 percent. The elasticity with respect to the price of output is 2, and the three add to one, as the homogeneity of the profit function requires.</p>
+    </details></li>
+    <li class="ps-part"><p>Recover the firm's technology, \(q = f(K, L)\).</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>Follow the steps of Problem 2. The unconditional demands, by Hotelling's lemma:</p>
+    <p>\[L(p, w, r) = -\frac{\partial \pi}{\partial w} = \frac{p^2}{8\,w^{3/2}r^{1/2}}, \qquad K(p, w, r) = -\frac{\partial \pi}{\partial r} = \frac{p^2}{8\,w^{1/2}r^{3/2}}.\]</p>
+    <p>The inverse supply is \(p = 2\sqrt{wr}\,q\), so \(p^2 = 4wr\,q^2\), and the conditional demands are</p>
+    <p>\[L(q, w, r) = \frac{q^2}{2}\sqrt{\frac{r}{w}}, \qquad K(q, w, r) = \frac{q^2}{2}\sqrt{\frac{w}{r}}.\]</p>
+    <p>Solving each for the price ratio, \(\sqrt{w/r} = q^2/(2L)\) and \(\sqrt{w/r} = 2K/q^2\). Setting them equal, \(q^4 = 4KL\), so</p>
+    <p>\[q = \sqrt{2}\;K^{1/4}L^{1/4}.\]</p>
+    <p>The exponents add to one half. Without the \(\sqrt{2}\) the profit function would be \(p^2/(8\sqrt{wr})\), which at \(w = r = 1\) is the \(p^2/8\) of the deck's industry example.</p>
+    </details></li>
+  </ol>
+</section>
+</main>
+<script>
+document.getElementById('open-all').addEventListener('click',()=>document.querySelectorAll('details.sol').forEach(d=>{d.open=true;}));
+document.getElementById('close-all').addEventListener('click',()=>document.querySelectorAll('details.sol').forEach(d=>{d.open=false;}));
+window.addEventListener('DOMContentLoaded',()=>{
+  if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false});
+});
+</script>
+</body>
+</html>

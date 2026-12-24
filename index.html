@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Theory of Production</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  /* the page style of the Statistics and Predictive Analytics calendars; one color for each part of the course */
+  :root { color-scheme: light dark; --bg: #F3F6FA; --panel: #FFFFFF; --ink: #1B2733; --muted: #51606F; --rule: #D3DEE9; --accent: #0074C8;
+          --c0: #51606F; --c1: #003B70; --c2: #0074C8; --c3: #0E7C7B; --c4: #6D28D9; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #00182F; --panel: #06284A; --ink: #E4EDF6; --muted: #A5B6C8; --rule: #1D4470; --accent: #75BEE9;
+            --c0: #A5B6C8; --c1: #D6EAFB; --c2: #75BEE9; --c3: #4FC3C1; --c4: #C4A6FF; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 "IBM Plex Sans", -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; overflow-x: clip; }
+  main { max-width: 860px; margin: 0 auto; padding: 48px 20px 72px; }
+  h1 { font-size: clamp(1.7rem, 3.4vw, 2.3rem); line-height: 1.15; font-weight: 600; letter-spacing: -.01em; margin: 0 0 28px; }
+  a { color: inherit; text-decoration: none; }
+  .pw { --c: var(--c0); margin: 0 0 18px; }
+  .p1 { --c: var(--c1); } .p2 { --c: var(--c2); } .p3 { --c: var(--c3); } .p4 { --c: var(--c4); }
+  .part { margin: 0; background: var(--panel); border: 1px solid var(--rule); border-left: 6px solid var(--c); border-radius: 0 10px 10px 0; overflow: hidden; }
+  .part h2 { margin: 0; padding: 12px 16px 10px; font-size: 1.08rem; line-height: 1.3; font-weight: 600; background: color-mix(in srgb, var(--c) 9%, var(--panel)); border-bottom: 1px solid var(--rule); }
+  .part h2 .pn { display: block; font-size: .74rem; letter-spacing: .09em; text-transform: uppercase; color: var(--c); margin-bottom: 2px; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li.week { display: flex; gap: 16px; align-items: baseline; padding: 12px 16px; border-top: 1px solid var(--rule); }
+  li.week:first-child { border-top: 0; }
+  .label { flex: 0 0 5.2rem; color: var(--c); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .unit { flex: 1; min-width: 0; }
+  .title { display: block; font-weight: 500; }
+  a.title:hover, a.title:focus-visible { text-decoration: underline; }
+  .links { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 2px; font-size: .93rem; }
+  .links a, .videos a { color: var(--c); text-decoration: underline; text-underline-offset: 3px; }
+  .links a:hover, .links a:focus-visible, .videos a:hover, .videos a:focus-visible { text-decoration-thickness: 2px; }
+  .mat { white-space: nowrap; }
+  .n, .pending { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .videos { margin-top: 8px; font-size: .93rem; }
+  .videos .vh { display: block; font-size: .74rem; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+  .videos li { padding: 1px 0; }
+  .tag { font-size: .74rem; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--rule); border-radius: 4px; padding: 0 5px; margin-left: 4px; white-space: nowrap; }
+  @media (max-width: 520px) {
+    li.week { gap: 10px; }
+    .label { flex-basis: 4.4rem; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>The Theory of Production</h1>
+  <div class="pw p0">
+    <section class="part">
+      <h2><span class="pn">Before Week 1</span>Mathematical Preliminaries</h2>
+      <ul>
+        <li class="week">
+          <span class="label">Week 0</span>
+          <div class="unit">
+            <a class="title" href="w00/">The mathematical toolkit</a>
+            <span class="links"><span class="mat"><a href="w00/Week%200%20-%20The%20Mathematical%20Toolkit.pptx" download>Lecture Slides</a> <span class="n">(45)</span></span><span class="mat"><a href="w00/problem-set.html">Problem Set</a> <a href="w00/problem-set.pdf">PDF</a></span><span class="mat"><a href="w00/">Interactive Lab</a></span></span>
+          </div>
+        </li>
+      </ul>
+    </section>
+  </div>
+  <div class="pw p1">
+    <section class="part">
+      <h2><span class="pn">Part I</span>Technology</h2>
+      <ul>
+        <li class="week">
+          <span class="label">Week 1</span>
+          <div class="unit">
+            <a class="title" href="w01/">Technology sets and production functions</a>
+            <span class="links"><span class="mat"><a href="w01/Week%201%20-%20Technology%20Sets%20and%20Production%20Functions.pptx" download>Lecture Slides</a> <span class="n">(50)</span></span><span class="mat"><a href="w01/problem-set.html">Problem Set</a> <a href="w01/problem-set.pdf">PDF</a></span><span class="mat"><a href="w01/">Interactive Lab</a></span></span>
+            <div class="videos"><span class="vh">Video Lectures (1 h 11 min)</span>
+              <ul>
+                <li><a href="https://www.youtube.com/watch?v=VE5gPTlEwg4&amp;t=227s" target="_blank" rel="noopener">Introduction to Technology and Production Functions</a> <span class="n">(1:10:48, from 3:47)</span></li>
+              </ul>
+            </div>
+          </div>
+        </li>
+        <li class="week">
+          <span class="label">Week 2</span>
+          <div class="unit">
+            <a class="title" href="w02/">Isoquants, substitution and returns to scale</a>
+            <span class="links"><span class="mat"><a href="w02/Week%202%20-%20Isoquants%2C%20Substitution%20and%20Returns%20to%20Scale.pptx" download>Lecture Slides</a> <span class="n">(58)</span></span><span class="mat"><a href="w02/problem-set.html">Problem Set</a> <a href="w02/problem-set.pdf">PDF</a></span><span class="mat"><a href="w02/">Interactive Lab</a></span></span>
+            <div class="videos"><span class="vh">Video Lectures (1 h 27 min)</span>
+              <ul>
+                <li><a href="https://www.youtube.com/watch?v=sGvZos9zHpk&amp;t=177s" target="_blank" rel="noopener">Properties of Technologies</a> <span class="n">(1:17:03, from 2:57)</span></li>
+                <li><a href="https://www.youtube.com/watch?v=YJ4Ypj9L2eE&amp;t=3590s" target="_blank" rel="noopener">Recovering the Technology from Cost Function and Elasticities, clip: the elasticity of substitution</a> <span class="n">(10:18, from 59:50)</span></li>
+              </ul>
+            </div>
+          </div>
+        </li>
+      </ul>
+    </section>
+  </div>
+  <div class="pw p2">
+    <section class="part">
+      <h2><span class="pn">Part II</span>Cost</h2>
+      <ul>
+        <li class="week">
+          <span class="label">Week 3</span>
+          <div class="unit">
+            <a class="title" href="w03/">Short-run cost, economies of scale and the cost-minimizing input mix</a>
+            <span class="links"><span class="mat"><a href="w03/Week%203%20-%20Short-Run%20Cost%2C%20Economies%20of%20Scale%20and%20the%20Input%20Mix.pptx" download>Lecture Slides</a> <span class="n">(52)</span></span><span class="mat"><a href="w03/problem-set.html">Problem Set</a> <a href="w03/problem-set.pdf">PDF</a></span><span class="mat"><a href="w03/">Interactive Lab</a></span></span>
+            <div class="videos"><span class="vh">Video Lectures (2 h 23 min)</span>
+              <ul>
+                <li><a href="https://www.youtube.com/watch?v=E2y-6o7nlKk&amp;t=489s" target="_blank" rel="noopener">Short Run Cost Minimization and Cost Functions</a> <span class="n">(1:10:29, from 8:09)</span></li>
+                <li><a href="https://www.youtube.com/watch?v=R40P8imDrtA&amp;t=394s" target="_blank" rel="noopener">Economies of Scale</a> <span class="n">(1:12:19, from 6:34)</span></li>
+              </ul>
+            </div>
+          </div>
+        </li>
+        <li class="week">
+          <span class="label">Week 4</span>
+          <div class="unit">
+            <a class="title" href="w04/">The Lagrangian and the long-run cost function</a>
+            <span class="links"><span class="mat"><a href="w04/Week%204%20-%20The%20Lagrangian%20and%20the%20Long-Run%20Cost%20Function.pptx" download>Lecture Slides</a> <span class="n">(41)</span></span><span class="mat"><a href="w04/problem-set.html">Problem Set</a> <a href="w04/problem-set.pdf">PDF</a></span><span class="mat"><a href="w04/">Interactive Lab</a></span></span>
+            <div class="videos"><span class="vh">Video Lectures (1 h 3 min)</span>
+              <ul>
+                <li><a href="https://www.youtube.com/watch?v=3Xtnwf211-k&amp;t=371s" target="_blank" rel="noopener">Long Run Cost Minimization</a> <span class="n">(1:02:57, from 6:11)</span></li>
+              </ul>
+            </div>
+          </div>
+        </li>
+        <li class="week">
+          <span class="label">Week 5</span>
+          <div class="unit">
+            <a class="title" href="w05/">Duality: Shephard&#x27;s lemma, recovering the technology, elasticities</a>
+            <span class="links"><span class="mat"><a href="w05/Week%205%20-%20Duality%20and%20Elasticities.pptx" download>Lecture Slides</a> <span class="n">(117)</span></span><span class="mat"><a href="w05/problem-set.html">Problem Set</a> <a href="w05/problem-set.pdf">PDF</a></span><span class="mat"><a href="w05/">Interactive Lab</a></span><span class="mat"><a href="review/practice-midterm-1.html">Practice Midterm 1 (A and B)</a> <a href="review/practice-midterm-1.pdf">PDF</a></span></span>
+            <div class="videos"><span class="vh">Video Lectures (1 h 8 min)</span>
+              <ul>
+                <li><a href="https://www.youtube.com/watch?v=YJ4Ypj9L2eE&amp;t=300s" target="_blank" rel="noopener">Recovering the Technology from Cost Function and Elasticities</a> <span class="n">(1:08:01, from 5:00)</span></li>
+              </ul>
+            </div>
+          </div>
+        </li>
+      </ul>
+    </section>
+  </div>
+  <div class="pw p3">
+    <section class="part">
+      <h2><span class="pn">Part III</span>Profit and Supply</h2>
+      <ul>
+        <li class="week">
+          <span class="label">Week 6</span>
+          <div class="unit">
+            <a class="title" href="w06/">Short-run profit maximization and the supply curve</a>
+            <span class="links"><span class="mat"><a href="w06/Week%206%20-%20Short-Run%20Profit%20Maximization%20and%20the%20Supply%20Curve.pptx" download>Lecture Slides</a> <span class="n">(67)</span></span><span class="mat"><a href="w06/problem-set.html">Problem Set</a> <a href="w06/problem-set.pdf">PDF</a></span><span class="mat"><a href="w06/">Interactive Lab</a></span></span>
+            <div class="videos"><span class="vh">Video Lectures (2 h 12 min)</span>
+              <ul>
+                <li><a href="https://www.youtube.com/watch?v=G90zSybkzNI&amp;t=235s" target="_blank" rel="noopener">Short Run Profit Maximization</a> <span class="n">(1:09:24, from 3:55)</span></li>
+                <li><a href="https://www.youtube.com/watch?v=aqPURMFaVEY&amp;t=211s" target="_blank" rel="noopener">Deriving the Competitive Supply Curve</a> <span class="n">(1:02:26, from 3:31)</span></li>
+              </ul>
+            </div>
+          </div>
+        </li>
+        <li class="week">
+          <span class="label">Week 7</span>
+          <div class="unit">
+            <a class="title" href="w07/">Long-run profit, the competitive industry and producer surplus</a>
+            <span class="links"><span class="mat"><a href="w07/Week%207%20-%20Long-Run%20Profit%2C%20the%20Competitive%20Industry%20and%20Producer%20Surplus.pptx" download>Lecture Slides</a> <span class="n">(131)</span></span><span class="mat"><a href="w07/problem-set.html">Problem Set</a> <a href="w07/problem-set.pdf">PDF</a></span><span class="mat"><a href="w07/">Interactive Lab</a></span></span>
+            <div class="videos"><span class="vh">Video Lectures (2 h 20 min)</span>
+              <ul>
+                <li><a href="https://www.youtube.com/watch?v=EacVhC3ost4&amp;t=239s" target="_blank" rel="noopener">Long Run Profit Maximization I</a> <span class="n">(1:11:45, from 3:59)</span></li>
+                <li><span class="pending">Long-Run Profit Maximization II (recording not available)</span></li>
+                <li><a href="https://www.youtube.com/watch?v=o6PZg-R1-4Q&amp;t=195s" target="_blank" rel="noopener">Producer Surplus and WARPM</a> <span class="n">(1:08:31, from 3:15)</span></li>
+              </ul>
+            </div>
+          </div>
+        </li>
+        <li class="week">
+          <span class="label">Week 8</span>
+          <div class="unit">
+            <a class="title" href="w08/">Revealed profit maximization and market welfare</a>
+            <span class="links"><span class="mat"><a href="w08/Week%208%20-%20Revealed%20Profit%20Maximization%20and%20Market%20Welfare.pptx" download>Lecture Slides</a> <span class="n">(94)</span></span><span class="mat"><a href="w08/problem-set.html">Problem Set</a> <a href="w08/problem-set.pdf">PDF</a></span><span class="mat"><a href="w08/">Interactive Lab</a></span><span class="mat"><a href="review/practice-midterm-2.html">Practice Midterm 2 (A and B)</a> <a href="review/practice-midterm-2.pdf">PDF</a></span></span>
+            <div class="videos"><span class="vh">Video Lectures (2 h 22 min)</span>
+              <ul>
+                <li><a href="https://www.youtube.com/watch?v=I9E11ZrHx3o&amp;t=245s" target="_blank" rel="noopener">WARPM Continued and Intro to Partial Equilibrium</a> <span class="n">(1:10:49, from 4:05)</span></li>
+                <li><a href="https://www.youtube.com/watch?v=8MP1I42TYQc&amp;t=388s" target="_blank" rel="noopener">Applications of Partial Equilibrium and Welfare Analysis</a> <span class="n">(1:11:14, from 6:28)</span></li>
+              </ul>
+            </div>
+          </div>
+        </li>
+      </ul>
+    </section>
+  </div>
+  <div class="pw p4">
+    <section class="part">
+      <h2><span class="pn">Part IV</span>General Equilibrium</h2>
+      <ul>
+        <li class="week">
+          <span class="label">Week 9</span>
+          <div class="unit">
+            <a class="title" href="w09/">Exchange: the Edgeworth box, efficiency and prices</a>
+            <span class="links"><span class="mat"><a href="w09/Week%209%20-%20Exchange%2C%20the%20Edgeworth%20Box%2C%20Efficiency%20and%20Prices.pptx" download>Lecture Slides</a> <span class="n">(82)</span></span><span class="mat"><a href="w09/problem-set.html">Problem Set</a> <a href="w09/problem-set.pdf">PDF</a></span><span class="mat"><a href="w09/">Interactive Lab</a></span></span>
+            <div class="videos"><span class="vh">Video Lectures (2 h 13 min)</span>
+              <ul>
+                <li><a href="https://www.youtube.com/watch?v=dipig4iJ-FY&amp;t=216s" target="_blank" rel="noopener">Introduction to General Equilibrium in a 2x2 Pure Exchange Economy</a> <span class="n">(1:06:16, from 3:36)</span></li>
+                <li><a href="https://www.youtube.com/watch?v=PXamNBYg1qc&amp;t=421s" target="_blank" rel="noopener">General Equilibrium and Walras&#x27; Law</a> <span class="n">(1:06:22, from 7:01)</span></li>
+              </ul>
+            </div>
+          </div>
+        </li>
+        <li class="week">
+          <span class="label">Week 10</span>
+          <div class="unit">
+            <a class="title" href="w10/">Competitive equilibrium, the welfare theorems and production</a>
+            <span class="links"><span class="mat"><a href="w10/Week%2010%20-%20Competitive%20Equilibrium%2C%20the%20Welfare%20Theorems%20and%20Production.pptx" download>Lecture Slides</a> <span class="n">(56)</span></span><span class="mat"><a href="w10/problem-set.html">Problem Set</a> <a href="w10/problem-set.pdf">PDF</a></span><span class="mat"><a href="w10/">Interactive Lab</a></span><span class="mat"><a href="review/practice-final.html">Practice Final</a> <a href="review/practice-final.pdf">PDF</a></span></span>
+            <div class="videos"><span class="vh">Video Lectures (1 h 58 min)</span>
+              <ul>
+                <li><a href="https://www.youtube.com/watch?v=1jj7gqogo88&amp;t=629s" target="_blank" rel="noopener">Fundamental Theorems of Welfare Economics</a> <span class="n">(1:02:54, from 10:29)</span></li>
+                <li><a href="https://www.youtube.com/watch?v=HI_rbWvmkJ8&amp;t=113s" target="_blank" rel="noopener">General Equilibrium with Production</a> <span class="n">(54:47, from 1:53)</span></li>
+              </ul>
+            </div>
+          </div>
+        </li>
+      </ul>
+    </section>
+  </div>
+</main>
+</body>
+</html>

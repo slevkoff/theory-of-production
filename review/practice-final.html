@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Practice Final</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../katex/katex.min.css">
+<script defer src="../katex/katex.min.js"></script>
+<script defer src="../katex/auto-render.min.js"></script>
+<style>
+/* The problem-set page: one column of prose in the lab pages' type and colors, with a Solution under every part.
+   Printed, it is the questions alone. */
+:root{
+  --bg:#F3F6FA; --panel:#FFFFFF; --ink:#1B2733; --muted:#51606F; --rule:#D3DEE9; --rule-soft:#E6EDF4;
+  --accent:#0074C8; --accent-ink:#FFFFFF; --fit:#003B70; --truth:#C8372D; --const:#2E7D32; --mean:#B45309; --focus:#0074C8;
+  --font:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  box-sizing:border-box;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#00182F; --panel:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --accent:#75BEE9; --accent-ink:#00182F; --fit:#8CCBF0; --truth:#F0564A; --const:#7BD38F; --mean:#F2B46A; --focus:#9FD2F1; color-scheme:dark;
+  }
+}
+*,*::before,*::after{box-sizing:inherit;}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;}
+main{max-width:820px;margin:0 auto;padding:28px 18px 80px;}
+h1{font-size:clamp(1.6rem,3.2vw,2.2rem);line-height:1.15;font-weight:600;letter-spacing:-.01em;margin:0 0 10px;text-wrap:balance;}
+h2{font-size:1.3rem;font-weight:600;margin:44px 0 8px;}
+h2 .partno{display:block;font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:4px;}
+h3{font-size:1.05rem;font-weight:600;margin:30px 0 6px;}
+h3 .tag{font-size:.72rem;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--rule-soft);color:var(--muted);margin-left:8px;vertical-align:middle;}
+p{margin:0 0 12px;}
+a{color:var(--accent);}
+.links{font-size:.95rem;margin:0 0 .6rem;}
+.lede{font-size:1.06rem;color:var(--muted);}
+.katex{font-size:1.06em;}
+.katex-display{margin:.6em 0;overflow-x:auto;overflow-y:hidden;}
+.problem{border-top:1px solid var(--rule);margin-top:26px;}
+ol.parts{list-style:lower-alpha;padding-left:26px;margin:10px 0 0;}
+ol.parts > li{margin:0 0 14px;padding:10px 14px;background:var(--panel);border:1px solid var(--rule);border-radius:8px;}
+ol.parts > li::marker{font-weight:600;color:var(--accent);}
+ol.parts > li > p:last-of-type{margin-bottom:0;}
+.sol{margin-top:10px;border-top:1px dashed var(--rule);padding-top:6px;}
+.sol summary{cursor:pointer;font-weight:600;font-size:.86rem;color:var(--accent);list-style:none;display:inline-block;padding:3px 10px;border:1px solid var(--accent);border-radius:999px;user-select:none;}
+.sol summary::-webkit-details-marker{display:none;}
+.sol summary::before{content:'Show ';}
+.sol[open] summary::before{content:'Hide ';}
+.sol[open] summary{background:var(--accent);color:var(--accent-ink);}
+.sol p{margin:10px 0 2px;font-size:.96rem;}
+.sol table{display:block;max-width:100%;overflow-x:auto;border-collapse:collapse;font-size:.94rem;margin:8px 0 4px;font-variant-numeric:tabular-nums;}
+.sol th,.sol td{padding:5px 12px;border-bottom:1px solid var(--rule-soft);text-align:left;}
+.sol th{font-weight:600;color:var(--muted);font-size:.84rem;}
+figure{margin:10px 0 4px;}
+figure svg{display:block;max-width:420px;width:100%;height:auto;}
+figcaption{font-size:.84rem;color:var(--muted);margin-top:4px;}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 4px;}
+.tools button{font:inherit;font-size:.88rem;font-weight:600;padding:6px 12px;border-radius:7px;border:1px solid var(--accent);background:var(--panel);color:var(--accent);cursor:pointer;}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;}
+@media print{
+  :root{--bg:#fff;--panel:#fff;--ink:#000;--muted:#333;--rule:#bbb;--accent:#000;}
+  body{font-size:11.5pt;}
+  main{max-width:none;padding:0;}
+  .sol,.tools,.links,.screen-only{display:none!important;}
+  ol.parts > li{border:0;padding:2px 0;break-inside:avoid;}
+  .problem{break-inside:auto;}
+  h2,h3{break-after:avoid;break-inside:avoid;}
+  h2{margin-top:22pt;}
+  a{color:inherit;text-decoration:none;}
+}
+/* The review pages: a page holds one exam or two, and each exam starts on a new sheet when printed. */
+h2.exam{font-size:1.5rem;margin:56px 0 0;padding-top:22px;border-top:2px solid var(--ink);}
+h2.exam .partno{display:block;font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:4px;}
+h3.part{font-size:1.2rem;margin:34px 0 8px;}
+h3.part .partno{display:block;font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:4px;}
+h4{font-size:1.05rem;font-weight:600;margin:30px 0 6px;}
+.where{margin-top:40px;}
+.where table{display:block;max-width:100%;overflow-x:auto;border-collapse:collapse;font-size:.94rem;margin:8px 0 4px;}
+.where th,.where td{padding:5px 12px;border-bottom:1px solid var(--rule-soft);text-align:left;vertical-align:top;}
+.where th{font-weight:600;color:var(--muted);font-size:.84rem;}
+.where td:last-child{white-space:nowrap;}
+@media print{
+  section.exam + section.exam{break-before:page;}
+  h2.exam{border-top:0;padding-top:0;margin-top:14pt;}
+  section.exam + section.exam h2.exam{margin-top:0;}
+  h2{margin-top:16pt;}
+  h3.part{margin:14pt 0 4pt;}
+  h3,h4{break-after:avoid;break-inside:avoid;margin-top:10pt;}
+  .problem{break-inside:avoid;margin-top:10pt;}
+  ol.parts{margin-top:4pt;}
+  ol.parts > li{margin-bottom:4pt;}
+}
+</style>
+</head>
+<body>
+<main>
+<p class="links"><a href="../">The Theory of Production</a> · <a href="practice-final.pdf">Questions only (PDF)</a></p>
+<h1>Practice Final</h1>
+<p class="lede">The Theory of Production, a review of the whole course. One practice exam: five statements to evaluate and three problems.</p>
+<p>Throughout, a firm produces output \(q\) from capital \(K\) and labor \(L\) and takes the prices \(p\), \(w\) and \(r\) of its output and its inputs as given. \(MP\) and \(AP\) are the marginal and the average product of an input, and \(MC\) is marginal cost. In an economy with two goods, x and y, their prices are \(p_x\) and \(p_y\), the MRS is the slope of an indifference curve and the MRT is the slope of the production possibility frontier, each with x on the horizontal axis. Consumer A&#39;s bundle is \((x_A, y_A)\), measured from the lower left corner of the Edgeworth box, and B&#39;s is measured from the upper right corner.</p>
+<p class="screen-only">Work the exam whole, in one sitting, with the solutions closed; then open them and check. Every question here but one statement is also in a weekly problem set, and the exam ends with a list of the week that teaches each question.</p>
+<div class="tools"><button type="button" id="open-all">Show all solutions</button><button type="button" id="close-all">Hide all solutions</button></div>
+
+<h2><span class="partno">Part I</span>Evaluate each statement</h2>
+<p>Say whether each statement is true, false or true only under a condition, and explain. Use a diagram or an equation where it helps.</p>
+<ol class="parts">
+<!-- also in the Week 10 problem set, Part I. Source: Practice Final, Part I, statement a -->
+<li class="ps-part"><p>In an interior solution, a competitive equilibrium of an economy with production implies that the ratio of the output prices equals both the marginal rate of transformation and each consumer's marginal rate of substitution, in magnitude.</p>
+<details class="sol"><summary>Solution</summary>
+<p>True, with smooth preferences and technologies. Each consumer maximizes utility on a budget line of slope \(-p_x/p_y\), so \(MRS_A = MRS_B = p_x/p_y\). Each firm maximizes profit, so \(p_x = MC_x\) and \(p_y = MC_y\); dividing, \(p_x/p_y = MC_x/MC_y\), which is the magnitude of the MRT. Together:</p>
+<p>\[MRS_A = MRS_B = \frac{p_x}{p_y} = \frac{MC_x}{MC_y} = |MRT| .\]</p>
+<p>The rate at which every consumer is willing to give up y for x is the rate at which the economy can turn y into x. In a picture, the isorevenue line touches the frontier at the firms' output, and inside the consumers' box, whose corner is at that output, the two indifference curves touch a budget line of the same slope. "Interior" matters: at a corner, where a good is not produced or a consumer buys none of a good, the equalities can fail.</p>
+</details></li>
+<!-- also in the Week 9 problem set, Part I. Source: Practice Final, Part I, statement b -->
+<li class="ps-part"><p>Excess demand functions are increasing in the endowment for an exchange economy.</p>
+<details class="sol"><summary>Solution</summary>
+<p>Not in general: it depends on which endowment. A consumer's excess demand for x is its demand less its endowment of x, and the demand itself depends on the endowment through income:</p>
+<p>\[z_x = x\bigl(p_x, p_y,\; p_x\omega_x + p_y\omega_y\bigr) - \omega_x .\]</p>
+<p>Raise the endowment of x by one unit. The second term falls by one. Income rises by \(p_x\), so the demand for x rises by \(p_x\) times the change in demand per dollar of income, which is the share of an extra dollar that is spent on x. For a normal good that share is between zero and one, so</p>
+<p>\[\frac{\partial z_x}{\partial \omega_x} = p_x\frac{\partial x}{\partial I} - 1 \;\lt\; 0 .\]</p>
+<p>A consumer with more x wants to buy less of it or sell more: excess demand for a good falls with the endowment of that good. Raise the endowment of y instead: income rises, the demand for x rises if x is normal, and nothing is subtracted, so \(\partial z_x/\partial\omega_y \gt 0\). With \(u = x^{1/2}y^{1/2}\), \(z_x = \dfrac{p_x\omega_x + p_y\omega_y}{2p_x} - \omega_x\), which falls by a half for each extra unit of \(\omega_x\) and rises by \(p_y/(2p_x)\) for each extra unit of \(\omega_y\).</p>
+</details></li>
+<!-- also in the Week 6 problem set, Part I. Source: Practice Final, Part I, statement c -->
+<li class="ps-part"><p>The marginal cost curve must slope downward to guarantee that a solution of the first-order condition of profit maximization is a profit-maximizing output.</p>
+<details class="sol"><summary>Solution</summary>
+<p>False: it must slope upward. For a price-taking firm \(\pi''(q) = -MC'(q)\), so the second-order condition, \(\pi''(q) \lt 0\), is \(MC'(q) \gt 0\).</p>
+<p>Where marginal cost slopes downward and equals the price, the next unit costs less than it sells for, so producing more raises profit, and the unit before it cost more than it sold for, so producing less raises profit too. Such an output is a profit minimum.</p>
+</details></li>
+<!-- in no weekly set. The Week 1 problem set's first statement says the same of the average product. Source: Practice Final, Part I, statement d -->
+<li class="ps-part"><p>For a Cobb-Douglas technology, the marginal product of an input is a constant multiple of its average product.</p>
+<details class="sol"><summary>Solution</summary>
+<p>True. Take \(q = A K^{\alpha}L^{\beta}\). Then</p>
+<p>\[MP_L = \beta A K^{\alpha}L^{\beta - 1} = \beta\,\frac{q}{L} = \beta\,AP_L,\]</p>
+<p>and in the same way \(MP_K = \alpha\,AP_K\). The constant is the exponent on the input, and it is the same at every bundle. When the exponent is below 1 the marginal product is below the average product at every level of the input, so the average product falls throughout: a Cobb-Douglas technology has no inverted U.</p>
+</details></li>
+<!-- also in the Week 5 problem set, Part I. Source: Practice Final, Part I, statement e -->
+<li class="ps-part"><p>If a firm is minimizing cost at an interior solution, then the elasticity of substitution measures the percentage change in the ratio of the two inputs for a 1 percent change in the ratio of their prices.</p>
+<details class="sol"><summary>Solution</summary>
+<p>True. At an interior cost minimum the isoquant is tangent to the isocost line, \(|MRTS| = w/r\). Put that into the definition:</p>
+<p>\[\sigma = \frac{\%\Delta (K/L)}{\%\Delta |MRTS|} = \frac{\%\Delta (K/L)}{\%\Delta (w/r)}.\]</p>
+<p>When the wage rises relative to the rental rate, the firm moves along its isoquant toward capital, and \(\sigma\) says by how much: a 1 percent rise in \(w/r\) raises \(K/L\) by \(\sigma\) percent. For the CES technology \(|MRTS| = (K/L)^{1/\sigma}\), so the cost-minimizing ratio is \(K/L = (w/r)^{\sigma}\).</p>
+<p>The condition matters. At a corner, or at a kink in the isoquant, the slope of the isoquant need not equal the price ratio, and a small change in prices may not move the bundle at all.</p>
+</details></li>
+</ol>
+<h2><span class="partno">Part II</span>Problems</h2>
+<section class="problem">
+<h3>Problem 1. An S-shaped technology</h3>
+<p>A firm has the technology</p>
+<p>\[q = f(K, L) = K\,e^{\,100 - 200/L},\]</p>
+<p>and its capital is fixed in the short run at 10 units.</p>
+<ol class="parts">
+<!-- also in the Week 1 problem set, Problem 4. Source: Practice Final, Part II, #1 -->
+<li class="ps-part"><p>Over what range of labor is the technology monotonic in labor?</p>
+<details class="sol"><summary>Solution</summary>
+<p>With \(K = 10\), \(q = 10\,e^{100 - 200/L}\). By the chain rule, the derivative of the exponent \(100 - 200/L\) is \(200/L^2\), so</p>
+<p>\[MP_L = \frac{2000}{L^2}\,e^{\,100 - 200/L} \gt 0 \quad\text{for every } L \gt 0.\]</p>
+<p>The technology is monotonic in labor at every positive level of labor.</p>
+</details></li>
+<!-- also in the Week 1 problem set, Problem 4. Source: Practice Final, Part II, #1 -->
+<li class="ps-part"><p>Over what range of labor does it have diminishing marginal product of labor?</p>
+<details class="sol"><summary>Solution</summary>
+<p>Differentiate the marginal product, with the product rule and the chain rule:</p>
+<p>\[\frac{\partial MP_L}{\partial L} = \Bigl(-\frac{4000}{L^3} + \frac{400000}{L^4}\Bigr)e^{\,100 - 200/L} = \frac{4000\,(100 - L)}{L^4}\,e^{\,100 - 200/L}.\]</p>
+<p>Its sign is the sign of \(100 - L\). Below 100 workers the marginal product is rising; above 100 it is falling. So the technology has diminishing marginal product for \(L \gt 100\), and \(L = 100\) is the inflection point of the production function, where the marginal product is highest.</p>
+</details></li>
+<!-- also in the Week 1 problem set, Problem 4. Source: Practice Final, Part II, #1 -->
+<li class="ps-part"><p>At what level of labor is the average product of labor highest? Use the relationship between the average and the marginal product.</p>
+<details class="sol"><summary>Solution</summary>
+<p>The average product is highest where it equals the marginal product.</p>
+<p>\[AP_L = \frac{10}{L}\,e^{\,100 - 200/L}, \qquad MP_L = AP_L \;\Longrightarrow\; \frac{2000}{L^2} = \frac{10}{L} \;\Longrightarrow\; L = 200.\]</p>
+<p>The marginal product peaks at 100 workers and the average product at 200, twice as many.</p>
+</details></li>
+</ol>
+</section>
+<section class="problem">
+<h3>Problem 2. A technology whose inputs do not interact</h3>
+<p>A firm produces one output from two inputs with the long-run production function</p>
+<p>\[q = f(K, L) = L^{1/2} + \ln K.\]</p>
+<p>The prices \(p\), \(w\) and \(r\) are competitive and positive.</p>
+<ol class="parts">
+<!-- also in the Week 7 problem set, Problem 6. Source: Practice Final, Part II, #2 -->
+<li class="ps-part"><p>Find the profit-maximizing input demands as functions of the prices.</p>
+<details class="sol"><summary>Solution</summary>
+<p>\[\max_{K, L}\; p\bigl(L^{1/2} + \ln K\bigr) - wL - rK.\]</p>
+<p>The marginal product of each input does not depend on the other, so each first-order condition can be solved on its own:</p>
+<p>\[\frac{p}{2\sqrt{L}} = w \;\Longrightarrow\; L(p, w, r) = \left(\frac{p}{2w}\right)^2, \qquad \frac{p}{K} = r \;\Longrightarrow\; K(p, w, r) = \frac{p}{r}.\]</p>
+<p>Both marginal products fall as their input rises, so the second-order conditions hold.</p>
+</details></li>
+<!-- also in the Week 7 problem set, Problem 6. Source: Practice Final, Part II, #2 -->
+<li class="ps-part"><p>Find the supply rule.</p>
+<details class="sol"><summary>Solution</summary>
+<p>Putting the demands into the production function,</p>
+<p>\[q(p, w, r) = \frac{p}{2w} + \ln\frac{p}{r}.\]</p>
+</details></li>
+<!-- also in the Week 7 problem set, Problem 6. Source: Practice Final, Part II, #2 -->
+<li class="ps-part"><p>Find the firm's maximized profit as a function of the prices. Is it a profit function at every set of prices?</p>
+<details class="sol"><summary>Solution</summary>
+<p>\[\pi = p\left(\frac{p}{2w} + \ln\frac{p}{r}\right) - w\left(\frac{p}{2w}\right)^2 - r\,\frac{p}{r} = \frac{p^2}{4w} + p\left(\ln\frac{p}{r} - 1\right).\]</p>
+<p>This is the profit of the plan that satisfies the first-order conditions. It is negative when the price of output is low next to the price of capital: with \(p = r\), for example, it is \(p^2/(4w) - p\), which is negative whenever \(p \lt 4w\). A firm in the long run can always leave and earn zero, so its profit function is the larger of this expression and zero. Where the expression is positive it is the profit function, and Hotelling's lemma can be checked on it: \(\partial\pi/\partial p = p/(2w) + \ln(p/r)\), the supply rule of part b.</p>
+</details></li>
+</ol>
+</section>
+<section class="problem">
+<h3>Problem 3. Two straight lines</h3>
+<p>In an exchange economy the two consumers have</p>
+<p>\[u_A(x_A, y_A) = x_A + 2y_A, \qquad u_B(x_B, y_B) = x_B + y_B .\]</p>
+<p>Each consumer is endowed with 2 units of x and 4 units of y.</p>
+<ol class="parts">
+<!-- also in the Week 9 problem set, Problem 6. Source: Practice Final, Part II, #3 -->
+<li class="ps-part"><p>Draw a carefully labeled Edgeworth box for this economy. Include the dimensions of the box, the endowment, and each consumer's indifference curve through the endowment.</p>
+<details class="sol"><summary>Solution</summary>
+<p>The box is 4 wide and 8 tall and the endowment is its centre, \((2, 4)\). A's utility there is \(2 + 8 = 10\), and A's indifference curve is the line \(x_A + 2y_A = 10\), with slope \(-\tfrac12\): it runs from \((0, 5)\) on the left-hand edge to \((4, 3)\) on the right. B's utility is \(2 + 4 = 6\), and B's indifference curve is \(x_B + y_B = 6\), which in A's units is \(y_A = 6 - x_A\), with slope \(-1\): from \((0, 6)\) to \((4, 2)\). A's indifference curves are flatter than B's at every point, so \(MRS_A = \tfrac12\) is always less than \(MRS_B = 1\).</p>
+<figure>
+<svg viewBox="0 0 420 300" role="img" aria-label="An Edgeworth box 4 wide and 8 tall with the endowment at its centre. A's indifference curve is a straight line from (0, 5) to (4, 3) and B's a steeper one from (0, 6) to (4, 2). The triangle between them to the left of the endowment is shaded. The left-hand edge and the top edge of the box are the efficient set, and the stretch of the left-hand edge from 5 to 6 is the core">
+<clipPath id="w9f"><rect x="135.8" y="28.0" width="166.5" height="222.0"/></clipPath><g clip-path="url(#w9f)"><polygon points="219.0,139.0 135.8,111.2 135.8,83.5" fill="var(--median, #8E5BD9)" fill-opacity="0.2"/><polyline points="135.8,250.0 135.8,28.0 302.2,28.0" fill="none" stroke="var(--const)" stroke-width="5" stroke-linejoin="round"/><polyline points="135.8,111.2 135.8,83.5" fill="none" stroke="var(--const)" stroke-width="12" stroke-linejoin="round"/><polyline points="135.8,111.2 302.2,166.8" fill="none" stroke="var(--fit)" stroke-width="2.2" stroke-linejoin="round"/><polyline points="135.8,83.5 302.2,194.5" fill="none" stroke="var(--truth)" stroke-width="2.2" stroke-linejoin="round"/></g><rect x="135.8" y="28.0" width="166.5" height="222.0" fill="none" stroke="var(--rule)" stroke-width="1.5"/><text x="127.8" y="268.0" font-size="12" font-weight="600" fill="var(--fit)" text-anchor="end">A</text><text x="310.2" y="22.0" font-size="12" font-weight="600" fill="var(--truth)" text-anchor="start">B</text><text x="219.0" y="288.0" font-size="12" fill="var(--muted)" text-anchor="middle">x held by A</text><text x="105.8" y="20.0" font-size="12" fill="var(--muted)" text-anchor="start">y held by A</text><circle cx="219.0" cy="139.0" r="4.5" fill="var(--ink)"/><line x1="219.0" y1="250.0" x2="219.0" y2="255.0" stroke="var(--rule)" stroke-width="1.5"/><text x="219.0" y="268.0" font-size="12" fill="var(--muted)" text-anchor="middle">2</text><line x1="302.2" y1="250.0" x2="302.2" y2="255.0" stroke="var(--rule)" stroke-width="1.5"/><text x="302.2" y="268.0" font-size="12" fill="var(--muted)" text-anchor="middle">4</text><line x1="130.8" y1="194.5" x2="135.8" y2="194.5" stroke="var(--rule)" stroke-width="1.5"/><text x="127.8" y="198.5" font-size="12" fill="var(--muted)" text-anchor="end">2</text><line x1="130.8" y1="139.0" x2="135.8" y2="139.0" stroke="var(--rule)" stroke-width="1.5"/><text x="127.8" y="143.0" font-size="12" fill="var(--muted)" text-anchor="end">4</text><line x1="130.8" y1="111.2" x2="135.8" y2="111.2" stroke="var(--rule)" stroke-width="1.5"/><text x="127.8" y="115.2" font-size="12" fill="var(--muted)" text-anchor="end">5</text><line x1="130.8" y1="83.5" x2="135.8" y2="83.5" stroke="var(--rule)" stroke-width="1.5"/><text x="127.8" y="87.5" font-size="12" fill="var(--muted)" text-anchor="end">6</text><line x1="130.8" y1="28.0" x2="135.8" y2="28.0" stroke="var(--rule)" stroke-width="1.5"/><text x="127.8" y="32.0" font-size="12" fill="var(--muted)" text-anchor="end">8</text><text x="227.0" y="133.0" font-size="12" font-weight="600" fill="var(--ink)" text-anchor="start">ω</text><text x="300.2" y="145.9" font-size="12" font-weight="600" fill="var(--fit)" text-anchor="end">A's curve</text><text x="300.2" y="220.5" font-size="12" font-weight="600" fill="var(--truth)" text-anchor="end">B's curve</text><text x="219.0" y="46.0" font-size="12" font-weight="600" fill="var(--const)" text-anchor="middle">the efficient set: two edges</text><text x="147.8" y="69.4" font-size="12" font-weight="600" fill="var(--const)" text-anchor="start">the core</text>
+</svg>
+<figcaption>The two indifference curves through the endowment are straight lines, and the triangle between them is better for both. The efficient set is the left-hand edge and the top edge of the box; the core is the thick stretch of the left-hand edge between 5 and 6.</figcaption></figure>
+</details></li>
+<!-- also in the Week 9 problem set, Problem 6. Source: Practice Final, Part II, #3 -->
+<li class="ps-part"><p>On your diagram, identify the allocations that are Pareto superior to the endowment.</p>
+<details class="sol"><summary>Solution</summary>
+<p>A is better off above A's line and B is better off below B's line. To the right of the endowment B's line is below A's, and no point is both above the one and below the other. To the left of the endowment B's line is above A's, and the points between them are better for both. The Pareto superior allocations are the triangle with corners \((2, 4)\), \((0, 5)\) and \((0, 6)\): A gives up x and receives y. That is the direction the rates of substitution point to, since B values x more highly, in units of y, than A does.</p>
+<p>The same picture can be drawn at any allocation inside the box: two lines of different slopes cross there and enclose a region to the left. So no allocation inside the box is efficient.</p>
+</details></li>
+<!-- also in the Week 9 problem set, Problem 6. Source: Practice Final, Part II, #3 -->
+<li class="ps-part"><p>Identify the set of Pareto efficient allocations and the core.</p>
+<details class="sol"><summary>Solution</summary>
+<p>From any allocation at which A holds some x and B holds some y, A can sell x to B for between a half and one unit of y each, and both gain. An allocation is efficient only when that trade cannot be made: either A has no x, the left-hand edge of the box, or B has no y, the top edge. On those two edges every allocation is efficient, since a trade in the other direction would need A to pay less than half a unit of y for a unit of x and B to receive more than one. The efficient set is the left-hand edge and the top edge together, from A's corner up to \((0, 8)\) and across to B's corner. On the bottom and right-hand edges, away from those corners, the trade is still possible and a lens remains.</p>
+<p>The core is the part of the efficient set inside the triangle of part b, which is on the left-hand edge. There \(u_A = 2y_A\) and \(u_B = 4 + (8 - y_A)\):</p>
+<p>\[2y_A \ge 10, \qquad 12 - y_A \ge 6 \quad\Longrightarrow\quad x_A = 0, \;\; 5 \le y_A \le 6 .\]</p>
+<p>In the core A holds no x and between 5 and 6 units of y, and B holds all 4 units of x and between 2 and 3 units of y. At \(y_A = 5\) the utilities are 10 and 7; at \(y_A = 6\) they are 12 and 6.</p>
+</details></li>
+</ol>
+</section>
+<div class="where screen-only">
+<h2>Where each question is taught</h2>
+<table>
+<tr><th>Question</th><th>Week</th><th>Open</th></tr>
+<tr><td>Part I, a</td><td>Week 10: Competitive equilibrium, the welfare theorems and production</td><td><a href="../w10/problem-set.html">problem set</a> · <a href="../w10/">lab</a></td></tr>
+<tr><td>Part I, b</td><td>Week 9: Exchange: the Edgeworth box, efficiency and prices</td><td><a href="../w09/problem-set.html">problem set</a> · <a href="../w09/">lab</a></td></tr>
+<tr><td>Part I, c</td><td>Week 6: Short-run profit maximization and the supply curve</td><td><a href="../w06/problem-set.html">problem set</a> · <a href="../w06/">lab</a></td></tr>
+<tr><td>Part I, d</td><td>Week 1: Technology sets and production functions</td><td><a href="../w01/problem-set.html">problem set</a> · <a href="../w01/">lab</a></td></tr>
+<tr><td>Part I, e</td><td>Week 5: Duality: Shephard's lemma, recovering the technology, elasticities</td><td><a href="../w05/problem-set.html">problem set</a> · <a href="../w05/">lab</a></td></tr>
+<tr><td>Problem 1</td><td>Week 1: Technology sets and production functions</td><td><a href="../w01/problem-set.html">problem set</a> · <a href="../w01/">lab</a></td></tr>
+<tr><td>Problem 2</td><td>Week 7: Long-run profit, the competitive industry and producer surplus</td><td><a href="../w07/problem-set.html">problem set</a> · <a href="../w07/">lab</a></td></tr>
+<tr><td>Problem 3</td><td>Week 9: Exchange: the Edgeworth box, efficiency and prices. An Extension in that week's set: the lectures work no case like it</td><td><a href="../w09/problem-set.html">problem set</a> · <a href="../w09/">lab</a></td></tr>
+</table>
+</div>
+
+<div class="where screen-only">
+<h2>Not on this exam</h2>
+<p>The exam asks nothing from Week 8, has no problem on cost minimization, and asks for no competitive equilibrium to be computed. For those, work Problems <a href="../w08/problem-set.html#p1">1</a>, <a href="../w08/problem-set.html#p4">4</a> and <a href="../w08/problem-set.html#p6">6</a> of the Week 8 problem set (three observations of one firm; the quantity that maximizes total surplus; a tax and a subsidy); <a href="../w04/problem-set.html#p5">Problem 5</a> of the Week 4 problem set (a Lagrangian with decreasing returns); and Problems <a href="../w10/problem-set.html#p1">1</a> and <a href="../w10/problem-set.html#p3">3</a> of the Week 10 problem set (an equilibrium and a transfer; a frontier from two Cobb-Douglas sectors).</p>
+</div>
+</main>
+<script>
+document.getElementById('open-all').addEventListener('click',()=>document.querySelectorAll('details.sol').forEach(d=>{d.open=true;}));
+document.getElementById('close-all').addEventListener('click',()=>document.querySelectorAll('details.sol').forEach(d=>{d.open=false;}));
+window.addEventListener('DOMContentLoaded',()=>{
+  if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false});
+});
+</script>
+</body>
+</html>

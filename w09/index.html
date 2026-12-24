@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Week 9: The Edgeworth Box, Efficiency and Prices</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../katex/katex.min.css">
+<script defer src="../katex/katex.min.js"></script>
+<script defer src="../katex/auto-render.min.js"></script>
+<style>
+/* Layout: one column of prose at 70ch with full-width lab sections (sticky controls left, canvases right); same token system as the class's gradient-descent lab. */
+:root{
+  --bg:#F3F6FA; --panel:#FFFFFF; --ink:#1B2733; --muted:#51606F; --rule:#D3DEE9; --rule-soft:#E6EDF4;
+  --truth:#C8372D; --fit:#003B70; --const:#2E7D32; --dots:#6B7C8D; --mean:#B45309; --median:#6D28D9; --bar:#C5D3E0; --noise:#6D28D9;
+  --accent:#0074C8; --accent-ink:#FFFFFF; --warn-bg:#FFF4E5; --warn-ink:#7A4B00; --ok-bg:#E6F4EA; --ok-ink:#1E6B3A; --bad-bg:#FBE9E7; --bad-ink:#8E2A22;
+  --focus:#0074C8;
+  --font:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  box-sizing:border-box;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#00182F; --panel:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --truth:#F0564A; --fit:#8CCBF0; --const:#7BD38F; --dots:#9DB0C3; --mean:#F2B46A; --median:#C4A6FF; --bar:#234A72; --noise:#C4A6FF;
+    --accent:#75BEE9; --accent-ink:#00182F; --warn-bg:#3A2A10; --warn-ink:#F2C37B; --ok-bg:#15301F; --ok-ink:#8FD3A4; --bad-bg:#3B1A17; --bad-ink:#F3A099;
+    --focus:#9FD2F1; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#00182F; --panel:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+  --truth:#F0564A; --fit:#8CCBF0; --const:#7BD38F; --dots:#9DB0C3; --mean:#F2B46A; --median:#C4A6FF; --bar:#234A72; --noise:#C4A6FF;
+  --accent:#75BEE9; --accent-ink:#00182F; --warn-bg:#3A2A10; --warn-ink:#F2C37B; --ok-bg:#15301F; --ok-ink:#8FD3A4; --bad-bg:#3B1A17; --bad-ink:#F3A099;
+  --focus:#9FD2F1; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit;}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+main{max-width:1180px;margin:0 auto;padding-block:28px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));}
+h1{font-size:clamp(1.7rem,3.4vw,2.5rem);line-height:1.15;font-weight:600;letter-spacing:-.01em;margin:0 0 10px;max-width:24ch;text-wrap:balance;}
+h2{font-size:1.4rem;font-weight:600;margin:56px 0 10px;letter-spacing:-.005em;text-wrap:balance;}
+h2 .partno{display:block;font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:4px;}
+h3{font-size:1.05rem;font-weight:600;margin:0 0 6px;}
+h2 + h3, .lab + h3{margin-top:28px;}
+p{margin:0 0 12px;max-width:70ch;}
+a{color:var(--accent);}
+.lede{font-size:1.08rem;color:var(--muted);max-width:66ch;}
+.toc{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.9rem;margin:6px 0 14px;padding:0;list-style:none;}
+.toc li a{text-decoration:none;border-bottom:1px solid var(--rule);}
+.math{font-family:"Times New Roman",Times,Georgia,serif;font-size:1.08em;font-style:italic;}
+.math b{font-style:normal;font-weight:600;}
+.math .r{font-style:normal;}
+.math .det,.det{color:var(--noise);} .math .sto,.sto{color:var(--truth);}
+.formula{margin:8px 0 14px;padding:12px 16px;background:var(--panel);border:1px solid var(--rule);border-radius:8px;overflow-x:auto;max-width:70ch;}
+.formula .math{font-size:1.15rem;}
+.formula p{margin:0;max-width:none;}
+.formula p + p{margin-top:8px;}
+
+/* ---------- the labs ---------- */
+.lab{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;align-items:start;margin-top:22px;}
+@media (max-width:860px){.lab{grid-template-columns:1fr;}}
+.controls{position:sticky;top:12px;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:16px 16px 14px;min-width:0;}
+@media (max-width:860px){.controls{position:static;}}
+.ctl{margin-bottom:14px;}
+.ctl:last-child{margin-bottom:0;}
+.ctl .t{display:block;font-weight:600;font-size:.92rem;margin-bottom:5px;}
+.ctl .hint{font-size:.8rem;color:var(--muted);margin-top:4px;line-height:1.35;}
+.row{display:flex;gap:8px;align-items:center;}
+.row > *{min-width:0;}
+input[type=number],input[type=text],select{font:inherit;font-size:.92rem;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:6px 8px;width:100%;}
+input[type=number]{font-variant-numeric:tabular-nums;}
+input[type=range]{width:100%;accent-color:var(--accent);margin:4px 0 0;}
+.seg{display:flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden;}
+.seg button{flex:1;font:inherit;font-size:.84rem;padding:6px 3px;background:var(--bg);color:var(--ink);border:0;border-right:1px solid var(--rule);cursor:pointer;white-space:nowrap;min-width:0;}
+.seg button:last-child{border-right:0;}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:600;}
+.seg.wrap{flex-wrap:wrap;}
+.seg.wrap button{flex:1 1 30%;border-bottom:1px solid var(--rule);}
+.seg.wrap button:nth-last-child(-n+3){border-bottom:0;}
+.seg.wrap button:nth-child(3n){border-right:0;}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:.92rem;cursor:pointer;}
+.check input{margin-top:5px;accent-color:var(--accent);}
+.params{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.params .g{display:flex;flex-direction:column;gap:2px;}
+.params .g span{font-size:.78rem;color:var(--muted);}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 16px;}
+.btns.one{grid-template-columns:1fr;}
+button.b{font:inherit;font-size:.95rem;font-weight:600;padding:9px 10px;border-radius:7px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer;}
+button.b.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);}
+.btns button.b.primary{grid-column:1 / -1;font-size:1.02rem;padding:11px;}
+button.b.secondary{border-color:var(--accent);color:var(--accent);background:var(--panel);font-size:.9rem;padding:7px 10px;}
+button.b:disabled{opacity:.45;cursor:default;}
+button.b.link{border:0;background:none;color:var(--accent);padding:2px 0;font-weight:500;font-size:.86rem;text-decoration:underline;text-underline-offset:3px;}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;}
+.resetrow{margin-top:10px;padding-top:10px;border-top:1px solid var(--rule-soft);}
+.seedbox{display:flex;gap:8px;align-items:center;}
+.seedbox input[type=number]{flex:1;}
+.seedbox .check{flex:none;white-space:nowrap;}
+
+.stage{display:flex;flex-direction:column;gap:16px;min-width:0;}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px 14px 10px;min-width:0;}
+.panel h3{font-size:.95rem;font-weight:600;margin:0 0 8px;color:var(--ink);}
+.panel .cap{font-size:.82rem;color:var(--muted);margin:6px 0 0;max-width:none;line-height:1.4;}
+canvas{display:block;width:100%;max-width:100%;}
+canvas.hero{height:400px;}
+@media (max-width:600px){canvas.hero{height:300px;}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media (max-width:700px){.two{grid-template-columns:1fr;}}
+.two canvas{height:280px;}
+canvas.mid{height:300px;}
+.legend{display:flex;gap:14px;font-size:.82rem;color:var(--muted);margin-top:8px;flex-wrap:wrap;}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px solid var(--fit);vertical-align:middle;margin-right:6px;}
+.legend i.truth{border-top-color:var(--truth);}
+.legend i.truth.dash{border-top-style:dashed;}
+.legend i.truth.dgp{border-top:5px dotted var(--truth);}
+.legend i.fit{border-top-color:var(--fit);}
+.legend i.fit.dash{border-top-style:dashed;}
+.legend i.const{border-top-color:var(--const);}
+.legend i.const.dash{border-top-style:dashed;}
+.legend i.mean{border-top:3px dotted var(--mean);}
+.legend i.median{border-top:3px dotted var(--median);}
+.legend i.bar{width:14px;height:12px;border:0;background:var(--bar);}
+.legend i.dot{width:8px;height:8px;border:0;border-radius:50%;background:var(--dots);}
+.legend i.faint{border-top:2px solid var(--fit);opacity:.35;}
+.legend.toggles label{display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--ink);}
+.legend.toggles label i{margin-right:0;}
+.legend.toggles input{margin:0;accent-color:var(--accent);}
+.legend.toggles label.off{color:var(--muted);text-decoration:line-through;}
+.legend i.band{width:14px;height:12px;border:0;background:var(--fit);opacity:.2;}
+.status{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px;margin-top:12px;padding-top:12px;border-top:1px solid var(--rule-soft);}
+.status.three{grid-template-columns:repeat(3,minmax(0,1fr));}
+@media (max-width:600px){.status,.status.three{grid-template-columns:repeat(2,minmax(0,1fr));}}
+.stat .k{font-size:.74rem;color:var(--muted);line-height:1.2;}
+.stat .v{font-size:1.15rem;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.stat .v.truth{color:var(--truth);} .stat .v.fit{color:var(--fit);} .stat .v.const{color:var(--const);}
+.statusline{margin-top:10px;font-size:.9rem;color:var(--muted);min-height:1.4em;}
+.draws{margin-top:8px;font-size:.86rem;color:var(--muted);font-variant-numeric:tabular-nums;font-family:var(--mono);word-break:break-word;}
+.draws b{color:var(--ink);font-family:var(--font);font-weight:600;}
+.badge{display:inline-block;font-size:.8rem;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--rule-soft);color:var(--muted);vertical-align:middle;}
+.badge.ok{background:var(--ok-bg);color:var(--ok-ink);}
+.badge.warn{background:var(--warn-bg);color:var(--warn-ink);}
+.badge.bad{background:var(--bad-bg);color:var(--bad-ink);}
+table.cmp{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.93rem;margin-top:4px;}
+table.cmp th,table.cmp td{text-align:right;padding:7px 10px;border-bottom:1px solid var(--rule-soft);}
+table.cmp th:first-child,table.cmp td:first-child{text-align:left;}
+table.cmp th{font-weight:600;font-size:.82rem;color:var(--muted);}
+table.cmp td.truth{color:var(--truth);font-weight:600;}
+table.cmp td.fit{color:var(--fit);font-weight:600;}
+table.cmp td.const{color:var(--const);font-weight:600;}
+table.cmp tr.sum td{border-top:2px solid var(--rule);}
+.cmp-wrap{overflow-x:auto;}
+.empty{color:var(--muted);font-size:.92rem;padding:10px 0 4px;}
+.popref{font-size:.86rem;color:var(--muted);margin-top:8px;line-height:1.5;}
+.popref b{color:var(--ink);font-weight:600;}
+
+/* ---------- prose blocks ---------- */
+.block{border-left:4px solid var(--rule);padding:10px 16px;margin:14px 0;background:var(--panel);border-radius:0 8px 8px 0;max-width:72ch;}
+.block p{max-width:none;}
+.block p:last-child{margin-bottom:0;}
+.block.try{border-color:var(--accent);}
+.block.think{border-color:var(--fit);}
+.block.gotcha{border-color:var(--truth);}
+.block.check{border-color:var(--const);}
+.block .tag{font-weight:600;font-size:.86rem;margin:0 0 4px;}
+.block.try .tag{color:var(--accent);}
+.block.think .tag{color:var(--fit);}
+.block.gotcha .tag{color:var(--truth);}
+.block.check .tag{color:var(--const);}
+.sol{margin-top:10px;border-top:1px dashed var(--rule);padding-top:6px;}
+.sol summary{cursor:pointer;font-weight:600;font-size:.86rem;color:var(--accent);list-style:none;display:inline-block;padding:3px 10px;border:1px solid var(--accent);border-radius:999px;user-select:none;}
+.sol summary::-webkit-details-marker{display:none;}
+.sol summary::before{content:'Show ';}
+.sol[open] summary::before{content:'Hide ';}
+.sol[open] summary{background:var(--accent);color:var(--accent-ink);}
+.sol p{margin:10px 0 2px;font-size:.95rem;max-width:none;}
+ol.q li .sol{margin-top:8px;}
+.exp{margin:26px 0;padding-top:4px;border-top:1px solid var(--rule);max-width:76ch;}
+.exp h3{margin-top:18px;}
+.settings{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.9rem;font-variant-numeric:tabular-nums;margin:6px 0 10px;align-items:center;}
+.settings span{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:3px 9px;}
+.elements{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0 6px;max-width:980px;}
+.elements div{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:12px 14px;font-size:.92rem;min-width:0;}
+.elements div > b{display:block;margin-bottom:4px;}
+.elements div > span{color:var(--muted);}
+ol.q{max-width:72ch;padding-left:22px;}
+ol.q li{margin-bottom:10px;}
+.code-seg{max-width:260px;margin:14px 0 10px;}
+.codewrap{max-width:980px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);overflow:hidden;margin-bottom:18px;}
+.codebar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 14px;border-bottom:1px solid var(--rule-soft);font-size:.88rem;font-weight:600;}
+.codebar em{font-style:normal;font-weight:400;color:var(--muted);margin-left:8px;}
+.codewrap pre{margin:0;padding:14px 16px;overflow:auto;max-height:72vh;font-family:var(--mono);font-size:12.5px;line-height:1.5;color:var(--ink);tab-size:4;}
+.codewrap code{font-family:inherit;}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;scroll-behavior:auto!important;}}
+/* ---------- show or hide one of two side-by-side panels ---------- */
+.phead{display:flex;align-items:center;justify-content:space-between;gap:6px 10px;flex-wrap:wrap;margin-bottom:6px;}
+.phead h3{margin:0;flex:1 1 150px;}
+.phead .paneseg{width:auto;flex:none;margin-left:auto;}
+.phead .paneseg button{flex:none;padding:3px 10px;font-size:.74rem;}
+.two > .panel[hidden]{display:none!important;}
+.two > .panel.span2{grid-column:1 / -1;}
+@media (max-width:700px){.phead .paneseg{display:none;}}
+
+
+/* a Checkpoint block is a block, not the flex row of a checkbox label */
+.block.check{display:block;cursor:default;font-size:inherit;gap:0;}
+/* ---------- this course: equations, and the Core or Extension mark on an experiment ---------- */
+.katex{font-size:1.06em;}
+.formula .katex-display{margin:.35em 0;}
+.formula{max-width:78ch;}
+.exp h3 .badge{margin-left:8px;font-size:.72rem;}
+.params label.g{cursor:default;}
+.params .g b{color:var(--ink);font-weight:600;}
+.legend .katex{font-size:1em;}
+.status{grid-template-columns:repeat(4,minmax(0,1fr));}
+@media (max-width:600px){.status,.status.three{grid-template-columns:repeat(2,minmax(0,1fr));}}
+.stat .v{font-size:1.05rem;}
+table.cmp td .math{font-size:1em;}
+</style>
+<style id="pa-uniform">
+/* pa-uniform: one style for every lab page. The same block is in every page, and it is the block the Predictive Analytics
+   course uses (copied from that course's Style/uniform.css on 15 December 2026), so the sites look alike.
+   Edit shared/uniform.css, then run   py shared/unify.py   from the course folder to write it into every lab page again.
+   Palette: University of San Diego. Founders Blue #003B70, Immaculata Blue #0074C8, Torero Blue #75BEE9, white and gray.
+   Blue carries the page itself (links, buttons, switches). Red, green, amber and purple are kept for data series and for right/wrong feedback. */
+:root{
+  --pa-font:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --pa-mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --pa-do:#0074C8; --pa-think:#003B70; --pa-gotcha:#C8372D; --pa-check:#2E7D32;
+  --bg:#F3F6FA; --panel:#FFFFFF; --surface:#FFFFFF; --ink:#1B2733; --muted:#51606F; --rule:#D3DEE9; --rule-soft:#E6EDF4;
+  --accent:#0074C8; --accent-ink:#FFFFFF; --focus:#0074C8;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --pa-do:#75BEE9; --pa-think:#A9D5F2; --pa-gotcha:#F0564A; --pa-check:#7BD38F;
+    --bg:#00182F; --panel:#06284A; --surface:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --accent:#75BEE9; --accent-ink:#00182F; --focus:#9FD2F1; }
+}
+:root[data-theme="dark"]{ --pa-do:#75BEE9; --pa-think:#A9D5F2; --pa-gotcha:#F0564A; --pa-check:#7BD38F;
+    --bg:#00182F; --panel:#06284A; --surface:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --accent:#75BEE9; --accent-ink:#00182F; --focus:#9FD2F1; }
+
+/* type: one family for text and headings; Times stays for mathematics where a page sets it */
+html body{font-family:var(--pa-font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+html h1,html h2,html h3,html h4{font-family:var(--pa-font);font-weight:600}
+html h1{font-size:clamp(1.7rem,3.4vw,2.5rem);line-height:1.15;letter-spacing:-.01em}
+html h2{font-size:1.4rem;line-height:1.2;letter-spacing:-.005em}
+html h3{font-size:1.05rem}
+html h2 .partno,html h2 .num{display:block;font-family:var(--pa-font);font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 4px}
+html code,html pre,html kbd,html samp{font-family:var(--pa-mono)}
+html a{color:var(--accent)}
+html button.primary,html button.b.primary,html .btn:not(.quiet){background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+
+/* Solution tabs: a pill that reads "Show Solution", then "Hide Solution" */
+html details.sol{margin:10px 0 2px;padding:0;border:0;border-radius:0;background:none}
+html details.sol summary,html details.sol[open] summary{cursor:pointer;font-family:var(--pa-font);font-weight:600;font-size:.86rem;line-height:1.5;color:var(--accent);list-style:none;display:inline-block;padding:3px 10px;margin:0;border:1px solid var(--accent);border-radius:999px;background:none;-webkit-user-select:none;user-select:none}
+html details.sol summary::-webkit-details-marker{display:none}
+html details.sol summary::before{content:'Show '}
+html details.sol[open] summary::before{content:'Hide '}
+html details.sol summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+html details.sol p,html details.sol .ans{font-size:.95rem}
+html ol.q details.sol{margin:8px 0 14px}
+
+/* Do this, Checkpoint, Think about it, Gotcha: white card, colored rule on the left, colored label */
+html .block{border-left:4px solid var(--rule);border-radius:0 8px 8px 0;padding:10px 16px;margin:14px 0}
+html .note.do,html .note.think,html .note.gotcha,html .note.check{border-left:4px solid var(--c);border-radius:0 8px 8px 0;padding:10px 16px;margin:14px 0}
+html .block{background:var(--panel)}
+html .block .tag,html .note .kind{display:block;font-family:var(--pa-font);font-weight:600;font-size:.86rem;margin:0 0 4px}
+html .block.try,html .block.dothis{border-left-color:var(--pa-do)}
+html .block.try .tag,html .block.dothis .tag{color:var(--pa-do)}
+html .block.think{border-left-color:var(--pa-think)}
+html .block.think .tag{color:var(--pa-think)}
+html .block.gotcha{border-left-color:var(--pa-gotcha)}
+html .block.gotcha .tag{color:var(--pa-gotcha)}
+html .block.check{border-left-color:var(--pa-check)}
+html .block.check .tag{color:var(--pa-check)}
+html .note.do,html .prompts .do{--c:var(--pa-do)}
+html .note.think,html .prompts .think{--c:var(--pa-think)}
+html .note.gotcha,html .prompts .gotcha{--c:var(--pa-gotcha)}
+html .note.check,html .prompts .check{--c:var(--pa-check)}
+
+/* legend entries that switch a plot element on and off: a checkbox, the key, the name; faded when off */
+html .legend{font-family:var(--pa-font);font-size:.82rem;color:var(--muted);gap:6px 14px}
+html label.lgck,html .legend.toggles label,html .legend label.tog,html .legend label.lgi{display:inline-flex!important;align-items:center;gap:6px!important;margin-left:0!important;cursor:pointer;-webkit-user-select:none;user-select:none;color:inherit!important;text-decoration:none!important}
+html label.lgck input,html .legend.toggles label input,html .legend label.tog input,html .legend label.lgi input{margin:0!important;width:14px;height:14px;accent-color:var(--accent);flex:none;order:-1}
+html label.lgck i,html .legend.toggles label i,html .legend label.tog i,html .legend label.lgi i{margin-right:0}
+html label.lgck:has(input:not(:checked)),html .legend.toggles label:has(input:not(:checked)),html .legend label.tog:has(input:not(:checked)),html .legend label.lgi:has(input:not(:checked)),html .legend label.off{opacity:.55!important}
+html .legend label[hidden]{display:none!important}
+
+/* the Hide / Both switch at the top of each plot window */
+html .paneseg,html .seg[data-pane-seg]{width:auto;flex:none;padding:0;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:none}
+html .paneseg button,html button[data-pane-mode]{flex:none;min-width:0;font:inherit;font-family:var(--pa-font);font-size:.74rem;font-weight:400;line-height:1.3;padding:3px 10px;margin:0;border:0;border-right:1px solid var(--rule);border-radius:0;background:var(--bg);color:var(--ink);cursor:pointer;white-space:nowrap}
+html .paneseg button+button,html button[data-pane-mode]+button[data-pane-mode]{border-left:0}
+html .paneseg button:last-child,html button[data-pane-mode]:last-child{border-right:0}
+html .paneseg button:hover,html button[data-pane-mode]:hover{background:var(--rule-soft,var(--bg))}
+html .seg button[aria-pressed="true"],html .paneseg button[aria-pressed="true"],html button[data-pane-mode][aria-pressed="true"]{background:var(--accent);color:var(--accent-ink,#fff);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<p class="slides-link" style="margin:0 0 0.6rem;font-size:0.95rem;"><a href="Week%209%20-%20Exchange,%20the%20Edgeworth%20Box,%20Efficiency%20and%20Prices.pptx" download style="color:var(--accent);">Download the Week 9 slides (PowerPoint)</a> · <a href="problem-set.html" style="color:var(--accent);">Week 9 problem set</a></p>
+<h1>Week 9: The Edgeworth box, efficiency and prices</h1>
+<p class="lede">The Theory of Production, Week 9. Five parts that open general equilibrium with an economy that has no production in it: two consumers, two goods, and what each consumer starts with. You read allocations in the Edgeworth box, find the trades both would accept, find where the gains from trade run out, put a price on each good, and see why one market that clears means the other clears too.</p>
+<ul class="toc">
+  <li><a href="#part1">Part 1. The box and the lens</a></li>
+  <li><a href="#part2">Part 2. Efficiency, the contract curve and the core</a></li>
+  <li><a href="#part3">Part 3. Prices in the box</a></li>
+  <li><a href="#part4">Part 4. Excess demand and Walras's law</a></li>
+  <li><a href="#part5">Part 5. Other preferences</a></li>
+  <li><a href="#writeup">Write-up</a></li>
+  <li><a href="#scripts">R and Python scripts</a></li>
+</ul>
+<p>This lab follows the Week 9 deck. Weeks 1 to 8 studied one firm and then one market, with every other price held fixed: partial equilibrium. Part IV of the course studies all the markets of an economy at once. A change in one price changes what every endowment is worth and what everyone demands of every good, so the markets have to clear together. The smallest economy in which that can be seen has no firms: two consumers who own some of each of two goods and may trade them. Production comes back in Week 10.</p>
+<p>From here on the course takes the consumer's side as given. Utility functions, the marginal rate of substitution and the demand that comes from maximizing utility on a budget line are used, and not derived.</p>
+<p>The page uses the deck's example, the case the lecture works by hand, and the pairs of preferences of the problem set:</p>
+<div class="elements">
+  <div><b>The deck's Example 1</b><span>Both consumers have \(u(x, y) = x^{1/2}y^{1/2}\). A is endowed with \((1, 2)\) and B with \((3, 1)\): 4 units of x and 3 units of y in all. Parts 1 to 4 use this economy.</span></div>
+  <div><b>What the example gives</b><span>Rates of substitution of 2 for A and 1/3 for B at the endowment; the efficient set \(y_A = \tfrac34 x_A\); excess demands of \(-\tfrac12\) for x and \(+\tfrac12\) for y at prices \((1, 1)\); and \(p_x/p_y = 3/4\), which clears both markets.</span></div>
+  <div><b>The lecture's case with no tangency</b><span>A values only x and B values only y; each is endowed with \((2, 2)\). The efficient set and the core are one corner of the box. Part 5 opens on it.</span></div>
+  <div><b>The problem set's pairs</b><span>\(\min\{x, y\}\) with \(2x + y\); \(x + 2y\) with \(x + y\); and \(\ln x + \ln y\) with \(xy^2\), each with the endowments of its problem. Part 5 has them as an Extension.</span></div>
+</div>
+<p>Every Do this, Checkpoint and Think about it prompt, and every write-up question, has a Solution tab underneath it. It stays closed until you open it; work the prompt first, then check. On each plot, the checkboxes in the legend hide or show each item. Where two panels sit side by side, the Hide and Both buttons above them let one panel take the full width. Experiments are marked Core or Extension; the Core ones cover what the lectures teach.</p>
+
+<!-- =================================================================== PART 1 -->
+<h2 id="part1"><span class="partno">Part 1</span>The box and the lens</h2>
+<p>The economy has two consumers, A and B, and two goods, x and y. Nothing is produced. Each consumer starts with an endowment, written \(\omega\): A owns \(\omega_A = (1, 2)\), one unit of x and two of y, and B owns \(\omega_B = (3, 1)\). An allocation gives a bundle to each consumer, \((x_A, y_A)\) and \((x_B, y_B)\). It is feasible when it hands out what there is and no more:</p>
+<div class="formula"><p>\[x_A + x_B = 1 + 3 = 4, \qquad y_A + y_B = 2 + 1 = 3.\]</p></div>
+<p>The Edgeworth box is a picture of every feasible allocation. It is 4 wide and 3 tall, as wide as all the x and as tall as all the y. A's bundle is measured from the bottom left corner, across and up, as in any consumer's diagram. B's diagram is turned half way round and laid on top, so that B's bundle is measured from the top right corner, leftward and down. One point of the box is then two bundles at once: A's, read from A's corner, and B's, read from B's. The endowment is one such point.</p>
+<p>Each consumer has indifference curves, bowed towards that consumer's own corner. A is better off at points above and to the right of A's curve through the endowment. B is better off at points below and to the left of B's curve, since those points are further from B's corner. The allocations that both like at least as much as the endowment are those that lie in both sets:</p>
+<div class="formula"><p>\[u_A(x_A, y_A) \;\ge\; u_A(\omega_A) \qquad\text{and}\qquad u_B(4 - x_A,\, 3 - y_A) \;\ge\; u_B(\omega_B).\]</p></div>
+<p>The two curves through the endowment enclose them in a shape like a lens. Any point inside the lens is a trade that both consumers would agree to. The panel shows the box, the endowment as a cross, and an allocation as an amber dot that you can drag.</p>
+
+<section class="lab" id="lab-a" aria-label="Interactive: an Edgeworth box with an endowment, an allocation to drag, the indifference curves of both consumers and the lens between them">
+  <div class="controls">
+    <div class="ctl">
+      <label class="t" for="a-ax">The allocation: A's x: <span id="a-ax-v"></span></label>
+      <input type="range" id="a-ax" min="0" max="4" step="0.05" value="1.5">
+    </div>
+    <div class="ctl">
+      <label class="t" for="a-ay">The allocation: A's y: <span id="a-ay-v"></span></label>
+      <input type="range" id="a-ay" min="0" max="3" step="0.05" value="1.5">
+      <div class="hint">Slide, or drag the amber dot on the plot. B holds what A does not.</div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="a-wx">The endowment: A's x: <span id="a-wx-v"></span></label>
+      <input type="range" id="a-wx" min="0.25" max="3.75" step="0.05" value="1">
+    </div>
+    <div class="ctl">
+      <label class="t" for="a-wy">The endowment: A's y: <span id="a-wy-v"></span></label>
+      <input type="range" id="a-wy" min="0.25" max="2.75" step="0.05" value="2">
+    </div>
+    <div class="resetrow"><button class="b link" type="button" id="a-reset">Restore defaults</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3>The Edgeworth box <span class="badge" id="a-badge"></span></h3>
+      <canvas id="a-plot" class="hero" role="img" aria-label="The Edgeworth box of Example 1: A's bundle measured from the bottom left, B's from the top right, the endowment as a cross, the allocation as a dot, the indifference curves through the endowment and the lens between them"></canvas>
+      <div class="legend toggles" data-for="a-plot"><label><input type="checkbox" data-layer="lens" checked><i style="border-top:0;width:14px;height:10px;background:var(--median);opacity:.35"></i><span>the lens: at least as good as the endowment for both</span></label><label><input type="checkbox" data-layer="icw" checked><i class="fit dash"></i><span>the indifference curves through the endowment (A blue, B red)</span></label><label class="off"><input type="checkbox" data-layer="ica"><i class="truth"></i><span>the indifference curves through the allocation</span></label></div>
+    </div>
+    <div class="panel">
+      <div class="status">
+        <div class="stat"><div class="k">A holds (x, y)</div><div class="v fit" id="a-A"></div></div>
+        <div class="stat"><div class="k">B holds (x, y)</div><div class="v truth" id="a-B"></div></div>
+        <div class="stat"><div class="k">A's utility</div><div class="v fit" id="a-uA"></div></div>
+        <div class="stat"><div class="k">B's utility</div><div class="v truth" id="a-uB"></div></div>
+      </div>
+      <div class="status">
+        <div class="stat"><div class="k">A's utility at the endowment</div><div class="v" id="a-uA0"></div></div>
+        <div class="stat"><div class="k">B's utility at the endowment</div><div class="v" id="a-uB0"></div></div>
+        <div class="stat"><div class="k">Against the endowment, A is</div><div class="v" id="a-wA"></div></div>
+        <div class="stat"><div class="k">Against the endowment, B is</div><div class="v" id="a-wB"></div></div>
+      </div>
+      <p class="cap" id="a-note"></p>
+    </div>
+  </div>
+</section>
+
+<h3>Guided experiments</h3>
+<p>Each experiment loads settings into the panel above it. Press the button, follow the instructions, and record what you see; the write-up asks about it.</p>
+
+<div class="exp" id="exp1">
+  <h3>1. One point, two bundles <span class="badge">Core</span></h3>
+  <div class="settings"><span>endowment: A (1, 2), B (3, 1)</span><span>allocation: A holds (1.5, 1.5)</span><button class="b link" data-lab="a" data-load='{"ax":1.5,"ay":1.5,"wx":1,"wy":2}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read A's bundle and B's bundle, and add them good by good. Then drag the allocation into the top right corner of the box, and after that into the bottom left corner, and read the two bundles each time.</p><details class="sol"><summary>Solution</summary><p>At the loaded allocation A holds (1.5, 1.5) and B holds (2.5, 1.5). The x's add to 4 and the y's add to 3, the totals of the two endowments, and they do so wherever the dot is. In the top right corner A holds (4, 3) and B holds (0, 0): that corner is the origin of B's diagram. In the bottom left corner, A's origin, A holds nothing and B holds (4, 3).</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>An allocation is two bundles, four numbers. Why is one point of the box, two numbers, enough to describe it?</p><details class="sol"><summary>Solution</summary><p>Because the allocation is feasible and wastes nothing: \(x_B = 4 - x_A\) and \(y_B = 3 - y_A\). Once A's bundle is known, B's is what is left. The box is built so that the distance from the point to the right-hand edge is \(4 - x_A\) and the distance to the top edge is \(3 - y_A\), which is B's bundle read from the top right corner. Every point of the box is a feasible allocation and every feasible allocation that uses up both goods is a point of the box.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>The endowment is marked with a cross at A's bundle (1, 2). What exchange between the two consumers takes them from the cross to the loaded allocation, where A holds (1.5, 1.5)?</p><details class="sol"><summary>Solution</summary><p>A gives half a unit of y to B and receives half a unit of x from B. A's bundle goes from (1, 2) to (1.5, 1.5) and B's from (3, 1) to (2.5, 1.5). Every move inside the box is a trade of this kind: what one consumer gains of a good the other gives up. Moving down and to the right, A buys x with y; moving up and to the left, A buys y with x.</p></details></div>
+</div>
+
+<div class="exp" id="exp2">
+  <h3>2. Better-than sets and the lens <span class="badge">Core</span></h3>
+  <div class="settings"><span>endowment: A (1, 2), B (3, 1)</span><span>allocation: A holds (2, 2)</span><button class="b link" data-lab="a" data-load='{"ax":2,"ay":2,"wx":1,"wy":2}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the two utilities and compare each with its value at the endowment. Then move the allocation to (1.5, 1.5), and then to (0.5, 2.5), and compare again. Which of the three allocations lie in the shaded lens?</p><details class="sol"><summary>Solution</summary><p>At the endowment A's utility is 1.414 and B's is 1.732. With A holding (2, 2), A's utility is 2 and B's is 1.414: A is better off and B is worse off, and the point is outside the lens. At (1.5, 1.5) the utilities are 1.5 and 1.936: both are better off, and the point is inside the lens. At (0.5, 2.5) they are 1.118 and 1.323: both are worse off. Only the second allocation is in the lens.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>With \(u = x^{1/2}y^{1/2}\), A's indifference curve through the endowment is \(x_A y_A = 2\), and B's is \((4 - x_A)(3 - y_A) = 3\). On which side of each curve is that consumer better off?</p><details class="sol"><summary>Solution</summary><p>A's utility at the endowment is \(\sqrt{1 \times 2} = 1.414\), so A's curve is \(y_A = 2/x_A\), and A is better off above and to the right of it, where \(x_Ay_A &gt; 2\). B's utility at the endowment is \(\sqrt{3 \times 1} = 1.732\), so B's curve is \(y_A = 3 - 3/(4 - x_A)\) in A's units, and B is better off where \((4 - x_A)(3 - y_A) &gt; 3\): below and to the left of the curve, towards A's corner, where B holds more. The lens is the region above A's curve and below B's.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Suppose A proposes the allocation in which A holds (2, 2). Trade is voluntary. What happens, and what does that say about where trade can end?</p><details class="sol"><summary>Solution</summary><p>B refuses. B's utility would fall from 1.732 to 1.414, and B can always keep the endowment by not trading. The same holds for A at any point below A's curve. So voluntary trade can only end at an allocation that both like at least as much as the endowment: a point of the lens. Where in the lens is not settled yet. That takes Part 2, and then prices.</p></details></div>
+</div>
+
+<div class="exp" id="exp3">
+  <h3>3. The corners of the lens <span class="badge">Core</span></h3>
+  <div class="settings"><span>endowment: A (1, 2), B (3, 1)</span><span>allocation: A holds (2.667, 0.75)</span><button class="b link" data-lab="a" data-load='{"ax":2.6666666667,"ay":0.75,"wx":1,"wy":2}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the two utilities at the loaded allocation. Then leave the allocation where it is and move the endowment: set A's endowment to (2, 1.5) with the two endowment sliders, and watch the lens.</p><details class="sol"><summary>Solution</summary><p>With A holding (2.667, 0.75) the utilities are 1.414 and 1.732, exactly their values at the endowment: each consumer is as well off as before. The point lies on both curves at once. It is the second corner of the lens; the endowment is the first. When A's endowment is moved to (2, 1.5), each consumer's utility at the endowment is 1.732 and the shaded region shrinks to nothing: the two curves through the endowment touch there and do not cross. No allocation is at least as good as that endowment for both, other than the endowment itself.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The two curves through the endowment (1, 2) are \(y_A = 2/x_A\) and \(y_A = 3 - 3/(4 - x_A)\). Find every point where they cross.</p><details class="sol"><summary>Solution</summary><p>Set them equal: \(2/x = 3 - 3/(4 - x)\). Multiply by \(x(4 - x)\): \(2(4 - x) = 3x(4 - x) - 3x\), which is \(3x^2 - 11x + 8 = 0\), or \((3x - 8)(x - 1) = 0\). So \(x_A = 1\), the endowment, or \(x_A = 8/3 = 2.667\), where \(y_A = 2 \div 8/3 = 0.75\). The lens runs between those two points.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>With the endowment at (2, 1.5) there is no lens, so there is no trade that both would accept. What is special about that endowment?</p><details class="sol"><summary>Solution</summary><p>The two indifference curves through it are tangent. A lens exists when the curves cross, because they then have different slopes and enclose a region between them. When they have the same slope at the endowment, each consumer's better-than set lies on its own side of a common tangent line and the two sets share only the one point. The slope of an indifference curve is the marginal rate of substitution, so the test is whether the two rates are equal. Part 2 takes that up.</p></details></div>
+</div>
+
+<!-- =================================================================== PART 2 -->
+<h2 id="part2"><span class="partno">Part 2</span>Efficiency, the contract curve and the core</h2>
+<p>A change from one allocation to another is a Pareto improvement if it makes at least one consumer better off and no one worse off. An allocation is Pareto efficient, or Pareto optimal, if no Pareto improvement on it exists: every way of making one consumer better off makes the other worse off. In the box the test is the lens. Draw the two indifference curves through the allocation. If they enclose a lens, every point of it is a Pareto improvement, and the allocation is not efficient. If they touch without crossing, there is no lens and the allocation is efficient.</p>
+<p>When both indifference curves are smooth and the allocation is inside the box, touching without crossing means having the same slope:</p>
+<div class="formula"><p>\[MRS_A(x_A, y_A) \;=\; MRS_B(x_B, y_B), \qquad x_B = 4 - x_A,\quad y_B = 3 - y_A.\]</p></div>
+<p>The rate of substitution is how much y a consumer would give up for one more unit of x. If A's is 2 and B's is 1/3, A will pay up to 2 units of y for a unit of x and B will sell one for as little as a third of a unit, so there is a trade at any rate in between that helps both. The gains run out when the two rates are equal. In Example 1, \(MRS = y/x\) for each consumer, and the condition is</p>
+<div class="formula"><p>\[\frac{y_A}{x_A} = \frac{3 - y_A}{4 - x_A} \quad\Longrightarrow\quad y_A = \tfrac34\,x_A.\]</p></div>
+<p>The set of all Pareto efficient allocations is the Pareto set, also called the contract curve. It does not depend on the endowment. The part of it that both consumers like at least as much as the endowment is the core: the allocations that are efficient and that neither consumer would refuse. The panel is the box of Part 1 with the two rates of substitution, the efficient set and the core. The lens it shades can be the endowment's or the allocation's.</p>
+
+<section class="lab" id="lab-b" aria-label="Interactive: the Edgeworth box with the marginal rates of substitution at an allocation, the lens of the allocation, the efficient set and the core">
+  <div class="controls">
+    <div class="ctl">
+      <label class="t" for="b-ax">The allocation: A's x: <span id="b-ax-v"></span></label>
+      <input type="range" id="b-ax" min="0" max="4" step="0.05" value="1">
+    </div>
+    <div class="ctl">
+      <label class="t" for="b-ay">The allocation: A's y: <span id="b-ay-v"></span></label>
+      <input type="range" id="b-ay" min="0" max="3" step="0.05" value="2">
+      <div class="hint">Slide, or drag the amber dot on the plot.</div>
+    </div>
+    <div class="ctl">
+      <span class="t">Shade the lens of</span>
+      <div class="seg" role="group" aria-label="Choose which lens is shaded" id="b-ref"><button type="button" data-ref="w">The endowment</button><button type="button" data-ref="a" aria-pressed="true">The allocation</button></div>
+    </div>
+    <div class="ctl">
+      <span class="t">Move the allocation to an efficient one in the core</span>
+      <div class="btns">
+        <button class="b secondary" type="button" data-b-go="lo">All the gain to B</button>
+        <button class="b secondary" type="button" data-b-go="hi">All the gain to A</button>
+        <button class="b primary" type="button" data-b-go="mid" style="grid-column:1 / -1">The gain split</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="b-wx">The endowment: A's x: <span id="b-wx-v"></span></label>
+      <input type="range" id="b-wx" min="0.25" max="3.75" step="0.05" value="1">
+    </div>
+    <div class="ctl">
+      <label class="t" for="b-wy">The endowment: A's y: <span id="b-wy-v"></span></label>
+      <input type="range" id="b-wy" min="0.25" max="2.75" step="0.05" value="2">
+    </div>
+    <div class="resetrow"><button class="b link" type="button" id="b-reset">Restore defaults</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3>Is the allocation efficient? <span class="badge" id="b-badge"></span></h3>
+      <canvas id="b-plot" class="hero" role="img" aria-label="The Edgeworth box of Example 1 with the indifference curves through the allocation, the lens between them, the efficient set as a line from one corner to the other and the core as its thick stretch"></canvas>
+      <div class="legend toggles" data-for="b-plot"><label><input type="checkbox" data-layer="lens" checked><i style="border-top:0;width:14px;height:10px;background:var(--median);opacity:.35"></i><span>the lens</span></label><label><input type="checkbox" data-layer="ica" checked><i class="truth"></i><span>the indifference curves through the allocation (A blue, B red)</span></label><label><input type="checkbox" data-layer="icw" checked><i class="fit dash"></i><span>those through the endowment</span></label><label class="off"><input type="checkbox" data-layer="set"><i class="const"></i><span>the efficient set</span></label><label class="off"><input type="checkbox" data-layer="core"><i class="const" style="border-top-width:6px"></i><span>the core</span></label></div>
+    </div>
+    <div class="panel">
+      <div class="status">
+        <div class="stat"><div class="k">A holds (x, y)</div><div class="v fit" id="b-A"></div></div>
+        <div class="stat"><div class="k">B holds (x, y)</div><div class="v truth" id="b-B"></div></div>
+        <div class="stat"><div class="k">A's rate of substitution</div><div class="v fit" id="b-mA"></div></div>
+        <div class="stat"><div class="k">B's rate of substitution</div><div class="v truth" id="b-mB"></div></div>
+      </div>
+      <div class="status">
+        <div class="stat"><div class="k">A's utility</div><div class="v fit" id="b-uA"></div></div>
+        <div class="stat"><div class="k">B's utility</div><div class="v truth" id="b-uB"></div></div>
+        <div class="stat"><div class="k">Pareto efficient?</div><div class="v" id="b-eff"></div></div>
+        <div class="stat"><div class="k">In the core?</div><div class="v" id="b-in"></div></div>
+      </div>
+      <p class="cap" id="b-note"></p>
+      <p class="cap" id="b-core"></p>
+    </div>
+  </div>
+</section>
+
+<h3>Guided experiments</h3>
+
+<div class="exp" id="exp4">
+  <h3>4. Is the endowment efficient? <span class="badge">Core</span></h3>
+  <div class="settings"><span>endowment: A (1, 2), B (3, 1)</span><span>allocation: the endowment</span><span>lens of the allocation</span><button class="b link" data-lab="b" data-load='{"ax":1,"ay":2,"wx":1,"wy":2,"ref":"a","layers":{"set":0,"core":0}}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>The allocation sits on the endowment. Read the two rates of substitution. Then move the allocation to (1.5, 1.5), read them again, and look at the lens of the new allocation.</p><details class="sol"><summary>Solution</summary><p>At the endowment A's rate is 2 and B's is 0.333. They differ, the two curves cross, and the panel reports that the allocation is not Pareto efficient. At (1.5, 1.5) the utilities have risen from 1.414 and 1.732 to 1.5 and 1.936, so the move is a Pareto improvement. The rates there are 1 and 0.6: closer, and still not equal. The lens of the new allocation is smaller than the endowment's and lies inside it, and it is not empty.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>For \(u = x^{1/2}y^{1/2}\) the rate of substitution is \(MRS = MU_x/MU_y = y/x\). Work out both rates at the endowment, and say what trade they point to.</p><details class="sol"><summary>Solution</summary><p>A holds (1, 2), so \(MRS_A = 2/1 = 2\). B holds (3, 1), so \(MRS_B = 1/3\). A would give up as much as 2 units of y for one more unit of x. B would part with a unit of x for as little as a third of a unit of y. So x should go from B to A and y from A to B, at any rate between 1/3 and 2 units of y per unit of x. The move to (1.5, 1.5) is such a trade: half a unit of each, a rate of 1.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>After the trade to (1.5, 1.5) a lens remains. What does that say, and when does it stop being true?</p><details class="sol"><summary>Solution</summary><p>While a lens remains, a Pareto improvement remains: any point of the new lens makes both better off again. The two consumers have not used up the gains from trade. They can trade again, and again, each time into the lens of where they stand. The process stops only at an allocation with no lens, where the two curves are tangent and the rates of substitution are equal.</p></details></div>
+</div>
+
+<div class="exp" id="exp5">
+  <h3>5. Where the lens closes <span class="badge">Core</span></h3>
+  <div class="settings"><span>endowment: A (1, 2), B (3, 1)</span><span>allocation: A holds (2, 1.5)</span><span>the efficient set shown</span><button class="b link" data-lab="b" data-load='{"ax":2,"ay":1.5,"wx":1,"wy":2,"ref":"a","layers":{"set":1,"core":0}}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the two rates of substitution and the two utilities with A holding (2, 1.5). Then press All the gain to B, and after that The gain split, and read them each time. What do the three allocations have in common, and how do they differ?</p><details class="sol"><summary>Solution</summary><p>With A holding (2, 1.5) both rates are 0.75, the lens of the allocation is empty and the panel reports a Pareto efficient allocation. The utilities are 1.732 and 1.732: B is exactly as well off as at the endowment and A has all the gain. All the gain to B puts A at (1.633, 1.225), with utilities of 1.414 and 2.05. The gain split puts A at (1.816, 1.362), with 1.573 and 1.891. At each of the three, both rates are 0.75 and no lens is left. They differ in who gains: moving along the green line makes one consumer better off and the other worse off.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Derive the efficient set of Example 1 from \(MRS_A = MRS_B\), and give the common rate of substitution along it.</p><details class="sol"><summary>Solution</summary><p>\(y_A/x_A = (3 - y_A)/(4 - x_A)\). Cross-multiply: \(4y_A - x_Ay_A = 3x_A - x_Ay_A\), so \(4y_A = 3x_A\) and \(y_A = \tfrac34 x_A\). It is the diagonal of the box, from A's corner to B's. Along it each consumer holds x and y in the proportion 4 to 3, the proportion in which the two goods exist, and the rate of substitution is \(y_A/x_A = 3/4\) at every point.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>There are many efficient allocations, and they treat the two consumers very differently. Does Pareto efficiency say which one is best?</p><details class="sol"><summary>Solution</summary><p>No. Efficiency says only that nothing is wasted: no one can be made better off without someone else paying for it. An allocation that gives almost everything to A passes that test as well as one that splits the goods evenly. To choose among efficient allocations takes a judgment about who should have what, which the criterion does not supply. What the criterion does rule out is any allocation off the line, since from there both can gain.</p></details></div>
+</div>
+
+<div class="exp" id="exp6">
+  <h3>6. The efficient set and the core <span class="badge">Core</span></h3>
+  <div class="settings"><span>endowment: A (1, 2), B (3, 1)</span><span>allocation: A holds (3, 2.25)</span><span>lens of the endowment, the core shown</span><button class="b link" data-lab="b" data-load='{"ax":3,"ay":2.25,"wx":1,"wy":2,"ref":"w","layers":{"set":1,"core":1}}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>The shaded lens is now the endowment's. Read whether the loaded allocation is efficient and whether it is in the core, and read the ends of the core under the readouts. Drag the allocation into the top right corner. Then set A's endowment to (3, 1) with the endowment sliders and read the core again.</p><details class="sol"><summary>Solution</summary><p>With A holding (3, 2.25) both rates are 0.75, so the allocation is efficient. But B's utility is 0.866, below the 1.732 of the endowment, so it is not in the core: B would not trade to it. The core is the thick stretch of the line inside the lens, with A's bundle from (1.633, 1.225) to (2, 1.5). In the top right corner A holds everything; the panel still reports an efficient allocation, since anything given to B has to be taken from A. With A's endowment at (3, 1), so that B has (1, 2), the green line does not move, and the core is now the stretch from (2, 1.5) to (2.367, 1.775).</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Along \(y_A = \tfrac34 x_A\), write each consumer's utility as a function of \(x_A\), and find the ends of the core for the endowment (1, 2).</p><details class="sol"><summary>Solution</summary><p>\(u_A = \sqrt{x_A \cdot \tfrac34 x_A} = \tfrac{\sqrt3}{2}x_A\), and in the same way \(u_B = \tfrac{\sqrt3}{2}(4 - x_A)\). A must do at least as well as at the endowment: \(\tfrac{\sqrt3}{2}x_A \ge \sqrt2\), so \(x_A \ge 1.633\). B must too: \(\tfrac{\sqrt3}{2}(4 - x_A) \ge \sqrt3\), so \(x_A \le 2\). The core is the part of the line with \(1.633 \le x_A \le 2\), which is where the line passes through the lens.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Moving the endowment moved the core and left the efficient set where it was. Why? And is the corner where one consumer holds everything efficient?</p><details class="sol"><summary>Solution</summary><p>The efficient set is found from the preferences and the total amounts of the two goods alone: the condition \(MRS_A = MRS_B\) has no endowment in it. The core adds the requirement that neither consumer is worse off than at the endowment, so it is the piece of the efficient set that the endowment's lens cuts out, and it moves when the endowment does. Both corners are efficient. Where A holds everything, the only way to make B better off is to take something from A, and A values more of both goods. It is efficient and it is in no one's core unless the endowment is that corner.</p></details></div>
+</div>
+
+<!-- =================================================================== PART 3 -->
+<h2 id="part3"><span class="partno">Part 3</span>Prices in the box</h2>
+<p>Parts 1 and 2 said where trade could end and not how the consumers get there. Markets are one way. Suppose each good has a price, \(p_x\) and \(p_y\), that both consumers take as given. No one has an income from outside: a consumer's income is what the endowment is worth at those prices. A can afford any bundle that costs no more than A's endowment,</p>
+<div class="formula"><p>\[p_x x_A + p_y y_A \;\le\; p_x \cdot 1 + p_y \cdot 2 .\]</p></div>
+<p>The budget line passes through the endowment, since a consumer can always keep what it has, and its slope is \(-p_x/p_y\). Only the ratio of the two prices matters for the line: it is the amount of y that one unit of x trades for. When the ratio changes the line turns about the endowment. A rise in \(p_x/p_y\) makes it steeper. There is no separate change of income to study, because income is set by the prices.</p>
+<p>B's budget line, drawn in the box, is the same line. The region below it, towards A's corner, is what A can afford; the region above it, towards B's corner, is what B can afford. Each consumer picks the best bundle on the line. With \(u = x^{1/2}y^{1/2}\) each spends half of its income on each good, and with \(\rho = p_x/p_y\):</p>
+<div class="formula"><p>\[x_A = \frac{\rho + 2}{2\rho},\quad y_A = \frac{\rho + 2}{2}; \qquad x_B = \frac{3\rho + 1}{2\rho},\quad y_B = \frac{3\rho + 1}{2}.\]</p></div>
+<p>Each demand is a point on the budget line: A's read from A's corner and B's read from B's. If they are two different points, the consumers' plans do not fit together. The panel shows the line, the two demands and the gap between them.</p>
+
+<section class="lab" id="lab-c" aria-label="Interactive: the Edgeworth box with a budget line through the endowment, each consumer's demand on it, and the gap between the two demands">
+  <div class="controls">
+    <div class="ctl">
+      <label class="t" for="c-rho">Price ratio, p<sub>x</sub>/p<sub>y</sub>: <span id="c-rho-v"></span></label>
+      <input type="range" id="c-rho" min="0.25" max="3" step="0.05" value="1">
+      <div class="hint">The units of y that one unit of x trades for.</div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="c-wx">The endowment: A's x: <span id="c-wx-v"></span></label>
+      <input type="range" id="c-wx" min="0.25" max="3.75" step="0.05" value="1">
+    </div>
+    <div class="ctl">
+      <label class="t" for="c-wy">The endowment: A's y: <span id="c-wy-v"></span></label>
+      <input type="range" id="c-wy" min="0.25" max="2.75" step="0.05" value="2">
+      <div class="hint">Slide, or drag the cross on the plot.</div>
+    </div>
+    <div class="resetrow"><button class="b link" type="button" id="c-reset">Restore defaults</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3>Demands on the budget line <span class="badge" id="c-badge"></span></h3>
+      <canvas id="c-plot" class="hero" role="img" aria-label="The Edgeworth box of Example 1 with the budget line through the endowment, A's demand and B's demand as two points on it, each with its indifference curve, and the stretch of the line between them"></canvas>
+      <div class="legend toggles" data-for="c-plot"><label><input type="checkbox" data-layer="line" checked><i style="border-top-color:var(--ink)"></i><span>the budget line</span></label><label><input type="checkbox" data-layer="icd" checked><i class="truth"></i><span>each consumer's indifference curve at its demand (A blue, B red)</span></label><label><input type="checkbox" data-layer="gap" checked><i style="border-top:6px solid var(--mean)"></i><span>the gap between the two demands</span></label><label><input type="checkbox" data-layer="sets" checked><i style="border-top:0;width:14px;height:10px;background:var(--fit);opacity:.2"></i><span>what A can afford</span></label><label class="off"><input type="checkbox" data-layer="icw"><i class="fit dash"></i><span>the indifference curves through the endowment</span></label></div>
+    </div>
+    <div class="panel">
+      <div class="status">
+        <div class="stat"><div class="k">A demands (x, y)</div><div class="v fit" id="c-A"></div></div>
+        <div class="stat"><div class="k">B demands (x, y)</div><div class="v truth" id="c-B"></div></div>
+        <div class="stat"><div class="k">Excess demand for x</div><div class="v" id="c-zx"></div></div>
+        <div class="stat"><div class="k">Excess demand for y</div><div class="v" id="c-zy"></div></div>
+      </div>
+      <div class="status">
+        <div class="stat"><div class="k">A's income, in units of y</div><div class="v fit" id="c-iA"></div></div>
+        <div class="stat"><div class="k">B's income, in units of y</div><div class="v truth" id="c-iB"></div></div>
+        <div class="stat"><div class="k">A's net trade (x, y)</div><div class="v fit" id="c-nA"></div></div>
+        <div class="stat"><div class="k">B's net trade (x, y)</div><div class="v truth" id="c-nB"></div></div>
+      </div>
+      <p class="cap" id="c-note"></p>
+    </div>
+  </div>
+</section>
+
+<h3>Guided experiments</h3>
+
+<div class="exp" id="exp7">
+  <h3>7. The budget line turns about the endowment <span class="badge">Core</span></h3>
+  <div class="settings"><span>p<sub>x</sub>/p<sub>y</sub> = 1</span><span>endowment: A (1, 2), B (3, 1)</span><button class="b link" data-lab="c" data-load='{"rho":1,"wx":1,"wy":2}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the two incomes, in units of y. Find where the budget line meets the left-hand edge of the box. Then raise the price ratio to 2 and read the incomes again. Which point of the line has not moved?</p><details class="sol"><summary>Solution</summary><p>At a ratio of 1 A's income is 3 and B's is 4, in units of y. The line has a slope of −1 and meets the left-hand edge at a height of 3, which is A's income: it is what A could hold of y after selling all its x. At a ratio of 2 the incomes are 4 and 7 and the line is twice as steep. It still passes through the cross. The endowment is on every budget line, whatever the prices.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Write B's budget constraint with B's own bundle, \(p_x x_B + p_y y_B = 3p_x + p_y\). Substitute \(x_B = 4 - x_A\) and \(y_B = 3 - y_A\). What do you get?</p><details class="sol"><summary>Solution</summary><p>\(p_x(4 - x_A) + p_y(3 - y_A) = 3p_x + p_y\), which rearranges to \(p_x x_A + p_y y_A = p_x + 2p_y\): A's budget line. In the box the two consumers face one line. It has to be so: the line is the set of trades at the going prices, and whatever A buys at those prices B sells. Dividing by \(p_y\) gives \(\rho x_A + y_A = \rho + 2\), a line through (1, 2) with slope \(-\rho\) and a height of \(\rho + 2\) at the left-hand edge.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>When the price of x rose, both incomes rose. In a consumer's problem with a fixed money income, a higher price can only hurt. Why is it different here?</p><details class="sol"><summary>Solution</summary><p>Income here is the value of the endowment, and both consumers own some x. A higher price of x raises the cost of buying x and also the value of the x each consumer has to sell. A consumer who ends up selling x gains from a higher price; one who ends up buying x loses. That is why the line turns about the endowment and does not shift inward: the endowment stays affordable, bundles with more x than the endowment get harder to reach, and bundles with less x get easier.</p></details></div>
+</div>
+
+<div class="exp" id="exp8">
+  <h3>8. Demands at prices (1, 1) <span class="badge">Core</span></h3>
+  <div class="settings"><span>p<sub>x</sub>/p<sub>y</sub> = 1</span><span>endowment: A (1, 2), B (3, 1)</span><button class="b link" data-lab="c" data-load='{"rho":1,"wx":1,"wy":2}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read each consumer's demand and net trade, and the two excess demands. On the plot, find A's demand (blue) and B's demand (red). How far apart are they, in x and in y?</p><details class="sol"><summary>Solution</summary><p>A demands (1.5, 1.5): a net trade of (0.5, −0.5), buying half a unit of x with half a unit of y. B demands (2, 2): a net trade of (−1, 1), selling a whole unit of x. B wants to sell more x than A wants to buy, so the excess demand for x is −0.5, a surplus of half a unit. B wants a unit of y and A offers half: the excess demand for y is 0.5, a shortage. On the plot A's demand is at (1.5, 1.5) and B's, read from B's corner, is the point (2, 1): half a unit apart in each direction.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>With \(u = x^{1/2}y^{1/2}\) a consumer with income \(I\) demands \(x = I/(2p_x)\) and \(y = I/(2p_y)\). Put in each consumer's income and get the demands at prices (1, 1).</p><details class="sol"><summary>Solution</summary><p>A's income is \(p_x + 2p_y = 3\), so A demands \(3/2\) of each good. B's income is \(3p_x + p_y = 4\), so B demands 2 of each. Total demand for x is \(1.5 + 2 = 3.5\) against 4 units in existence: \(Z_x = -0.5\). Total demand for y is 3.5 against 3: \(Z_y = +0.5\). At each demand the consumer's indifference curve is tangent to the budget line, so \(MRS_A = MRS_B = 1\), the price ratio. The two rates are equal, and still the plans are not an allocation.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Both consumers have the same rate of substitution at their demands, which was the test of efficiency in Part 2. Why is this not an efficient allocation?</p><details class="sol"><summary>Solution</summary><p>Because it is not an allocation. The two demands are different points of the box: together they ask for 3.5 units of x when there are 4, and 3.5 units of y when there are 3. The plans cannot both be carried out. Equal rates of substitution describe an efficient allocation only when the two bundles add up to what exists, so that they are one point. Prices have to do two jobs: equalise the rates, which any price ratio does, and make the plans fit, which only the right ratio does.</p></details></div>
+</div>
+
+<div class="exp" id="exp9">
+  <h3>9. Finding the ratio that clears the markets <span class="badge">Core</span></h3>
+  <div class="settings"><span>p<sub>x</sub>/p<sub>y</sub> = 0.9</span><span>endowment: A (1, 2), B (3, 1)</span><button class="b link" data-lab="c" data-load='{"rho":0.9,"wx":1,"wy":2}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>At a ratio of 1 there was a surplus of x, so the relative price of x has been lowered to 0.9. Read the two excess demands. Lower the ratio to 0.75 and then to 0.5, and read them each time. Then raise it to 2 and see what A does.</p><details class="sol"><summary>Solution</summary><p>At 0.9 the excess demands are −0.333 and 0.3: both gaps are smaller than at 1. At 0.75 both are 0: A demands (1.833, 1.375), B demands (2.167, 1.625), and the two demands are the same point of the box. At 0.5 the signs have turned: 1 for x, a shortage, and −0.5 for y, a surplus; the ratio has gone too far. At 2 A demands (1, 2), its endowment, and trades nothing; B demands (1.75, 3.5), more y than exists, so B's point is outside the box, and the excess demands are −1.25 and 2.5.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Add the two demands for x, subtract the 4 units that exist, and solve for the ratio at which the market for x clears.</p><details class="sol"><summary>Solution</summary><p>\(Z_x = \dfrac{\rho + 2}{2\rho} + \dfrac{3\rho + 1}{2\rho} - 4 = \dfrac{4\rho + 3}{2\rho} - 4 = \dfrac{3}{2\rho} - 2\). Setting it to zero gives \(\rho = 3/4\). It falls as \(\rho\) rises: a higher relative price of x lowers the demand for x. At \(\rho = 1\) it is \(-\tfrac12\), and at \(\rho = \tfrac12\) it is \(+1\), as the panel shows.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>One change, lowering \(p_x/p_y\), closed the gap in the market for x and the gap in the market for y together. Why does one adjustment serve both markets?</p><details class="sol"><summary>Solution</summary><p>There is only one relative price. The price of x in units of y is \(p_x/p_y\), and the price of y in units of x is its inverse, so making x cheaper is the same thing as making y dearer. A surplus of x calls for a lower relative price of x; a shortage of y calls for a higher relative price of y; they are one move. And the two gaps close at the same ratio, which is not a coincidence. Part 4 shows why.</p></details></div>
+</div>
+
+<div class="exp" id="exp10">
+  <h3>10. A different endowment <span class="badge">Core</span></h3>
+  <div class="settings"><span>p<sub>x</sub>/p<sub>y</sub> = 1</span><span>endowment: A (3, 1), B (1, 2)</span><button class="b link" data-lab="c" data-load='{"rho":1,"wx":3,"wy":1}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>The two endowments have been exchanged. Read the demands and the excess demands at a ratio of 1, then at 0.75. Compare with experiments 8 and 9.</p><details class="sol"><summary>Solution</summary><p>At a ratio of 1 A now demands (2, 2) and B demands (1.5, 1.5): the two consumers have changed places, and A is the one selling x. The excess demands are −0.5 and 0.5, as before. At 0.75 both are 0 again, with A demanding (2.167, 1.625) and B (1.833, 1.375). The ratio that clears the markets has not changed. The allocation it leads to has: A ends with (2.167, 1.625) where before it ended with (1.833, 1.375).</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Let A's endowment be any \((\omega_x, \omega_y)\), with B owning the rest of the 4 and the 3. Show that \(Z_x = \dfrac{3}{2\rho} - 2\) whatever the endowment.</p><details class="sol"><summary>Solution</summary><p>A demands \((\rho\omega_x + \omega_y)/(2\rho)\) of x and B demands \((\rho(4 - \omega_x) + 3 - \omega_y)/(2\rho)\). Their sum is \((4\rho + 3)/(2\rho)\): the endowment has cancelled. Each consumer spends half of its income on x, so together they spend half of the economy's total income, \(4\rho + 3\) in units of y, on x, however that income is divided between them. So \(Z_x = 3/(2\rho) - 2\) and the clearing ratio is 3/4 for every division of the two goods.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Where in the box do the two demands meet when the ratio is 0.75, in this experiment and in experiment 9? What was true of those points in Part 2?</p><details class="sol"><summary>Solution</summary><p>A's bundle is (2.167, 1.625) here and (1.833, 1.375) in experiment 9. In both, A's y is three quarters of A's x: the points are on the efficient set \(y_A = \tfrac34 x_A\). That fits what Part 2 found: at their demands both consumers have a rate of substitution equal to the price ratio, so the two rates are equal, and when the demands are one point that point is an allocation with equal rates. The price ratio 3/4 is the common rate of substitution along the whole efficient set. Week 10 takes this further: the allocation where markets clear, and why it is efficient.</p></details></div>
+</div>
+
+<!-- =================================================================== PART 4 -->
+<h2 id="part4"><span class="partno">Part 4</span>Excess demand and Walras's law</h2>
+<p>A consumer's excess demand for a good is what it demands less what it owns: positive for a good it wants to buy, negative for one it wants to sell. The deck writes it with a small z. For A in Example 1,</p>
+<div class="formula"><p>\[z_x^A = x_A(p_x, p_y) - 1, \qquad z_y^A = y_A(p_x, p_y) - 2 .\]</p></div>
+<p>The market excess demand for a good, written with a capital Z, is the sum over the consumers. It is total demand less the total endowment: positive when there is a shortage, negative when there is a surplus, and zero when the market clears. For Example 1, with \(\rho = p_x/p_y\),</p>
+<div class="formula"><p>\[Z_x = z_x^A + z_x^B = \frac{3}{2\rho} - 2, \qquad Z_y = z_y^A + z_y^B = 2\rho - \frac32 .\]</p></div>
+<p>Two facts hold for these functions at every pair of positive prices. The first is that only the ratio of the prices matters: doubling both prices doubles every income and every price, moves no budget line and changes no demand. The second is Walras's law. Each consumer's demand lies on its budget line, so what it buys is worth exactly what it sells: \(p_x z_x^A + p_y z_y^A = 0\), and the same for B. Adding the two,</p>
+<div class="formula"><p>\[p_x Z_x + p_y Z_y = 0 \qquad\text{at all prices, in or out of equilibrium.}\]</p></div>
+<p>So with both prices positive, if \(Z_x = 0\) then \(Z_y = 0\): when one market clears, the other must. And if one market has a surplus, the other has a shortage. The panel plots the two functions against the price ratio; you set the two prices separately.</p>
+
+<section class="lab" id="lab-d" aria-label="Interactive: the market excess demands for x and for y of Example 1 plotted against the price ratio, with the value of each at prices you choose">
+  <div class="controls">
+    <div class="ctl">
+      <label class="t" for="d-px">Price of x, p<sub>x</sub>: <span id="d-px-v"></span></label>
+      <input type="range" id="d-px" min="0.5" max="8" step="0.5" value="1">
+    </div>
+    <div class="ctl">
+      <label class="t" for="d-py">Price of y, p<sub>y</sub>: <span id="d-py-v"></span></label>
+      <input type="range" id="d-py" min="0.5" max="8" step="0.5" value="1">
+    </div>
+    <div class="resetrow"><button class="b link" type="button" id="d-reset">Restore defaults</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3>The two market excess demands <span class="badge" id="d-badge"></span></h3>
+      <canvas id="d-plot" class="hero" role="img" aria-label="The market excess demand for x, which falls as the price ratio rises, and for y, which rises, both crossing zero at a ratio of three quarters"></canvas>
+      <div class="legend toggles" data-for="d-plot"><label><input type="checkbox" data-layer="zx" checked><i class="fit"></i><span>excess demand for x, Z<sub>x</sub></span></label><label><input type="checkbox" data-layer="zy" checked><i class="truth"></i><span>excess demand for y, Z<sub>y</sub></span></label><label><input type="checkbox" data-layer="star" checked><i class="const dash"></i><span>the ratio at which both are zero</span></label></div>
+    </div>
+    <div class="panel">
+      <div class="status">
+        <div class="stat"><div class="k">Price ratio, p<sub>x</sub>/p<sub>y</sub></div><div class="v" id="d-r"></div></div>
+        <div class="stat"><div class="k">Z<sub>x</sub></div><div class="v fit" id="d-zx"></div></div>
+        <div class="stat"><div class="k">Z<sub>y</sub></div><div class="v truth" id="d-zy"></div></div>
+        <div class="stat"><div class="k">p<sub>x</sub>Z<sub>x</sub> + p<sub>y</sub>Z<sub>y</sub></div><div class="v" id="d-sum"></div></div>
+      </div>
+      <div class="status">
+        <div class="stat"><div class="k">A's excess demands (x, y)</div><div class="v" id="d-zA"></div></div>
+        <div class="stat"><div class="k">B's excess demands (x, y)</div><div class="v" id="d-zB"></div></div>
+        <div class="stat"><div class="k">Value of the excess demand for x, p<sub>x</sub>Z<sub>x</sub></div><div class="v fit" id="d-vx"></div></div>
+        <div class="stat"><div class="k">Value of the excess demand for y, p<sub>y</sub>Z<sub>y</sub></div><div class="v truth" id="d-vy"></div></div>
+      </div>
+      <p class="cap" id="d-note"></p>
+    </div>
+  </div>
+</section>
+
+<h3>Guided experiments</h3>
+
+<div class="exp" id="exp11">
+  <h3>11. The two excess demand curves <span class="badge">Core</span></h3>
+  <div class="settings"><span>prices (1, 1)</span><button class="b link" data-lab="d" data-load='{"px":1,"py":1}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read each consumer's excess demands and the two market excess demands. On the plot, say which way each curve slopes and where each crosses zero.</p><details class="sol"><summary>Solution</summary><p>At prices (1, 1) A's excess demands are (0.5, −0.5) and B's are (−1, 1). Their sums are the market's: −0.5 for x and 0.5 for y, the surplus and the shortage of experiment 8. The curve for x slopes down: a higher relative price of x lowers the excess demand for it. The curve for y slopes up, since a higher \(p_x/p_y\) is a lower relative price of y. They cross zero at the same ratio, 3/4, marked by the dashed line.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Derive the four individual excess demands of Example 1 as functions of \(\rho = p_x/p_y\), and add them into \(Z_x\) and \(Z_y\).</p><details class="sol"><summary>Solution</summary><p>From the demands of Part 3: \(z_x^A = \dfrac{\rho + 2}{2\rho} - 1 = \dfrac1\rho - \dfrac12\) and \(z_x^B = \dfrac{3\rho + 1}{2\rho} - 3 = \dfrac{1}{2\rho} - \dfrac32\), so \(Z_x = \dfrac{3}{2\rho} - 2\). And \(z_y^A = \dfrac{\rho + 2}{2} - 2 = \dfrac\rho2 - 1\), \(z_y^B = \dfrac{3\rho + 1}{2} - 1 = \dfrac{3\rho}{2} - \dfrac12\), so \(Z_y = 2\rho - \dfrac32\). At \(\rho = 1\) the four are \(\tfrac12\), \(-1\), \(-\tfrac12\) and \(1\).</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>A's excess demand for x is positive at these prices and B's is negative. Could both be positive at some price ratio? Could both be negative?</p><details class="sol"><summary>Solution</summary><p>Both can be negative: \(z_x^A = 1/\rho - 1/2\) is negative when \(\rho &gt; 2\) and \(z_x^B\) is negative when \(\rho &gt; 1/3\), so above a ratio of 2 both consumers want to sell x and no one wants to buy it. Both are positive below a ratio of 1/3, where x is so cheap that both want more than they own. Between 1/3 and 2, the two rates of substitution at the endowment, one buys and one sells. Markets can only clear in that range, and they do at 3/4.</p></details></div>
+</div>
+
+<div class="exp" id="exp12">
+  <h3>12. Walras's law <span class="badge">Core</span></h3>
+  <div class="settings"><span>prices (2, 1)</span><button class="b link" data-lab="d" data-load='{"px":2,"py":1}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the two market excess demands, the value of each, and the sum of the values. Then set the prices to (1, 2) and read them again. Try any other pair of prices.</p><details class="sol"><summary>Solution</summary><p>At prices (2, 1) the excess demands are −1.25 for x and 2.5 for y. Their values are −2.5 and 2.5, and the sum is 0. At (1, 2) they are 1 and −0.5, with values of 1 and −1, and the sum is 0. Neither market clears at either pair of prices, and the values still cancel. They cancel at every setting of the two sliders.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Prove Walras's law for this economy, starting from the two budget constraints.</p><details class="sol"><summary>Solution</summary><p>A's demand uses up A's budget: \(p_x x_A + p_y y_A = p_x \cdot 1 + p_y \cdot 2\). Move the right side over: \(p_x(x_A - 1) + p_y(y_A - 2) = 0\), which is \(p_x z_x^A + p_y z_y^A = 0\). The value of what A buys equals the value of what A sells. The same holds for B: \(p_x z_x^B + p_y z_y^B = 0\). Add the two lines and collect terms: \(p_x(z_x^A + z_x^B) + p_y(z_y^A + z_y^B) = p_x Z_x + p_y Z_y = 0\). Nothing in the argument used an equilibrium, only that each consumer spends its whole income.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>What does the law say when one market clears? When one has a surplus? What would it say for an economy with three goods?</p><details class="sol"><summary>Solution</summary><p>If \(Z_x = 0\) then \(p_y Z_y = 0\), and since \(p_y\) is positive, \(Z_y = 0\): the other market clears too. This step needs positive prices. If \(Z_x &lt; 0\), a surplus, then \(p_y Z_y &gt; 0\), a shortage in the other market. With three goods the law is \(p_x Z_x + p_y Z_y + p_z Z_z = 0\): if two markets clear, so does the third; and if one is out of equilibrium, at least one other must be. With \(N\) markets, clearing \(N - 1\) of them is enough.</p></details></div>
+</div>
+
+<div class="exp" id="exp13">
+  <h3>13. Only relative prices matter <span class="badge">Core</span></h3>
+  <div class="settings"><span>prices (3, 4)</span><button class="b link" data-lab="d" data-load='{"px":3,"py":4}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the price ratio and the two excess demands at prices (3, 4). Double both prices to (6, 8) and read them again. Then compare prices (1, 1) with (4, 4).</p><details class="sol"><summary>Solution</summary><p>At (3, 4) the ratio is 0.75 and both excess demands are 0, with A's excess demands at (0.833, −0.625) and B's at (−0.833, 0.625). At (6, 8) every one of those numbers is the same. At (1, 1) the excess demands are −0.5 and 0.5, and at (4, 4) they are −0.5 and 0.5 again; only their values have changed, from −0.5 and 0.5 to −2 and 2. The quantities depend on the ratio alone.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Show that A's demand for x is the same at prices \((\lambda p_x, \lambda p_y)\) as at \((p_x, p_y)\), for any \(\lambda &gt; 0\).</p><details class="sol"><summary>Solution</summary><p>\(x_A = \dfrac{p_x + 2p_y}{2p_x}\). Replace each price by \(\lambda\) times itself: \(\dfrac{\lambda p_x + 2\lambda p_y}{2\lambda p_x}\), and \(\lambda\) cancels. Scaling both prices scales the value of the endowment and the cost of every bundle by the same factor, so the budget set does not change, and the best bundle in it does not either. Demand, and with it excess demand, is homogeneous of degree zero in prices. That is why the functions could be written in \(\rho\) alone.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>The example has two unknown prices and two market-clearing conditions. How many prices can the conditions pin down?</p><details class="sol"><summary>Solution</summary><p>One: the ratio. By Walras's law the second condition holds whenever the first does, so there is one independent equation; and since only the ratio matters, there is one unknown. The model gives \(p_x/p_y = 3/4\) and says nothing about the level of prices: (3, 4), (6, 8) and (0.75, 1) are all the same equilibrium. A common choice is to set one price to 1 and measure the other in units of that good.</p></details></div>
+</div>
+
+<!-- =================================================================== PART 5 -->
+<h2 id="part5"><span class="partno">Part 5</span>Other preferences</h2>
+<p>The test \(MRS_A = MRS_B\) found the efficient set of Example 1 because both consumers' indifference curves are smooth and the efficient allocations are inside the box. It is a way of finding where no lens is left. It is not the definition. When indifference curves have kinks, or are straight lines, or a consumer does not care about one of the goods, there may be no tangency anywhere, and the definition still applies: an allocation is efficient when no other allocation makes one consumer better off without making the other worse off. The picture is still the lens.</p>
+<p>The first case is one the lecture draws by hand. A values only x, with \(u_A = x_A\), and B values only y, with \(u_B = y_B\). Each is endowed with (2, 2). A's indifference curves are vertical lines and B's, read from B's corner, are horizontal lines. The other three pairs are the problem set's, each with the endowments of its problem.</p>
+
+<section class="lab" id="lab-e" aria-label="Interactive: an Edgeworth box for four other pairs of preferences, with the indifference curves through an allocation, the lens, the efficient set and the core">
+  <div class="controls">
+    <div class="ctl">
+      <span class="t">Preferences of A and of B</span>
+      <div class="seg" role="group" aria-label="Choose the pair of preferences" id="e-pair" style="flex-wrap:wrap"><button type="button" data-pair="only" aria-pressed="true">x only, y only</button><button type="button" data-pair="kink">min{x, y}, 2x + y</button><button type="button" data-pair="lines">x + 2y, x + y</button><button type="button" data-pair="curve">ln x + ln y, xy²</button></div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="e-ax">The allocation: A's x: <span id="e-ax-v"></span></label>
+      <input type="range" id="e-ax" min="0" max="4" step="0.05" value="3">
+    </div>
+    <div class="ctl">
+      <label class="t" for="e-ay">The allocation: A's y: <span id="e-ay-v"></span></label>
+      <input type="range" id="e-ay" min="0" max="4" step="0.05" value="1">
+      <div class="hint">Slide, or drag the amber dot on the plot.</div>
+    </div>
+    <div class="ctl">
+      <span class="t">Shade the lens of</span>
+      <div class="seg" role="group" aria-label="Choose which lens is shaded" id="e-ref"><button type="button" data-ref="w" aria-pressed="true">The endowment</button><button type="button" data-ref="a">The allocation</button></div>
+    </div>
+    <div class="ctl">
+      <span class="t">Move the allocation to an efficient one in the core</span>
+      <div class="btns">
+        <button class="b secondary" type="button" data-e-go="lo">All the gain to B</button>
+        <button class="b secondary" type="button" data-e-go="hi">All the gain to A</button>
+        <button class="b primary" type="button" data-e-go="mid" style="grid-column:1 / -1">The gain split</button>
+      </div>
+    </div>
+    <div class="resetrow"><button class="b link" type="button" id="e-reset">Restore defaults</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3>The box for another pair of preferences <span class="badge" id="e-badge"></span></h3>
+      <canvas id="e-plot" class="hero" role="img" aria-label="An Edgeworth box for the chosen pair of preferences, with the endowment, an allocation, the indifference curves of both consumers, the lens, the efficient set and the core"></canvas>
+      <div class="legend toggles" data-for="e-plot"><label><input type="checkbox" data-layer="lens" checked><i style="border-top:0;width:14px;height:10px;background:var(--median);opacity:.35"></i><span>the lens</span></label><label><input type="checkbox" data-layer="ica" checked><i class="truth"></i><span>the indifference curves through the allocation (A blue, B red)</span></label><label><input type="checkbox" data-layer="icw" checked><i class="fit dash"></i><span>those through the endowment</span></label><label><input type="checkbox" data-layer="set" checked><i class="const"></i><span>the efficient set</span></label><label><input type="checkbox" data-layer="core" checked><i class="const" style="border-top-width:6px"></i><span>the core</span></label></div>
+    </div>
+    <div class="panel">
+      <div class="status">
+        <div class="stat"><div class="k">A holds (x, y)</div><div class="v fit" id="e-A"></div></div>
+        <div class="stat"><div class="k">B holds (x, y)</div><div class="v truth" id="e-B"></div></div>
+        <div class="stat"><div class="k">A's rate of substitution</div><div class="v fit" id="e-mA"></div></div>
+        <div class="stat"><div class="k">B's rate of substitution</div><div class="v truth" id="e-mB"></div></div>
+      </div>
+      <div class="status">
+        <div class="stat"><div class="k">A's utility</div><div class="v fit" id="e-uA"></div></div>
+        <div class="stat"><div class="k">B's utility</div><div class="v truth" id="e-uB"></div></div>
+        <div class="stat"><div class="k">Pareto efficient?</div><div class="v" id="e-eff"></div></div>
+        <div class="stat"><div class="k">In the core?</div><div class="v" id="e-in"></div></div>
+      </div>
+      <p class="cap" id="e-note"></p>
+      <p class="cap" id="e-core"></p>
+    </div>
+  </div>
+</section>
+
+<h3>Guided experiments</h3>
+
+<div class="exp" id="exp14">
+  <h3>14. One values only x, the other only y <span class="badge">Core</span></h3>
+  <div class="settings"><span>u<sub>A</sub> = x, u<sub>B</sub> = y</span><span>endowment: (2, 2) each</span><span>allocation: A holds (3, 1)</span><button class="b link" data-lab="e" data-load='{"pair":"only","ax":3,"ay":1,"ref":"w"}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Describe the two indifference curves through the endowment and the shape of the lens. Read the utilities with A holding (3, 1). Move the allocation to (4, 2), then to (4, 0), and read whether each is efficient.</p><details class="sol"><summary>Solution</summary><p>A's curve through the endowment is the vertical line \(x_A = 2\) and B's is the horizontal line \(y_A = 2\). The lens is the whole rectangle to the right of one and below the other, a quarter of the box. With A holding (3, 1) the utilities are 3 and 3, up from 2 and 2, and the allocation is not efficient. At (4, 2) A has all the x and a utility of 4, but still holds 2 units of y that are worth nothing to A and something to B: not efficient. At (4, 0) the utilities are 4 and 4 and the allocation is efficient. The panel gives the core as that one allocation.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Show from the definition that the corner where A holds (4, 0) is Pareto efficient, and that no other allocation is.</p><details class="sol"><summary>Solution</summary><p>At the corner A has all the x and B has all the y. To make A better off A would need more x, and there is none left; the same for B and y. So no one can be made better off at all: the corner is efficient. At any other allocation either A holds some y or B holds some x. Hand that good to the consumer who values it. The receiver is better off and the giver, who did not value it, is no worse off: a Pareto improvement. So every other allocation fails the test. The rates of substitution are no help here: A's indifference curves are vertical and B's are horizontal at every point, and they are never tangent.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>In Example 1 the efficient set was a line across the box and the core a stretch of it. Here each is a single point. What is it about these preferences that leaves nothing to bargain over?</p><details class="sol"><summary>Solution</summary><p>The two consumers want different goods and nothing else. Giving A more x costs B nothing, and giving B more y costs A nothing, so their interests never conflict and every improvement can be pushed to its limit. In Example 1 both value both goods, so beyond some point what one gains the other has to lose, and there is a whole range of efficient allocations that differ in who does better. The efficient set is as large as the conflict of interest that remains once the gains from trade are used up.</p></details></div>
+</div>
+
+<div class="exp" id="exp15">
+  <h3>15. A kink and a straight line <span class="badge">Extension</span></h3>
+  <div class="settings"><span>u<sub>A</sub> = min{x, y}, u<sub>B</sub> = 2x + y</span><span>endowment: A (1, 3), B (2, 2)</span><span>allocation: the endowment</span><button class="b link" data-lab="e" data-load='{"pair":"kink","ax":1,"ay":3,"ref":"w"}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>The box is 3 wide and 5 tall. Read the utilities at the endowment and say why the endowment is not efficient. Press All the gain to B, then All the gain to A, and read the allocation and the utilities each time.</p><details class="sol"><summary>Solution</summary><p>At the endowment A holds (1, 3) and has a utility of 1: the two extra units of y add nothing for A, who wants the goods one for one. B's utility is 6. Giving B some of A's spare y helps B and does not hurt A, so the endowment is not efficient. All the gain to B puts A at (1, 1), with utilities of 1 and 8. All the gain to A puts A at (1.667, 1.667), with utilities of 1.667 and 6. The core is the stretch of the line \(y_A = x_A\) between those two points.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Explain why the efficient set is \(y_A = x_A\) for \(x_A\) from 0 to 3, and find the ends of the core.</p><details class="sol"><summary>Solution</summary><p>Off the line, A holds more of one good than of the other, and the excess is of no use to A. Passing it to B raises B's utility and leaves A's unchanged, so no allocation off the line is efficient. On the line, to make B better off B must be given something, and taking either good from A lowers \(\min\{x_A, y_A\}\); to make A better off A needs more of both goods, which lowers \(2x_B + y_B\). So the line is efficient. It stops at (3, 3), where the x runs out. On it, with \(x_A = y_A = t\): \(u_A = t\) and \(u_B = 2(3 - t) + (5 - t) = 11 - 3t\). The core needs \(t \ge 1\) and \(11 - 3t \ge 6\), so \(1 \le t \le 5/3\).</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Is the corner where A holds everything, (3, 5), efficient here? It was in Example 1.</p><details class="sol"><summary>Solution</summary><p>No. With (3, 5) A's utility is 3, and it is still 3 with (3, 3). The two spare units of y can go to B, who gains, at no cost to A. In Example 1 A valued more of each good at every bundle, so nothing could be taken from A without loss. A consumer who can be satiated in one good, given the other, breaks that. The efficient set ends at (3, 3), short of B's corner.</p></details></div>
+</div>
+
+<div class="exp" id="exp16">
+  <h3>16. Two straight lines <span class="badge">Extension</span></h3>
+  <div class="settings"><span>u<sub>A</sub> = x + 2y, u<sub>B</sub> = x + y</span><span>endowment: (2, 4) each</span><span>allocation: the endowment</span><button class="b link" data-lab="e" data-load='{"pair":"lines","ax":2,"ay":4,"ref":"w"}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>The box is 4 wide and 8 tall. Read the two rates of substitution at the endowment; move the allocation about and read them again. Then press All the gain to B and All the gain to A. Where in the box is the efficient set?</p><details class="sol"><summary>Solution</summary><p>A's rate is 0.5 and B's is 1 at the endowment and at every other allocation: the indifference curves are straight lines, A's flatter than B's. The rates are never equal, so there is no tangency anywhere. The efficient set runs up the left-hand edge of the box and along the top edge. All the gain to B puts A at (0, 5), with utilities of 10 and 7; All the gain to A puts A at (0, 6), with utilities of 12 and 6. At the endowment they were 10 and 6. The core is the stretch of the left-hand edge from (0, 5) to (0, 6).</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Use the two rates of substitution to say which good each consumer should end up with, and why the efficient allocations are on the edges of the box.</p><details class="sol"><summary>Solution</summary><p>A gives up half a unit of y for a unit of x; B gives up a whole unit. B values x more, in terms of y, than A does. So whenever A holds some x and B holds some y, there is a trade that helps both: A sells x to B for between a half and one unit of y each. That trade runs out only when A has no x left, the left-hand edge, or B has no y left, the top edge. On the left-hand edge \(u_A = 2y_A\) and \(u_B = 4 + 8 - y_A\). The core needs \(2y_A \ge 10\) and \(12 - y_A \ge 6\): \(5 \le y_A \le 6\).</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>On the left-hand edge the two rates of substitution are still 0.5 and 1. The allocations there are efficient with unequal rates. How can that be?</p><details class="sol"><summary>Solution</summary><p>Unequal rates point to a trade that would help both, and here the trade is A selling x to B. On the left-hand edge A has no x to sell, so the trade that the rates point to cannot be made, and there is no rate at which a trade in the other direction would help both. Equal rates are needed for efficiency only at allocations inside the box, where every trade is possible. On an edge the condition becomes an inequality, the same kind of corner as the cheapest bundle for a firm whose inputs are perfect substitutes.</p></details></div>
+</div>
+
+<div class="exp" id="exp17">
+  <h3>17. An efficient set that is a curve <span class="badge">Extension</span></h3>
+  <div class="settings"><span>u<sub>A</sub> = ln x + ln y, u<sub>B</sub> = xy²</span><span>endowment: (10, 10) each</span><span>allocation: the endowment</span><button class="b link" data-lab="e" data-load='{"pair":"curve","ax":10,"ay":10,"ref":"w"}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>The box is 20 by 20. Read the two rates of substitution at the endowment. Press All the gain to B and All the gain to A, and read the allocation, the rates and the utilities each time.</p><details class="sol"><summary>Solution</summary><p>At the endowment A's rate is 1 and B's is 0.5, so it is not efficient; the utilities are 4.605 and 1,000. All the gain to B puts A at (11.861, 8.431): A's utility is 4.605 again and B's is 1,089.3. All the gain to A puts A at (12.143, 8.718), with utilities of 4.662 and 1,000. At each, the two rates are equal: 0.711 at the first and 0.718 at the second. The efficient set is a curve that sags below the diagonal of the box, and the core is a short stretch of it just below and to the right of the endowment.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Find both rates of substitution and derive the efficient set.</p><details class="sol"><summary>Solution</summary><p>For A, \(MRS_A = (1/x_A)/(1/y_A) = y_A/x_A\). For B, \(MU_x = y_B^2\) and \(MU_y = 2x_By_B\), so \(MRS_B = y_B/(2x_B)\). Setting them equal with \(x_B = 20 - x_A\) and \(y_B = 20 - y_A\): \(\dfrac{y_A}{x_A} = \dfrac{20 - y_A}{2(20 - x_A)}\), so \(2y_A(20 - x_A) = x_A(20 - y_A)\), which gives \(y_A = \dfrac{20x_A}{40 - x_A}\). At \(x_A = 10\) it gives \(y_A = 6.67\), below the endowment's 10: the endowment is off the curve.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>In Example 1 the efficient set was the diagonal of the box. Here it lies below the diagonal. What about the preferences does that?</p><details class="sol"><summary>Solution</summary><p>In Example 1 the two consumers have the same preferences and those preferences are homothetic, so both want the goods in the same proportion at any given rate of substitution, and that proportion has to be the one in which the goods exist. Here B puts twice the weight on y that it puts on x, and A weighs them equally. At a common rate of substitution B holds relatively more y and A relatively more x, so along the efficient set A's bundle has less y per unit of x than the box as a whole: the curve lies below the diagonal. The rate of substitution also changes along it, where in Example 1 it was 3/4 throughout.</p></details></div>
+</div>
+
+<h2 id="writeup">Write-up</h2>
+<ol class="q">
+  <li>From experiments 1 to 3, explain how one point of the Edgeworth box describes an allocation. Give the two utilities at the endowment of Example 1 and at the allocations where A holds (1.5, 1.5) and (2, 2), and say which of those is in the lens. Give the two corners of the lens.<details class="sol"><summary>Solution</summary><p>The box is as wide as the total of x and as tall as the total of y. A's bundle is read from the bottom left corner and B's from the top right, so a point gives A's bundle and, as what is left, B's. At the endowment the utilities are 1.414 and 1.732. At (1.5, 1.5) they are 1.5 and 1.936, both higher, so the point is in the lens. At (2, 2) they are 2 and 1.414: A gains and B loses, so it is not. The two indifference curves through the endowment cross at the endowment, (1, 2), and at (2.667, 0.75).</p></details></li>
+  <li>From experiments 4 to 6, state the test of Pareto efficiency for Example 1 and apply it to the endowment. Give the efficient set, the ends of the core and the utilities at each end. Say what changes when the endowments are exchanged.<details class="sol"><summary>Solution</summary><p>An allocation inside the box is efficient when the two rates of substitution are equal, so that no lens is left between the indifference curves through it. At the endowment they are 2 and 0.333: not efficient. Equal rates give \(y_A = \tfrac34 x_A\), on which both rates are 0.75. The core is the stretch on which A's bundle runs from (1.633, 1.225), where the utilities are 1.414 and 2.05, to (2, 1.5), where they are 1.732 and 1.732. With A endowed with (3, 1) and B with (1, 2) the efficient set is the same line and the core is the stretch from (2, 1.5) to (2.367, 1.775).</p></details></li>
+  <li>From experiments 7 to 9, describe the budget line in the box and what a change in \(p_x/p_y\) does to it. Give the two demands and the two excess demands at ratios of 1, 0.75 and 0.5.<details class="sol"><summary>Solution</summary><p>The budget line passes through the endowment with slope \(-p_x/p_y\), and it is the same line for both consumers; a higher ratio turns it about the endowment and makes it steeper. At a ratio of 1 A demands (1.5, 1.5) and B demands (2, 2): excess demands of −0.5 for x and 0.5 for y. At 0.75 A demands (1.833, 1.375) and B (2.167, 1.625), and both excess demands are 0. At 0.5 each demands (2.5, 1.25), and the excess demands are 1 and −0.5.</p></details></li>
+  <li>From experiment 10, say what exchanging the endowments does to the ratio that clears the markets and to where the two demands meet.<details class="sol"><summary>Solution</summary><p>Nothing to the ratio: the excess demand for x is \(3/(2\rho) - 2\) for every division of the 4 units of x and 3 of y, because the two consumers spend the same share of income on each good. It is zero at 3/4. The demands meet at a different point: A ends with (2.167, 1.625) where before it ended with (1.833, 1.375). Both points are on the efficient set \(y_A = \tfrac34 x_A\).</p></details></li>
+  <li>From experiments 11 to 13, state Walras's law and show it with the numbers at prices (2, 1) and (1, 2). Say what follows for the two markets, and what the excess demands are at prices (3, 4) and (6, 8).<details class="sol"><summary>Solution</summary><p>The values of the market excess demands add to zero at all prices: \(p_xZ_x + p_yZ_y = 0\). At (2, 1) the excess demands are −1.25 and 2.5, worth −2.5 and 2.5. At (1, 2) they are 1 and −0.5, worth 1 and −1. So with positive prices, a surplus in one market means a shortage in the other, and if one market clears the other does. At (3, 4) and at (6, 8) the ratio is 0.75 and both excess demands are 0: only the ratio of the prices matters.</p></details></li>
+  <li>From experiment 14, give the efficient set and the core when A values only x and B only y, each with (2, 2), and explain why the rates of substitution cannot be used to find them.<details class="sol"><summary>Solution</summary><p>Both are the single allocation in which A holds (4, 0) and B holds (0, 4), with utilities of 4 and 4 against 2 and 2 at the endowment. At any other allocation someone holds a good that only the other values, and handing it over is a Pareto improvement. A's indifference curves are vertical lines and B's are horizontal lines, so they are never tangent; the efficient allocation is found from the definition, not from \(MRS_A = MRS_B\).</p></details></li>
+</ol>
+
+<h2 id="checklist">Before you move on</h2>
+<p>You are ready for the Week 9 problem set and for Week 10 if you can do each of these without the page open.</p>
+<ol class="q">
+  <li>Draw an Edgeworth box from two endowments, and read both bundles and both consumers' indifference curves at a point of it.</li>
+  <li>Find the lens of an endowment and say what its points have in common.</li>
+  <li>Define a Pareto improvement and a Pareto efficient allocation, and test an allocation with the two rates of substitution.</li>
+  <li>Derive the efficient set of an economy with smooth preferences, and find the core for a given endowment.</li>
+  <li>Find the efficient set and the core from the definition when the indifference curves have no tangency.</li>
+  <li>Draw the budget line in the box, and find each consumer's demand when income is the value of an endowment.</li>
+  <li>Write the individual and the market excess demand functions, and find the price ratio at which a market clears.</li>
+  <li>State and prove Walras's law, and say why only relative prices are determined.</li>
+</ol>
+
+<h2 id="scripts">Check the algebra in R or Python</h2>
+<p>There is no data set this week, so the scripts do not replicate an analysis. They compute the page's numbers a second way, so that you can check your own algebra against a machine. Each one evaluates the utilities of Part 1 at several allocations and finds where the two indifference curves through the endowment cross, computes the rates of substitution, the efficient set and the ends of the core of Part 2, works out the demands, net trades and excess demands of Part 3 at each price ratio and for both endowments, checks Walras's law of Part 4 at several pairs of prices, and for Part 5 finds the efficient allocations of the three cases with no tangency by comparing every allocation on a grid with every other. The last section prints the numbers of the problem set. The Python script derives the efficient set and the excess demand functions as formulas; the R script checks the same formulas at many points.</p>
+<div class="seg code-seg" role="group" aria-label="Choose a language">
+  <button type="button" data-lang="r" aria-pressed="true">R</button>
+  <button type="button" data-lang="py" aria-pressed="false">Python</button>
+</div>
+<div class="codewrap" id="code-r">
+  <div class="codebar"><span>week09_exchange.R <em>base R, no packages required</em></span><button class="b link copy" type="button" data-target="src-r">Copy script</button></div>
+  <pre><code id="src-r"><!-- script:week09_exchange.R --># Week 9, exchange: the Edgeworth box, efficiency and prices: the numbers of the lab page, computed a second way.
+#
+# There is no data set this week. Each PART below is one Part of the lab, and prints the numbers its panel shows:
+# the box and the lens, the efficient set and the core, budget lines and demands in the box, the excess demand
+# functions and Walras's law, and four other pairs of preferences. The last section prints the numbers of the
+# problem set. Base R, no packages. Run it a section at a time and change the numbers.
+
+# The deck's Example 1: both consumers have u = x^(1/2) y^(1/2); A is endowed with (1, 2) and B with (3, 1).
+W &lt;- 4; H &lt;- 3            # the box: all the x and all the y there is
+OMEGA &lt;- c(1, 2)          # A's endowment; B's is what is left, (3, 1)
+u &lt;- function(x, y) sqrt(x * y)
+# the two utilities at the allocation that gives A the bundle (x, y) and B the rest
+both &lt;- function(x, y) c(u(x, y), u(W - x, H - y))
+
+# ---------------------------------------------------------------- PART 1: the box and the lens
+cat(sprintf("PART 1. The box is %g by %g; A's endowment is (%g, %g) and B's is (%g, %g)\n", W, H, OMEGA[1], OMEGA[2], W - OMEGA[1], H - OMEGA[2]))
+u0 &lt;- both(OMEGA[1], OMEGA[2])
+cat(sprintf("   at the endowment: u_A = %.3f, u_B = %.3f\n", u0[1], u0[2]))
+word &lt;- function(v, v0) if (v &gt; v0 + 1e-9) "better off" else if (v &lt; v0 - 1e-9) "worse off" else "as well off"
+for (a in list(c(1.5, 1.5), c(2, 2), c(0.5, 2.5), c(8 / 3, 0.75))) {
+  v &lt;- both(a[1], a[2])
+  cat(sprintf("   A holds (%.3f, %.3f), B holds (%.3f, %.3f): u_A = %.3f, u_B = %.3f; A is %s, B is %s\n",
+              a[1], a[2], W - a[1], H - a[2], v[1], v[2], word(v[1], u0[1]), word(v[2], u0[2])))
+}
+# the two indifference curves through the endowment, y = 2/x and y = 3 - 3/(4 - x), cross where 3x^2 - 11x + 8 = 0
+cross &lt;- sort(Re(polyroot(c(8, -11, 3))))
+cat(sprintf(" the two indifference curves through the endowment, y = 2/x and y = 3 - 3/(4 - x), cross where x = %.4f and x = %.4f\n", cross[1], cross[2]))
+cat(sprintf("   the second crossing is (%.3f, %.3f)\n", cross[2], 2 / cross[2]))
+
+# ---------------------------------------------------------------- PART 2: efficiency, the contract curve and the core
+cat("\nPART 2. The marginal rates of substitution: y/x for A and (3 - y)/(4 - x) for B\n")
+for (a in list(c(1, 2), c(1.5, 1.5), c(2, 1.5), c(3, 2.25), c(4, 3) * 0.999999)) {
+  v &lt;- both(a[1], a[2])
+  cat(sprintf("   A holds (%.3f, %.3f): MRS_A = %.3f, MRS_B = %.3f; u_A = %.3f, u_B = %.3f\n", a[1], a[2], a[2] / a[1], (H - a[2]) / (W - a[1]), v[1], v[2]))
+}
+# the efficient set: y/x = (3 - y)/(4 - x) at every x; solved for y at a few values of x, y/x is always 3/4
+ratio &lt;- sapply(c(0.5, 1, 2, 3.5), function(x) uniroot(function(y) y / x - (3 - y) / (4 - x), c(1e-6, 3 - 1e-6), tol = 1e-12)$root / x)
+cat(" the efficient set, where the two rates are equal: y/x =", paste(sprintf("%.4f", ratio), collapse = ", "), "at x = 0.5, 1, 2 and 3.5\n")
+# the ends of the core for two consumers with u = x^(1/2) y^(1/2): the stretch of y = (h/w) x that leaves each at
+# least as well off as the endowment. Along the efficient set u_A = s x and u_B = s (w - x), with s = sqrt(h/w)
+core &lt;- function(w, h, om) {
+  s &lt;- sqrt(h / w)
+  c(sqrt(om[1] * om[2]) / s, w - sqrt((w - om[1]) * (h - om[2])) / s)
+}
+k &lt;- core(W, H, OMEGA)
+cat(sprintf(" the core runs from x = %.3f to x = %.3f\n", k[1], k[2]))
+ends &lt;- c(k[1], mean(k), k[2]); names(ends) &lt;- c("all the gain to B:", "the gain split:", "all the gain to A:")
+for (n in names(ends)) {
+  x &lt;- ends[[n]]; v &lt;- both(x, 0.75 * x)
+  cat(sprintf("   %-18s A holds (%.3f, %.3f): u_A = %.3f, u_B = %.3f\n", n, x, 0.75 * x, v[1], v[2]))
+}
+k2 &lt;- core(W, H, c(3, 1))
+cat(sprintf(" with the endowments exchanged, A (3, 1) and B (1, 2): the efficient set is the same and the core runs from x = %.3f to x = %.3f\n", k2[1], k2[2]))
+
+# ---------------------------------------------------------------- PART 3: prices in the box
+cat("\nPART 3. A budget line through the endowment with slope -rho, where rho = p_x/p_y\n")
+# each consumer spends half of the value of the endowment on each good: A's bundle, then B's bundle
+demands &lt;- function(rho, om, w = W, h = H) {
+  ia &lt;- rho * om[1] + om[2]; ib &lt;- rho * (w - om[1]) + (h - om[2])      # incomes in units of y
+  c(ia / (2 * rho), ia / 2, ib / (2 * rho), ib / 2)
+}
+line &lt;- function(rho, om, w = W, h = H) {
+  d &lt;- demands(rho, om, w, h)
+  zx &lt;- d[1] + d[3] - w; zy &lt;- d[2] + d[4] - h
+  cat(sprintf("   rho = %.2f: incomes in units of y %.2f and %.2f; A demands (%.3f, %.3f), B demands (%.3f, %.3f); excess demand for x %.3f, for y %.3f\n",
+              rho, rho * om[1] + om[2], rho * (w - om[1]) + (h - om[2]), d[1], d[2], d[3], d[4], round(zx, 9) + 0, round(zy, 9) + 0))
+  cat(sprintf("               A's net trade (%.3f, %.3f), B's net trade (%.3f, %.3f); B's demand as a point of the box (%.3f, %.3f)\n",
+              round(d[1] - om[1], 9) + 0, round(d[2] - om[2], 9) + 0, round(d[3] - (w - om[1]), 9) + 0, round(d[4] - (h - om[2]), 9) + 0, w - d[3], h - d[4]))
+}
+for (rho in c(1, 2, 0.9, 0.75, 0.5)) line(rho, OMEGA)
+cat(" with the endowments exchanged, A (3, 1) and B (1, 2)\n")
+for (rho in c(1, 0.75)) line(rho, c(3, 1))
+
+# ---------------------------------------------------------------- PART 4: excess demand and Walras's law
+cat("\nPART 4. The excess demand functions of Example 1\n")
+xa &lt;- function(px, py) (px * 1 + py * 2) / (2 * px); ya &lt;- function(px, py) (px * 1 + py * 2) / (2 * py)
+xb &lt;- function(px, py) (px * 3 + py * 1) / (2 * px); yb &lt;- function(px, py) (px * 3 + py * 1) / (2 * py)
+Zx &lt;- function(px, py) xa(px, py) + xb(px, py) - 4
+Zy &lt;- function(px, py) ya(px, py) + yb(px, py) - 3
+cat(" Z_x = 3/(2 rho) - 2 ; Z_y = 2 rho - 3/2 , with rho = p_x/p_y: the largest gap from these on a grid of prices is",
+    format(max(abs(outer(1:20 / 4, 1:20 / 4, function(a, b) Zx(a, b) - (3 / (2 * a / b) - 2))), abs(outer(1:20 / 4, 1:20 / 4, function(a, b) Zy(a, b) - (2 * a / b - 1.5)))), digits = 2), "\n")
+cat(" p_x Z_x + p_y Z_y: the largest value on the same grid is", format(max(abs(outer(1:20 / 4, 1:20 / 4, function(a, b) a * Zx(a, b) + b * Zy(a, b)))), digits = 2), "\n")
+cat(sprintf(" Z_x = 0 where rho = %.4f ; Z_y = 0 where rho = %.4f\n",
+            uniroot(function(r) Zx(r, 1), c(0.1, 5), tol = 1e-12)$root, uniroot(function(r) Zy(r, 1), c(0.1, 5), tol = 1e-12)$root))
+for (pr in list(c(1, 1), c(2, 1), c(1, 2), c(3, 4), c(6, 8), c(4, 4))) {
+  a &lt;- pr[1]; b &lt;- pr[2]
+  cat(sprintf("   prices (%g, %g): A's excess demands (%.3f, %.3f), B's (%.3f, %.3f); Z_x = %.3f, Z_y = %.3f; values %.3f and %.3f, sum %.3f\n",
+              a, b, round(xa(a, b) - 1, 9) + 0, round(ya(a, b) - 2, 9) + 0, xb(a, b) - 3, yb(a, b) - 1, round(Zx(a, b), 9) + 0, round(Zy(a, b), 9) + 0,
+              round(a * Zx(a, b), 9) + 0, round(b * Zy(a, b), 9) + 0, round(a * Zx(a, b) + b * Zy(a, b), 9) + 0))
+}
+
+# ---------------------------------------------------------------- PART 5: other preferences
+cat("\nPART 5. Other pairs of preferences\n")
+# the allocations of a grid that no other allocation of the grid improves on: at least as good for both, better for one
+efficient_on_grid &lt;- function(ua, ub, w, h, step = 0.25) {
+  g &lt;- expand.grid(x = seq(0, w, by = step), y = seq(0, h, by = step))
+  a &lt;- ua(g$x, g$y); b &lt;- ub(w - g$x, h - g$y)
+  keep &lt;- sapply(seq_along(a), function(i) !any(a &gt;= a[i] - 1e-9 &amp; b &gt;= b[i] - 1e-9 &amp; (a &gt; a[i] + 1e-9 | b &gt; b[i] + 1e-9)))
+  g[keep, ]
+}
+
+cat(" (1) A values only x and B only y; each is endowed with (2, 2)\n")
+e &lt;- efficient_on_grid(function(x, y) x, function(x, y) y, 4, 4)
+cat("   efficient allocations on a grid of quarter units:", paste(sprintf("(%.1f, %.1f)", e$x, e$y), collapse = ", "), "\n", sep = " ")
+for (a in list(c(2, 2), c(3, 1), c(4, 2), c(4, 0))) cat(sprintf("   A holds (%g, %g): u_A = %g, u_B = %g\n", a[1], a[2], a[1], 4 - a[2]))
+
+cat(" (2) A has min{x, y} and B has 2x + y; A is endowed with (1, 3) and B with (2, 2)\n")
+e &lt;- efficient_on_grid(function(x, y) pmin(x, y), function(x, y) 2 * x + y, 3, 5)
+cat(sprintf("   %d efficient allocations on the grid; all have y = x: %s; x runs from %g to %g\n", nrow(e), if (all(e$x == e$y)) "True" else "False", min(e$x), max(e$x)))
+cat(sprintf("   at the endowment u_A = %g and u_B = %g; on y = x = t, u_A = t and u_B = 11 - 3t, so the core runs from t = %.3f to t = %.3f\n", 1, 6, 1, 5 / 3))
+for (t in c(1, 4 / 3, 5 / 3)) cat(sprintf("   A holds (%.3f, %.3f): u_A = %.3f, u_B = %.3f\n", t, t, t, 2 * (3 - t) + (5 - t)))
+
+cat(" (3) A has x + 2y and B has x + y; each is endowed with (2, 4)\n")
+e &lt;- efficient_on_grid(function(x, y) x + 2 * y, function(x, y) x + y, 4, 8)
+cat(sprintf("   %d efficient allocations on the grid; all on the left edge or the top edge of the box: %s\n", nrow(e), if (all(e$x == 0 | e$y == 8)) "True" else "False"))
+cat(sprintf("   at the endowment u_A = %g and u_B = %g; on the left edge, u_A = 2y and u_B = 12 - y, so the core runs from y = %g to y = %g\n", 10, 6, 5, 6))
+for (y in c(5, 5.5, 6)) cat(sprintf("   A holds (0, %.1f): u_A = %.1f, u_B = %.1f\n", y, 2 * y, 4 + 8 - y))
+
+cat(" (4) A has ln x + ln y and B has x y^2; each is endowed with (10, 10)\n")
+# the efficient set: y/x = (20 - y)/(2 (20 - x)), which is y = 20x/(40 - x)
+f4 &lt;- function(x) 20 * x / (40 - x)
+gap &lt;- max(abs(sapply(1:19, function(x) f4(x) / x - (20 - f4(x)) / (2 * (20 - x)))))
+cat(sprintf("   MRS at the endowment: %.3f for A and %.3f for B; the efficient set: y = 20x/(40 - x) (the two rates differ on it by at most %.1g)\n", 10 / 10, 10 / (2 * 10), gap))
+lo4 &lt;- uniroot(function(x) x * f4(x) - 100, c(5, 15), tol = 1e-12)$root
+hi4 &lt;- uniroot(function(x) (20 - x) * (20 - f4(x))^2 - 1000, c(5, 15), tol = 1e-12)$root
+cat(sprintf("   at the endowment u_A = %.3f and u_B = %g\n", log(100), 1000))
+for (x in c(lo4, (lo4 + hi4) / 2, hi4)) cat(sprintf("   A holds (%.3f, %.3f): u_A = %.3f, u_B = %.1f\n", x, f4(x), log(x) + log(f4(x)), (20 - x) * (20 - f4(x))^2))
+
+# ---------------------------------------------------------------- the problem set
+cat("\nTHE PROBLEM SET\n")
+cat(" Problem 1: u = x^(1/2) y^(1/2) for both, A endowed with (2, 6) and B with (6, 2)\n")
+cat(sprintf("   MRS at the endowment: %.3f for A and %.3f for B; u_A = u_B = %.3f\n", 6 / 2, 2 / 6, sqrt(12)))
+k &lt;- core(8, 8, c(2, 6))
+cat(sprintf("   the efficient set is y = x; the core runs from x = %.3f to x = %.3f\n", k[1], k[2]))
+cat(" Problem 2: A values only x and B only y; each is endowed with (3, 3)\n")
+e &lt;- efficient_on_grid(function(x, y) x, function(x, y) y, 6, 6)
+cat("   efficient allocations on a grid of quarter units:", paste(sprintf("(%.1f, %.1f)", e$x, e$y), collapse = ", "), sprintf("; there u_A = %g and u_B = %g, against %g and %g at the endowment\n", 6, 6, 3, 3))
+cat(" Problem 3 is pair (4) of PART 5, Problem 5 is pair (2) and Problem 6 is pair (3)\n")
+cat(" Problem 4: the preferences of Problem 1, A endowed with (8, 1) and B with (2, 4)\n")
+for (r in c(1, 0.5)) line(r, c(8, 1), 10, 5)
+zx3 &lt;- function(r) (r * 8 + 1) / (2 * r) + (r * 2 + 4) / (2 * r) - 10
+zy3 &lt;- function(r) (r * 8 + 1) / 2 + (r * 2 + 4) / 2 - 5
+cat(sprintf("   Z_x = 5/(2 rho) - 5 ; Z_y = 5 rho - 5/2 ; rho Z_x + Z_y is at most %.1g on a grid ; Z_x = 0 where rho = %.4f\n",
+            max(abs(sapply(1:40 / 8, function(r) r * zx3(r) + zy3(r)))), uniroot(zx3, c(0.1, 5), tol = 1e-12)$root))<!-- /script --></code></pre>
+</div>
+<div class="codewrap" id="code-py" hidden>
+  <div class="codebar"><span>week09_exchange.py <em>needs numpy and sympy</em></span><button class="b link copy" type="button" data-target="src-py">Copy script</button></div>
+  <pre><code id="src-py"><!-- script:week09_exchange.py -->"""Week 9, exchange: the Edgeworth box, efficiency and prices: the numbers of the lab page, computed a second way.
+
+There is no data set this week. Each PART below is one Part of the lab, and prints the numbers its panel shows:
+the box and the lens, the efficient set and the core, budget lines and demands in the box, the excess demand
+functions and Walras's law, and four other pairs of preferences. The last section prints the numbers of the
+problem set. Needs numpy and sympy. Run it a section at a time and change the numbers.
+"""
+import numpy as np
+import sympy as sp
+
+# The deck's Example 1: both consumers have u = x^(1/2) y^(1/2); A is endowed with (1, 2) and B with (3, 1).
+W, H = 4.0, 3.0            # the box: all the x and all the y there is
+OMEGA = (1.0, 2.0)         # A's endowment; B's is what is left, (3, 1)
+
+
+def u(x, y):
+    return np.sqrt(x * y)
+
+
+def both(x, y):
+    """The two utilities at the allocation that gives A the bundle (x, y) and B the rest."""
+    return u(x, y), u(W - x, H - y)
+
+
+# ---------------------------------------------------------------- PART 1: the box and the lens
+print("PART 1. The box is %g by %g; A's endowment is (%g, %g) and B's is (%g, %g)" % (W, H, OMEGA[0], OMEGA[1], W - OMEGA[0], H - OMEGA[1]))
+ua0, ub0 = both(*OMEGA)
+print("   at the endowment: u_A = %.3f, u_B = %.3f" % (ua0, ub0))
+
+
+def verdict(a, b, a0, b0):
+    word = lambda v, v0: "better off" if v &gt; v0 + 1e-9 else ("worse off" if v &lt; v0 - 1e-9 else "as well off")
+    return "A is %s, B is %s" % (word(a, a0), word(b, b0))
+
+
+for x, y in ((1.5, 1.5), (2.0, 2.0), (0.5, 2.5), (8 / 3, 0.75)):
+    a, b = both(x, y)
+    print("   A holds (%.3f, %.3f), B holds (%.3f, %.3f): u_A = %.3f, u_B = %.3f; %s" % (x, y, W - x, H - y, a, b, verdict(a, b, ua0, ub0)))
+xs, ys = sp.symbols("x y", positive=True)
+cross = sp.solve(sp.Eq(2 / xs, 3 - 3 / (4 - xs)), xs)
+print(" the two indifference curves through the endowment, y = 2/x and y = 3 - 3/(4 - x), cross where x =", sorted(cross))
+print("   the second crossing is (%.3f, %.3f)" % (float(max(cross)), 2 / float(max(cross))))
+
+# ---------------------------------------------------------------- PART 2: efficiency, the contract curve and the core
+print("\nPART 2. The marginal rates of substitution: y/x for A and (3 - y)/(4 - x) for B")
+for x, y in ((1.0, 2.0), (1.5, 1.5), (2.0, 1.5), (3.0, 2.25), (4.0 * 0.999999, 3.0 * 0.999999)):
+    a, b = both(x, y)
+    print("   A holds (%.3f, %.3f): MRS_A = %.3f, MRS_B = %.3f; u_A = %.3f, u_B = %.3f" % (x, y, y / x, (H - y) / (W - x), a, b))
+curve = sp.solve(sp.Eq(ys / xs, (3 - ys) / (4 - xs)), ys)[0]
+print(" the efficient set, where the two rates are equal: y =", curve)
+
+
+def core(w, h, om):
+    """The ends of the core for two consumers with u = x^(1/2) y^(1/2): the stretch of y = (h/w) x that leaves each at least as well off as the endowment."""
+    s = np.sqrt(h / w)                                     # along the efficient set u_A = s x and u_B = s (w - x)
+    return np.sqrt(om[0] * om[1]) / s, w - np.sqrt((w - om[0]) * (h - om[1])) / s
+
+
+lo, hi = core(W, H, OMEGA)
+print(" the core runs from x = %.3f to x = %.3f" % (lo, hi))
+for name, x in (("all the gain to B", lo), ("the gain split", (lo + hi) / 2), ("all the gain to A", hi)):
+    a, b = both(x, 0.75 * x)
+    print("   %-18s A holds (%.3f, %.3f): u_A = %.3f, u_B = %.3f" % (name + ":", x, 0.75 * x, a, b))
+lo2, hi2 = core(W, H, (3.0, 1.0))
+print(" with the endowments exchanged, A (3, 1) and B (1, 2): the efficient set is the same and the core runs from x = %.3f to x = %.3f" % (lo2, hi2))
+
+# ---------------------------------------------------------------- PART 3: prices in the box
+print("\nPART 3. A budget line through the endowment with slope -rho, where rho = p_x/p_y")
+
+
+def demands(rho, om, w=W, h=H):
+    """Each consumer spends half of the value of the endowment on each good. Returns A's bundle and B's bundle."""
+    ia, ib = rho * om[0] + om[1], rho * (w - om[0]) + (h - om[1])      # incomes in units of y
+    return (ia / (2 * rho), ia / 2), (ib / (2 * rho), ib / 2)
+
+
+def line(rho, om, w=W, h=H):
+    (ax, ay), (bx, by) = demands(rho, om, w, h)
+    zx, zy = ax + bx - w, ay + by - h
+    print("   rho = %.2f: incomes in units of y %.2f and %.2f; A demands (%.3f, %.3f), B demands (%.3f, %.3f); "
+          "excess demand for x %.3f, for y %.3f" % (rho, rho * om[0] + om[1], rho * (w - om[0]) + (h - om[1]), ax, ay, bx, by, zx + 0, zy + 0))
+    print("               A's net trade (%.3f, %.3f), B's net trade (%.3f, %.3f); B's demand as a point of the box (%.3f, %.3f)"
+          % (ax - om[0] + 0, ay - om[1] + 0, bx - (w - om[0]) + 0, by - (h - om[1]) + 0, w - bx, h - by))
+
+
+for rho in (1.0, 2.0, 0.9, 0.75, 0.5):
+    line(rho, OMEGA)
+print(" with the endowments exchanged, A (3, 1) and B (1, 2)")
+for rho in (1.0, 0.75):
+    line(rho, (3.0, 1.0))
+
+# ---------------------------------------------------------------- PART 4: excess demand and Walras's law
+print("\nPART 4. The excess demand functions of Example 1")
+px, py, rho = sp.symbols("p_x p_y rho", positive=True)
+xa, ya = (px * 1 + py * 2) / (2 * px), (px * 1 + py * 2) / (2 * py)
+xb, yb = (px * 3 + py * 1) / (2 * px), (px * 3 + py * 1) / (2 * py)
+Zx, Zy = sp.simplify(xa + xb - 4), sp.simplify(ya + yb - 3)
+print(" Z_x =", sp.simplify(Zx.subs(px, rho * py)), "; Z_y =", sp.simplify(Zy.subs(px, rho * py)), ", with rho = p_x/p_y")
+print(" p_x Z_x + p_y Z_y =", sp.simplify(px * Zx + py * Zy))
+print(" Z_x = 0 where rho =", sp.solve(sp.Eq(Zx.subs({px: rho, py: 1}), 0), rho), "; Z_y = 0 where rho =", sp.solve(sp.Eq(Zy.subs({px: rho, py: 1}), 0), rho))
+for a, b in ((1, 1), (2, 1), (1, 2), (3, 4), (6, 8), (4, 4)):
+    v = {px: a, py: b}
+    print("   prices (%g, %g): A's excess demands (%.3f, %.3f), B's (%.3f, %.3f); Z_x = %.3f, Z_y = %.3f; values %.3f and %.3f, sum %.3f"
+          % (a, b, xa.subs(v) - 1, ya.subs(v) - 2, xb.subs(v) - 3, yb.subs(v) - 1, Zx.subs(v), Zy.subs(v), a * Zx.subs(v), b * Zy.subs(v), a * Zx.subs(v) + b * Zy.subs(v)))
+
+# ---------------------------------------------------------------- PART 5: other preferences
+print("\nPART 5. Other pairs of preferences")
+
+
+def efficient_on_grid(ua, ub, w, h, step=0.25):
+    """The allocations of a grid that no other allocation of the grid improves on: at least as good for both, better for one."""
+    gx, gy = np.meshgrid(np.arange(0, w + 1e-9, step), np.arange(0, h + 1e-9, step))
+    gx, gy = gx.ravel(), gy.ravel()
+    a, b = ua(gx, gy), ub(w - gx, h - gy)
+    keep = [i for i in range(len(gx)) if not np.any((a &gt;= a[i] - 1e-9) &amp; (b &gt;= b[i] - 1e-9) &amp; ((a &gt; a[i] + 1e-9) | (b &gt; b[i] + 1e-9)))]
+    return gx[keep], gy[keep]
+
+
+print(" (1) A values only x and B only y; each is endowed with (2, 2)")
+ex, ey = efficient_on_grid(lambda x, y: x, lambda x, y: y, 4, 4)
+print("   efficient allocations on a grid of quarter units:", ", ".join("(%.1f, %.1f)" % (a, b) for a, b in zip(ex, ey)))
+for x, y in ((2.0, 2.0), (3.0, 1.0), (4.0, 2.0), (4.0, 0.0)):
+    print("   A holds (%g, %g): u_A = %g, u_B = %g" % (x, y, x, 4 - y))
+
+print(" (2) A has min{x, y} and B has 2x + y; A is endowed with (1, 3) and B with (2, 2)")
+ex, ey = efficient_on_grid(lambda x, y: np.minimum(x, y), lambda x, y: 2 * x + y, 3, 5)
+print("   %d efficient allocations on the grid; all have y = x: %s; x runs from %g to %g" % (len(ex), bool(np.all(ex == ey)), ex.min(), ex.max()))
+print("   at the endowment u_A = %g and u_B = %g; on y = x = t, u_A = t and u_B = 11 - 3t, so the core runs from t = %.3f to t = %.3f" % (1, 6, 1, 5 / 3))
+for t in (1.0, 4 / 3, 5 / 3):
+    print("   A holds (%.3f, %.3f): u_A = %.3f, u_B = %.3f" % (t, t, t, 2 * (3 - t) + (5 - t)))
+
+print(" (3) A has x + 2y and B has x + y; each is endowed with (2, 4)")
+ex, ey = efficient_on_grid(lambda x, y: x + 2 * y, lambda x, y: x + y, 4, 8)
+print("   %d efficient allocations on the grid; all on the left edge or the top edge of the box: %s" % (len(ex), bool(np.all((ex == 0) | (ey == 8)))))
+print("   at the endowment u_A = %g and u_B = %g; on the left edge, u_A = 2y and u_B = 12 - y, so the core runs from y = %g to y = %g" % (10, 6, 5, 6))
+for y in (5.0, 5.5, 6.0):
+    print("   A holds (0, %.1f): u_A = %.1f, u_B = %.1f" % (y, 2 * y, 4 + 8 - y))
+
+print(" (4) A has ln x + ln y and B has x y^2; each is endowed with (10, 10)")
+curve4 = sp.solve(sp.Eq(ys / xs, (20 - ys) / (2 * (20 - xs))), ys)[0]
+print("   MRS at the endowment: %.3f for A and %.3f for B; the efficient set: y = %s" % (10 / 10, 10 / (2 * 10), sp.simplify(curve4)))
+f4 = sp.lambdify(xs, curve4)
+lo4 = float(sp.nsolve(xs * curve4 - 100, xs, 12))
+hi4 = float(sp.nsolve((20 - xs) * (20 - curve4) ** 2 - 1000, xs, 12))
+print("   at the endowment u_A = %.3f and u_B = %g" % (np.log(100), 1000))
+for x in (lo4, (lo4 + hi4) / 2, hi4):
+    y = float(f4(x))
+    print("   A holds (%.3f, %.3f): u_A = %.3f, u_B = %.1f" % (x, y, np.log(x) + np.log(y), (20 - x) * (20 - y) ** 2))
+
+# ---------------------------------------------------------------- the problem set
+print("\nTHE PROBLEM SET")
+print(" Problem 1: u = x^(1/2) y^(1/2) for both, A endowed with (2, 6) and B with (6, 2)")
+print("   MRS at the endowment: %.3f for A and %.3f for B; u_A = u_B = %.3f" % (6 / 2, 2 / 6, np.sqrt(12)))
+lo, hi = core(8.0, 8.0, (2.0, 6.0))
+print("   the efficient set is y = x; the core runs from x = %.3f to x = %.3f" % (lo, hi))
+print(" Problem 2: A values only x and B only y; each is endowed with (3, 3)")
+ex, ey = efficient_on_grid(lambda x, y: x, lambda x, y: y, 6, 6)
+print("   efficient allocations on a grid of quarter units:", ", ".join("(%.1f, %.1f)" % (a, b) for a, b in zip(ex, ey)), "; there u_A = %g and u_B = %g, against %g and %g at the endowment" % (6, 6, 3, 3))
+print(" Problem 3 is pair (4) of PART 5, Problem 5 is pair (2) and Problem 6 is pair (3)")
+print(" Problem 4: the preferences of Problem 1, A endowed with (8, 1) and B with (2, 4)")
+for r in (1.0, 0.5):
+    line(r, (8.0, 1.0), 10.0, 5.0)
+r_ = sp.symbols("rho", positive=True)
+zx3 = sp.simplify((r_ * 8 + 1) / (2 * r_) + (r_ * 2 + 4) / (2 * r_) - 10)
+zy3 = sp.simplify((r_ * 8 + 1) / 2 + (r_ * 2 + 4) / 2 - 5)
+print("   Z_x =", zx3, "; Z_y =", zy3, "; rho Z_x + Z_y =", sp.simplify(r_ * zx3 + zy3), "; Z_x = 0 where rho =", sp.solve(zx3, r_))<!-- /script --></code></pre>
+</div>
+</main>
+
+<script>
+(function(){
+'use strict';
+/* ============================================================ utilities */
+const $=id=>document.getElementById(id);
+const fmt=(v,d=2)=>Number.isFinite(v)?v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}):'–';
+const sig=v=>!Number.isFinite(v)?'–':(Math.abs(v)<1?v.toPrecision(3):fmt(v,2));
+const pair=(L,K)=>fmt(L,2)+', '+(K<1?K.toFixed(3):fmt(K,2));
+function theme(){const s=getComputedStyle(document.documentElement);const g=k=>s.getPropertyValue(k).trim();
+  return {ink:g('--ink'),muted:g('--muted'),rule:g('--rule'),ruleSoft:g('--rule-soft'),truth:g('--truth'),fit:g('--fit'),constc:g('--const'),dots:g('--dots'),mean:g('--mean'),median:g('--median'),panel:g('--panel')};}
+function alpha(hex,a){const h=hex.replace('#','');const n=parseInt(h.length===3?h.split('').map(c=>c+c).join(''):h,16);return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`;}
+function niceCeil(v){if(!(v>0))return 1;const mag=Math.pow(10,Math.floor(Math.log10(v)));const r=v/mag;const steps=[1,1.2,1.5,2,2.5,3,4,5,6,8,10];for(const s of steps)if(r<=s+1e-9)return s*mag;return 10*mag;}
+function niceTicks(lo,hi,count){const span=hi-lo;if(!(span>0))return[lo];const raw=span/count;const mag=Math.pow(10,Math.floor(Math.log10(raw)));const r=raw/mag;const step=(r<1.5?1:r<3?2:r<7?5:10)*mag;const t=[];for(let v=Math.ceil(lo/step-1e-9)*step;v<=hi+step*1e-9;v+=step)t.push(Math.abs(v)<step*1e-9?0:v);return t;}
+function tickFmt(v){const a=Math.abs(v);if(a>=1000)return Math.round(v).toLocaleString('en-US');if(Number.isInteger(v))return String(v);if(a>=10)return v.toFixed(1);return (+v.toFixed(3)).toString();}
+
+/* ============================================================ canvas frame */
+function setupCanvas(canvas){const dpr=window.devicePixelRatio||1;const r=canvas.getBoundingClientRect();const w=Math.max(40,Math.round(r.width)),h=Math.max(40,Math.round(r.height));
+  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}
+  const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);return{ctx,w,h};}
+function frame(canvas,o){
+  const {ctx,w,h}=setupCanvas(canvas);const th=theme();
+  const L=o.left??52,R=o.right??14,T=o.top??12,B=o.bottom??(o.xlabel?38:24);
+  const pw=w-L-R,ph=h-T-B;
+  const X=x=>L+(x-o.xmin)/(o.xmax-o.xmin)*pw;
+  const Y=y=>T+ph-(y-o.ymin)/(o.ymax-o.ymin)*ph;
+  const xInv=px=>o.xmin+(px-L)/pw*(o.xmax-o.xmin);
+  const yInv=py=>o.ymin+(T+ph-py)/ph*(o.ymax-o.ymin);
+  ctx.clearRect(0,0,w,h);
+  ctx.font='11px "IBM Plex Sans",sans-serif';ctx.lineWidth=1;
+  const xt=niceTicks(o.xmin,o.xmax,Math.max(3,Math.floor(pw/70)));
+  const yt=niceTicks(o.ymin,o.ymax,Math.max(3,Math.floor(ph/50)));
+  ctx.strokeStyle=th.ruleSoft;
+  for(const v of yt){ctx.beginPath();ctx.moveTo(L,Y(v));ctx.lineTo(L+pw,Y(v));ctx.stroke();}
+  for(const v of xt){ctx.beginPath();ctx.moveTo(X(v),T);ctx.lineTo(X(v),T+ph);ctx.stroke();}
+  ctx.strokeStyle=th.rule;ctx.beginPath();ctx.moveTo(L,T);ctx.lineTo(L,T+ph);ctx.lineTo(L+pw,T+ph);ctx.stroke();
+  ctx.fillStyle=th.muted;ctx.textAlign='center';ctx.textBaseline='top';
+  for(const v of xt)ctx.fillText(tickFmt(v),X(v),T+ph+4);
+  ctx.textAlign='right';ctx.textBaseline='middle';
+  for(const v of yt)ctx.fillText(tickFmt(v),L-5,Y(v));
+  if(o.xlabel){ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillText(o.xlabel,L+pw/2,h-2);}
+  if(o.ylabel){ctx.save();ctx.translate(11,T+ph/2);ctx.rotate(-Math.PI/2);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(o.ylabel,0,0);ctx.restore();}
+  const clip=()=>{ctx.save();ctx.beginPath();ctx.rect(L,T,pw,ph);ctx.clip();};
+  const unclip=()=>ctx.restore();
+  /* a curve y = f(x) between x0 and x1; values outside the frame are clipped, not drawn to */
+  const curve=(f,color,width,dash,x0,x1,n)=>{clip();ctx.strokeStyle=color;ctx.lineWidth=width||2;ctx.setLineDash(dash||[]);ctx.beginPath();const N=n||400;const a=x0??o.xmin,b=x1??o.xmax;let pen=false;
+    for(let i=0;i<=N;i++){const x=a+(b-a)*i/N;const y=f(x);if(!Number.isFinite(y)){pen=false;continue;}
+      const yy=Math.max(o.ymin-3*(o.ymax-o.ymin),Math.min(o.ymax+3*(o.ymax-o.ymin),y));if(!pen){ctx.moveTo(X(x),Y(yy));pen=true;}else ctx.lineTo(X(x),Y(yy));}
+    ctx.stroke();ctx.setLineDash([]);unclip();};
+  const poly=(pts,color,width,dash)=>{clip();ctx.strokeStyle=color;ctx.lineWidth=width||2;ctx.setLineDash(dash||[]);ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(X(p[0]),Y(p[1])):ctx.moveTo(X(p[0]),Y(p[1])));ctx.stroke();ctx.setLineDash([]);unclip();};
+  const seg=(x1,y1,x2,y2,color,width,dash)=>poly([[x1,y1],[x2,y2]],color,width,dash);
+  const dot=(x,y,color,r,ring)=>{ctx.save();ctx.fillStyle=color;ctx.beginPath();ctx.arc(X(x),Y(y),r||4.5,0,2*Math.PI);ctx.fill();if(ring){ctx.strokeStyle=th.panel;ctx.lineWidth=2;ctx.stroke();}ctx.restore();};
+  const label=(x,y,text,color,dx,dy,align)=>{ctx.save();ctx.fillStyle=color;ctx.font='600 11px "IBM Plex Sans",sans-serif';ctx.textAlign=align||'left';ctx.textBaseline='middle';ctx.fillText(text,X(x)+(dx??7),Y(y)+(dy??-9));ctx.restore();};
+  return{ctx,X,Y,xInv,yInv,L,T,pw,ph,w,h,th,curve,poly,seg,dot,label};
+}
+const redrawAll=[];
+function watch(canvases,fn){redrawAll.push(fn);const ro=new ResizeObserver(()=>fn());canvases.forEach(c=>ro.observe(c));}
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>redrawAll.forEach(f=>f()));
+new MutationObserver(()=>redrawAll.forEach(f=>f())).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+/* ============================================================ small interface helpers */
+function segSet(el,attr,value){el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[attr]===String(value))));}
+function segOn(el,attr,fn){el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!el.contains(b))return;segSet(el,attr,b.dataset[attr]);fn(b.dataset[attr]);});}
+function layer(canvasId,name){const box=document.querySelector(`.legend[data-for="${canvasId}"] input[data-layer="${name}"]`);return !box||box.checked;}
+function setLayer(canvasId,name,on){const box=document.querySelector(`.legend[data-for="${canvasId}"] input[data-layer="${name}"]`);if(box){box.checked=on;box.closest('label').classList.toggle('off',!on);}}
+function legends(canvasId,fn){document.querySelectorAll(`.legend[data-for="${canvasId}"] input[data-layer]`).forEach(box=>box.addEventListener('change',()=>{box.closest('label').classList.toggle('off',!box.checked);fn();}));}
+function num(id,fallback){const v=parseFloat($(id).value);return Number.isFinite(v)&&v>0?v:fallback;}
+/* drag on a canvas: fn gets the pointer position in canvas pixels */
+function draggable(canvas,fn){let down=false;const at=e=>{const r=canvas.getBoundingClientRect();fn(e.clientX-r.left,e.clientY-r.top);};
+  canvas.style.touchAction='none';canvas.style.cursor='grab';
+  canvas.addEventListener('pointerdown',e=>{down=true;canvas.setPointerCapture(e.pointerId);at(e);});
+  canvas.addEventListener('pointermove',e=>{if(down)at(e);});
+  const up=()=>{down=false;};canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);}
+const labs={};
+
+/* numbers as the page writes them: a true minus sign, no minus on a zero, and no zeros after the last digit */
+const fm=(v,d)=>{const s=fmt(v,d);return /^-0(\.0+)?$/.test(s)?s.slice(1):s.replace('-','−');};
+const tr=(v,d=3)=>{const s=fm(v,d);return s.indexOf('.')<0?s:s.replace(/0+$/,'').replace(/\.$/,'');};
+const pt=(x,y,d=3)=>`${tr(x,d)}, ${tr(y,d)}`;
+const pp=(x,y,d=3)=>`(${pt(x,y,d)})`;
+/* the smallest t between a and b at which ok(t) is true, when ok is false below some point and true above it */
+function firstTrue(ok,a,b){if(ok(a))return a;for(let i=0;i<60;i++){const m=(a+b)/2;if(ok(m))b=m;else a=m;}return b;}
+
+/* ------------------------------------------------------------ preferences
+   u is the utility of a bundle; ic gives the indifference curve of level v as points (x, y) in the consumer's own
+   units; mrs is the marginal rate of substitution, where the curve has a slope */
+const BIG=1e4;
+const smooth=(f,hi)=>{const p=[];for(let i=1;i<=400;i++){const x=hi*i/400,y=f(x);if(Number.isFinite(y))p.push([x,Math.min(y,BIG)]);}return p;};
+const PREF={
+  cd:  {u:(x,y)=>Math.sqrt(Math.max(0,x)*Math.max(0,y)),ic:(v,hi)=>smooth(x=>v*v/x,hi),mrs:(x,y)=>y/x},
+  ln:  {u:(x,y)=>x>0&&y>0?Math.log(x)+Math.log(y):-Infinity,ic:(v,hi)=>smooth(x=>Math.exp(v)/x,hi),mrs:(x,y)=>y/x},
+  xy2: {u:(x,y)=>Math.max(0,x)*y*y,ic:(v,hi)=>smooth(x=>Math.sqrt(v/x),hi),mrs:(x,y)=>y/(2*x)},
+  x2y: {u:(x,y)=>x+2*y,ic:v=>[[0,v/2],[v,0]],mrs:()=>0.5},
+  xy:  {u:(x,y)=>x+y,ic:v=>[[0,v],[v,0]],mrs:()=>1},
+  txy: {u:(x,y)=>2*x+y,ic:v=>[[0,v],[v/2,0]],mrs:()=>2},
+  min: {u:(x,y)=>Math.min(x,y),ic:v=>[[v,BIG],[v,v],[BIG,v]],mrs:null},
+  x:   {u:(x,y)=>x,ic:v=>[[v,-BIG],[v,BIG]],mrs:null},
+  y:   {u:(x,y)=>y,ic:v=>[[-BIG,v],[BIG,v]],mrs:null}
+};
+/* a pair of consumers in a box W wide and H tall. P(t) runs along the efficient set from A's origin (t = 0)
+   towards B's (t = 1); om is A's endowment */
+const PAIRS={
+  cd:   {W:4,H:3,om:[1,2],A:'cd',B:'cd',P:t=>[4*t,3*t],snap:0.05,d:3},
+  only: {W:4,H:4,om:[2,2],A:'x',B:'y',P:()=>[4,0],snap:0.05,d:3},
+  kink: {W:3,H:5,om:[1,3],A:'min',B:'txy',P:t=>[3*t,3*t],snap:0.05,d:3},
+  lines:{W:4,H:8,om:[2,4],A:'x2y',B:'xy',P:t=>t<0.5?[0,16*t]:[8*t-4,8],snap:0.05,d:3},
+  curve:{W:20,H:20,om:[10,10],A:'ln',B:'xy2',P:t=>[20*t,400*t/(40-20*t)],snap:0.25,d:3}
+};
+
+/* ------------------------------------------------------------ drawing the box */
+/* the frame of an Edgeworth box: A's units along the bottom and the left, B's along the top and the right */
+function boxFrame(canvas,W,H){
+  const r=canvas.getBoundingClientRect(),w=Math.max(40,Math.round(r.width)),h=Math.max(40,Math.round(r.height));
+  const L0=50,R0=46,T=30,B=38,pw0=w-L0-R0,ph=h-T-B,pw=Math.min(pw0,1.6*ph*W/H),pad=(pw0-pw)/2;
+  const F=frame(canvas,{xmin:0,xmax:W,ymin:0,ymax:H,xlabel:'x held by A',ylabel:'y held by A',left:L0+pad,right:R0+pad,top:T,bottom:B});
+  const c=F.ctx,th=F.th;c.save();
+  c.strokeStyle=th.rule;c.lineWidth=1;c.strokeRect(F.L,F.T,F.pw,F.ph);
+  c.fillStyle=th.muted;c.font='11px "IBM Plex Sans",sans-serif';
+  c.textAlign='center';c.textBaseline='bottom';
+  for(const v of niceTicks(0,W,Math.max(3,Math.floor(F.pw/70))))c.fillText(tickFmt(v),F.X(W-v),F.T-3);
+  c.textBaseline='top';c.fillText('x held by B, read from the right',F.L+F.pw/2,2);
+  c.textAlign='left';c.textBaseline='middle';
+  for(const v of niceTicks(0,H,Math.max(3,Math.floor(F.ph/50))))c.fillText(tickFmt(v),F.L+F.pw+5,F.Y(H-v));
+  c.save();c.translate(F.L+F.pw+34,F.T+F.ph/2);c.rotate(Math.PI/2);c.textAlign='center';c.textBaseline='middle';c.fillText('y held by B, read from the top',0,0);c.restore();
+  c.font='700 12px "IBM Plex Sans",sans-serif';c.fillStyle=th.fit;c.textAlign='right';c.textBaseline='top';c.fillText('A',F.L-8,F.T+F.ph+6);
+  c.fillStyle=th.truth;c.textAlign='left';c.textBaseline='bottom';c.fillText('B',F.L+F.pw+8,F.T-6);
+  c.restore();return F;
+}
+/* fills the part of the box where test(x, y) is true */
+function shade(F,test,color){const c=F.ctx,s=2;c.save();c.fillStyle=color;
+  for(let px=0;px<F.pw;px+=s){const x=F.xInv(F.L+px+s/2);let from=null;
+    for(let py=0;py<=F.ph;py+=s){const on=py<F.ph&&test(x,F.yInv(F.T+py+s/2));
+      if(on&&from===null)from=py;if(!on&&from!==null){c.fillRect(F.L+px,F.T+from,Math.min(s,F.pw-px),py-from);from=null;}}}
+  c.restore();}
+/* one consumer's indifference curve of level v: B's is drawn turned about, from the far corner */
+function icurve(F,pref,v,W,H,isB,color,width,dash){const pts=PREF[pref].ic(v,Math.max(W,H)*1.02);F.poly(isB?pts.map(p=>[W-p[0],H-p[1]]):pts,color,width,dash);}
+function cross(F,x,y,color){const c=F.ctx,X=F.X(x),Y=F.Y(y);c.save();c.strokeStyle=color;c.lineWidth=2;c.beginPath();c.moveTo(X-5,Y-5);c.lineTo(X+5,Y+5);c.moveTo(X-5,Y+5);c.lineTo(X+5,Y-5);c.stroke();c.restore();}
+
+/* the ends of the core: the stretch of the efficient set on which each consumer is at least as well off as at the
+   endowment. Along P, A's utility rises and B's falls */
+function coreOf(pair,om){
+  const p=PAIRS[pair],uA=PREF[p.A].u,uB=PREF[p.B].u,a0=uA(om[0],om[1]),b0=uB(p.W-om[0],p.H-om[1]);
+  const ga=t=>{const q=p.P(t);return uA(q[0],q[1])-a0;},gb=t=>{const q=p.P(t);return uB(p.W-q[0],p.H-q[1])-b0;};
+  const tm=firstTrue(t=>ga(t)>=gb(t),0,1),lo=firstTrue(t=>ga(t)>=-1e-12,0,tm),hi=1-firstTrue(s=>gb(1-s)>=-1e-12,0,1-tm);
+  return {lo:Math.min(lo,hi),hi:Math.max(lo,hi),a0,b0};
+}
+/* how far the allocation is from the efficient set */
+function gapTo(pair,x,y){const p=PAIRS[pair];let best=Infinity;for(let i=0;i<=4000;i++){const q=p.P(i/4000),d=Math.hypot(q[0]-x,q[1]-y);if(d<best)best=d;}return best;}
+
+/* ============================================================ PARTS 1, 2 and 5: an allocation in the box */
+function boxLab(id,DEF,fixedPair){
+  const S=Object.assign({},DEF);delete S.layers;let F0=null;
+  const canvas=$(id+'-plot'),cid=id+'-plot',pairSeg=$(id+'-pair'),refSeg=$(id+'-ref');
+  const set=(k,v)=>{const el=$(id+'-'+k);if(el)el.textContent=v;};
+  /* a layer is drawn when this panel's legend has a box for it and the box is ticked */
+  const on=n=>!!document.querySelector(`.legend[data-for="${cid}"] input[data-layer="${n}"]`)&&layer(cid,n);
+  const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+  function write(){const p=PAIRS[S.pair];
+    if(pairSeg)segSet(pairSeg,'pair',S.pair);if(refSeg)segSet(refSeg,'ref',S.ref);
+    [['ax',p.W],['ay',p.H],['wx',p.W-0.25],['wy',p.H-0.25]].forEach(([k,m])=>{const el=$(id+'-'+k);if(!el)return;el.max=m;el.step=p.snap;el.value=S[k];});}
+  function badge(kind,text){const el=$(id+'-badge');if(!el)return;el.textContent=text;el.className='badge '+kind;}
+  function draw(){
+    const p=PAIRS[S.pair],W=p.W,H=p.H,uA=PREF[p.A].u,uB=PREF[p.B].u;
+    const a=uA(S.ax,S.ay),b=uB(W-S.ax,H-S.ay),a0=uA(S.wx,S.wy),b0=uB(W-S.wx,H-S.wy),k=coreOf(S.pair,[S.wx,S.wy]);
+    const F=boxFrame(canvas,W,H),th=F.th;F0=F;
+    ['ax','ay','wx','wy'].forEach(q=>set(q+'-v',tr(S[q],3)));
+    /* the lens: what both consumers like at least as much as the endowment, or as the allocation */
+    const ra=S.ref==='a'?a:a0,rb=S.ref==='a'?b:b0,e=1e-9*Math.max(1,Math.abs(ra)+Math.abs(rb));
+    if(on('lens'))shade(F,(x,y)=>uA(x,y)>=ra-e&&uB(W-x,H-y)>=rb-e,alpha(th.median,0.2));
+    if(on('icw')){icurve(F,p.A,a0,W,H,false,th.fit,1.6,[5,4]);icurve(F,p.B,b0,W,H,true,th.truth,1.6,[5,4]);}
+    if(on('ica')){icurve(F,p.A,a,W,H,false,th.fit,2.4);icurve(F,p.B,b,W,H,true,th.truth,2.4);}
+    if(on('set')){const pts=[];for(let i=0;i<=400;i++)pts.push(p.P(i/400));F.poly(pts,th.constc,2);}
+    const c1=p.P(k.lo),c2=p.P(k.hi),onePoint=Math.hypot(c1[0]-c2[0],c1[1]-c2[1])<1e-6;
+    if(on('core')){const pts=[];for(let i=0;i<=200;i++)pts.push(p.P(k.lo+(k.hi-k.lo)*i/200));F.poly(pts,th.constc,6);if(onePoint)F.dot(c1[0],c1[1],th.constc,7,true);}
+    cross(F,S.wx,S.wy,th.ink);F.label(S.wx,S.wy,'ω',th.ink,8,-10);
+    F.dot(S.ax,S.ay,th.mean,6.5,true);
+    /* readouts */
+    set('A',pt(S.ax,S.ay));set('B',pt(W-S.ax,H-S.ay));
+    const big=v=>tr(v,Math.abs(v)>=100?1:3);
+    set('uA',big(a));set('uB',big(b));set('uA0',big(a0));set('uB0',big(b0));
+    const mA=PREF[p.A].mrs,mB=PREF[p.B].mrs;
+    const rate=(m,x,y)=>{const v=m?m(x,y):NaN;return Number.isFinite(v)?tr(v,3):'–';};
+    set('mA',rate(mA,S.ax,S.ay));set('mB',rate(mB,W-S.ax,H-S.ay));
+    set('core',`At the endowment A's utility is ${big(a0)} and B's is ${big(b0)}. The core: `+(onePoint?`the one allocation that gives A ${pp(c1[0],c1[1])}.`:`A's bundle runs from ${pp(c1[0],c1[1])} to ${pp(c2[0],c2[1])} along the efficient set.`));
+    const tol=1e-9*Math.max(1,Math.abs(a0)+Math.abs(b0)),sa=a>a0+tol?1:a<a0-tol?-1:0,sb=b>b0+tol?1:b<b0-tol?-1:0;
+    const word=s=>s>0?'better off':s<0?'worse off':'as well off';
+    set('wA',word(sa));set('wB',word(sb));
+    const eff=gapTo(S.pair,S.ax,S.ay)<0.0004*Math.max(W,H),inCore=eff&&sa>=0&&sb>=0;
+    set('eff',eff?'yes':'no');set('in',inCore?'yes':'no');
+    if(S.mode==='lens'){
+      if(sa>0&&sb>0)badge('ok','Both are better off than at the endowment');
+      else if(sa>=0&&sb>=0&&(sa>0||sb>0))badge('ok','One is better off and the other no worse off');
+      else if(sa===0&&sb===0)badge('','Each is as well off as at the endowment');
+      else if(sa<0&&sb<0)badge('bad','Both are worse off than at the endowment');
+      else badge('bad',`${sa<0?'A':'B'} is worse off than at the endowment`);
+      set('note',sa>=0&&sb>=0&&(sa>0||sb>0)?'The allocation is inside the lens: a Pareto improvement on the endowment. Both would agree to this trade.'
+        :sa===0&&sb===0?'The allocation is on both indifference curves through the endowment: neither gains and neither loses.'
+        :sa<0&&sb<0?'The allocation is outside both better-than sets. Neither would agree to this trade.'
+        :`The allocation is outside the lens. ${sa<0?'A':'B'} would refuse this trade and keep the endowment.`);
+    }else{
+      if(eff&&inCore)badge('ok','Pareto efficient, and in the core');
+      else if(eff)badge('ok','Pareto efficient, but not in the core');
+      else badge('bad','Not Pareto efficient');
+      set('note',eff?(inCore?'No other allocation of the box makes one consumer better off without making the other worse off, and each is at least as well off as at the endowment.'
+          :`No other allocation makes one better off without making the other worse off. But ${sa<0?'A':'B'} is worse off than at the endowment and would not trade to it.`)
+        :'Some other allocation makes one consumer better off and the other no worse off: with the lens of the allocation shaded, every point of it is one.');
+    }
+  }
+  ['ax','ay','wx','wy'].forEach(q=>{const el=$(id+'-'+q);if(el)el.addEventListener('input',()=>{S[q]=+el.value;draw();});});
+  function setPair(v){const p=PAIRS[v];S.pair=v;S.wx=p.om[0];S.wy=p.om[1];S.ax=p.om[0];S.ay=p.om[1];}
+  if(pairSeg)segOn(pairSeg,'pair',v=>{setPair(v);write();draw();});
+  if(refSeg)segOn(refSeg,'ref',v=>{S.ref=v;draw();});
+  document.querySelectorAll(`button[data-${id}-go]`).forEach(btn=>btn.addEventListener('click',()=>{
+    const k=coreOf(S.pair,[S.wx,S.wy]),w=btn.getAttribute(`data-${id}-go`),t=w==='lo'?k.lo:w==='hi'?k.hi:(k.lo+k.hi)/2,q=PAIRS[S.pair].P(t);
+    S.ax=q[0];S.ay=q[1];write();draw();}));
+  draggable(canvas,(px,py)=>{if(!F0)return;const p=PAIRS[S.pair],s=p.snap;
+    S.ax=clamp(Math.round(F0.xInv(px)/s)*s,0,p.W);S.ay=clamp(Math.round(F0.yInv(py)/s)*s,0,p.H);S.ax=+S.ax.toFixed(4);S.ay=+S.ay.toFixed(4);write();draw();});
+  legends(cid,draw);
+  function load(o){if(o.pair&&o.pair!==S.pair)setPair(o.pair);else if(o.pair&&!('wx' in o)){const p=PAIRS[o.pair];S.wx=p.om[0];S.wy=p.om[1];}
+    if(o.go){const k=coreOf(S.pair,[o.wx??S.wx,o.wy??S.wy]),t=o.go==='lo'?k.lo:o.go==='hi'?k.hi:(k.lo+k.hi)/2,q=PAIRS[S.pair].P(t);o=Object.assign({},o,{ax:q[0],ay:q[1]});delete o.go;}
+    if(o.layers){Object.keys(o.layers).forEach(n=>setLayer(cid,n,!!o.layers[n]));o=Object.assign({},o);delete o.layers;}
+    Object.assign(S,o);write();draw();}
+  const reset=$(id+'-reset');if(reset)reset.addEventListener('click',()=>load(Object.assign({},DEF)));
+  labs[id]={load};watch([canvas],draw);write();draw();
+}
+boxLab('a',{pair:'cd',mode:'lens',ref:'w',ax:1.5,ay:1.5,wx:1,wy:2});
+boxLab('b',{pair:'cd',mode:'eff',ref:'a',ax:1,ay:2,wx:1,wy:2,layers:{set:0,core:0}});
+boxLab('e',{pair:'only',mode:'eff',ref:'w',ax:3,ay:1,wx:2,wy:2});
+
+/* ============================================================ PART 3: prices in the box */
+(function(){
+  const W=4,H=3,DEF={rho:1,wx:1,wy:2};const S=Object.assign({},DEF);let F0=null;
+  const canvas=$('c-plot'),u=PREF.cd.u;
+  function write(){['rho','wx','wy'].forEach(k=>$('c-'+k).value=S[k]);}
+  function badge(kind,text){const el=$('c-badge');el.textContent=text;el.className='badge '+kind;}
+  function draw(){
+    const {rho,wx,wy}=S,ia=rho*wx+wy,ib=rho*(W-wx)+(H-wy);
+    const ax=ia/(2*rho),ay=ia/2,bx=ib/(2*rho),by=ib/2,zx=ax+bx-W,zy=ay+by-H,qx=W-bx,qy=H-by;
+    $('c-rho-v').textContent=tr(rho,2);$('c-wx-v').textContent=tr(wx,2);$('c-wy-v').textContent=tr(wy,2);
+    const F=boxFrame(canvas,W,H),th=F.th;F0=F;
+    if(layer('c-plot','sets'))shade(F,(x,y)=>rho*x+y<=ia,alpha(th.fit,0.08));
+    if(layer('c-plot','icw')){icurve(F,'cd',u(wx,wy),W,H,false,th.fit,1.4,[5,4]);icurve(F,'cd',u(W-wx,H-wy),W,H,true,th.truth,1.4,[5,4]);}
+    if(layer('c-plot','icd')){icurve(F,'cd',u(ax,ay),W,H,false,th.fit,2.2);icurve(F,'cd',u(bx,by),W,H,true,th.truth,2.2);}
+    if(layer('c-plot','line'))F.seg(-1,wy+rho*(wx+1),W+1,wy-rho*(W+1-wx),th.ink,2);
+    if(layer('c-plot','gap')&&Math.hypot(ax-qx,ay-qy)>1e-6)F.seg(ax,ay,qx,qy,th.mean,6);
+    cross(F,wx,wy,th.ink);F.label(wx,wy,'ω',th.ink,8,-10);
+    if(ax<=W&&ay<=H)F.dot(ax,ay,th.fit,6,true);if(qx>=0&&qx<=W&&qy>=0&&qy<=H)F.dot(qx,qy,th.truth,6,true);
+    const near=v=>Math.abs(v)<5e-7,sx=near(zx)?0:Math.sign(zx),sy=near(zy)?0:Math.sign(zy);
+    $('c-A').textContent=pt(ax,ay);$('c-B').textContent=pt(bx,by);
+    $('c-zx').textContent=tr(zx,3);$('c-zy').textContent=tr(zy,3);
+    $('c-iA').textContent=tr(ia,3);$('c-iB').textContent=tr(ib,3);
+    $('c-nA').textContent=pt(ax-wx,ay-wy);$('c-nB').textContent=pt(bx-(W-wx),by-(H-wy));
+    const out=!(qx>=0&&qx<=W&&qy>=0&&qy<=H)?` B demands ${by>H?tr(by,3)+' units of y, more than the '+H:tr(bx,3)+' units of x, more than the '+W} that exist, so its point lies outside the box.`
+      :!(ax<=W&&ay<=H)?` A demands more of a good than exists.`:'';
+    if(sx===0&&sy===0){badge('ok','Both markets clear');
+      $('c-note').textContent=`At a price ratio of ${tr(rho,3)} the two demands are the same point of the box, ${pp(ax,ay)} for A: what A wants to buy of x is what B wants to sell, and the same for y.`;}
+    else{badge('bad',sx<0?'A surplus of x and a shortage of y':'A shortage of x and a surplus of y');
+      $('c-note').textContent=`The two demands are different points of the box, so the plans do not fit together: ${sx<0?`${tr(-zx,3)} of x is left over and ${tr(zy,3)} of y is missing. The relative price of x has to fall.`:`${tr(zx,3)} of x is missing and ${tr(-zy,3)} of y is left over. The relative price of x has to rise.`}${out}`;}
+  }
+  ['rho','wx','wy'].forEach(k=>$('c-'+k).addEventListener('input',()=>{S[k]=+$('c-'+k).value;draw();}));
+  draggable(canvas,(px,py)=>{if(!F0)return;S.wx=Math.max(0.25,Math.min(3.75,Math.round(F0.xInv(px)*20)/20));S.wy=Math.max(0.25,Math.min(2.75,Math.round(F0.yInv(py)*20)/20));write();draw();});
+  legends('c-plot',draw);
+  function load(o){Object.assign(S,o);write();draw();}
+  $('c-reset').addEventListener('click',()=>load(DEF));
+  labs.c={load};watch([canvas],draw);write();draw();
+})();
+
+/* ============================================================ PART 4: excess demand and Walras's law */
+(function(){
+  /* the deck's Example 1: A is endowed with (1, 2), B with (3, 1), and each spends half of its income on each good */
+  const DEF={px:1,py:1};const S=Object.assign({},DEF);
+  const canvas=$('d-plot');
+  const Zx=r=>3/(2*r)-2,Zy=r=>2*r-1.5;
+  function write(){$('d-px').value=S.px;$('d-py').value=S.py;}
+  function badge(kind,text){const el=$('d-badge');el.textContent=text;el.className='badge '+kind;}
+  function draw(){
+    const {px,py}=S,r=px/py,zx=Zx(r),zy=Zy(r);
+    const zxA=(px+2*py)/(2*px)-1,zyA=(px+2*py)/(2*py)-2,zxB=(3*px+py)/(2*px)-3,zyB=(3*px+py)/(2*py)-1;
+    $('d-px-v').textContent=tr(px,2);$('d-py-v').textContent=tr(py,2);
+    const F=frame(canvas,{xmin:0,xmax:3,ymin:-2,ymax:5,xlabel:'price ratio: the price of x over the price of y',ylabel:'market excess demand',left:48});const th=F.th;
+    F.seg(0,0,3,0,th.ink,1.2);
+    if(layer('d-plot','star'))F.seg(0.75,-2,0.75,5,th.constc,1.5,[5,4]);
+    if(layer('d-plot','zx'))F.curve(Zx,th.fit,2.5,null,0.15,3,400);
+    if(layer('d-plot','zy'))F.curve(Zy,th.truth,2.5,null,0,3,2);
+    if(r<=3){F.seg(r,-2,r,5,th.muted,1,[2,3]);F.dot(r,zx,th.fit,5.5,true);F.dot(r,zy,th.truth,5.5,true);}
+    if(layer('d-plot','star'))F.label(0.75,-1.7,'3/4',th.constc,6,0);
+    $('d-r').textContent=tr(r,3);$('d-zx').textContent=tr(zx,3);$('d-zy').textContent=tr(zy,3);$('d-sum').textContent=tr(px*zx+py*zy,3);
+    $('d-zA').textContent=pt(zxA,zyA);$('d-zB').textContent=pt(zxB,zyB);$('d-vx').textContent=tr(px*zx,3);$('d-vy').textContent=tr(py*zy,3);
+    const near=v=>Math.abs(v)<5e-7;
+    if(near(zx)&&near(zy)){badge('ok','Both markets clear');$('d-note').textContent=`At prices (${tr(px,2)}, ${tr(py,2)}) the ratio is 3/4 and both excess demands are zero. Any pair of prices in the same ratio does the same.`;}
+    else{badge('bad',zx<0?'A surplus of x and a shortage of y':'A shortage of x and a surplus of y');
+      $('d-note').textContent=`The excess demand for x is worth ${tr(px*zx,3)} and the excess demand for y is worth ${tr(py*zy,3)}: they add to zero, as they do at every pair of prices. ${r>3?'The price ratio is off the plot to the right.':''}`;}
+  }
+  ['px','py'].forEach(k=>$('d-'+k).addEventListener('input',()=>{S[k]=+$('d-'+k).value;draw();}));
+  legends('d-plot',draw);
+  function load(o){Object.assign(S,o);write();draw();}
+  $('d-reset').addEventListener('click',()=>load(DEF));
+  labs.d={load};watch([canvas],draw);write();draw();
+})();
+
+/* show one of two side-by-side panels at full width, or both */
+document.querySelectorAll('.two').forEach(two=>{
+  const panes=[...two.querySelectorAll(':scope > .panel')];
+  two.addEventListener('click',e=>{const b=e.target.closest('.paneseg button');if(!b)return;const me=b.closest('.panel'),other=panes.find(p=>p!==me);
+    if(b.dataset.act==='hide'){me.hidden=true;other.hidden=false;other.classList.add('span2');}else{panes.forEach(p=>{p.hidden=false;p.classList.remove('span2');});}
+    const both=panes.every(p=>!p.hidden);
+    panes.forEach(p=>p.querySelectorAll('.paneseg button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.act==='both'&&both))));
+  });
+});
+
+/* ============================================================ settings buttons, the script tabs, the equations */
+document.querySelectorAll('button[data-lab][data-load]').forEach(b=>b.addEventListener('click',()=>{
+  labs[b.dataset.lab].load(JSON.parse(b.dataset.load));
+  $('lab-'+b.dataset.lab).scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+}));
+const codeSeg=document.querySelector('.code-seg');
+if(codeSeg)segOn(codeSeg,'lang',lang=>{$('code-r').hidden=lang!=='r';$('code-py').hidden=lang!=='py';});
+document.querySelectorAll('button.copy').forEach(b=>b.addEventListener('click',()=>{
+  navigator.clipboard.writeText($(b.dataset.target).textContent).then(()=>{const t=b.textContent;b.textContent='Copied';setTimeout(()=>{b.textContent=t;},1500);});
+}));
+window.addEventListener('DOMContentLoaded',()=>{
+  if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code'],throwOnError:false});
+});
+})();
+</script>
+</body>
+</html>

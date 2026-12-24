@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Week 5: Duality</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../katex/katex.min.css">
+<script defer src="../katex/katex.min.js"></script>
+<script defer src="../katex/auto-render.min.js"></script>
+<style>
+/* Layout: one column of prose at 70ch with full-width lab sections (sticky controls left, canvases right); same token system as the class's gradient-descent lab. */
+:root{
+  --bg:#F3F6FA; --panel:#FFFFFF; --ink:#1B2733; --muted:#51606F; --rule:#D3DEE9; --rule-soft:#E6EDF4;
+  --truth:#C8372D; --fit:#003B70; --const:#2E7D32; --dots:#6B7C8D; --mean:#B45309; --median:#6D28D9; --bar:#C5D3E0; --noise:#6D28D9;
+  --accent:#0074C8; --accent-ink:#FFFFFF; --warn-bg:#FFF4E5; --warn-ink:#7A4B00; --ok-bg:#E6F4EA; --ok-ink:#1E6B3A; --bad-bg:#FBE9E7; --bad-ink:#8E2A22;
+  --focus:#0074C8;
+  --font:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  box-sizing:border-box;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#00182F; --panel:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --truth:#F0564A; --fit:#8CCBF0; --const:#7BD38F; --dots:#9DB0C3; --mean:#F2B46A; --median:#C4A6FF; --bar:#234A72; --noise:#C4A6FF;
+    --accent:#75BEE9; --accent-ink:#00182F; --warn-bg:#3A2A10; --warn-ink:#F2C37B; --ok-bg:#15301F; --ok-ink:#8FD3A4; --bad-bg:#3B1A17; --bad-ink:#F3A099;
+    --focus:#9FD2F1; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#00182F; --panel:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+  --truth:#F0564A; --fit:#8CCBF0; --const:#7BD38F; --dots:#9DB0C3; --mean:#F2B46A; --median:#C4A6FF; --bar:#234A72; --noise:#C4A6FF;
+  --accent:#75BEE9; --accent-ink:#00182F; --warn-bg:#3A2A10; --warn-ink:#F2C37B; --ok-bg:#15301F; --ok-ink:#8FD3A4; --bad-bg:#3B1A17; --bad-ink:#F3A099;
+  --focus:#9FD2F1; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit;}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+main{max-width:1180px;margin:0 auto;padding-block:28px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));}
+h1{font-size:clamp(1.7rem,3.4vw,2.5rem);line-height:1.15;font-weight:600;letter-spacing:-.01em;margin:0 0 10px;max-width:24ch;text-wrap:balance;}
+h2{font-size:1.4rem;font-weight:600;margin:56px 0 10px;letter-spacing:-.005em;text-wrap:balance;}
+h2 .partno{display:block;font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:4px;}
+h3{font-size:1.05rem;font-weight:600;margin:0 0 6px;}
+h2 + h3, .lab + h3{margin-top:28px;}
+p{margin:0 0 12px;max-width:70ch;}
+a{color:var(--accent);}
+.lede{font-size:1.08rem;color:var(--muted);max-width:66ch;}
+.toc{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.9rem;margin:6px 0 14px;padding:0;list-style:none;}
+.toc li a{text-decoration:none;border-bottom:1px solid var(--rule);}
+.math{font-family:"Times New Roman",Times,Georgia,serif;font-size:1.08em;font-style:italic;}
+.math b{font-style:normal;font-weight:600;}
+.math .r{font-style:normal;}
+.math .det,.det{color:var(--noise);} .math .sto,.sto{color:var(--truth);}
+.formula{margin:8px 0 14px;padding:12px 16px;background:var(--panel);border:1px solid var(--rule);border-radius:8px;overflow-x:auto;max-width:70ch;}
+.formula .math{font-size:1.15rem;}
+.formula p{margin:0;max-width:none;}
+.formula p + p{margin-top:8px;}
+
+/* ---------- the labs ---------- */
+.lab{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;align-items:start;margin-top:22px;}
+@media (max-width:860px){.lab{grid-template-columns:1fr;}}
+.controls{position:sticky;top:12px;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:16px 16px 14px;min-width:0;}
+@media (max-width:860px){.controls{position:static;}}
+.ctl{margin-bottom:14px;}
+.ctl:last-child{margin-bottom:0;}
+.ctl .t{display:block;font-weight:600;font-size:.92rem;margin-bottom:5px;}
+.ctl .hint{font-size:.8rem;color:var(--muted);margin-top:4px;line-height:1.35;}
+.row{display:flex;gap:8px;align-items:center;}
+.row > *{min-width:0;}
+input[type=number],input[type=text],select{font:inherit;font-size:.92rem;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:6px 8px;width:100%;}
+input[type=number]{font-variant-numeric:tabular-nums;}
+input[type=range]{width:100%;accent-color:var(--accent);margin:4px 0 0;}
+.seg{display:flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden;}
+.seg button{flex:1;font:inherit;font-size:.84rem;padding:6px 3px;background:var(--bg);color:var(--ink);border:0;border-right:1px solid var(--rule);cursor:pointer;white-space:nowrap;min-width:0;}
+.seg button:last-child{border-right:0;}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:600;}
+.seg.wrap{flex-wrap:wrap;}
+.seg.wrap button{flex:1 1 30%;border-bottom:1px solid var(--rule);}
+.seg.wrap button:nth-last-child(-n+3){border-bottom:0;}
+.seg.wrap button:nth-child(3n){border-right:0;}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:.92rem;cursor:pointer;}
+.check input{margin-top:5px;accent-color:var(--accent);}
+.params{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.params .g{display:flex;flex-direction:column;gap:2px;}
+.params .g span{font-size:.78rem;color:var(--muted);}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 16px;}
+.btns.one{grid-template-columns:1fr;}
+button.b{font:inherit;font-size:.95rem;font-weight:600;padding:9px 10px;border-radius:7px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer;}
+button.b.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);}
+.btns button.b.primary{grid-column:1 / -1;font-size:1.02rem;padding:11px;}
+button.b.secondary{border-color:var(--accent);color:var(--accent);background:var(--panel);font-size:.9rem;padding:7px 10px;}
+button.b:disabled{opacity:.45;cursor:default;}
+button.b.link{border:0;background:none;color:var(--accent);padding:2px 0;font-weight:500;font-size:.86rem;text-decoration:underline;text-underline-offset:3px;}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;}
+.resetrow{margin-top:10px;padding-top:10px;border-top:1px solid var(--rule-soft);}
+.seedbox{display:flex;gap:8px;align-items:center;}
+.seedbox input[type=number]{flex:1;}
+.seedbox .check{flex:none;white-space:nowrap;}
+
+.stage{display:flex;flex-direction:column;gap:16px;min-width:0;}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px 14px 10px;min-width:0;}
+.panel h3{font-size:.95rem;font-weight:600;margin:0 0 8px;color:var(--ink);}
+.panel .cap{font-size:.82rem;color:var(--muted);margin:6px 0 0;max-width:none;line-height:1.4;}
+canvas{display:block;width:100%;max-width:100%;}
+canvas.hero{height:400px;}
+@media (max-width:600px){canvas.hero{height:300px;}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media (max-width:700px){.two{grid-template-columns:1fr;}}
+.two canvas{height:280px;}
+canvas.mid{height:300px;}
+.legend{display:flex;gap:14px;font-size:.82rem;color:var(--muted);margin-top:8px;flex-wrap:wrap;}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px solid var(--fit);vertical-align:middle;margin-right:6px;}
+.legend i.truth{border-top-color:var(--truth);}
+.legend i.truth.dash{border-top-style:dashed;}
+.legend i.truth.dgp{border-top:5px dotted var(--truth);}
+.legend i.fit{border-top-color:var(--fit);}
+.legend i.fit.dash{border-top-style:dashed;}
+.legend i.const{border-top-color:var(--const);}
+.legend i.const.dash{border-top-style:dashed;}
+.legend i.mean{border-top:3px dotted var(--mean);}
+.legend i.median{border-top:3px dotted var(--median);}
+.legend i.bar{width:14px;height:12px;border:0;background:var(--bar);}
+.legend i.dot{width:8px;height:8px;border:0;border-radius:50%;background:var(--dots);}
+.legend i.faint{border-top:2px solid var(--fit);opacity:.35;}
+.legend.toggles label{display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--ink);}
+.legend.toggles label i{margin-right:0;}
+.legend.toggles input{margin:0;accent-color:var(--accent);}
+.legend.toggles label.off{color:var(--muted);text-decoration:line-through;}
+.legend i.band{width:14px;height:12px;border:0;background:var(--fit);opacity:.2;}
+.status{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px;margin-top:12px;padding-top:12px;border-top:1px solid var(--rule-soft);}
+.status.three{grid-template-columns:repeat(3,minmax(0,1fr));}
+@media (max-width:600px){.status,.status.three{grid-template-columns:repeat(2,minmax(0,1fr));}}
+.stat .k{font-size:.74rem;color:var(--muted);line-height:1.2;}
+.stat .v{font-size:1.15rem;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.stat .v.truth{color:var(--truth);} .stat .v.fit{color:var(--fit);} .stat .v.const{color:var(--const);}
+.statusline{margin-top:10px;font-size:.9rem;color:var(--muted);min-height:1.4em;}
+.draws{margin-top:8px;font-size:.86rem;color:var(--muted);font-variant-numeric:tabular-nums;font-family:var(--mono);word-break:break-word;}
+.draws b{color:var(--ink);font-family:var(--font);font-weight:600;}
+.badge{display:inline-block;font-size:.8rem;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--rule-soft);color:var(--muted);vertical-align:middle;}
+.badge.ok{background:var(--ok-bg);color:var(--ok-ink);}
+.badge.warn{background:var(--warn-bg);color:var(--warn-ink);}
+.badge.bad{background:var(--bad-bg);color:var(--bad-ink);}
+table.cmp{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.93rem;margin-top:4px;}
+table.cmp th,table.cmp td{text-align:right;padding:7px 10px;border-bottom:1px solid var(--rule-soft);}
+table.cmp th:first-child,table.cmp td:first-child{text-align:left;}
+table.cmp th{font-weight:600;font-size:.82rem;color:var(--muted);}
+table.cmp td.truth{color:var(--truth);font-weight:600;}
+table.cmp td.fit{color:var(--fit);font-weight:600;}
+table.cmp td.const{color:var(--const);font-weight:600;}
+table.cmp tr.sum td{border-top:2px solid var(--rule);}
+.cmp-wrap{overflow-x:auto;}
+.empty{color:var(--muted);font-size:.92rem;padding:10px 0 4px;}
+.popref{font-size:.86rem;color:var(--muted);margin-top:8px;line-height:1.5;}
+.popref b{color:var(--ink);font-weight:600;}
+
+/* ---------- prose blocks ---------- */
+.block{border-left:4px solid var(--rule);padding:10px 16px;margin:14px 0;background:var(--panel);border-radius:0 8px 8px 0;max-width:72ch;}
+.block p{max-width:none;}
+.block p:last-child{margin-bottom:0;}
+.block.try{border-color:var(--accent);}
+.block.think{border-color:var(--fit);}
+.block.gotcha{border-color:var(--truth);}
+.block.check{border-color:var(--const);}
+.block .tag{font-weight:600;font-size:.86rem;margin:0 0 4px;}
+.block.try .tag{color:var(--accent);}
+.block.think .tag{color:var(--fit);}
+.block.gotcha .tag{color:var(--truth);}
+.block.check .tag{color:var(--const);}
+.sol{margin-top:10px;border-top:1px dashed var(--rule);padding-top:6px;}
+.sol summary{cursor:pointer;font-weight:600;font-size:.86rem;color:var(--accent);list-style:none;display:inline-block;padding:3px 10px;border:1px solid var(--accent);border-radius:999px;user-select:none;}
+.sol summary::-webkit-details-marker{display:none;}
+.sol summary::before{content:'Show ';}
+.sol[open] summary::before{content:'Hide ';}
+.sol[open] summary{background:var(--accent);color:var(--accent-ink);}
+.sol p{margin:10px 0 2px;font-size:.95rem;max-width:none;}
+ol.q li .sol{margin-top:8px;}
+.exp{margin:26px 0;padding-top:4px;border-top:1px solid var(--rule);max-width:76ch;}
+.exp h3{margin-top:18px;}
+.settings{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.9rem;font-variant-numeric:tabular-nums;margin:6px 0 10px;align-items:center;}
+.settings span{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:3px 9px;}
+.elements{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0 6px;max-width:980px;}
+.elements div{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:12px 14px;font-size:.92rem;min-width:0;}
+.elements div > b{display:block;margin-bottom:4px;}
+.elements div > span{color:var(--muted);}
+ol.q{max-width:72ch;padding-left:22px;}
+ol.q li{margin-bottom:10px;}
+.code-seg{max-width:260px;margin:14px 0 10px;}
+.codewrap{max-width:980px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);overflow:hidden;margin-bottom:18px;}
+.codebar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 14px;border-bottom:1px solid var(--rule-soft);font-size:.88rem;font-weight:600;}
+.codebar em{font-style:normal;font-weight:400;color:var(--muted);margin-left:8px;}
+.codewrap pre{margin:0;padding:14px 16px;overflow:auto;max-height:72vh;font-family:var(--mono);font-size:12.5px;line-height:1.5;color:var(--ink);tab-size:4;}
+.codewrap code{font-family:inherit;}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;scroll-behavior:auto!important;}}
+/* ---------- show or hide one of two side-by-side panels ---------- */
+.phead{display:flex;align-items:center;justify-content:space-between;gap:6px 10px;flex-wrap:wrap;margin-bottom:6px;}
+.phead h3{margin:0;flex:1 1 150px;}
+.phead .paneseg{width:auto;flex:none;margin-left:auto;}
+.phead .paneseg button{flex:none;padding:3px 10px;font-size:.74rem;}
+.two > .panel[hidden]{display:none!important;}
+.two > .panel.span2{grid-column:1 / -1;}
+@media (max-width:700px){.phead .paneseg{display:none;}}
+
+
+/* a Checkpoint block is a block, not the flex row of a checkbox label */
+.block.check{display:block;cursor:default;font-size:inherit;gap:0;}
+/* ---------- this course: equations, and the Core or Extension mark on an experiment ---------- */
+.katex{font-size:1.06em;}
+.formula .katex-display{margin:.35em 0;}
+.formula{max-width:78ch;}
+.exp h3 .badge{margin-left:8px;font-size:.72rem;}
+.params label.g{cursor:default;}
+.params .g b{color:var(--ink);font-weight:600;}
+.legend .katex{font-size:1em;}
+.status{grid-template-columns:repeat(4,minmax(0,1fr));}
+@media (max-width:600px){.status,.status.three{grid-template-columns:repeat(2,minmax(0,1fr));}}
+.stat .v{font-size:1.05rem;}
+table.cmp td .math{font-size:1em;}
+</style>
+<style id="pa-uniform">
+/* pa-uniform: one style for every lab page. The same block is in every page, and it is the block the Predictive Analytics
+   course uses (copied from that course's Style/uniform.css on 15 December 2026), so the sites look alike.
+   Edit shared/uniform.css, then run   py shared/unify.py   from the course folder to write it into every lab page again.
+   Palette: University of San Diego. Founders Blue #003B70, Immaculata Blue #0074C8, Torero Blue #75BEE9, white and gray.
+   Blue carries the page itself (links, buttons, switches). Red, green, amber and purple are kept for data series and for right/wrong feedback. */
+:root{
+  --pa-font:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --pa-mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --pa-do:#0074C8; --pa-think:#003B70; --pa-gotcha:#C8372D; --pa-check:#2E7D32;
+  --bg:#F3F6FA; --panel:#FFFFFF; --surface:#FFFFFF; --ink:#1B2733; --muted:#51606F; --rule:#D3DEE9; --rule-soft:#E6EDF4;
+  --accent:#0074C8; --accent-ink:#FFFFFF; --focus:#0074C8;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --pa-do:#75BEE9; --pa-think:#A9D5F2; --pa-gotcha:#F0564A; --pa-check:#7BD38F;
+    --bg:#00182F; --panel:#06284A; --surface:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --accent:#75BEE9; --accent-ink:#00182F; --focus:#9FD2F1; }
+}
+:root[data-theme="dark"]{ --pa-do:#75BEE9; --pa-think:#A9D5F2; --pa-gotcha:#F0564A; --pa-check:#7BD38F;
+    --bg:#00182F; --panel:#06284A; --surface:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --accent:#75BEE9; --accent-ink:#00182F; --focus:#9FD2F1; }
+
+/* type: one family for text and headings; Times stays for mathematics where a page sets it */
+html body{font-family:var(--pa-font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+html h1,html h2,html h3,html h4{font-family:var(--pa-font);font-weight:600}
+html h1{font-size:clamp(1.7rem,3.4vw,2.5rem);line-height:1.15;letter-spacing:-.01em}
+html h2{font-size:1.4rem;line-height:1.2;letter-spacing:-.005em}
+html h3{font-size:1.05rem}
+html h2 .partno,html h2 .num{display:block;font-family:var(--pa-font);font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 4px}
+html code,html pre,html kbd,html samp{font-family:var(--pa-mono)}
+html a{color:var(--accent)}
+html button.primary,html button.b.primary,html .btn:not(.quiet){background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+
+/* Solution tabs: a pill that reads "Show Solution", then "Hide Solution" */
+html details.sol{margin:10px 0 2px;padding:0;border:0;border-radius:0;background:none}
+html details.sol summary,html details.sol[open] summary{cursor:pointer;font-family:var(--pa-font);font-weight:600;font-size:.86rem;line-height:1.5;color:var(--accent);list-style:none;display:inline-block;padding:3px 10px;margin:0;border:1px solid var(--accent);border-radius:999px;background:none;-webkit-user-select:none;user-select:none}
+html details.sol summary::-webkit-details-marker{display:none}
+html details.sol summary::before{content:'Show '}
+html details.sol[open] summary::before{content:'Hide '}
+html details.sol summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+html details.sol p,html details.sol .ans{font-size:.95rem}
+html ol.q details.sol{margin:8px 0 14px}
+
+/* Do this, Checkpoint, Think about it, Gotcha: white card, colored rule on the left, colored label */
+html .block{border-left:4px solid var(--rule);border-radius:0 8px 8px 0;padding:10px 16px;margin:14px 0}
+html .note.do,html .note.think,html .note.gotcha,html .note.check{border-left:4px solid var(--c);border-radius:0 8px 8px 0;padding:10px 16px;margin:14px 0}
+html .block{background:var(--panel)}
+html .block .tag,html .note .kind{display:block;font-family:var(--pa-font);font-weight:600;font-size:.86rem;margin:0 0 4px}
+html .block.try,html .block.dothis{border-left-color:var(--pa-do)}
+html .block.try .tag,html .block.dothis .tag{color:var(--pa-do)}
+html .block.think{border-left-color:var(--pa-think)}
+html .block.think .tag{color:var(--pa-think)}
+html .block.gotcha{border-left-color:var(--pa-gotcha)}
+html .block.gotcha .tag{color:var(--pa-gotcha)}
+html .block.check{border-left-color:var(--pa-check)}
+html .block.check .tag{color:var(--pa-check)}
+html .note.do,html .prompts .do{--c:var(--pa-do)}
+html .note.think,html .prompts .think{--c:var(--pa-think)}
+html .note.gotcha,html .prompts .gotcha{--c:var(--pa-gotcha)}
+html .note.check,html .prompts .check{--c:var(--pa-check)}
+
+/* legend entries that switch a plot element on and off: a checkbox, the key, the name; faded when off */
+html .legend{font-family:var(--pa-font);font-size:.82rem;color:var(--muted);gap:6px 14px}
+html label.lgck,html .legend.toggles label,html .legend label.tog,html .legend label.lgi{display:inline-flex!important;align-items:center;gap:6px!important;margin-left:0!important;cursor:pointer;-webkit-user-select:none;user-select:none;color:inherit!important;text-decoration:none!important}
+html label.lgck input,html .legend.toggles label input,html .legend label.tog input,html .legend label.lgi input{margin:0!important;width:14px;height:14px;accent-color:var(--accent);flex:none;order:-1}
+html label.lgck i,html .legend.toggles label i,html .legend label.tog i,html .legend label.lgi i{margin-right:0}
+html label.lgck:has(input:not(:checked)),html .legend.toggles label:has(input:not(:checked)),html .legend label.tog:has(input:not(:checked)),html .legend label.lgi:has(input:not(:checked)),html .legend label.off{opacity:.55!important}
+html .legend label[hidden]{display:none!important}
+
+/* the Hide / Both switch at the top of each plot window */
+html .paneseg,html .seg[data-pane-seg]{width:auto;flex:none;padding:0;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:none}
+html .paneseg button,html button[data-pane-mode]{flex:none;min-width:0;font:inherit;font-family:var(--pa-font);font-size:.74rem;font-weight:400;line-height:1.3;padding:3px 10px;margin:0;border:0;border-right:1px solid var(--rule);border-radius:0;background:var(--bg);color:var(--ink);cursor:pointer;white-space:nowrap}
+html .paneseg button+button,html button[data-pane-mode]+button[data-pane-mode]{border-left:0}
+html .paneseg button:last-child,html button[data-pane-mode]:last-child{border-right:0}
+html .paneseg button:hover,html button[data-pane-mode]:hover{background:var(--rule-soft,var(--bg))}
+html .seg button[aria-pressed="true"],html .paneseg button[aria-pressed="true"],html button[data-pane-mode][aria-pressed="true"]{background:var(--accent);color:var(--accent-ink,#fff);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<p class="slides-link" style="margin:0 0 0.6rem;font-size:0.95rem;"><a href="Week%205%20-%20Duality%20and%20Elasticities.pptx" download style="color:var(--accent);">Download the Week 5 slides (PowerPoint)</a> · <a href="problem-set.html" style="color:var(--accent);">Week 5 problem set</a></p>
+<h1>Week 5: Duality</h1>
+<p class="lede">The Theory of Production, Week 5. Five parts on reading a technology out of a cost function. You see why the slope of the cost function is an input demand, test whether a formula could be a cost function at all, run cost minimization in reverse to recover the production function, and measure three elasticities: of output, of cost and of substitution.</p>
+<ul class="toc">
+  <li><a href="#part1">Part 1. Shephard's lemma</a></li>
+  <li><a href="#part2">Part 2. Is this a cost function?</a></li>
+  <li><a href="#part3">Part 3. Recovering the technology</a></li>
+  <li><a href="#part4">Part 4. Elasticities of output and of cost</a></li>
+  <li><a href="#part5">Part 5. The elasticity of substitution, again</a></li>
+  <li><a href="#writeup">Write-up</a></li>
+  <li><a href="#scripts">R and Python scripts</a></li>
+</ul>
+<p>This lab follows the Week 5 deck and its lecture. Weeks 3 and 4 went one way: start from a production function, minimize cost, and arrive at the conditional input demands and the cost function. This week goes back the other way. The lecture calls it a two-way street:</p>
+<div class="formula"><p>\[\text{production function} \;\Longrightarrow\; \text{input demands} \;\Longrightarrow\; \text{cost function} \qquad\text{and}\qquad \text{cost function} \;\Longrightarrow\; \text{input demands} \;\Longrightarrow\; \text{production function}.\]</p></div>
+<p>The reason to care is practical. A firm may not be able to say what a unit of its capital is, or write down its production function, but it knows what it spent and how much it produced. A cost function is something that can be estimated from records, and if the street runs both ways, it says everything about the technology that the production function would.</p>
+<p>The deck's example is the cost function \(C(q, w, r) = z\,w^{a}\,r^{1-a}\,q^{b}\), in letters. The page opens with \(z = 2\), \(a = \tfrac12\), \(b = 1\) and the prices \((w, r) = (20, 1000)\), so that it is \(C = 2\sqrt{wr}\,q = 282.84q\): the long-run cost function that Week 4 ended on. Part 3 recovers from it the technology \(q = K^{1/2}L^{1/2}\), where Week 3 began.</p>
+<p>Every Do this, Checkpoint and Think about it prompt, and every write-up question, has a Solution tab underneath it. It stays closed until you open it; work the prompt first, then check. On each plot, the checkboxes in the legend hide or show each item. Where two panels sit side by side, the Hide and Both buttons above them let one panel take the full width. Experiments are marked Core or Extension; the Core ones cover what the lecture teaches.</p>
+
+<!-- =================================================================== PART 1 -->
+<h2 id="part1"><span class="partno">Part 1</span>Shephard's lemma</h2>
+<p>The first step back from the cost function is to the input demands, and it takes one derivative each.</p>
+<div class="formula"><p>\[\frac{\partial C(q, w, r)}{\partial w} = L^*(q, w, r), \qquad \frac{\partial C(q, w, r)}{\partial r} = K^*(q, w, r).\]</p></div>
+<p>This is Shephard's lemma. The lecture does not prove it; it is an application of the envelope theorem. The panel shows why it should be true. Suppose the wage rises by a dollar. If the firm kept the bundle it has, its cost would rise by exactly \(L^*\) dollars, one for each worker. The firm can do better than that by choosing again, but for a small change in the wage the saving from choosing again is tiny, so the slope of the cost function at today's wage is \(L^*\).</p>
+<p>For the worked example the lemma gives</p>
+<div class="formula"><p>\[L^* = a\,z\left(\frac{w}{r}\right)^{a-1} q^{b}, \qquad K^* = (1-a)\,z\left(\frac{w}{r}\right)^{a} q^{b},\]</p></div>
+<p>which at the opening numbers are \(L^* = q\sqrt{r/w}\) and \(K^* = q\sqrt{w/r}\), the demands found with the Lagrangian in Week 4. In the left panel the blue curve is the cost function against the wage, with the rental rate and output held fixed. The amber line is what the firm would spend at each wage if it kept the bundle it chooses at the wage now.</p>
+
+<section class="lab" id="lab-a" aria-label="Interactive: the cost function against the wage, the cost of keeping the old bundle, and the labor demand">
+  <div class="controls">
+    <div class="ctl">
+      <label class="t" for="a-w">Wage now: <span id="a-w-v">20</span></label>
+      <input type="range" id="a-w" min="5" max="80" step="1" value="20">
+    </div>
+    <div class="ctl">
+      <label class="t" for="a-w1">Comparison wage: <span id="a-w1-v">40</span></label>
+      <input type="range" id="a-w1" min="5" max="80" step="1" value="40">
+      <div class="hint">The firm chose its bundle at the wage now. What would it spend if the wage were this?</div>
+    </div>
+    <div class="ctl">
+      <span class="t">Held fixed</span>
+      <div class="params">
+        <label class="g"><span>rental rate r</span><input type="number" id="a-r" min="1" max="5000" step="10" value="1000"></label>
+      </div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="a-q">Output: <span id="a-q-v">10</span></label>
+      <input type="range" id="a-q" min="1" max="20" step="1" value="10">
+    </div>
+    <div class="ctl">
+      <label class="t" for="a-a">Exponent a on the wage: <span id="a-a-v">0.50</span></label>
+      <input type="range" id="a-a" min="0.2" max="0.8" step="0.05" value="0.5">
+      <div class="hint">\(C = 2\,w^{a}r^{1-a}q\). The deck's letters z and b are 2 and 1 here.</div>
+    </div>
+    <div class="resetrow"><button class="b link" type="button" id="a-reset">Restore defaults</button></div>
+  </div>
+  <div class="stage">
+    <div class="two">
+      <div class="panel">
+        <div class="phead"><h3>Cost against the wage</h3><div class="seg paneseg" role="group" aria-label="Show or hide this panel"><button type="button" data-act="hide">Hide</button><button type="button" data-act="both" aria-pressed="true">Both</button></div></div>
+        <canvas id="a-left" role="img" aria-label="The cost function against the wage, a straight line for the cost of keeping the bundle chosen at the wage now, and the gap between them at the comparison wage"></canvas>
+        <div class="legend toggles" data-for="a-left"><label><input type="checkbox" data-layer="curve" checked><i class="fit"></i><span>cost function C(q, w, r)</span></label><label><input type="checkbox" data-layer="line" checked><i class="mean" style="border-top-style:solid"></i><span>cost of keeping the bundle, w·L* + r·K*</span></label><label><input type="checkbox" data-layer="gap" checked><i class="truth"></i><span>saved by choosing again</span></label></div>
+      </div>
+      <div class="panel">
+        <div class="phead"><h3>Its slope: the labor demand</h3><div class="seg paneseg" role="group" aria-label="Show or hide this panel"><button type="button" data-act="hide">Hide</button><button type="button" data-act="both" aria-pressed="true">Both</button></div></div>
+        <canvas id="a-right" role="img" aria-label="The conditional labor demand against the wage"></canvas>
+        <div class="legend toggles" data-for="a-right"><label><input type="checkbox" data-layer="dem" checked><i class="const"></i><span>labor demand L*(q, w, r) = ∂C/∂w</span></label></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="status">
+        <div class="stat"><div class="k">Cost at the wage now</div><div class="v fit" id="a-C"></div></div>
+        <div class="stat"><div class="k">Labor demand L* (the slope)</div><div class="v const" id="a-L"></div></div>
+        <div class="stat"><div class="k">Capital demand K*</div><div class="v" id="a-K"></div></div>
+        <div class="stat"><div class="k">Labor's share of cost, wL*/C</div><div class="v" id="a-share"></div></div>
+      </div>
+      <div class="status">
+        <div class="stat"><div class="k">At the comparison wage: keep the bundle</div><div class="v" id="a-keep" style="color:var(--mean)"></div></div>
+        <div class="stat"><div class="k">At the comparison wage: choose again</div><div class="v fit" id="a-reopt"></div></div>
+        <div class="stat"><div class="k">Saved by choosing again</div><div class="v truth" id="a-save"></div></div>
+      </div>
+      <p class="cap" id="a-note"></p>
+    </div>
+  </div>
+</section>
+
+<h3>Guided experiments</h3>
+<p>Each experiment loads settings into the panel above it. Press the button, follow the instructions, and record what you see; the write-up asks about it.</p>
+
+<div class="exp" id="exp1">
+  <h3>1. The slope is the labor demand <span class="badge">Core</span></h3>
+  <div class="settings"><span>wage 20, r = 1000</span><span>q = 10, a = 0.5</span><button class="b link" data-lab="a" data-load='{"w":20,"w1":40,"r":1000,"q":10,"a":0.5}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the cost and the labor demand at a wage of 20. Then move the wage now to 19 and to 21 and read the cost each time. How much does the cost rise per dollar of wage between 19 and 21?</p><details class="sol"><summary>Solution</summary><p>At a wage of 20 the cost is 2,828.43 and the labor demand is 70.71 workers. The cost is 2,756.81 at a wage of 19 and 2,898.28 at 21, a rise of 141.47 over two dollars, or 70.73 per dollar. That is the labor demand, to within the curvature of the cost function over two dollars. Over a smaller step the two agree to as many digits as you care to compute; the scripts at the end of the page do it with a step of a tenth of a cent.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Differentiating \(C = 2\,w^{1/2}r^{1/2}q\) gives \(L^* = q\sqrt{r/w} = 70.71\) and \(K^* = q\sqrt{w/r} = 1.414\), and the two demands add up to the cost: \(20 \times 70.71 + 1000 \times 1.414 = 2{,}828.43\).</p><details class="sol"><summary>Solution</summary><p>\(\partial C/\partial w = 2 \cdot \tfrac12\, w^{-1/2} r^{1/2} q = q\sqrt{r/w} = 10\sqrt{50} = 70.71\). \(\partial C/\partial r = q\sqrt{w/r} = 10\sqrt{0.02} = 1.414\). Spending on labor is \(20 \times 70.71 = 1{,}414.21\) and on capital \(1000 \times 1.414 = 1{,}414.21\); together, 2,828.43. These are the conditional demands that Week 4 found from the three first-order conditions of the Lagrangian. Here they took one derivative each.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>When the wage rises the firm also changes its bundle. Why does that not show up in the slope of the cost function?</p><details class="sol"><summary>Solution</summary><p>The bundle the firm holds is the cheapest one at today's prices. Near a minimum, moving a little away from the best bundle changes the cost by almost nothing: that is what being at a minimum means. So when the wage rises by a small amount, the cost of the old bundle and the cost of the new best bundle differ only by an amount that shrinks faster than the wage change itself. What is left is the direct effect, one dollar for each worker. This is the envelope theorem, the same result that will give Hotelling's lemma for the profit function in Week 7.</p></details></div>
+</div>
+
+<div class="exp" id="exp2">
+  <h3>2. Keep the bundle, or choose again <span class="badge">Core</span></h3>
+  <div class="settings"><span>wage 20, r = 1000</span><span>q = 10, a = 0.5</span><span>comparison wage 40</span><button class="b link" data-lab="a" data-load='{"w":20,"w1":40,"r":1000,"q":10,"a":0.5}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>The firm chose its bundle at a wage of 20. Read what it would spend at a wage of 40 if it kept that bundle, and if it chose again. Move the comparison wage to 80 and to 10 and read both numbers each time.</p><details class="sol"><summary>Solution</summary><p>At 40: 4,242.64 keeping the bundle and 4,000.00 choosing again, a saving of 242.64; the new bundle is 50 workers and 2 units of capital. At 80: 7,071.07 against 5,656.85. At 10: 2,121.32 against 2,000.00. Choosing again is cheaper in every case, whether the wage went up or down, and the saving grows the farther the wage moves from 20.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The amber line is never below the blue curve, and touches it only at the wage now. Move the wage now anywhere you like: the line turns, and it still sits on or above the curve. So the cost function is concave in the wage.</p><details class="sol"><summary>Solution</summary><p>Keeping the old bundle is always possible, because that bundle still produces \(q\). The cost function is the cost of the cheapest bundle, so it can never be more than the cost of that particular one: the curve is on or below the line at every wage. At the wage now they are equal, since there the old bundle is the cheapest. A curve that lies on or below each of its tangent lines is concave. Nothing in the argument used the formula for \(C\); it holds for every cost function, and it is why concavity in input prices is on the deck's list of properties.</p></details></div>
+  <div class="block gotcha"><p class="tag">Gotcha</p><p>Concave does not mean falling. Cost rises with the wage, as it must. Concave means it rises by less than it would if the firm could not substitute: doubling the wage from 20 raises the cost of the old bundle by half, to 4,242.64, and the cost of the best bundle by 41 percent, to 4,000.00.</p></div>
+</div>
+
+<div class="exp" id="exp3">
+  <h3>3. Labor's share of cost <span class="badge">Core</span></h3>
+  <div class="settings"><span>wage 20, r = 1000</span><span>q = 10, a = 0.25</span><button class="b link" data-lab="a" data-load='{"w":20,"w1":40,"r":1000,"q":10,"a":0.25}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>With \(a = 0.25\), read the cost, the two demands and labor's share of cost. Slide \(a\) back to 0.5 and then up to 0.75 and read the share each time. Then change the wage now and see whether the share moves.</p><details class="sol"><summary>Solution</summary><p>At \(a = 0.25\): cost 7,521.21, labor demand 94.02, capital demand 5.641, and labor's share is 0.25. At \(a = 0.5\) the share is 0.50 and at \(a = 0.75\) it is 0.75. The share equals \(a\) at every wage: when the wage rises the firm hires fewer workers by just enough to leave the fraction of its spending that goes to labor unchanged.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>For this cost function \(wL^*/C = a\) and \(rK^*/C = 1 - a\), whatever the prices and the output.</p><details class="sol"><summary>Solution</summary><p>\(L^* = \partial C/\partial w = a\,z\,w^{a-1}r^{1-a}q^{b} = a\,C/w\), so \(wL^* = aC\). In the same way \(rK^* = (1-a)C\). The exponent on each price in the cost function is that input's share of cost. The share is also the elasticity of cost with respect to the wage, \((w/C)\,\partial C/\partial w\): a 1 percent rise in the wage raises cost by about \(a\) percent. Part 4 comes back to elasticities, and Part 5 to why the share is constant here and not for other technologies.</p></details></div>
+</div>
+
+<!-- =================================================================== PART 2 -->
+<h2 id="part2"><span class="partno">Part 2</span>Is this a cost function?</h2>
+<p>If a cost function is to be written down directly, without a production function behind it, it has to be one that some technology could have produced. Last week's lecture ended, and this week's opens, on the properties every long-run cost function has. \(C(q, w, r)\) is</p>
+<div class="elements">
+  <div><b>Homogeneous of degree one in the prices</b><span>\(C(q, tw, tr) = t\,C(q, w, r)\). Scaling both prices leaves the cheapest bundle alone and scales its cost.</span></div>
+  <div><b>Nondecreasing</b><span>in output and in each price. More output, or a dearer input, never lowers the cost.</span></div>
+  <div><b>Non-negative</b><span>Inputs are bought, never sold.</span></div>
+  <div><b>Concave in the prices</b><span>The argument of Part 1: the firm can always keep its old bundle.</span></div>
+</div>
+<p>The panel tests six formulas against the four properties. Three of them are cost functions and three are not. For homogeneity it scales both prices by the factor you choose. For monotonicity it raises the wage, the rental rate and output by 10 percent each, and also looks along the whole of both plots for a place where the cost falls. For concavity it draws the chord of the cost curve between wages of 5 and 75 and compares the curve with the chord halfway, at a wage of 40; a concave curve is on or above its chords.</p>
+
+<section class="lab" id="lab-b" aria-label="Interactive: six candidate cost functions tested for homogeneity, monotonicity, non-negativity and concavity">
+  <div class="controls">
+    <div class="ctl">
+      <span class="t">Candidate</span>
+      <div class="seg wrap" role="group" aria-label="Choose a candidate cost function" id="b-cand">
+        <button type="button" data-c="A" aria-pressed="true">A</button><button type="button" data-c="B">B</button><button type="button" data-c="C">C</button><button type="button" data-c="D">D</button><button type="button" data-c="E">E</button><button type="button" data-c="F">F</button>
+      </div>
+      <div class="hint" id="b-formula"></div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="b-w">Wage: <span id="b-w-v">20</span></label>
+      <input type="range" id="b-w" min="5" max="75" step="1" value="20">
+    </div>
+    <div class="ctl">
+      <span class="t">Held fixed</span>
+      <div class="params">
+        <label class="g"><span>rental rate r</span><input type="number" id="b-r" min="1" max="5000" step="10" value="1000"></label>
+      </div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="b-q">Output: <span id="b-q-v">10</span></label>
+      <input type="range" id="b-q" min="1" max="27" step="1" value="10">
+    </div>
+    <div class="ctl">
+      <label class="t" for="b-t">Scale both prices by: <span id="b-t-v">2.00</span></label>
+      <input type="range" id="b-t" min="1.25" max="3" step="0.25" value="2">
+    </div>
+    <div class="resetrow"><button class="b link" type="button" id="b-reset">Restore defaults</button></div>
+  </div>
+  <div class="stage">
+    <div class="two">
+      <div class="panel">
+        <div class="phead"><h3>Cost against the wage</h3><div class="seg paneseg" role="group" aria-label="Show or hide this panel"><button type="button" data-act="hide">Hide</button><button type="button" data-act="both" aria-pressed="true">Both</button></div></div>
+        <canvas id="b-left" role="img" aria-label="The candidate against the wage, with the chord between wages of 5 and 75"></canvas>
+        <div class="legend toggles" data-for="b-left"><label><input type="checkbox" data-layer="curve" checked><i class="fit"></i><span>the candidate</span></label><label><input type="checkbox" data-layer="chord" checked><i style="border-top:3px dashed var(--mean)"></i><span>chord from w = 5 to w = 75</span></label></div>
+      </div>
+      <div class="panel">
+        <div class="phead"><h3>Cost against output</h3><div class="seg paneseg" role="group" aria-label="Show or hide this panel"><button type="button" data-act="hide">Hide</button><button type="button" data-act="both" aria-pressed="true">Both</button></div></div>
+        <canvas id="b-right" role="img" aria-label="The candidate against output at the chosen prices"></canvas>
+        <div class="legend toggles" data-for="b-right"><label><input type="checkbox" data-layer="curve" checked><i class="fit"></i><span>the candidate</span></label></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>The four properties <span class="badge" id="b-badge"></span></h3>
+      <div class="cmp-wrap"><table class="cmp">
+        <thead><tr><th>Property</th><th>The test at your settings</th></tr></thead>
+        <tbody>
+          <tr><td>Homogeneous of degree one in the prices</td><td id="b-hd"></td></tr>
+          <tr><td>Never falls when a price or output rises</td><td id="b-mono"></td></tr>
+          <tr><td>Never negative</td><td id="b-neg"></td></tr>
+          <tr><td>Concave in the prices</td><td id="b-conc"></td></tr>
+        </tbody>
+      </table></div>
+      <p class="cap">A test in green is passed and one in red is failed. The second and fourth look along the whole of the two plots, not only at your settings.</p>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp4">
+  <h3>4. The cost function you know <span class="badge">Core</span></h3>
+  <div class="settings"><span>candidate A</span><span>w = 20, r = 1000</span><span>q = 10, prices × 2</span><button class="b link" data-lab="b" data-load='{"c":"A","w":20,"r":1000,"q":10,"t":2}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Candidate A is the worked example, \(2\sqrt{wr}\,q\). Read the four tests. Then change the scale factor to 3 and read the first test again.</p><details class="sol"><summary>Solution</summary><p>Doubling both prices takes the cost from 2,828.43 to 5,656.85, exactly twice; tripling them takes it to 8,485.28, exactly three times. Ten percent more of the wage or of the rental rate raises the cost by 4.88 percent each, and 10 percent more output raises it by 10 percent: nothing falls. The lowest cost on the plot is zero, at zero output. At a wage of 40 the curve is at 4,000.00 and the chord at 3,445.72, so the curve is above its chord. All four pass.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Homogeneity of degree one follows from Week 4: the conditional demands do not change when both prices are scaled, so \(C(q, tw, tr) = tw\,L^* + tr\,K^* = t\,C(q, w, r)\).</p><details class="sol"><summary>Solution</summary><p>Scaling both prices by \(t\) leaves the slope of every isocost line, \(-w/r\), as it was, so the tangency is at the same bundle: the demands are homogeneous of degree zero. The cost of an unchanged bundle at prices \(t\) times as high is \(t\) times as much. This is the proof on the deck's first slide. For candidate A it shows in the formula: \(2\sqrt{(tw)(tr)}\,q = t \cdot 2\sqrt{wr}\,q\).</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>A 10 percent rise in the wage raised the cost by 4.88 percent, and so did a 10 percent rise in the rental rate. A 10 percent rise in both raises it by exactly 10 percent. Why is 4.88 less than half of 10?</p><details class="sol"><summary>Solution</summary><p>When one price rises alone the firm substitutes away from that input, which holds the increase in cost below what it would be with the bundle unchanged (5 percent, since each input is half of cost). \(1.1^{1/2} = 1.0488\). When both prices rise together there is nothing to substitute toward: relative prices have not changed, the bundle stays, and the cost rises in full proportion, \(1.0488 \times 1.0488 = 1.10\).</p></details></div>
+</div>
+
+<div class="exp" id="exp5">
+  <h3>5. Three that fail <span class="badge">Core</span></h3>
+  <div class="settings"><span>candidate D, then E and F</span><span>w = 20, r = 40</span><span>q = 20, prices × 2</span><button class="b link" data-lab="b" data-load='{"c":"D","w":20,"r":40,"q":20,"t":2}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>The rental rate is set to 40 here so that the two prices are of similar size and the shapes show. Read the tests for candidate D, then press E and F in turn. Each fails one property. Which, and what number gives it away?</p><details class="sol"><summary>Solution</summary><p>D, \((\sqrt w + \sqrt r)\,q\), fails homogeneity: doubling both prices takes the cost from 215.93 to 305.38, which is 1.414 times, not twice. E, \(2\sqrt{wr}\,(3q - q^2/10)\), fails monotonicity: 10 percent more output than 20 units lowers the cost by 12 percent, and the right-hand plot turns down past 15 units. F, \(\sqrt{w^2 + r^2}\,q\), fails concavity: at a wage of 40 the curve is at 1,131.37 and the chord at 1,253.11, so the curve hangs below its chord.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>D is homogeneous of degree one half: scaling the prices by \(t\) scales it by \(\sqrt t\), and \(\sqrt 2 = 1.414\). E says 22 units cost less than 20. F is convex in the wage, so it lies above its tangent lines.</p><details class="sol"><summary>Solution</summary><p>D: \(\sqrt{tw} + \sqrt{tr} = \sqrt t\,(\sqrt w + \sqrt r)\). No technology gives this, because scaling both prices cannot change the cheapest bundle. E: a firm that could make 22 units for less than 20 would make 22 and throw 2 away, so the cost of 20 could not be higher. F: Part 1 showed that the cost of keeping the old bundle, a tangent line, is never below the cost function. F sits above its tangent lines, which would mean that choosing again costs more than not choosing.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Suppose an analyst took candidate D for a cost function and applied Shephard's lemma to it. What would go wrong?</p><details class="sol"><summary>Solution</summary><p>The lemma would give \(L = q/(2\sqrt w)\) and \(K = q/(2\sqrt r)\). Add up the spending: \(wL + rK = (\sqrt w + \sqrt r)\,q/2\), which is half of what D says the cost is. The demands do not add up to the cost. For a function that is homogeneous of degree one they always do (\(w\,\partial C/\partial w + r\,\partial C/\partial r = C\), Euler's theorem), which is one more way to see why the property is needed. The deck warns of this: writing down a cost function without care can give something that is consistent with no technology.</p></details></div>
+</div>
+
+<div class="exp" id="exp6">
+  <h3>6. Two that pass, with no curve in them <span class="badge">Core</span></h3>
+  <div class="settings"><span>candidate B, then C</span><span>w = 20, r = 40</span><span>q = 10, prices × 2</span><button class="b link" data-lab="b" data-load='{"c":"B","w":20,"r":40,"q":10,"t":2}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the concavity test for candidate B, \((w + r)\,q\), and look at its curve against the wage. Then press C, \(\min\{w, r\}\,q\), and do the same. Both pass all four tests. What is unusual about each curve?</p><details class="sol"><summary>Solution</summary><p>B is a straight line in the wage: at a wage of 40 the curve and the chord are both at 800.00. A straight line is concave, only just. C is two straight pieces with a kink where the wage equals the rental rate, at 40: it rises with slope 10 up to the kink and is flat at 400.00 beyond it, well above the chord at 225.00.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>B is the cost function of the fixed-proportions technology \(q = \min\{L, K\}\), and C of the linear technology \(q = L + K\). Apply Shephard's lemma to each.</p><details class="sol"><summary>Solution</summary><p>B: \(\partial C/\partial w = q\) and \(\partial C/\partial r = q\). The firm uses \(q\) of each input whatever the prices, which is what fixed proportions means. C: where \(w \lt r\) the slope in the wage is \(q\) and the slope in the rental rate is zero, so the firm uses labor alone; where \(w \gt r\) it is the reverse. At \(w = r\) the cost function has a kink and no derivative, and there the cheapest bundle is not unique: every bundle with \(L + K = q\) costs the same. The Week 4 problem set derived both cost functions from the technologies.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Candidate A curves smoothly, B does not curve at all, and C has all of its curvature at one point. What is the curvature of a cost function in a price measuring?</p><details class="sol"><summary>Solution</summary><p>Substitution. The slope of the cost function in the wage is the labor demand, so the curvature is how fast the labor demand falls as the wage rises. With fixed proportions the firm cannot substitute, the demand never changes, and the cost function is a straight line. With perfect substitutes the firm switches from all labor to all capital at one price ratio, and the cost function bends all at once. Cobb-Douglas is in between. Part 5 puts a number on this: the elasticity of substitution.</p></details></div>
+</div>
+
+<!-- =================================================================== PART 3 -->
+<h2 id="part3"><span class="partno">Part 3</span>Recovering the technology</h2>
+<p>Now the whole way back. The lecture's Example 1 starts from \(C = z\,w^{a}r^{1-a}q^{b}\) and ends at a production function, by a method with three steps.</p>
+<div class="elements">
+  <div><b>1. Shephard's lemma</b><span>Differentiate the cost function with respect to each price to get \(L^*(q, w, r)\) and \(K^*(q, w, r)\).</span></div>
+  <div><b>2. Isolate the price ratio</b><span>Solve each demand for \(w/r\). At a cost minimum \(w/r\) is the magnitude of the MRTS, so each expression is \(|MRTS|\), one written with \(L\) and one with \(K\).</span></div>
+  <div><b>3. Set them equal</b><span>and solve for \(q\). What comes out is \(q = f(K, L)\).</span></div>
+</div>
+<p>The deck then takes eleven lines of algebra to tidy the answer. The lecture is clear that those lines belong to this example and the three steps are the method. The result is</p>
+<div class="formula"><p>\[q = A\,L^{a/b}\,K^{(1-a)/b}, \qquad A = \bigl\{z\,a^{a}(1-a)^{1-a}\bigr\}^{-1/b},\]</p></div>
+<p>a Cobb-Douglas technology whose exponents add to \(1/b\).</p>
+<p>The panel shows what the three steps are doing. Hold output fixed and change the wage. At each wage Shephard's lemma gives a bundle, the cheapest way to make \(q\) at those prices, and so a bundle that makes exactly \(q\). Sweep the wage and the bundles trace out the isoquant. A production function is its isoquants, so tracing them is recovering it.</p>
+
+<section class="lab" id="lab-c" aria-label="Interactive: the bundles that Shephard's lemma gives as the wage changes trace an isoquant of the recovered technology">
+  <div class="controls">
+    <div class="ctl">
+      <label class="t" for="c-s">Wage w: <span id="c-s-v">20.00</span></label>
+      <input type="range" id="c-s" min="0" max="460" step="1" value="230">
+      <div class="hint">From 4 to 99, on a scale where equal steps are equal percentage changes.</div>
+    </div>
+    <div class="btns">
+      <button class="b primary" type="button" id="c-sweep">Sweep the wage</button>
+      <button class="b secondary" type="button" id="c-clear">Clear the trail</button>
+    </div>
+    <div class="ctl">
+      <label class="t" for="c-q">Output: <span id="c-q-v">10</span></label>
+      <input type="range" id="c-q" min="2" max="20" step="1" value="10">
+    </div>
+    <div class="ctl">
+      <span class="t">The cost function \(C = z\,w^{a}r^{1-a}q^{b}\)</span>
+      <label class="t" for="c-z" style="margin-top:6px">z: <span id="c-z-v">2</span></label>
+      <input type="range" id="c-z" min="0.5" max="4" step="0.5" value="2">
+      <label class="t" for="c-a">a: <span id="c-a-v">0.50</span></label>
+      <input type="range" id="c-a" min="0.2" max="0.8" step="0.05" value="0.5">
+      <label class="t" for="c-b">b: <span id="c-b-v">1.00</span></label>
+      <input type="range" id="c-b" min="0.5" max="2" step="0.25" value="1">
+    </div>
+    <div class="ctl">
+      <span class="t">Held fixed</span>
+      <div class="params">
+        <label class="g"><span>rental rate r</span><input type="number" id="c-r" min="1" max="5000" step="10" value="1000"></label>
+      </div>
+    </div>
+    <div class="resetrow"><button class="b link" type="button" id="c-reset">Restore defaults</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3>Input space</h3>
+      <canvas id="c-plot" class="hero" role="img" aria-label="Labor and capital space with the bundle that Shephard's lemma gives at the chosen wage, the bundles at the wages visited so far, the isocost line, and optionally the recovered isoquant and the isocost lines at other wages"></canvas>
+      <div class="legend toggles" data-for="c-plot"><label><input type="checkbox" data-layer="trail" checked><i class="dot" style="background:var(--const)"></i><span>bundles at the wages visited</span></label><label><input type="checkbox" data-layer="isoc" checked><i class="mean" style="border-top-style:solid"></i><span>isocost line at this wage</span></label><label><input type="checkbox" data-layer="rec"><i class="fit"></i><span>isoquant of the recovered function</span></label><label><input type="checkbox" data-layer="fan"><i style="border-top:1px solid var(--mean)"></i><span>isocost lines at other wages</span></label></div>
+      <div class="status">
+        <div class="stat"><div class="k">Price ratio w/r</div><div class="v" id="c-wr"></div></div>
+        <div class="stat"><div class="k">Bundle from Shephard's lemma (L*, K*)</div><div class="v truth" id="c-bundle"></div></div>
+        <div class="stat"><div class="k">Cost C(q, w, r)</div><div class="v" id="c-cost" style="color:var(--mean)"></div></div>
+        <div class="stat"><div class="k">|MRTS| of the recovered function there</div><div class="v" id="c-mrts"></div></div>
+      </div>
+      <div class="status">
+        <div class="stat"><div class="k">Constant A</div><div class="v fit" id="c-A"></div></div>
+        <div class="stat"><div class="k">Exponents on L, on K</div><div class="v fit" id="c-exp"></div></div>
+        <div class="stat"><div class="k">Recovered function at the bundle</div><div class="v fit" id="c-f"></div></div>
+      </div>
+      <p class="cap" id="c-note"></p>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp7">
+  <h3>7. Trace an isoquant <span class="badge">Core</span></h3>
+  <div class="settings"><span>z = 2, a = 0.5, b = 1</span><span>q = 10, r = 1000</span><span>wage 20</span><button class="b link" data-lab="c" data-load='{"z":2,"a":0.5,"b":1,"q":10,"w":20,"r":1000,"rec":false,"fan":false}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Press Sweep the wage and watch the bundle. Then set the wage to 5, to 20 and to 80, and write down the bundle each time. Multiply labor by capital in each.</p><details class="sol"><summary>Solution</summary><p>As the wage rises the bundle moves up and to the left: fewer workers, more capital. At a wage of 5 it is (141.42, 0.707), at 20 it is (70.71, 1.414) and at 80 it is (35.36, 2.828). Labor times capital is 100 every time.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The trail is the curve \(K = 100/L\), which is the isoquant for 10 units of \(q = K^{1/2}L^{1/2}\). Tick the box for the isoquant of the recovered function to see it drawn through the trail.</p><details class="sol"><summary>Solution</summary><p>If \(LK = 100\) at every traced bundle and the output is 10, then \(q^2 = LK\) there, or \(q = \sqrt{KL}\). Change the output with the slider and sweep again: at 5 units the product is 25, at 20 units it is 400. The cost function has given back the technology of Week 3, without anyone being told what it was.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Shephard's lemma gives the cheapest bundle at each wage. Why must that bundle lie on the isoquant for exactly 10 units, not above it?</p><details class="sol"><summary>Solution</summary><p>The cost function is the least cost of producing 10 units. A bundle that produced more than 10 could be trimmed a little, still produce 10, and cost less, so it would not be the cheapest. A bundle that produced less than 10 is not allowed. So each bundle the lemma returns produces 10 exactly, and it is the point of the isoquant where the slope is \(-w/r\). Changing \(w/r\) picks out the point with each slope in turn, and a strictly convex isoquant has one point for each slope.</p></details></div>
+</div>
+
+<div class="exp" id="exp8">
+  <h3>8. The three steps, by hand <span class="badge">Core</span></h3>
+  <div class="settings"><span>z = 2, a = 0.5, b = 1</span><span>q = 10, r = 1000</span><span>wage 20</span><button class="b link" data-lab="c" data-load='{"z":2,"a":0.5,"b":1,"q":10,"w":20,"r":1000,"rec":true,"fan":false}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>On paper, apply the three steps to \(C = 2\sqrt{wr}\,q\). Then compare your production function with the panel's: the constant \(A\), the two exponents, and the value of the recovered function at the bundle.</p><details class="sol"><summary>Solution</summary><p>Step 1: \(L^* = q\sqrt{r/w}\) and \(K^* = q\sqrt{w/r}\). Step 2: from the first, \(w/r = q^2/L^2\); from the second, \(w/r = K^2/q^2\). Step 3: \(q^2/L^2 = K^2/q^2\), so \(q^4 = K^2L^2\) and \(q = K^{1/2}L^{1/2}\). The panel reports \(A = 1.0000\), exponents 0.500 and 0.500, and the recovered function equal to 10.00 at the bundle (70.71, 1.414).</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Both expressions in step 2 are the magnitude of the MRTS of the recovered technology. The panel reads \(|MRTS| = 0.0200\) at the bundle, and \(w/r = 0.0200\).</p><details class="sol"><summary>Solution</summary><p>For \(q = K^{1/2}L^{1/2}\), \(|MRTS| = MP_L/MP_K = K/L\). Put \(q^2 = KL\) into the two expressions: \(q^2/L^2 = KL/L^2 = K/L\), and \(K^2/q^2 = K^2/(KL) = K/L\). So each is \(|MRTS|\), written once with \(L\) and \(q\) and once with \(K\) and \(q\), as the deck's slide says. Setting them equal is the tangency condition of Week 3 read backwards: there the technology was known and the bundle was not; here the bundle is known at every price ratio and the technology is not.</p></details></div>
+</div>
+
+<div class="exp" id="exp9">
+  <h3>9. What z, a and b turn into <span class="badge">Core</span></h3>
+  <div class="settings"><span>z = 2, a = 0.5, b = 2</span><span>q = 10, r = 1000</span><span>wage 20</span><button class="b link" data-lab="c" data-load='{"z":2,"a":0.5,"b":2,"q":10,"w":20,"r":1000,"rec":true,"fan":false}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>With \(b = 2\), read the exponents and the bundle that makes 10 units. Set \(b\) to 0.5 and read them again. Then put \(b\) back to 1 and set \(a\) to 0.25; then put \(a\) back to 0.5 and set \(z\) to 4. Which letter of the cost function moves which part of the production function?</p><details class="sol"><summary>Solution</summary><p>\(b = 2\): exponents 0.250 and 0.250, adding to 0.50, and the bundle for 10 units is (707.11, 14.14). \(b = 0.5\): exponents 1.000 and 1.000, adding to 2.00, and the bundle is (22.36, 0.447). \(a = 0.25\) with \(b = 1\): exponents 0.250 on labor and 0.750 on capital, and \(A = 0.8774\). \(z = 4\) with \(a = 0.5\): the exponents are back to 0.500 each and \(A = 0.5000\). So \(b\) sets the sum of the exponents, \(a\) divides that sum between labor and capital, and \(z\) sets the constant.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The exponents are \(a/b\) and \((1-a)/b\), which add to \(1/b\). With \(b = 1\) the technology has constant returns to scale, with \(b \gt 1\) decreasing returns, and with \(b \lt 1\) increasing returns.</p><details class="sol"><summary>Solution</summary><p>\(a/b + (1-a)/b = 1/b\). Scaling both inputs by \(t\) scales the output of a Cobb-Douglas technology by \(t\) to the sum of its exponents, here \(t^{1/b}\). With \(b = 2\), doubling the inputs raises output by a factor of only \(2^{1/2}\), which is why 10 units need so much of both; with \(b = 0.5\) doubling the inputs quadruples output. This is Week 4's result run backwards. There the cost function of \(q = K^{\alpha}L^{\beta}\) was \(\Omega\,q^{1/(\alpha+\beta)}\); here the exponent on \(q\) is \(b\), and the exponents add to \(1/b\).</p></details></div>
+  <div class="block gotcha"><p class="tag">Gotcha</p><p>A larger \(z\) is a worse technology, not a better one. \(z\) multiplies the cost of every output, so doubling it from 2 to 4 halves the constant \(A\) when \(b = 1\): the firm gets half the output from any bundle. The deck's slide gives \(z\) and \(b\) as constants; the method needs them to be positive, and \(a\) to lie between 0 and 1.</p></div>
+</div>
+
+<div class="exp" id="exp10">
+  <h3>10. The isoquant as an envelope <span class="badge">Extension</span></h3>
+  <div class="settings"><span>z = 2, a = 0.5, b = 1</span><span>q = 10, r = 1000</span><span>isocost lines at other wages shown</span><button class="b link" data-lab="c" data-load='{"z":2,"a":0.5,"b":1,"q":10,"w":20,"r":1000,"rec":true,"fan":true}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>The thin amber lines are isocost lines, one for each of 21 wages: the line at wage \(w\) holds the bundles that cost exactly \(C(10, w, 1000)\) at that wage. Look at where the lines lie relative to the isoquant, then move the wage and watch the thick line.</p><details class="sol"><summary>Solution</summary><p>Every line touches the isoquant at one point and lies below it everywhere else. Together the lines wrap the isoquant from below, and no line crosses into the region above it. As the wage moves, the thick line rolls around the isoquant, touching it at the bundle the lemma gives.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>No bundle below an isocost line can produce 10 units. So the bundles that can produce 10 units are those on or above every one of the lines, and the isoquant is the lower edge of that region.</p><details class="sol"><summary>Solution</summary><p>A bundle below the line at wage \(w\) costs less than \(C(10, w, r)\) at that wage. If it could produce 10 units, the least cost of 10 units would be lower than \(C\), a contradiction. So the cost function rules out everything below each line. What is left, above all of them, is the input requirement set, and its edge is the isoquant. This is the general statement of what Part 3 does: a cost function is a list of lines, one for each price ratio, and the technology is what they leave standing. It also shows the limit of the method. The region above a family of straight lines is always convex, so a cost function can only ever give back a convex technology. Part 5 returns to what that loses.</p></details></div>
+</div>
+
+<!-- =================================================================== PART 4 -->
+<h2 id="part4"><span class="partno">Part 4</span>Elasticities of output and of cost</h2>
+<p>The second half of the lecture is about elasticities. The elasticity of \(y\) with respect to \(x\) is the percentage change in \(y\) for a one percent change in \(x\), and the deck gives two ways to compute it:</p>
+<div class="formula"><p>\[\varepsilon_{y,x} = \frac{\%\Delta y}{\%\Delta x} = \frac{x}{y}\frac{dy}{dx} = \frac{\partial \ln y}{\partial \ln x}.\]</p></div>
+<p>The second form says that an elasticity is a slope on a plot whose axes are both in logs, and that is how the two panels are drawn. On the left is the elasticity of output with respect to labor for \(q = K^{1/2}L^{\beta}\) with \(K = 4\), the plant of Week 3. On the right is the elasticity of cost with respect to output,</p>
+<div class="formula"><p>\[\varepsilon_{C,q} = \frac{q}{C}\frac{\partial C}{\partial q} = \frac{MC(q)}{AC(q)},\]</p></div>
+<p>which is below 1 where the firm has economies of scale, above 1 where it has diseconomies of scale, and equal to 1 at an efficient scale. The right panel has two cost functions to choose from: the long-run cost function of Example 1 at the prices (20, 1000), and the short-run cost function of Week 3.</p>
+
+<section class="lab" id="lab-d" aria-label="Interactive: the elasticity of output with respect to labor and the elasticity of cost with respect to output, as slopes on log scales">
+  <div class="controls">
+    <div class="ctl">
+      <span class="t">Left panel: \(q = 2L^{\beta}\)</span>
+      <label class="t" for="d-beta" style="margin-top:6px">Exponent on labor β: <span id="d-beta-v">0.50</span></label>
+      <input type="range" id="d-beta" min="0.25" max="1.25" step="0.05" value="0.5">
+      <label class="t" for="d-L">Labor: <span id="d-L-v">25</span></label>
+      <input type="range" id="d-L" min="1" max="100" step="1" value="25">
+    </div>
+    <div class="ctl">
+      <span class="t">Right panel: the cost function</span>
+      <div class="seg" role="group" aria-label="Choose a cost function" id="d-kind">
+        <button type="button" data-kind="lr" aria-pressed="true">Long run</button><button type="button" data-kind="sr">Short run</button>
+      </div>
+      <div class="hint" id="d-formula"></div>
+      <label class="t" for="d-b" style="margin-top:6px">Exponent b on output (long run): <span id="d-b-v">1.00</span></label>
+      <input type="range" id="d-b" min="0.5" max="2" step="0.25" value="1">
+      <label class="t" for="d-q">Output: <span id="d-q-v">10</span></label>
+      <input type="range" id="d-q" min="1" max="60" step="0.5" value="10">
+    </div>
+    <div class="btns one">
+      <button class="b primary" type="button" id="d-go">Go to the efficient scale (short run)</button>
+    </div>
+    <div class="resetrow"><button class="b link" type="button" id="d-reset">Restore defaults</button></div>
+  </div>
+  <div class="stage">
+    <div class="two">
+      <div class="panel">
+        <div class="phead"><h3>Output against labor, in logs</h3><div class="seg paneseg" role="group" aria-label="Show or hide this panel"><button type="button" data-act="hide">Hide</button><button type="button" data-act="both" aria-pressed="true">Both</button></div></div>
+        <canvas id="d-left" role="img" aria-label="The log of output against the log of labor, a straight line, with a triangle showing its slope"></canvas>
+        <div class="legend toggles" data-for="d-left"><label><input type="checkbox" data-layer="line" checked><i class="fit"></i><span>ln q against ln L</span></label><label><input type="checkbox" data-layer="tri" checked><i class="truth"></i><span>rise over run</span></label></div>
+      </div>
+      <div class="panel">
+        <div class="phead"><h3>Cost against output, in logs</h3><div class="seg paneseg" role="group" aria-label="Show or hide this panel"><button type="button" data-act="hide">Hide</button><button type="button" data-act="both" aria-pressed="true">Both</button></div></div>
+        <canvas id="d-right" role="img" aria-label="The log of cost against the log of output, with the tangent at the chosen output and a line of slope one through the same point"></canvas>
+        <div class="legend toggles" data-for="d-right"><label><input type="checkbox" data-layer="curve" checked><i class="fit"></i><span>ln C against ln q</span></label><label><input type="checkbox" data-layer="tan" checked><i class="truth"></i><span>tangent (its slope is the elasticity)</span></label><label><input type="checkbox" data-layer="one" checked><i style="border-top:2px dotted var(--dots)"></i><span>a line of slope 1</span></label></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="status">
+        <div class="stat"><div class="k">Output</div><div class="v" id="d-out"></div></div>
+        <div class="stat"><div class="k">1% more labor raises output by</div><div class="v" id="d-pq"></div></div>
+        <div class="stat"><div class="k">Elasticity of output with respect to labor</div><div class="v truth" id="d-eo"></div></div>
+      </div>
+      <div class="status">
+        <div class="stat"><div class="k">Marginal cost</div><div class="v" id="d-mc"></div></div>
+        <div class="stat"><div class="k">Average cost</div><div class="v" id="d-ac"></div></div>
+        <div class="stat"><div class="k">1% more output raises cost by</div><div class="v" id="d-pc"></div></div>
+        <div class="stat"><div class="k">Elasticity of cost with respect to output, MC/AC</div><div class="v truth" id="d-ec"></div></div>
+      </div>
+      <p class="cap" id="d-note"></p>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp11">
+  <h3>11. The exponent is the elasticity <span class="badge">Core</span></h3>
+  <div class="settings"><span>β = 0.5, 25 workers</span><button class="b link" data-lab="d" data-load='{"beta":0.5,"L":25,"kind":"lr","b":1,"q":10}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the output at 25 workers and what 1 percent more labor does to it. Move the labor slider: does the percentage change? Then set β to 0.9 and read it again.</p><details class="sol"><summary>Solution</summary><p>With β = 0.5, 25 workers make 10.00 units, and 1 percent more labor raises output by 0.499 percent. The number is the same at every level of labor. With β = 0.9 it is 0.900 percent, again wherever the slider is. One percent more labor raises output by about β percent: the elasticity of output with respect to labor is the exponent on labor.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The lecture sets this as an exercise: get the same answer from the other formula, \((L/q)\,\partial q/\partial L\). For \(q = A K^{\alpha}L^{\beta}\) both formulas give \(\beta\) for labor and \(\alpha\) for capital.</p><details class="sol"><summary>Solution</summary><p>With logs: \(\ln q = \ln A + \alpha \ln K + \beta \ln L\), which is a straight line in \(\ln L\) with slope \(\beta\). That is the line in the left panel, and the triangle shows its slope. With the other formula: \(\partial q/\partial L = \beta A K^{\alpha}L^{\beta - 1} = \beta q/L\), so \((L/q)(\beta q/L) = \beta\). At 25 workers and β = 0.5, the marginal product of labor is \(0.5 \times 10/25 = 0.2\) and \((25/10) \times 0.2 = 0.5\). The 0.499 in the panel is a hair under 0.5 because 1 percent is a finite step, not a derivative.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>In \(q = A K^{\alpha}L^{\beta}\), what does it mean for a firm that β is large? And what does the sum \(\alpha + \beta\) measure?</p><details class="sol"><summary>Solution</summary><p>A large β means output responds strongly to labor: each 1 percent more labor adds β percent more output, so labor is the input that matters in that technology. The sum is the response of output to 1 percent more of both inputs together, which is returns to scale: above 1 increasing, equal to 1 constant, below 1 decreasing. Experiment 9 found the same thing from the cost side, where the exponents added to \(1/b\).</p></details></div>
+</div>
+
+<div class="exp" id="exp12">
+  <h3>12. A cost elasticity that never changes <span class="badge">Core</span></h3>
+  <div class="settings"><span>long run, b = 1</span><span>q = 10</span><button class="b link" data-lab="d" data-load='{"beta":0.5,"L":25,"kind":"lr","b":1,"q":10}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read marginal cost, average cost and the elasticity of cost at 10 units, and move the output slider. Then set \(b\) to 2 and to 0.5, moving the output each time.</p><details class="sol"><summary>Solution</summary><p>With \(b = 1\), marginal and average cost are both 282.84 and the elasticity is 1.000, at every output. With \(b = 2\) at 10 units, marginal cost is 5,656.85, average cost is 2,828.43 and the elasticity is 2.000; with \(b = 0.5\), marginal cost is 44.72, average cost is 89.44 and the elasticity is 0.500. The costs change with output; the elasticity does not. In the right panel the curve is a straight line with slope \(b\).</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>For \(C = z\,w^{a}r^{1-a}q^{b}\) the elasticity of cost with respect to output is \(b\), by either formula. With \(b = 1\) average cost is flat, and every output is an efficient scale.</p><details class="sol"><summary>Solution</summary><p>\(MC = b\,z\,w^{a}r^{1-a}q^{b-1}\) and \(AC = z\,w^{a}r^{1-a}q^{b-1}\), so \(MC/AC = b\). Or take logs: \(\ln C = \ln z + a\ln w + (1-a)\ln r + b\ln q\), whose slope in \(\ln q\) is \(b\). When \(b = 1\) the cost function is a straight line through the origin, marginal cost is constant and equal to average cost, and no output has a lower cost per unit than any other. The deck's slide stops at "\(= b\)"; the lecture adds the case \(b = 1\) aloud. It is the constant-returns technology of experiment 9.</p></details></div>
+</div>
+
+<div class="exp" id="exp13">
+  <h3>13. One that does <span class="badge">Core</span></h3>
+  <div class="settings"><span>short run</span><span>q = 10</span><button class="b link" data-lab="d" data-load='{"beta":0.5,"L":25,"kind":"sr","b":1,"q":10}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>This is Week 3's cost function, \(C = 5q^2 + 4000\). Read marginal cost, average cost and the elasticity at 10 units. Press Go to the efficient scale and read them. Then slide the output to 40.</p><details class="sol"><summary>Solution</summary><p>At 10 units: marginal cost 100.00, average cost 450.00, elasticity 0.222. At the efficient scale, 28.28 units: both costs 282.84 and the elasticity 1.000. At 40 units: marginal cost 400.00, average cost 300.00, elasticity 1.333. The elasticity rises with output and passes 1 exactly where average cost is lowest. In the right panel the curve starts nearly flat and steepens; at the efficient scale its tangent is the dotted line of slope 1.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>\(\varepsilon_{C,q} = 10q^2/(5q^2 + 4000)\), which is 1 where \(5q^2 = 4000\), at \(q = 20\sqrt 2\).</p><details class="sol"><summary>Solution</summary><p>\(MC = 10q\) and \(AC = 5q + 4000/q\). Their ratio is \(10q/(5q + 4000/q) = 10q^2/(5q^2 + 4000)\). At small outputs the fixed cost dominates, cost hardly responds to output and the elasticity is near zero; at large outputs the variable cost dominates and the elasticity approaches 2, the exponent on \(q\). Setting it equal to 1 gives the efficient scale of Week 3 by a third route.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>A firm has records of its total cost and its output for each day of the past year, and no idea what its production function is. How could it tell whether it has economies of scale?</p><details class="sol"><summary>Solution</summary><p>Plot the log of cost against the log of output and look at the slope, or estimate it by regression. A slope below 1 means that 1 percent more output has gone with less than 1 percent more cost: marginal cost is below average cost, and the firm has economies of scale at the outputs it has been producing. The lecture makes this point: the elasticity of cost is something a firm can estimate from data it already keeps. It is the practical version of this week's argument for starting from the cost side.</p></details></div>
+  <div class="block gotcha"><p class="tag">Gotcha</p><p>A constant elasticity is special to the form \(z\,w^{a}r^{1-a}q^{b}\). For most cost functions the elasticity of cost depends on output, and in the long run on the prices as well. Do not read "the elasticity is \(b\)" as a rule; compute \(MC/AC\).</p></div>
+</div>
+
+<!-- =================================================================== PART 5 -->
+<h2 id="part5"><span class="partno">Part 5</span>The elasticity of substitution, again</h2>
+<p>Week 2 met the elasticity of substitution as a property of an isoquant: the percentage change in the input ratio \(K/L\) for a one percent change in the magnitude of the MRTS,</p>
+<div class="formula"><p>\[\sigma = \frac{\%\Delta (K/L)}{\%\Delta |MRTS|} = \frac{\partial \ln (K/L)}{\partial \ln |MRTS|}.\]</p></div>
+<p>The lecture closes Part II of the course by reading it again at a cost minimum. There \(|MRTS| = w/r\), so the elasticity of substitution is the response of the firm's input mix to the relative price of its inputs: how far the firm moves along its isoquant when the wage rises against the rental rate. This Part is a short recap with that one new idea in it.</p>
+<p>The technology is the CES production function with a weight of one half on each input,</p>
+<div class="formula"><p>\[q = \Bigl(\tfrac12 K^{\frac{\sigma - 1}{\sigma}} + \tfrac12 L^{\frac{\sigma - 1}{\sigma}}\Bigr)^{\frac{\sigma}{\sigma - 1}}, \qquad |MRTS| = \left(\frac{K}{L}\right)^{1/\sigma},\]</p></div>
+<p>whose elasticity of substitution is the constant \(\sigma\). The weights make \(\sigma = 1\) the technology \(q = K^{1/2}L^{1/2}\). The firm produces 10 units. Bundle A is its cheapest bundle before the wage changes and bundle B after. The prices here are 20 for both inputs to begin with, not the 20 and 1,000 of the other Parts, so that both bundles fit on one plot.</p>
+
+<section class="lab" id="lab-e" aria-label="Interactive: a wage change moves the cost-minimizing bundle along a CES isoquant, and the input ratio against the price ratio on log scales">
+  <div class="controls">
+    <div class="ctl">
+      <label class="t" for="e-sigma">Elasticity of substitution σ: <span id="e-sigma-v">1</span></label>
+      <input type="range" id="e-sigma" min="0" max="10" step="1" value="5">
+      <div class="hint">Eleven values from 0.05 to 10.</div>
+    </div>
+    <div class="ctl">
+      <span class="t">Prices before (bundle A)</span>
+      <div class="params">
+        <label class="g"><span>wage w</span><input type="number" id="e-w0" min="1" max="200" step="1" value="20"></label>
+        <label class="g"><span>rental rate r</span><input type="number" id="e-r" min="1" max="200" step="1" value="20"></label>
+      </div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="e-w1">Wage after (bundle B): <span id="e-w1-v">40</span></label>
+      <input type="range" id="e-w1" min="5" max="80" step="1" value="40">
+    </div>
+    <div class="resetrow"><button class="b link" type="button" id="e-reset">Restore defaults</button></div>
+  </div>
+  <div class="stage">
+    <div class="two">
+      <div class="panel">
+        <div class="phead"><h3>Input space: the isoquant for 10 units</h3><div class="seg paneseg" role="group" aria-label="Show or hide this panel"><button type="button" data-act="hide">Hide</button><button type="button" data-act="both" aria-pressed="true">Both</button></div></div>
+        <canvas id="e-left" role="img" aria-label="A CES isoquant with the cost-minimizing bundles before and after a wage change, the rays from the origin through them and the two isocost lines"></canvas>
+        <div class="legend toggles" data-for="e-left"><label><input type="checkbox" data-layer="isoq" checked><i style="border-top:3px solid var(--ink)"></i><span>isoquant</span></label><label><input type="checkbox" data-layer="rays" checked><i class="fit"></i><span>rays from the origin (their slopes are K/L)</span></label><label><input type="checkbox" data-layer="isoc" checked><i class="fit dash"></i><span>isocost lines (their slopes are −w/r)</span></label></div>
+      </div>
+      <div class="panel">
+        <div class="phead"><h3>Input ratio against price ratio, in logs</h3><div class="seg paneseg" role="group" aria-label="Show or hide this panel"><button type="button" data-act="hide">Hide</button><button type="button" data-act="both" aria-pressed="true">Both</button></div></div>
+        <canvas id="e-right" role="img" aria-label="The log of the capital-labor ratio against the log of the wage-rental ratio: a straight line whose slope is the elasticity of substitution"></canvas>
+        <div class="legend toggles" data-for="e-right"><label><input type="checkbox" data-layer="line" checked><i style="border-top:3px solid var(--ink)"></i><span>ln(K/L) = σ·ln(w/r)</span></label><label><input type="checkbox" data-layer="pts" checked><i class="const"></i><span>the move from A to B: run, then rise</span></label></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="status">
+        <div class="stat"><div class="k">Bundle A (L, K)</div><div class="v fit" id="e-A"></div></div>
+        <div class="stat"><div class="k">Bundle B (L, K)</div><div class="v truth" id="e-B"></div></div>
+        <div class="stat"><div class="k">w/r: before, after</div><div class="v" id="e-wr"></div></div>
+        <div class="stat"><div class="k">K/L: before, after</div><div class="v" id="e-kl"></div></div>
+      </div>
+      <div class="status">
+        <div class="stat"><div class="k">Change in ln(K/L) ÷ change in ln(w/r)</div><div class="v const" id="e-dln"></div></div>
+        <div class="stat"><div class="k">Labor's share of cost: before, after</div><div class="v" id="e-share"></div></div>
+      </div>
+      <p class="cap" id="e-note"></p>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp14">
+  <h3>14. How far the firm moves <span class="badge">Core</span></h3>
+  <div class="settings"><span>σ = 1</span><span>w = 20, r = 20</span><span>wage after 40</span><button class="b link" data-lab="e" data-load='{"sigma":1,"w0":20,"r":20,"w1":40}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>The wage doubles and the rental rate stays. Read the two bundles, the input ratio before and after, and the ratio of the two log changes. Then set σ to 0.5 and to 2 and read them again.</p><details class="sol"><summary>Solution</summary><p>Bundle A is (10.00, 10.00) for every σ, with \(K/L = 1\). With σ = 1, B is (7.07, 14.14): \(K/L\) doubles to 2 and the ratio of log changes is 1.000. With σ = 0.5, B is (8.54, 12.07): \(K/L\) rises to 1.41 and the ratio is 0.500. With σ = 2, B is (4.44, 17.78): \(K/L\) rises to 4 and the ratio is 2.000. The same doubling of the wage moves the firm a short way along the isoquant when σ is small and a long way when it is large.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>At a cost minimum \(K/L = (w/r)^{\sigma}\), so \(\ln(K/L) = \sigma\,\ln(w/r)\): the line in the right panel, with slope σ.</p><details class="sol"><summary>Solution</summary><p>The tangency condition is \(|MRTS| = w/r\), and for this technology \(|MRTS| = (K/L)^{1/\sigma}\). So \((K/L)^{1/\sigma} = w/r\), and raising both sides to the power σ gives \(K/L = (w/r)^{\sigma}\). In logs it is a straight line through the origin. When the wage doubles, \(\ln(w/r)\) rises by \(\ln 2 = 0.693\) and \(\ln(K/L)\) by σ times that: the green run and rise in the right panel. The deck computes σ for this technology from the isoquant alone; the price ratio is what the lecture adds aloud.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>The lecture reads the elasticity off the left panel as a ratio of two percentage changes in slopes. Which two slopes?</p><details class="sol"><summary>Solution</summary><p>The numerator is the percentage change in the slope of the ray from the origin to the bundle, which is \(K/L\): the ray through B against the ray through A. The denominator is the percentage change in the slope of the isocost line, \(w/r\): the line through B against the line through A. The elasticity of substitution compares how much the ray turns with how much the isocost line turns. A sharply bent isoquant lets the isocost line turn a lot while the ray hardly moves; a nearly straight one sends the ray swinging at the first change in price.</p></details></div>
+</div>
+
+<div class="exp" id="exp15">
+  <h3>15. Who gets the larger share <span class="badge">Core</span></h3>
+  <div class="settings"><span>σ = 0.5</span><span>w = 20, r = 20</span><span>wage after 40</span><button class="b link" data-lab="e" data-load='{"sigma":0.5,"w0":20,"r":20,"w1":40}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read labor's share of the firm's cost before and after the wage doubles. Set σ to 1 and to 2 and read it each time.</p><details class="sol"><summary>Solution</summary><p>Before, labor's share is 0.500 in every case. After the wage doubles it is 0.586 with σ = 0.5, 0.500 with σ = 1 and 0.333 with σ = 2. A higher wage raises the share of spending that goes to labor when the firm substitutes little, lowers it when the firm substitutes a lot, and leaves it alone at σ = 1.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Spending on labor relative to spending on capital is \(wL/(rK) = (w/r)^{1-\sigma}\).</p><details class="sol"><summary>Solution</summary><p>\(wL/(rK) = (w/r)\,/\,(K/L) = (w/r)\,/\,(w/r)^{\sigma} = (w/r)^{1-\sigma}\). Two things happen when the wage rises: each worker costs more, and the firm hires fewer of them relative to capital. With σ below 1 the first outweighs the second and labor's share rises; with σ above 1 the second outweighs the first. At σ = 1 they cancel exactly, which is the constant share of experiment 3: the Cobb-Douglas cost function has a constant exponent on the wage because its technology has an elasticity of substitution of 1.</p></details></div>
+</div>
+
+<div class="exp" id="exp16">
+  <h3>16. The two ends <span class="badge">Extension</span></h3>
+  <div class="settings"><span>σ = 0.05</span><span>w = 20, r = 20</span><span>wage after 40</span><button class="b link" data-lab="e" data-load='{"sigma":0.05,"w0":20,"r":20,"w1":40}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>With σ = 0.05, read bundle B and move the wage after from 5 to 80. Then set σ to 10 and do the same, watching what happens as the wage after passes 20.</p><details class="sol"><summary>Solution</summary><p>With σ = 0.05 the isoquant is close to a right angle. Doubling the wage moves the bundle only from (10.00, 10.00) to (9.86, 10.20), and no wage on the slider moves it far from the corner. With σ = 10 the isoquant is close to a straight line. At a wage after of 40 bundle B is (0.02, 21.55), nearly all capital, and at 10 it is (21.55, 0.02), nearly all labor. Nearly all of the swing from one end of the isoquant to the other happens between wages of 15 and 27, either side of the rental rate: the input ratio \(K/L\) is 0.0563 at 15 and 20.11 at 27.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>As σ falls to zero the technology becomes \(q = \min\{K, L\}\), with cost function \((w + r)\,q\). As σ grows without limit it becomes \(q = (K + L)/2\), with cost function \(2\min\{w, r\}\,q\). These are candidates B and C of Part 2, up to a constant.</p><details class="sol"><summary>Solution</summary><p>With fixed proportions the cheapest bundle for 10 units is (10, 10) at every price ratio, costing \(10w + 10r\). With perfect substitutes the firm buys only the cheaper input, 20 units of it, costing \(20\min\{w, r\}\). The straight-line cost function of experiment 6 and the kinked one are the two ends of this slider, and the smooth concave one of candidate A is σ = 1, in the middle.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>The deck says the street runs both ways when the input requirement sets are strictly convex. Using these two ends, say what goes wrong when they are not.</p><details class="sol"><summary>Solution</summary><p>Sweep the wage as in Part 3. With fixed proportions, Shephard's lemma returns the same bundle at every wage, the corner. The lemma holds, but the trail is one point, and it says nothing about the rest of the isoquant; only the envelope argument of experiment 10 fills in the right angle. With perfect substitutes the lemma returns one end of the isoquant at every wage below the rental rate and the other end at every wage above it. At the one price ratio where the isocost line lies along the isoquant, every bundle on it costs the same, the demand is not unique, and the cost function has a kink and no derivative to take. The deck's diagram of an isoquant with a flat stretch is this case. Strict convexity is enough for the method to work, as the lecture says, though not always needed; these two technologies are the standard examples of where it stumbles.</p></details></div>
+</div>
+
+<!-- =================================================================== WRITE-UP -->
+<h2 id="writeup">Write-up</h2>
+<ol class="q">
+  <li>From experiments 1 and 2, state Shephard's lemma, give the labor and capital demands at the opening numbers, and explain in two or three sentences why the cost function is concave in the wage. Use the two costs at a wage of 40 as evidence.<details class="sol"><summary>Solution</summary><p>\(\partial C/\partial w = L^*\) and \(\partial C/\partial r = K^*\). For \(C = 2\sqrt{wr}\,q\) at \((w, r) = (20, 1000)\) and 10 units they are 70.71 and 1.414, and the cost is 2,828.43. The firm can always keep the bundle it chose at a wage of 20, so its least cost at any other wage is no more than that bundle would cost there. At a wage of 40 the old bundle costs 4,242.64 and the best one costs 4,000.00. The cost function therefore lies on or below each of its tangent lines, which is concavity.</p></details></li>
+  <li>From experiment 5, name the property that each of candidates D, E and F fails, with the number that shows it, and say in a sentence each why no technology could produce such a cost function.<details class="sol"><summary>Solution</summary><p>D fails homogeneity: doubling both prices multiplies it by 1.414. Scaling both prices leaves the cheapest bundle unchanged, so the cost must exactly double. E fails monotonicity: 10 percent more output than 20 units lowers it by 12 percent. A firm could always make the larger output and discard the extra, so more output cannot cost less. F fails concavity: at a wage of 40 the curve is at 1,131.37, below the chord at 1,253.11. A firm can always keep its old bundle, so its cost cannot rise faster than a straight line as a price rises.</p></details></li>
+  <li>From experiments 7 and 8, recover the production function from \(C = 2\sqrt{wr}\,q\) in three steps, and report the bundles at wages of 5, 20 and 80 that confirm it.<details class="sol"><summary>Solution</summary><p>Shephard's lemma: \(L^* = q\sqrt{r/w}\), \(K^* = q\sqrt{w/r}\). Isolate the price ratio: \(w/r = q^2/L^2\) and \(w/r = K^2/q^2\). Set them equal: \(q^4 = K^2L^2\), so \(q = K^{1/2}L^{1/2}\). With \(r = 1000\) and 10 units the bundles are (141.42, 0.707), (70.71, 1.414) and (35.36, 2.828); labor times capital is 100 in each, so each lies on the isoquant \(\sqrt{KL} = 10\).</p></details></li>
+  <li>From experiment 9, make a table with a row for each of \(b = 0.5\), 1 and 2 (with \(z = 2\), \(a = 0.5\)) and columns for the two exponents of the recovered technology, their sum, and its returns to scale. Add the elasticity of cost from experiment 12 as a last column. What is the relationship between the last column and the sum?<details class="sol"><summary>Solution</summary><p>\(b = 0.5\): exponents 1.000 and 1.000, sum 2.00, increasing returns, elasticity of cost 0.500. \(b = 1\): 0.500 and 0.500, sum 1.00, constant returns, elasticity 1.000. \(b = 2\): 0.250 and 0.250, sum 0.50, decreasing returns, elasticity 2.000. The elasticity of cost is one over the sum of the exponents. Increasing returns to scale in the technology is economies of scale in the cost function, and the elasticity of cost measures both.</p></details></li>
+  <li>From experiment 13, report marginal cost, average cost and the elasticity of cost for \(C = 5q^2 + 4000\) at 10, 28.28 and 40 units, and say what the elasticity tells the firm at each.<details class="sol"><summary>Solution</summary><p>At 10 units: 100.00, 450.00 and 0.222; one percent more output raises cost by about a fifth of one percent, so cost per unit is falling steeply and the firm has economies of scale. At 28.28 units: 282.84, 282.84 and 1.000; cost and output rise in proportion, cost per unit is at its lowest, and this is the efficient scale. At 40 units: 400.00, 300.00 and 1.333; cost rises faster than output, and the firm has diseconomies of scale.</p></details></li>
+  <li>From experiments 14 and 15, report bundle B, the input ratio and labor's share of cost after the wage doubles, for σ = 0.5, 1 and 2. Explain why labor's share moves in opposite directions for σ = 0.5 and σ = 2.<details class="sol"><summary>Solution</summary><p>σ = 0.5: (8.54, 12.07), \(K/L = 1.41\), share 0.586. σ = 1: (7.07, 14.14), \(K/L = 2\), share 0.500. σ = 2: (4.44, 17.78), \(K/L = 4\), share 0.333. Spending on labor relative to capital is \((w/r)^{1-\sigma}\). When the wage doubles, each worker costs twice as much, and the firm cuts labor relative to capital by a factor of \(2^{\sigma}\). With σ = 0.5 the cut is smaller than the rise in the wage, so labor's share rises; with σ = 2 it is larger, so the share falls.</p></details></li>
+</ol>
+
+<h2 id="checklist">Before you move on</h2>
+<p>You are ready for the Week 5 problem set and for Part III of the course if you can do each of these without the page open.</p>
+<ol class="q">
+  <li>State Shephard's lemma and use it to find the conditional input demands from a cost function.</li>
+  <li>List the properties of a long-run cost function and test a formula against them.</li>
+  <li>Recover a production function from a cost function in three steps, and say what the technology must satisfy for that to work.</li>
+  <li>Compute an elasticity both ways, as \((x/y)\,dy/dx\) and as a derivative in logs, and read the elasticity of cost with respect to output as \(MC/AC\).</li>
+  <li>Say what the elasticity of substitution measures at a cost minimum, in terms of \(K/L\) and \(w/r\).</li>
+</ol>
+
+<h2 id="scripts">Check the algebra in R or Python</h2>
+<p>There is no data set this week, so the scripts do not replicate an analysis. They solve the page's problems a second way, so that you can check your own algebra against a machine. Each one compares the slope of the cost function with the labor demand, finds the same bundle by minimizing cost on the isoquant, tests the six candidates of Part 2, traces the isoquant from the cost function and fits the technology to it, computes the elasticities of output and of cost numerically, and finds the cheapest bundle of the CES technology before and after a wage change by search. The Python script also does Shephard's lemma, the three steps of the recovery and the elasticities symbolically. Run them a section at a time and change the numbers.</p>
+<div class="seg code-seg" role="group" aria-label="Choose a language">
+  <button type="button" data-lang="r" aria-pressed="true">R</button>
+  <button type="button" data-lang="py" aria-pressed="false">Python</button>
+</div>
+<div class="codewrap" id="code-r">
+  <div class="codebar"><span>week05_duality.R <em>base R, no packages required</em></span><button class="b link copy" type="button" data-target="src-r">Copy script</button></div>
+  <pre><code id="src-r"><!-- script:week05_duality.R -->###########################################################################
+####  WEEK 5: DUALITY                                                  ####
+####  A NUMERICAL CHECK OF THE ALGEBRA ON THE LAB PAGE                 ####
+####  Base R only: no packages are needed. Run it section by section.  ####
+###########################################################################
+
+#THE COST FUNCTION IS C(q, w, r) = z * w^a * r^(1-a) * q^b, THE DECK'S EXAMPLE 1.
+#WITH z = 2, a = 1/2 AND b = 1 IT IS C = 2*sqrt(w*r)*q, THE LONG-RUN COST FUNCTION
+#OF WEEK 4, WHICH CAME FROM THE TECHNOLOGY q = K^(1/2) * L^(1/2) OF WEEK 3.
+w &lt;- 20; r &lt;- 1000
+C      &lt;- function(q, w, r, z = 2, a = 0.5, b = 1) z * w^a * r^(1 - a) * q^b
+L_star &lt;- function(q, w, r, z = 2, a = 0.5, b = 1) a * z * (w / r)^(a - 1) * q^b        #dC/dw
+K_star &lt;- function(q, w, r, z = 2, a = 0.5, b = 1) (1 - a) * z * (w / r)^a * q^b        #dC/dr
+
+###########################################################################
+##PART 1: SHEPHARD'S LEMMA                                               ##
+###########################################################################
+
+#THE SLOPE OF THE COST CURVE AGAINST THE WAGE IS THE LABOR DEMAND.
+c(cost = C(10, w, r), L = L_star(10, w, r), K = K_star(10, w, r))             #2828.43, 70.71, 1.414
+c(C_at_19 = C(10, 19, r), C_at_21 = C(10, 21, r),
+  slope_over_2_dollars = (C(10, 21, r) - C(10, 19, r)) / 2,
+  slope_over_a_tenth_of_a_cent = (C(10, w + 0.001, r) - C(10, w - 0.001, r)) / 0.002)
+#THE SLOPE IS 70.73 OVER TWO DOLLARS AND 70.7107 OVER A TENTH OF A CENT: THE LABOR DEMAND.
+
+#THE SAME FOR CAPITAL, AND THE TWO DEMANDS ADD UP TO THE COST.
+c(slope_in_r = (C(10, w, r + 0.001) - C(10, w, r - 0.001)) / 0.002, K = K_star(10, w, r),
+  w_L_plus_r_K = w * L_star(10, w, r) + r * K_star(10, w, r))                 #1.4142, 1.4142, 2828.43
+
+#THE SAME BUNDLE FROM THE TECHNOLOGY: MINIMIZE w*L + r*K ALONG THE ISOQUANT K = q^2 / L.
+o &lt;- optimize(function(L) w * L + r * 10^2 / L, c(1, 400), tol = 1e-10)
+c(L = o$minimum, cost = o$objective)                                          #70.71 AND 2828.43
+
+#KEEP THE OLD BUNDLE, OR CHOOSE AGAIN? THE LINE w*L* + r*K* AGAINST THE COST CURVE.
+L0 &lt;- L_star(10, w, r); K0 &lt;- K_star(10, w, r)
+w_new &lt;- c(10, 20, 40, 80)
+round(rbind(wage = w_new, keep_the_bundle = w_new * L0 + r * K0, choose_again = C(10, w_new, r),
+            saving = w_new * L0 + r * K0 - C(10, w_new, r),
+            new_L = L_star(10, w_new, r), new_K = K_star(10, w_new, r)), 3)
+#AT 40: 4242.64 AGAINST 4000.00. AT 10: 2121.32 AGAINST 2000.00. EQUAL ONLY AT 20.
+
+#A DIFFERENT SHARE: a = 0.25.
+c(cost = C(10, w, r, a = 0.25), L = L_star(10, w, r, a = 0.25), K = K_star(10, w, r, a = 0.25),
+  labor_share = w * L_star(10, w, r, a = 0.25) / C(10, w, r, a = 0.25))       #7521.21, 94.02, 5.641, 0.25
+
+###########################################################################
+##PART 2: IS THIS A COST FUNCTION?                                       ##
+###########################################################################
+
+#SIX CANDIDATES. A COST FUNCTION IS HOMOGENEOUS OF DEGREE ONE IN THE PRICES,
+#NEVER FALLS WHEN A PRICE OR OUTPUT RISES, IS NEVER NEGATIVE, AND IS CONCAVE IN THE PRICES.
+candidates &lt;- list(
+  A = function(q, w, r) 2 * sqrt(w * r) * q,
+  B = function(q, w, r) (w + r) * q,
+  C = function(q, w, r) pmin(w, r) * q,
+  D = function(q, w, r) (sqrt(w) + sqrt(r)) * q,
+  E = function(q, w, r) 2 * sqrt(w * r) * (3 * q - q^2 / 10),
+  F = function(q, w, r) sqrt(w^2 + r^2) * q)
+#THE TESTS, AT w = 20 AND r = 40.
+round(sapply(candidates, function(f) c(
+  cost                       = f(10, 20, 40),
+  prices_doubled_times       = f(10, 40, 80) / f(10, 20, 40),               #MUST BE 2
+  pct_for_10pct_more_output  = 100 * (f(22, 20, 40) / f(20, 20, 40) - 1),   #MUST NOT BE NEGATIVE
+  curve_at_w_40              = f(10, 40, 40),                               #MUST NOT BE BELOW ...
+  chord_at_w_40              = (f(10, 5, 40) + f(10, 75, 40)) / 2)), 3)     #... THE CHORD FROM w = 5 TO 75
+#A, B AND C PASS. D FAILS HOMOGENEITY (TIMES 1.414). E FAILS MONOTONICITY IN OUTPUT (-12%).
+#F FAILS CONCAVITY (THE CURVE, 565.69, IS BELOW THE CHORD, 626.56).
+round(candidates$E(c(10, 15, 20, 25), 20, 40), 2)                           #1131.37 1272.79 1131.37 707.11
+c(A_at_20_and_1000 = candidates$A(10, 20, 1000), doubled = candidates$A(10, 40, 2000))   #2828.43, 5656.85
+
+###########################################################################
+##PART 3: RECOVERING THE TECHNOLOGY                                      ##
+###########################################################################
+
+#SWEEP THE WAGE WITH q = 10 AND r = 1000. SHEPHARD'S LEMMA GIVES A BUNDLE AT EACH WAGE,
+#AND THE BUNDLES TRACE AN ISOQUANT.
+w_i &lt;- c(5, 20, 80)
+round(rbind(wage = w_i, L = L_star(10, w_i, r), K = K_star(10, w_i, r),
+            L_times_K = L_star(10, w_i, r) * K_star(10, w_i, r),
+            K_over_L = K_star(10, w_i, r) / L_star(10, w_i, r), w_over_r = w_i / r), 4)
+#(141.42, 0.707), (70.71, 1.414), (35.36, 2.828). L*K IS 100 EACH TIME, SO q = sqrt(K*L),
+#AND K/L, THE SLOPE OF THAT ISOQUANT, IS w/r.
+
+#WHICH ISOQUANT? FIT ln K = c0 + c1 ln L THROUGH MANY SUCH BUNDLES.
+sweep &lt;- exp(seq(log(2), log(200), length.out = 50))
+coef(lm(log(K_star(10, sweep, r)) ~ log(L_star(10, sweep, r))))
+#INTERCEPT ln(100) = 4.605 AND SLOPE -1: K = 100 / L.
+
+#THE GENERAL RESULT: q = A * L^(a/b) * K^((1-a)/b) WITH A = (z * a^a * (1-a)^(1-a))^(-1/b).
+A_of &lt;- function(z, a, b) (z * a^a * (1 - a)^(1 - a))^(-1 / b)
+f_recovered &lt;- function(K, L, z, a, b) A_of(z, a, b) * L^(a / b) * K^((1 - a) / b)
+cases &lt;- rbind(c(2, 0.5, 1), c(2, 0.5, 2), c(2, 0.5, 0.5), c(2, 0.25, 1), c(4, 0.5, 1))
+t(apply(cases, 1, function(p) { z &lt;- p[1]; a &lt;- p[2]; b &lt;- p[3]
+  Ls &lt;- L_star(10, w, r, z, a, b); Ks &lt;- K_star(10, w, r, z, a, b)
+  round(c(z = z, a = a, b = b, A = A_of(z, a, b), exp_L = a / b, exp_K = (1 - a) / b, sum = 1 / b,
+          L = Ls, K = Ks, f_at_bundle = f_recovered(Ks, Ls, z, a, b)), 4) }))
+#EVERY ROW GIVES BACK 10 UNITS: THE BUNDLE THE COST FUNCTION CHOOSES IS ON THE RECOVERED ISOQUANT.
+
+#THE ISOQUANT AS AN ENVELOPE: NO ISOCOST LINE w*L + r*K = C(10, w, r) CROSSES BELOW IT.
+gap &lt;- outer(seq(1, 300, length.out = 300), seq(5, 300, length.out = 60),
+             function(wi, L) wi * L + r * 100 / L - C(10, wi, r))
+min(gap)                                                                    #ZERO OR ABOVE
+
+###########################################################################
+##PART 4: THE ELASTICITIES OF OUTPUT AND OF COST                         ##
+###########################################################################
+
+#OUTPUT: q = K^(1/2) * L^beta WITH K = 4. ONE PERCENT MORE LABOR, AND THE SLOPE IN LOGS.
+for (beta in c(0.5, 0.9)) {
+  f &lt;- function(L) 2 * L^beta
+  print(round(c(beta = beta, q_at_25 = f(25), q_at_25.25 = f(25.25), pct_more = 100 * (f(25.25) / f(25) - 1),
+                formula_L_over_q_times_MPL = 25 / f(25) * (f(25 + 1e-6) - f(25 - 1e-6)) / 2e-6,
+                slope_in_logs = (log(f(25 * 1.0001)) - log(f(25))) / log(1.0001)), 4))
+}
+#0.4988% AND 0.8996% MORE OUTPUT; BOTH FORMULAS GIVE beta.
+
+#COST: THE ELASTICITY IS MC / AC. FOR EXAMPLE 1 IT IS b AT EVERY OUTPUT.
+elasticity &lt;- function(cost, q) q / cost(q) * (cost(q + 1e-5) - cost(q - 1e-5)) / 2e-5
+sapply(c(0.5, 1, 2), function(b) elasticity(function(q) C(q, w, r, b = b), c(5, 10, 40)))
+#THE COLUMNS ARE 0.5, 1 AND 2 AT EVERY OUTPUT.
+
+#FOR WEEK 3'S SHORT-RUN COST, C = 5 q^2 + 4000, IT CHANGES WITH OUTPUT.
+C_sr &lt;- function(q) 5 * q^2 + 4000
+q &lt;- c(10, 20 * sqrt(2), 40)
+round(rbind(q = q, MC = 10 * q, AC = C_sr(q) / q, elasticity = elasticity(C_sr, q)), 3)
+#0.222 AT 10, 1.000 AT 28.28 (THE EFFICIENT SCALE), 1.333 AT 40.
+uniroot(function(q) elasticity(C_sr, q) - 1, c(1, 100), tol = 1e-10)$root    #28.2843
+
+###########################################################################
+##PART 5: THE ELASTICITY OF SUBSTITUTION AT A COST MINIMUM               ##
+###########################################################################
+
+#THE CES TECHNOLOGY q = (K^p/2 + L^p/2)^(1/p) WITH p = (sigma - 1)/sigma.
+#THE WEIGHTS OF 1/2 MAKE sigma = 1 THE TECHNOLOGY q = K^(1/2) * L^(1/2).
+ces &lt;- function(K, L, sigma) {
+  if (abs(sigma - 1) &lt; 1e-9) return(sqrt(K * L))
+  p &lt;- (sigma - 1) / sigma
+  (K^p / 2 + L^p / 2)^(1 / p)
+}
+#THE CHEAPEST BUNDLE FOR q UNITS, FOUND BY SEARCHING OVER THE INPUT RATIO k = K/L, NOT FROM A FORMULA.
+ces_bundle &lt;- function(q, w, r, sigma) {
+  cost_at &lt;- function(lnk) { k &lt;- exp(lnk); L &lt;- q / ces(k, 1, sigma); w * L + r * k * L }
+  o &lt;- optimize(cost_at, c(log(1e-4), log(1e4)), tol = 1e-12)
+  k &lt;- exp(o$minimum); L &lt;- q / ces(k, 1, sigma)
+  c(L = L, K = k * L, cost = o$objective)
+}
+t(sapply(c(0.05, 0.5, 1, 2, 10), function(sigma) {
+  A &lt;- ces_bundle(10, 20, 20, sigma); B &lt;- ces_bundle(10, 40, 20, sigma)
+  round(c(sigma = sigma, L_A = A[["L"]], K_A = A[["K"]], L_B = B[["L"]], K_B = B[["K"]],
+          K_over_L_B = B[["K"]] / B[["L"]],
+          ratio_of_log_changes = log((B[["K"]] / B[["L"]]) / (A[["K"]] / A[["L"]])) / log(2),
+          labor_share_A = 20 * A[["L"]] / A[["cost"]], labor_share_B = 40 * B[["L"]] / B[["cost"]]), 3) }))
+#THE RATIO OF THE TWO CHANGES IS sigma EVERY TIME. LABOR'S SHARE OF COST, 0.5 AT A, RISES TO 0.586
+#WHEN sigma = 0.5, STAYS AT 0.5 WHEN sigma = 1, AND FALLS TO 0.333 WHEN sigma = 2.<!-- /script --></code></pre>
+</div>
+<div class="codewrap" id="code-py" hidden>
+  <div class="codebar"><span>week05_duality.py <em>needs numpy and sympy</em></span><button class="b link copy" type="button" data-target="src-py">Copy script</button></div>
+  <pre><code id="src-py"><!-- script:week05_duality.py -->###########################################################################
+####  WEEK 5: DUALITY                                                  ####
+####  A NUMERICAL AND SYMBOLIC CHECK OF THE ALGEBRA ON THE LAB PAGE    ####
+####  Needs numpy and sympy. Run it section by section.                ####
+###########################################################################
+import numpy as np
+import sympy as sp
+
+#THE COST FUNCTION IS C(q, w, r) = z * w^a * r^(1-a) * q^b, THE DECK'S EXAMPLE 1.
+#WITH z = 2, a = 1/2 AND b = 1 IT IS C = 2*sqrt(w*r)*q, THE LONG-RUN COST FUNCTION
+#OF WEEK 4, WHICH CAME FROM THE TECHNOLOGY q = K^(1/2) * L^(1/2) OF WEEK 3.
+z, a, b = 2.0, 0.5, 1.0
+w, r = 20.0, 1000.0
+
+def C(q, w, r, z=z, a=a, b=b): return z * w**a * r**(1 - a) * q**b
+def L_star(q, w, r, z=z, a=a, b=b): return a * z * (w / r)**(a - 1) * q**b
+def K_star(q, w, r, z=z, a=a, b=b): return (1 - a) * z * (w / r)**a * q**b
+
+###########################################################################
+##PART 1: SHEPHARD'S LEMMA                                               ##
+###########################################################################
+
+#THE LEMMA IN SYMBOLS: THE DERIVATIVE OF THE COST FUNCTION WITH RESPECT TO AN
+#INPUT PRICE IS THE CONDITIONAL DEMAND FOR THAT INPUT.
+q_, w_, r_, z_, a_, b_ = sp.symbols("q w r z a b", positive=True)
+C_ = z_ * w_**a_ * r_**(1 - a_) * q_**b_
+L_, K_ = sp.diff(C_, w_), sp.diff(C_, r_)
+print("PART 1")
+print("  dC/dw =", sp.simplify(L_), "  dC/dr =", sp.simplify(K_))
+print("  w*L + r*K - C =", sp.simplify(w_ * L_ + r_ * K_ - C_), "  labor's share of cost, w*L/C =", sp.simplify(w_ * L_ / C_))
+#THE TWO DEMANDS ADD UP TO THE COST, AND LABOR'S SHARE OF IT IS a.
+
+#WITH THE NUMBERS: THE SLOPE OF THE COST CURVE AT w = 20 AGAINST THE LABOR DEMAND.
+print("  C(10, 20, 1000) = %.2f, L* = %.2f, K* = %.3f" % (C(10, w, r), L_star(10, w, r), K_star(10, w, r)))
+print("  C at w = 19, 21: %.2f, %.2f; slope between them %.2f" % (C(10, 19, r), C(10, 21, r), (C(10, 21, r) - C(10, 19, r)) / 2))
+print("  slope with a step of 0.001: %.4f" % ((C(10, w + 0.001, r) - C(10, w - 0.001, r)) / 0.002))
+#2828.43, 70.71 AND 1.414. THE SLOPE IS 70.73 OVER TWO DOLLARS AND 70.7107 OVER A TENTH OF A CENT.
+
+#THE SAME BUNDLE FROM THE TECHNOLOGY: MINIMIZE w*L + r*K ALONG THE ISOQUANT K = q^2 / L.
+grid = np.linspace(1, 400, 399001)
+cost_on_isoquant = w * grid + r * 10**2 / grid
+print("  cheapest bundle on the isoquant: L = %.2f, cost %.2f" % (grid[cost_on_isoquant.argmin()], cost_on_isoquant.min()))
+#L = 70.71 AND 2828.43: THE COST FUNCTION IS THE VALUE OF THIS MINIMUM.
+
+#KEEP THE OLD BUNDLE, OR CHOOSE AGAIN? THE LINE w*L* + r*K* AGAINST THE COST CURVE.
+L0, K0 = L_star(10, w, r), K_star(10, w, r)
+for w_new in (10, 20, 40, 80):
+    print("  wage %2d: keeping the bundle costs %8.2f, choosing again costs %8.2f, saving %7.2f; new bundle (%.2f, %.3f)" % (
+        w_new, w_new * L0 + r * K0, C(10, w_new, r), w_new * L0 + r * K0 - C(10, w_new, r), L_star(10, w_new, r), K_star(10, w_new, r)))
+#AT 40: 4242.64 AGAINST 4000.00. AT 10: 2121.32 AGAINST 2000.00. EQUAL ONLY AT 20.
+
+#A DIFFERENT SHARE: a = 0.25.
+print("  a = 0.25: C = %.2f, L* = %.2f, K* = %.3f, w*L*/C = %.2f" % (
+    C(10, w, r, a=0.25), L_star(10, w, r, a=0.25), K_star(10, w, r, a=0.25), w * L_star(10, w, r, a=0.25) / C(10, w, r, a=0.25)))
+#7521.21, 94.02, 5.641, AND A SHARE OF 0.25.
+
+###########################################################################
+##PART 2: IS THIS A COST FUNCTION?                                       ##
+###########################################################################
+
+#SIX CANDIDATES. A COST FUNCTION IS HOMOGENEOUS OF DEGREE ONE IN THE PRICES,
+#NEVER FALLS WHEN A PRICE OR OUTPUT RISES, IS NEVER NEGATIVE, AND IS CONCAVE IN THE PRICES.
+candidates = {
+    "A  2*sqrt(w*r)*q":            lambda q, w, r: 2 * np.sqrt(w * r) * q,
+    "B  (w + r)*q":                lambda q, w, r: (w + r) * q,
+    "C  min(w, r)*q":              lambda q, w, r: np.minimum(w, r) * q,
+    "D  (sqrt(w) + sqrt(r))*q":    lambda q, w, r: (np.sqrt(w) + np.sqrt(r)) * q,
+    "E  2*sqrt(w*r)*(3q - q^2/10)": lambda q, w, r: 2 * np.sqrt(w * r) * (3 * q - q**2 / 10),
+    "F  sqrt(w^2 + r^2)*q":        lambda q, w, r: np.sqrt(w**2 + r**2) * q,
+}
+print("PART 2 (w = 20, r = 40)")
+for name, f in candidates.items():
+    doubled = f(10, 40, 80) / f(10, 20, 40)                                #BOTH PRICES DOUBLED
+    more_q = f(22, 20, 40) / f(20, 20, 40) - 1                             #10% MORE OUTPUT, FROM 20 UNITS
+    chord, curve = (f(10, 5, 40) + f(10, 75, 40)) / 2, f(10, 40, 40)       #THE CHORD FROM w = 5 TO 75, AT ITS MIDDLE
+    print("  %-30s cost %8.2f | prices doubled: x %.3f | 10%% more output from 20: %+6.1f%% | at w = 40: curve %7.2f, chord %7.2f" % (
+        name, f(10, 20, 40), doubled, 100 * more_q, curve, chord))
+#A, B AND C PASS. D FAILS HOMOGENEITY (x 1.414). E FAILS MONOTONICITY IN OUTPUT (-12.0%).
+#F FAILS CONCAVITY (THE CURVE, 565.69, IS BELOW THE CHORD, 626.56).
+print("  E at q = 10, 15, 20, 25:", [round(float(candidates["E  2*sqrt(w*r)*(3q - q^2/10)"](q, 20, 40)), 2) for q in (10, 15, 20, 25)])
+#1131.37, 1272.79, 1131.37, 707.11: PAST 15 UNITS, MORE OUTPUT "COSTS" LESS.
+print("  A at the default prices (20, 1000): %.2f, doubled %.2f" % (candidates["A  2*sqrt(w*r)*q"](10, 20, 1000), candidates["A  2*sqrt(w*r)*q"](10, 40, 2000)))
+
+###########################################################################
+##PART 3: RECOVERING THE TECHNOLOGY                                      ##
+###########################################################################
+
+#THE THREE STEPS, IN SYMBOLS, FOR z = 2, a = 1/2, b = 1.
+Lv, Kv, ratio = sp.symbols("L K rho", positive=True)                      #rho STANDS FOR w/r
+half = sp.Rational(1, 2)
+L_demand = half * 2 * ratio**(half - 1) * q_                              #STEP 1: SHEPHARD'S LEMMA
+K_demand = (1 - half) * 2 * ratio**half * q_
+ratio_from_L = sp.solve(sp.Eq(Lv, L_demand), ratio)[0]                    #STEP 2: ISOLATE w/r IN EACH
+ratio_from_K = sp.solve(sp.Eq(Kv, K_demand), ratio)[0]
+recovered = sp.solve(sp.Eq(ratio_from_L, ratio_from_K), q_)               #STEP 3: SET THEM EQUAL, SOLVE FOR q
+print("PART 3")
+print("  w/r from the labor demand:", ratio_from_L, "  from the capital demand:", ratio_from_K, "  so q =", recovered)
+#w/r = q^2/L^2 AND w/r = K^2/q^2, SO q = sqrt(K*L).
+
+#THE GENERAL RESULT: q = A * L^(a/b) * K^((1-a)/b) WITH A = (z * a^a * (1-a)^(1-a))^(-1/b).
+def A_of(z, a, b): return (z * a**a * (1 - a)**(1 - a))**(-1 / b)
+def f_recovered(K, L, z, a, b): return A_of(z, a, b) * L**(a / b) * K**((1 - a) / b)
+for zz, aa, bb in ((2, 0.5, 1), (2, 0.5, 2), (2, 0.5, 0.5), (2, 0.25, 1), (4, 0.5, 1)):
+    Ls, Ks = L_star(10, w, r, zz, aa, bb), K_star(10, w, r, zz, aa, bb)
+    print("  z = %g, a = %.2f, b = %.1f: A = %.4f, exponents %.3f on L and %.3f on K (sum %.2f); bundle for 10 units (%.2f, %.3f); f at that bundle = %.4f" % (
+        zz, aa, bb, A_of(zz, aa, bb), aa / bb, (1 - aa) / bb, 1 / bb, Ls, Ks, f_recovered(Ks, Ls, zz, aa, bb)))
+#EVERY ROW GIVES BACK 10 UNITS: THE BUNDLE THE COST FUNCTION CHOOSES IS ON THE RECOVERED ISOQUANT.
+
+#SWEEP THE WAGE WITH q = 10 AND r = 1000: THE BUNDLES TRACE THE ISOQUANT K = 100 / L.
+for w_i in (5, 20, 80):
+    Ls, Ks = L_star(10, w_i, r), K_star(10, w_i, r)
+    print("  wage %2d: bundle (%.2f, %.3f), L*K = %.1f, |MRTS| = K/L = %.4f, w/r = %.4f" % (w_i, Ls, Ks, Ls * Ks, Ks / Ls, w_i / r))
+#(141.42, 0.707), (70.71, 1.414), (35.36, 2.828). L*K IS 100 EACH TIME, AND K/L IS w/r.
+
+#THE ISOQUANT AS AN ENVELOPE: NO ISOCOST LINE w*L + r*K = C(10, w, r) CROSSES BELOW THE ISOQUANT.
+L_grid = np.linspace(5, 300, 60)
+worst = min((wi * L + r * 100 / L - C(10, wi, r)) for wi in np.linspace(1, 300, 300) for L in L_grid)
+print("  smallest gap between a bundle on the isoquant and any isocost line: %.4f" % worst)
+#ZERO OR ABOVE: EVERY BUNDLE ON THE ISOQUANT COSTS AT LEAST C AT EVERY WAGE.
+
+###########################################################################
+##PART 4: THE ELASTICITIES OF OUTPUT AND OF COST                         ##
+###########################################################################
+
+#OUTPUT: q = A * K^alpha * L^beta. BOTH FORMULAS GIVE THE EXPONENT.
+A_, al_, be_ = sp.symbols("A alpha beta", positive=True)
+f_ = A_ * Kv**al_ * Lv**be_
+print("PART 4")
+print("  (L/q)*dq/dL =", sp.simplify(Lv / f_ * sp.diff(f_, Lv)), "  (K/q)*dq/dK =", sp.simplify(Kv / f_ * sp.diff(f_, Kv)))
+lnL, lnK = sp.symbols("lnL lnK", real=True)
+ln_f = sp.log(A_) + al_ * lnK + be_ * lnL
+print("  d ln q / d ln L =", sp.diff(ln_f, lnL), "  d ln q / d ln K =", sp.diff(ln_f, lnK))
+for beta in (0.5, 0.9):
+    q0, q1 = 2 * 25**beta, 2 * 25.25**beta                                #K = 4, alpha = 1/2, AND 1% MORE LABOR
+    print("  beta = %.1f: output %.3f at 25 workers, %.3f at 25.25: %.4f%% more" % (beta, q0, q1, 100 * (q1 / q0 - 1)))
+#0.4988% AND 0.8996%: CLOSE TO beta PERCENT, AND EXACTLY beta IN THE LIMIT.
+
+#COST: THE ELASTICITY IS MC / AC. FOR EXAMPLE 1 IT IS b AT EVERY OUTPUT.
+print("  Example 1: (q/C)*dC/dq =", sp.simplify(q_ / C_ * sp.diff(C_, q_)))
+#FOR WEEK 3'S SHORT-RUN COST, C = 5 q^2 + 4000, IT CHANGES WITH OUTPUT.
+C_sr = 5 * q_**2 + 4000
+eps = sp.simplify(q_ / C_sr * sp.diff(C_sr, q_))
+print("  short run: elasticity =", eps, "  equal to 1 at q =", sp.solve(sp.Eq(eps, 1), q_))
+for q in (10, 20 * np.sqrt(2), 40):
+    print("  q = %5.2f: MC %6.2f, AC %6.2f, elasticity %.3f" % (q, 10 * q, 5 * q + 4000 / q, 10 * q / (5 * q + 4000 / q)))
+#0.222 AT 10, 1.000 AT 28.28 (THE EFFICIENT SCALE), 1.333 AT 40.
+
+###########################################################################
+##PART 5: THE ELASTICITY OF SUBSTITUTION AT A COST MINIMUM               ##
+###########################################################################
+
+#THE CES TECHNOLOGY q = (K^p/2 + L^p/2)^(1/p) WITH p = (sigma - 1)/sigma.
+#THE WEIGHTS OF 1/2 MAKE sigma = 1 THE TECHNOLOGY q = K^(1/2) * L^(1/2).
+sg = sp.symbols("sigma", positive=True)
+p_ = (sg - 1) / sg
+ces = (Kv**p_ / 2 + Lv**p_ / 2)**(1 / p_)
+print("PART 5")
+print("  |MRTS| = MP_L / MP_K =", sp.simplify(sp.diff(ces, Lv) / sp.diff(ces, Kv)))
+#(K/L)^(1/sigma). AT A COST MINIMUM IT EQUALS w/r, SO K/L = (w/r)^sigma.
+
+def ces_bundle(q, w, r, sigma):
+    """The cheapest bundle (L, K) for q units, found on a grid of input ratios, not from the formula."""
+    k = np.exp(np.linspace(np.log(1e-4), np.log(1e4), 400001))             #CANDIDATE RATIOS K/L
+    if abs(sigma - 1) &lt; 1e-9: per_L = np.sqrt(k)                           #OUTPUT PER UNIT OF LABOR AT RATIO k
+    else:
+        p = (sigma - 1) / sigma
+        per_L = (k**p / 2 + 0.5)**(1 / p)
+    L = q / per_L
+    cost = w * L + r * k * L
+    i = cost.argmin()
+    return L[i], k[i] * L[i], cost[i]
+
+for sigma in (0.05, 0.5, 1, 2, 10):
+    LA, KA, CA = ces_bundle(10, 20, 20, sigma)
+    LB, KB, CB = ces_bundle(10, 40, 20, sigma)
+    print("  sigma = %5.2f: A (%.2f, %.2f), B (%.2f, %.2f); K/L goes from %.3f to %.3f; change in ln(K/L) / change in ln(w/r) = %.3f; labor's share %.3f to %.3f" % (
+        sigma, LA, KA, LB, KB, KA / LA, KB / LB, np.log((KB / LB) / (KA / LA)) / np.log(2), 20 * LA / CA, 40 * LB / CB))
+#THE RATIO OF THE TWO CHANGES IS sigma EVERY TIME. LABOR'S SHARE OF COST, 0.5 AT A, RISES TO 0.586
+#WHEN sigma = 0.5, STAYS AT 0.5 WHEN sigma = 1, AND FALLS TO 0.333 WHEN sigma = 2.<!-- /script --></code></pre>
+</div>
+</main>
+
+<script>
+(function(){
+'use strict';
+/* ============================================================ utilities */
+const $=id=>document.getElementById(id);
+const fmt=(v,d=2)=>Number.isFinite(v)?v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}):'–';
+const sig=v=>!Number.isFinite(v)?'–':(Math.abs(v)<1?v.toPrecision(3):fmt(v,2));
+const pair=(L,K)=>fmt(L,2)+', '+(K<1?K.toFixed(3):fmt(K,2));
+function theme(){const s=getComputedStyle(document.documentElement);const g=k=>s.getPropertyValue(k).trim();
+  return {ink:g('--ink'),muted:g('--muted'),rule:g('--rule'),ruleSoft:g('--rule-soft'),truth:g('--truth'),fit:g('--fit'),constc:g('--const'),dots:g('--dots'),mean:g('--mean'),median:g('--median'),panel:g('--panel')};}
+function alpha(hex,a){const h=hex.replace('#','');const n=parseInt(h.length===3?h.split('').map(c=>c+c).join(''):h,16);return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`;}
+function niceCeil(v){if(!(v>0))return 1;const mag=Math.pow(10,Math.floor(Math.log10(v)));const r=v/mag;const steps=[1,1.2,1.5,2,2.5,3,4,5,6,8,10];for(const s of steps)if(r<=s+1e-9)return s*mag;return 10*mag;}
+function niceTicks(lo,hi,count){const span=hi-lo;if(!(span>0))return[lo];const raw=span/count;const mag=Math.pow(10,Math.floor(Math.log10(raw)));const r=raw/mag;const step=(r<1.5?1:r<3?2:r<7?5:10)*mag;const t=[];for(let v=Math.ceil(lo/step-1e-9)*step;v<=hi+step*1e-9;v+=step)t.push(Math.abs(v)<step*1e-9?0:v);return t;}
+function tickFmt(v){const a=Math.abs(v);if(a>=1000)return Math.round(v).toLocaleString('en-US');if(Number.isInteger(v))return String(v);if(a>=10)return v.toFixed(1);return (+v.toFixed(3)).toString();}
+
+/* ============================================================ canvas frame */
+function setupCanvas(canvas){const dpr=window.devicePixelRatio||1;const r=canvas.getBoundingClientRect();const w=Math.max(40,Math.round(r.width)),h=Math.max(40,Math.round(r.height));
+  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}
+  const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);return{ctx,w,h};}
+function frame(canvas,o){
+  const {ctx,w,h}=setupCanvas(canvas);const th=theme();
+  const L=o.left??52,R=o.right??14,T=o.top??12,B=o.bottom??(o.xlabel?38:24);
+  const pw=w-L-R,ph=h-T-B;
+  const X=x=>L+(x-o.xmin)/(o.xmax-o.xmin)*pw;
+  const Y=y=>T+ph-(y-o.ymin)/(o.ymax-o.ymin)*ph;
+  const xInv=px=>o.xmin+(px-L)/pw*(o.xmax-o.xmin);
+  const yInv=py=>o.ymin+(T+ph-py)/ph*(o.ymax-o.ymin);
+  ctx.clearRect(0,0,w,h);
+  ctx.font='11px "IBM Plex Sans",sans-serif';ctx.lineWidth=1;
+  const xt=niceTicks(o.xmin,o.xmax,Math.max(3,Math.floor(pw/70)));
+  const yt=niceTicks(o.ymin,o.ymax,Math.max(3,Math.floor(ph/50)));
+  ctx.strokeStyle=th.ruleSoft;
+  for(const v of yt){ctx.beginPath();ctx.moveTo(L,Y(v));ctx.lineTo(L+pw,Y(v));ctx.stroke();}
+  for(const v of xt){ctx.beginPath();ctx.moveTo(X(v),T);ctx.lineTo(X(v),T+ph);ctx.stroke();}
+  ctx.strokeStyle=th.rule;ctx.beginPath();ctx.moveTo(L,T);ctx.lineTo(L,T+ph);ctx.lineTo(L+pw,T+ph);ctx.stroke();
+  ctx.fillStyle=th.muted;ctx.textAlign='center';ctx.textBaseline='top';
+  for(const v of xt)ctx.fillText(tickFmt(v),X(v),T+ph+4);
+  ctx.textAlign='right';ctx.textBaseline='middle';
+  for(const v of yt)ctx.fillText(tickFmt(v),L-5,Y(v));
+  if(o.xlabel){ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillText(o.xlabel,L+pw/2,h-2);}
+  if(o.ylabel){ctx.save();ctx.translate(11,T+ph/2);ctx.rotate(-Math.PI/2);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(o.ylabel,0,0);ctx.restore();}
+  const clip=()=>{ctx.save();ctx.beginPath();ctx.rect(L,T,pw,ph);ctx.clip();};
+  const unclip=()=>ctx.restore();
+  /* a curve y = f(x) between x0 and x1; values outside the frame are clipped, not drawn to */
+  const curve=(f,color,width,dash,x0,x1,n)=>{clip();ctx.strokeStyle=color;ctx.lineWidth=width||2;ctx.setLineDash(dash||[]);ctx.beginPath();const N=n||400;const a=x0??o.xmin,b=x1??o.xmax;let pen=false;
+    for(let i=0;i<=N;i++){const x=a+(b-a)*i/N;const y=f(x);if(!Number.isFinite(y)){pen=false;continue;}
+      const yy=Math.max(o.ymin-3*(o.ymax-o.ymin),Math.min(o.ymax+3*(o.ymax-o.ymin),y));if(!pen){ctx.moveTo(X(x),Y(yy));pen=true;}else ctx.lineTo(X(x),Y(yy));}
+    ctx.stroke();ctx.setLineDash([]);unclip();};
+  const poly=(pts,color,width,dash)=>{clip();ctx.strokeStyle=color;ctx.lineWidth=width||2;ctx.setLineDash(dash||[]);ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(X(p[0]),Y(p[1])):ctx.moveTo(X(p[0]),Y(p[1])));ctx.stroke();ctx.setLineDash([]);unclip();};
+  const seg=(x1,y1,x2,y2,color,width,dash)=>poly([[x1,y1],[x2,y2]],color,width,dash);
+  const dot=(x,y,color,r,ring)=>{ctx.save();ctx.fillStyle=color;ctx.beginPath();ctx.arc(X(x),Y(y),r||4.5,0,2*Math.PI);ctx.fill();if(ring){ctx.strokeStyle=th.panel;ctx.lineWidth=2;ctx.stroke();}ctx.restore();};
+  const label=(x,y,text,color,dx,dy,align)=>{ctx.save();ctx.fillStyle=color;ctx.font='600 11px "IBM Plex Sans",sans-serif';ctx.textAlign=align||'left';ctx.textBaseline='middle';ctx.fillText(text,X(x)+(dx??7),Y(y)+(dy??-9));ctx.restore();};
+  return{ctx,X,Y,xInv,yInv,L,T,pw,ph,w,h,th,curve,poly,seg,dot,label};
+}
+const redrawAll=[];
+function watch(canvases,fn){redrawAll.push(fn);const ro=new ResizeObserver(()=>fn());canvases.forEach(c=>ro.observe(c));}
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>redrawAll.forEach(f=>f()));
+new MutationObserver(()=>redrawAll.forEach(f=>f())).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+/* ============================================================ small interface helpers */
+function segSet(el,attr,value){el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[attr]===String(value))));}
+function segOn(el,attr,fn){el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!el.contains(b))return;segSet(el,attr,b.dataset[attr]);fn(b.dataset[attr]);});}
+function layer(canvasId,name){const box=document.querySelector(`.legend[data-for="${canvasId}"] input[data-layer="${name}"]`);return !box||box.checked;}
+function setLayer(canvasId,name,on){const box=document.querySelector(`.legend[data-for="${canvasId}"] input[data-layer="${name}"]`);if(box){box.checked=on;box.closest('label').classList.toggle('off',!on);}}
+function legends(canvasId,fn){document.querySelectorAll(`.legend[data-for="${canvasId}"] input[data-layer]`).forEach(box=>box.addEventListener('change',()=>{box.closest('label').classList.toggle('off',!box.checked);fn();}));}
+function num(id,fallback){const v=parseFloat($(id).value);return Number.isFinite(v)&&v>0?v:fallback;}
+/* drag on a canvas: fn gets the pointer position in canvas pixels */
+function draggable(canvas,fn){let down=false;const at=e=>{const r=canvas.getBoundingClientRect();fn(e.clientX-r.left,e.clientY-r.top);};
+  canvas.style.touchAction='none';canvas.style.cursor='grab';
+  canvas.addEventListener('pointerdown',e=>{down=true;canvas.setPointerCapture(e.pointerId);at(e);});
+  canvas.addEventListener('pointermove',e=>{if(down)at(e);});
+  const up=()=>{down=false;};canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);}
+const labs={};
+
+/* The worked example of every Part: C(q, w, r) = z w^a r^(1-a) q^b, with z = 2, a = 1/2, b = 1 and (w, r) = (20, 1000). */
+const costFn=(q,w,r,z,a,b)=>z*Math.pow(w,a)*Math.pow(r,1-a)*Math.pow(q,b);
+const demL=(q,w,r,z,a,b)=>a*z*Math.pow(w/r,a-1)*Math.pow(q,b);       /* dC/dw */
+const demK=(q,w,r,z,a,b)=>(1-a)*z*Math.pow(w/r,a)*Math.pow(q,b);     /* dC/dr */
+const pct=(v,d=2)=>(v>=0?'+':'−')+fmt(Math.abs(v),d)+'%';
+
+/* ============================================================ PART 1: Shephard's lemma as a picture */
+(function(){
+  const DEF={w:20,w1:40,r:1000,q:10,a:0.5};const S=Object.assign({},DEF);const Z=2,B=1,WMAX=80;
+  const left=$('a-left'),right=$('a-right');
+  function read(){S.w=+$('a-w').value;S.w1=+$('a-w1').value;S.r=num('a-r',DEF.r);S.q=+$('a-q').value;S.a=+$('a-a').value;}
+  function write(){$('a-w').value=S.w;$('a-w1').value=S.w1;$('a-r').value=S.r;$('a-q').value=S.q;$('a-a').value=S.a;}
+  function draw(){
+    const {w,w1,r,q,a}=S;const C=x=>costFn(q,x,r,Z,a,B);const L0=demL(q,w,r,Z,a,B),K0=demK(q,w,r,Z,a,B);const line=x=>x*L0+r*K0;
+    $('a-w-v').textContent=w;$('a-w1-v').textContent=w1;$('a-q-v').textContent=q;$('a-a-v').textContent=a.toFixed(2);
+    let F=frame(left,{xmin:0,xmax:WMAX,ymin:0,ymax:niceCeil(1.05*Math.max(C(WMAX),line(WMAX))),xlabel:'wage w',ylabel:'dollars',left:62});let th=F.th;
+    if(layer('a-left','line'))F.seg(0,line(0),WMAX,line(WMAX),th.mean,2);
+    if(layer('a-left','curve'))F.curve(C,th.fit,2.5,null,0,WMAX);
+    if(layer('a-left','gap')&&w1!==w){F.seg(w1,C(w1),w1,line(w1),th.truth,2.5);}
+    if(layer('a-left','line'))F.dot(w1,line(w1),th.mean,4.5,true);
+    if(layer('a-left','curve'))F.dot(w1,C(w1),th.fit,4.5,true);
+    F.dot(w,C(w),th.ink,5.5,true);F.label(w,C(w),'wage now',th.ink,8,12);
+    F=frame(right,{xmin:0,xmax:WMAX,ymin:0,ymax:niceCeil(1.1*demL(q,5,r,Z,a,B)),xlabel:'wage w',ylabel:'workers',left:56});th=F.th;
+    if(layer('a-right','dem')){F.curve(x=>demL(q,x,r,Z,a,B),th.constc,2.5,null,1,WMAX);F.dot(w,L0,th.constc,5.5,true);F.dot(w1,demL(q,w1,r,Z,a,B),th.constc,4,true);}
+    $('a-L').textContent=fmt(L0);$('a-K').textContent=K0<10?K0.toFixed(3):fmt(K0);$('a-C').textContent=fmt(C(w));
+    $('a-keep').textContent=fmt(line(w1));$('a-reopt').textContent=fmt(C(w1));$('a-save').textContent=fmt(line(w1)-C(w1));
+    $('a-share').textContent=fmt(w*L0/C(w));
+    $('a-note').textContent=w1===w?'The comparison wage is the wage now: the line and the curve touch here, and nowhere else.'
+      :`At a wage of ${w1} the old bundle would cost ${fmt(line(w1))}. Choosing again, the firm hires ${fmt(demL(q,w1,r,Z,a,B))} workers and ${sig(demK(q,w1,r,Z,a,B))} units of capital, and spends ${fmt(C(w1))}.`;
+  }
+  ['a-w','a-w1','a-r','a-q','a-a'].forEach(id=>$(id).addEventListener('input',()=>{read();draw();}));
+  legends('a-left',draw);legends('a-right',draw);
+  function load(o){Object.assign(S,o);write();draw();}
+  $('a-reset').addEventListener('click',()=>load(DEF));
+  labs.a={load};watch([left,right],draw);write();draw();
+})();
+
+/* ============================================================ PART 2: is this a cost function? */
+(function(){
+  const DEF={c:'A',w:20,r:1000,q:10,t:2};const S=Object.assign({},DEF);const WMAX=80,QMAX=30,WA=5,WB=75;
+  const CAND={
+    A:{name:'2√(wr)·q',f:(q,w,r)=>2*Math.sqrt(w*r)*q},
+    B:{name:'(w + r)·q',f:(q,w,r)=>(w+r)*q},
+    C:{name:'min{w, r}·q',f:(q,w,r)=>Math.min(w,r)*q},
+    D:{name:'(√w + √r)·q',f:(q,w,r)=>(Math.sqrt(w)+Math.sqrt(r))*q},
+    E:{name:'2√(wr)·(3q − q²/10)',f:(q,w,r)=>2*Math.sqrt(w*r)*(3*q-q*q/10)},
+    F:{name:'√(w² + r²)·q',f:(q,w,r)=>Math.sqrt(w*w+r*r)*q}};
+  const left=$('b-left'),right=$('b-right'),seg=$('b-cand');
+  function read(){S.w=+$('b-w').value;S.r=num('b-r',DEF.r);S.q=+$('b-q').value;S.t=+$('b-t').value;}
+  function write(){$('b-w').value=S.w;$('b-r').value=S.r;$('b-q').value=S.q;$('b-t').value=S.t;segSet(seg,'c',S.c);}
+  function cell(id,ok,text){const el=$(id);el.textContent=text;el.className=ok?'const':'truth';}
+  function draw(){
+    const {c,w,r,q,t}=S;const f=CAND[c].f;const now=f(q,w,r);
+    $('b-w-v').textContent=w;$('b-q-v').textContent=q;$('b-t-v').textContent=t.toFixed(2);$('b-formula').textContent='C(q, w, r) = '+CAND[c].name;
+    /* the four tests; the second and fourth look over the whole range of the plots, not only at the settings */
+    const hd=f(q,t*w,t*r)/now;const hdOK=Math.abs(hd-t)<1e-9*t;
+    let fallsAt=null,low=Infinity;
+    for(let i=0;i<=300;i++){const x=QMAX*i/300;low=Math.min(low,f(x,w,r));if(fallsAt===null&&f(x+QMAX/300,w,r)<f(x,w,r)-1e-9)fallsAt=x;}
+    let priceFalls=false;for(let i=1;i<=160;i++){const x=WMAX*i/160;if(f(q,x+0.5,r)<f(q,x,r)-1e-9||f(q,x,r*1.01)<f(q,x,r)-1e-9)priceFalls=true;}
+    const monoOK=fallsAt===null&&!priceFalls;
+    const mid=(WA+WB)/2,curveMid=f(q,mid,r),chordMid=(f(q,WA,r)+f(q,WB,r))/2;
+    let convexSomewhere=false;for(let i=1;i<160;i++){const x=WMAX*i/160,h=WMAX/160;if(f(q,x-h,r)+f(q,x+h,r)-2*f(q,x,r)>1e-7*Math.max(1,f(q,x,r)))convexSomewhere=true;}
+    const concOK=!convexSomewhere;
+    cell('b-hd',hdOK,`prices × ${t.toFixed(2)}: cost ${fmt(now)} becomes ${fmt(f(q,t*w,t*r))}, × ${hd.toFixed(3)}`);
+    cell('b-mono',monoOK,`10% more of each: wage ${pct(100*(f(q,1.1*w,r)/now-1))}, rental rate ${pct(100*(f(q,w,1.1*r)/now-1))}, output ${pct(100*(f(1.1*q,w,r)/now-1))}`+(fallsAt!==null?`; cost falls as output rises past ${fmt(fallsAt,1)}`:''));
+    cell('b-neg',low>=-1e-9,`lowest cost on the right-hand plot: ${fmt(Math.max(0,low))}`);
+    cell('b-conc',concOK,`at a wage of ${mid}: curve ${fmt(curveMid)}, chord ${fmt(chordMid)}`);
+    const fails=[];if(!hdOK)fails.push('homogeneity');if(!monoOK)fails.push('monotonicity');if(low<-1e-9)fails.push('non-negativity');if(!concOK)fails.push('concavity');
+    const badge=$('b-badge');if(fails.length){badge.textContent='fails '+fails.join(', ');badge.className='badge bad';}else{badge.textContent='passes all four';badge.className='badge ok';}
+    let top=0;for(let i=0;i<=80;i++)top=Math.max(top,f(q,WMAX*i/80,r));
+    let F=frame(left,{xmin:0,xmax:WMAX,ymin:0,ymax:niceCeil(1.08*top),xlabel:'wage w',ylabel:'dollars',left:62});let th=F.th;
+    if(layer('b-left','chord')){F.seg(WA,f(q,WA,r),WB,f(q,WB,r),th.mean,2,[6,4]);F.dot(mid,chordMid,th.mean,4.5,true);}
+    if(layer('b-left','curve')){F.curve(x=>f(q,x,r),th.fit,2.5,null,0,WMAX);F.dot(mid,curveMid,th.fit,4.5,true);F.dot(w,now,th.ink,5.5,true);}
+    top=0;for(let i=0;i<=80;i++)top=Math.max(top,f(QMAX*i/80,w,r));
+    F=frame(right,{xmin:0,xmax:QMAX,ymin:0,ymax:niceCeil(1.08*top),xlabel:'output q',ylabel:'dollars',left:62});th=F.th;
+    if(layer('b-right','curve')){F.curve(x=>f(x,w,r),th.fit,2.5,null,0,QMAX);F.dot(q,now,th.ink,5.5,true);}
+  }
+  ['b-w','b-r','b-q','b-t'].forEach(id=>$(id).addEventListener('input',()=>{read();draw();}));
+  segOn(seg,'c',v=>{S.c=v;draw();});
+  legends('b-left',draw);legends('b-right',draw);
+  function load(o){Object.assign(S,o);write();draw();}
+  $('b-reset').addEventListener('click',()=>load(DEF));
+  labs.b={load};watch([left,right],draw);write();draw();
+})();
+
+/* ============================================================ PART 3: recovering the technology */
+(function(){
+  const DEF={z:2,a:0.5,b:1,q:10,w:20,r:1000,rec:false,fan:false};const S=Object.assign({},DEF);let trail=[],anim=null;
+  const canvas=$('c-plot');
+  const wOf=s=>5*Math.pow(2,(s-30)/100),sOf=w=>Math.round(30+100*Math.log2(w/5));
+  const Aof=()=>Math.pow(S.z*Math.pow(S.a,S.a)*Math.pow(1-S.a,1-S.a),-1/S.b);
+  const bundle=w=>({L:demL(S.q,w,S.r,S.z,S.a,S.b),K:demK(S.q,w,S.r,S.z,S.a,S.b),C:costFn(S.q,w,S.r,S.z,S.a,S.b)});
+  function read(){S.z=+$('c-z').value;S.a=+$('c-a').value;S.b=+$('c-b').value;S.q=+$('c-q').value;S.r=num('c-r',DEF.r);}
+  function write(){$('c-z').value=S.z;$('c-a').value=S.a;$('c-b').value=S.b;$('c-q').value=S.q;$('c-r').value=S.r;$('c-s').value=sOf(S.w);}
+  function mark(){const o=bundle(S.w);if(!trail.some(p=>Math.abs(p[0]-o.L)<1e-9*o.L)){trail.push([o.L,o.K]);if(trail.length>600)trail.shift();}}
+  function draw(){
+    const {z,a,b,q,w,r}=S;const o=bundle(w),A=Aof(),eL=a/b,eK=(1-a)/b;
+    const lo=wOf(0),hi=wOf(460);const xmax=niceCeil(1.05*bundle(lo).L),ymax=niceCeil(1.05*bundle(hi).K);
+    $('c-z-v').textContent=z;$('c-a-v').textContent=a.toFixed(2);$('c-b-v').textContent=b.toFixed(2);$('c-q-v').textContent=q;$('c-s-v').textContent=fmt(w);
+    const F=frame(canvas,{xmin:0,xmax,ymin:0,ymax,xlabel:'labor L',ylabel:'capital K'});const th=F.th;
+    if(layer('c-plot','fan')){for(let s=0;s<=460;s+=23){const wi=wOf(s),ci=costFn(q,wi,r,z,a,b);F.seg(0,ci/r,ci/wi,0,alpha(th.mean,0.45),1);}}
+    if(layer('c-plot','rec'))F.curve(x=>Math.pow(q/(A*Math.pow(x,eL)),1/eK),th.fit,2.5,null,xmax/400,xmax);
+    if(layer('c-plot','isoc'))F.seg(0,o.C/r,o.C/w,0,th.mean,2);
+    if(layer('c-plot','trail'))trail.forEach(p=>{if(p[0]<=xmax&&p[1]<=ymax)F.dot(p[0],p[1],th.constc,2.6);});
+    if(o.L<=xmax&&o.K<=ymax)F.dot(o.L,o.K,th.truth,6,true);
+    const fAt=A*Math.pow(o.L,eL)*Math.pow(o.K,eK);
+    $('c-wr').textContent=sig(w/r);$('c-bundle').textContent=fmt(o.L)+', '+(o.K<10?o.K.toFixed(3):fmt(o.K));$('c-cost').textContent=fmt(o.C);
+    $('c-f').textContent=fmt(fAt);$('c-mrts').textContent=sig(eL/eK*o.K/o.L);$('c-A').textContent=A.toFixed(4);$('c-exp').textContent=eL.toFixed(3)+', '+eK.toFixed(3);
+    const sum=1/b;
+    $('c-note').textContent=`The recovered technology is q = ${A.toFixed(3)} · L^${eL.toFixed(3)} · K^${eK.toFixed(3)}. The exponents add to ${sum.toFixed(2)}: `+(Math.abs(sum-1)<1e-9?'constant returns to scale.':(sum>1?'increasing returns to scale.':'decreasing returns to scale.'));
+  }
+  function stop(){if(anim){cancelAnimationFrame(anim);anim=null;}}
+  function reset(){stop();trail=[];mark();}
+  ['c-z','c-a','c-b','c-q','c-r'].forEach(id=>$(id).addEventListener('input',()=>{read();reset();draw();}));
+  $('c-s').addEventListener('input',()=>{stop();S.w=wOf(+$('c-s').value);mark();draw();});
+  $('c-sweep').addEventListener('click',()=>{stop();
+    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){for(let s=0;s<=460;s+=4){S.w=wOf(s);mark();}$('c-s').value=460;draw();return;}
+    let s=0;const step=()=>{S.w=wOf(s);$('c-s').value=s;mark();draw();s+=4;if(s<=460)anim=requestAnimationFrame(step);else anim=null;};step();});
+  $('c-clear').addEventListener('click',()=>{reset();draw();});
+  legends('c-plot',draw);
+  function load(o){stop();Object.assign(S,o);write();setLayer('c-plot','rec',!!S.rec);setLayer('c-plot','fan',!!S.fan);trail=[];mark();draw();}
+  $('c-reset').addEventListener('click',()=>load(DEF));
+  labs.c={load};watch([canvas],draw);write();mark();draw();
+})();
+
+/* ============================================================ PART 4: the elasticities of output and of cost */
+(function(){
+  const DEF={beta:0.5,L:25,kind:'lr',b:1,q:10};const S=Object.assign({},DEF);const W=20,R=1000,KBAR=4,LMAX=100,QMAX=60;
+  const left=$('d-left'),right=$('d-right'),seg=$('d-kind');
+  const f=L=>Math.sqrt(KBAR)*Math.pow(L,S.beta);
+  const C=q=>S.kind==='lr'?costFn(q,W,R,2,0.5,S.b):W*q*q/KBAR+R*KBAR;
+  const MC=q=>S.kind==='lr'?S.b*costFn(q,W,R,2,0.5,S.b)/q:2*W*q/KBAR;
+  function read(){S.beta=+$('d-beta').value;S.L=+$('d-L').value;S.b=+$('d-b').value;S.q=+$('d-q').value;}
+  function write(){$('d-beta').value=S.beta;$('d-L').value=S.L;$('d-b').value=S.b;$('d-q').value=S.q;segSet(seg,'kind',S.kind);}
+  function draw(){
+    const {beta,L,b,q,kind}=S;$('d-beta-v').textContent=beta.toFixed(2);$('d-L-v').textContent=L;$('d-b-v').textContent=b.toFixed(2);$('d-q-v').textContent=(+q.toFixed(2));
+    $('d-b').disabled=kind!=='lr';$('d-go').disabled=kind!=='sr';
+    $('d-formula').textContent=kind==='lr'?`C(q) = 282.84 · q^${b.toFixed(2)}, Example 1 with z = 2, a = ½ and the prices (20, 1000)`:'C(q) = 5q² + 4,000, the plant of Week 3 (K̄ = 4) at the same prices';
+    let x0=Math.log(L),y0=Math.log(f(L));
+    let F=frame(left,{xmin:0,xmax:Math.log(LMAX),ymin:0,ymax:7,xlabel:'ln L',ylabel:'ln q'});let th=F.th;
+    if(layer('d-left','line'))F.curve(x=>Math.log(f(Math.exp(x))),th.fit,2.5,null,0,Math.log(LMAX));
+    if(layer('d-left','tri')){const run=Math.min(1,Math.log(LMAX)-x0)||-1;F.poly([[x0,y0],[x0+run,y0],[x0+run,y0+beta*run]],th.truth,2);F.label(x0+run/2,y0,'run '+Math.abs(run).toFixed(2)+', rise '+(beta*Math.abs(run)).toFixed(2),th.truth,0,run>0?13:-13,'center');}
+    F.dot(x0,y0,th.ink,5.5,true);
+    const eps=MC(q)*q/C(q);x0=Math.log(q);y0=Math.log(C(q));
+    const lo=Math.log(C(1)),hi=Math.log(C(QMAX));
+    F=frame(right,{xmin:0,xmax:Math.log(QMAX),ymin:Math.floor(lo),ymax:Math.max(Math.floor(lo)+2,Math.ceil(hi)),xlabel:'ln q',ylabel:'ln C'});th=F.th;
+    if(layer('d-right','one'))F.seg(0,y0-x0,Math.log(QMAX),y0+(Math.log(QMAX)-x0),th.dots,1.5,[2,4]);
+    if(layer('d-right','tan'))F.seg(0,y0-eps*x0,Math.log(QMAX),y0+eps*(Math.log(QMAX)-x0),th.truth,2);
+    if(layer('d-right','curve'))F.curve(x=>Math.log(C(Math.exp(x))),th.fit,2.5,null,0,Math.log(QMAX));
+    F.dot(x0,y0,th.ink,5.5,true);
+    $('d-out').textContent=fmt(f(L));$('d-pq').textContent=(100*(f(1.01*L)/f(L)-1)).toFixed(3)+'%';$('d-eo').textContent=beta.toFixed(3);
+    $('d-mc').textContent=fmt(MC(q));$('d-ac').textContent=fmt(C(q)/q);$('d-ec').textContent=eps.toFixed(3);$('d-pc').textContent=(100*(C(1.01*q)/C(q)-1)).toFixed(3)+'%';
+    $('d-note').textContent=Math.abs(eps-1)<0.0005?'The elasticity of cost is 1: marginal cost equals average cost, and one percent more output costs one percent more. This is an efficient scale.'
+      :(eps<1?'The elasticity of cost is below 1: marginal cost is below average cost, so average cost is falling. Economies of scale.'
+             :'The elasticity of cost is above 1: marginal cost is above average cost, so average cost is rising. Diseconomies of scale.');
+  }
+  ['d-beta','d-L','d-b','d-q'].forEach(id=>$(id).addEventListener('input',()=>{read();draw();}));
+  segOn(seg,'kind',v=>{S.kind=v;draw();});
+  $('d-go').addEventListener('click',()=>{S.q=Math.sqrt(R*KBAR/(W/KBAR));$('d-q').value=S.q;draw();});
+  legends('d-left',draw);legends('d-right',draw);
+  function load(o){Object.assign(S,o);write();draw();}
+  $('d-reset').addEventListener('click',()=>load(DEF));
+  labs.d={load};watch([left,right],draw);write();draw();
+})();
+
+/* ============================================================ PART 5: the elasticity of substitution at a cost minimum */
+(function(){
+  const SIG=[0.05,0.1,0.25,0.5,0.75,1,1.5,2,3,5,10];
+  const DEF={sigma:1,w0:20,r:20,w1:40};const S=Object.assign({},DEF);const Q=10,M=25;
+  const left=$('e-left'),right=$('e-right');
+  const perL=(k,s)=>{if(Math.abs(s-1)<1e-9)return Math.sqrt(k);const p=(s-1)/s;return Math.pow(0.5*Math.pow(k,p)+0.5,1/p);};
+  const bundle=(w,r,s)=>{const k=Math.pow(w/r,s);const L=Q/perL(k,s);return{L,K:k*L,k,C:w*L+r*k*L};};
+  const isoK=(L,s)=>{if(Math.abs(s-1)<1e-9)return Q*Q/L;const p=(s-1)/s;const v=2*Math.pow(Q,p)-Math.pow(L,p);return v>0?Math.pow(v,1/p):NaN;};
+  function read(){S.sigma=SIG[+$('e-sigma').value];S.w0=num('e-w0',DEF.w0);S.r=num('e-r',DEF.r);S.w1=+$('e-w1').value;}
+  function write(){$('e-sigma').value=Math.max(0,SIG.indexOf(S.sigma));$('e-w0').value=S.w0;$('e-r').value=S.r;$('e-w1').value=S.w1;}
+  function draw(){
+    const {sigma:s,w0,r,w1}=S;const A=bundle(w0,r,s),B=bundle(w1,r,s);
+    $('e-sigma-v').textContent=s;$('e-w1-v').textContent=w1;
+    let F=frame(left,{xmin:0,xmax:M,ymin:0,ymax:M,xlabel:'labor L',ylabel:'capital K'});let th=F.th;
+    if(layer('e-left','isoc')){F.seg(0,A.C/r,A.C/w0,0,th.fit,1.5,[6,4]);F.seg(0,B.C/r,B.C/w1,0,th.truth,1.5,[6,4]);}
+    if(layer('e-left','rays')){F.seg(0,0,M,A.k*M,th.fit,1.5);F.seg(0,0,M,B.k*M,th.truth,1.5);}
+    if(layer('e-left','isoq'))F.curve(x=>isoK(x,s),th.ink,2.5,null,M/2000,M,2000);
+    if(B.L<=M&&B.K<=M){F.dot(B.L,B.K,th.truth,5.5,true);F.label(B.L,B.K,'B',th.truth,9,-9);}
+    if(A.L<=M&&A.K<=M){F.dot(A.L,A.K,th.fit,5.5,true);F.label(A.L,A.K,'A',th.fit,9,-9);}
+    const xa=Math.log(w0/r),xb=Math.log(w1/r);
+    F=frame(right,{xmin:-1.5,xmax:1.5,ymin:-3,ymax:3,xlabel:'ln(w/r)',ylabel:'ln(K/L)'});th=F.th;
+    if(layer('e-right','line'))F.seg(-1.5,-1.5*s,1.5,1.5*s,th.ink,2.5);
+    if(layer('e-right','pts')){
+      if(Math.abs(xb-xa)>1e-9)F.poly([[xa,s*xa],[xb,s*xa],[xb,s*xb]],th.constc,2);
+      if(Math.abs(xb)<=1.5&&Math.abs(s*xb)<=3){F.dot(xb,s*xb,th.truth,5.5,true);F.label(xb,s*xb,'B',th.truth,9,-9);}
+      if(Math.abs(xa)<=1.5&&Math.abs(s*xa)<=3){F.dot(xa,s*xa,th.fit,5.5,true);F.label(xa,s*xa,'A',th.fit,9,-9);}}
+    $('e-A').textContent=fmt(A.L)+', '+fmt(A.K);$('e-B').textContent=fmt(B.L)+', '+fmt(B.K);
+    $('e-kl').textContent=sig(A.k)+', '+(B.k>=1000?fmt(B.k,0):sig(B.k));
+    $('e-dln').textContent=Math.abs(xb-xa)<1e-9?'–':(Math.log(B.k/A.k)/(xb-xa)).toFixed(3);
+    $('e-share').textContent=(w0*A.L/A.C).toFixed(3)+', '+(w1*B.L/B.C).toFixed(3);
+    $('e-wr').textContent=sig(w0/r)+', '+sig(w1/r);
+    $('e-note').textContent=Math.abs(xb-xa)<1e-9?'The wage has not changed, so A and B are the same bundle.'
+      :`ln(w/r) changed by ${(xb-xa).toFixed(3)} and ln(K/L) by ${Math.log(B.k/A.k).toFixed(3)}. Their ratio is the elasticity of substitution, ${s}.`;
+  }
+  ['e-sigma','e-w0','e-r','e-w1'].forEach(id=>$(id).addEventListener('input',()=>{read();draw();}));
+  legends('e-left',draw);legends('e-right',draw);
+  function load(o){Object.assign(S,o);write();draw();}
+  $('e-reset').addEventListener('click',()=>load(DEF));
+  labs.e={load};watch([left,right],draw);write();draw();
+})();
+
+/* show one of two side-by-side panels at full width, or both */
+document.querySelectorAll('.two').forEach(two=>{
+  const panes=[...two.querySelectorAll(':scope > .panel')];
+  two.addEventListener('click',e=>{const b=e.target.closest('.paneseg button');if(!b)return;const me=b.closest('.panel'),other=panes.find(p=>p!==me);
+    if(b.dataset.act==='hide'){me.hidden=true;other.hidden=false;other.classList.add('span2');}else{panes.forEach(p=>{p.hidden=false;p.classList.remove('span2');});}
+    const both=panes.every(p=>!p.hidden);
+    panes.forEach(p=>p.querySelectorAll('.paneseg button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.act==='both'&&both))));
+  });
+});
+
+/* ============================================================ settings buttons, the script tabs, the equations */
+document.querySelectorAll('button[data-lab][data-load]').forEach(b=>b.addEventListener('click',()=>{
+  labs[b.dataset.lab].load(JSON.parse(b.dataset.load));
+  $('lab-'+b.dataset.lab).scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+}));
+const codeSeg=document.querySelector('.code-seg');
+if(codeSeg)segOn(codeSeg,'lang',lang=>{$('code-r').hidden=lang!=='r';$('code-py').hidden=lang!=='py';});
+document.querySelectorAll('button.copy').forEach(b=>b.addEventListener('click',()=>{
+  navigator.clipboard.writeText($(b.dataset.target).textContent).then(()=>{const t=b.textContent;b.textContent='Copied';setTimeout(()=>{b.textContent=t;},1500);});
+}));
+window.addEventListener('DOMContentLoaded',()=>{
+  if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code'],throwOnError:false});
+});
+})();
+</script>
+</body>
+</html>

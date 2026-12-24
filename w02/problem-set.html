@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Week 2 Problem Set: Isoquants, Substitution and Returns to Scale</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../katex/katex.min.css">
+<script defer src="../katex/katex.min.js"></script>
+<script defer src="../katex/auto-render.min.js"></script>
+<style>
+/* The problem-set page: one column of prose in the lab pages' type and colors, with a Solution under every part.
+   Printed, it is the questions alone. */
+:root{
+  --bg:#F3F6FA; --panel:#FFFFFF; --ink:#1B2733; --muted:#51606F; --rule:#D3DEE9; --rule-soft:#E6EDF4;
+  --accent:#0074C8; --accent-ink:#FFFFFF; --fit:#003B70; --truth:#C8372D; --const:#2E7D32; --mean:#B45309; --focus:#0074C8;
+  --font:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  box-sizing:border-box;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#00182F; --panel:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --accent:#75BEE9; --accent-ink:#00182F; --fit:#8CCBF0; --truth:#F0564A; --const:#7BD38F; --mean:#F2B46A; --focus:#9FD2F1; color-scheme:dark;
+  }
+}
+*,*::before,*::after{box-sizing:inherit;}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;}
+main{max-width:820px;margin:0 auto;padding:28px 18px 80px;}
+h1{font-size:clamp(1.6rem,3.2vw,2.2rem);line-height:1.15;font-weight:600;letter-spacing:-.01em;margin:0 0 10px;text-wrap:balance;}
+h2{font-size:1.3rem;font-weight:600;margin:44px 0 8px;}
+h2 .partno{display:block;font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:4px;}
+h3{font-size:1.05rem;font-weight:600;margin:30px 0 6px;}
+h3 .tag{font-size:.72rem;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--rule-soft);color:var(--muted);margin-left:8px;vertical-align:middle;}
+p{margin:0 0 12px;}
+a{color:var(--accent);}
+.links{font-size:.95rem;margin:0 0 .6rem;}
+.lede{font-size:1.06rem;color:var(--muted);}
+.katex{font-size:1.06em;}
+.katex-display{margin:.6em 0;overflow-x:auto;overflow-y:hidden;}
+.problem{border-top:1px solid var(--rule);margin-top:26px;}
+ol.parts{list-style:lower-alpha;padding-left:26px;margin:10px 0 0;}
+ol.parts > li{margin:0 0 14px;padding:10px 14px;background:var(--panel);border:1px solid var(--rule);border-radius:8px;}
+ol.parts > li::marker{font-weight:600;color:var(--accent);}
+ol.parts > li > p:last-of-type{margin-bottom:0;}
+.sol{margin-top:10px;border-top:1px dashed var(--rule);padding-top:6px;}
+.sol summary{cursor:pointer;font-weight:600;font-size:.86rem;color:var(--accent);list-style:none;display:inline-block;padding:3px 10px;border:1px solid var(--accent);border-radius:999px;user-select:none;}
+.sol summary::-webkit-details-marker{display:none;}
+.sol summary::before{content:'Show ';}
+.sol[open] summary::before{content:'Hide ';}
+.sol[open] summary{background:var(--accent);color:var(--accent-ink);}
+.sol p{margin:10px 0 2px;font-size:.96rem;}
+.sol table{display:block;max-width:100%;overflow-x:auto;border-collapse:collapse;font-size:.94rem;margin:8px 0 4px;font-variant-numeric:tabular-nums;}
+.sol th,.sol td{padding:5px 12px;border-bottom:1px solid var(--rule-soft);text-align:left;}
+.sol th{font-weight:600;color:var(--muted);font-size:.84rem;}
+figure{margin:10px 0 4px;}
+figure svg{display:block;max-width:420px;width:100%;height:auto;}
+figcaption{font-size:.84rem;color:var(--muted);margin-top:4px;}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 4px;}
+.tools button{font:inherit;font-size:.88rem;font-weight:600;padding:6px 12px;border-radius:7px;border:1px solid var(--accent);background:var(--panel);color:var(--accent);cursor:pointer;}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;}
+@media print{
+  :root{--bg:#fff;--panel:#fff;--ink:#000;--muted:#333;--rule:#bbb;--accent:#000;}
+  body{font-size:11.5pt;}
+  main{max-width:none;padding:0;}
+  .sol,.tools,.links,.screen-only{display:none!important;}
+  ol.parts > li{border:0;padding:2px 0;break-inside:avoid;}
+  .problem{break-inside:auto;}
+  h2,h3{break-after:avoid;break-inside:avoid;}
+  h2{margin-top:22pt;}
+  a{color:inherit;text-decoration:none;}
+}
+</style>
+</head>
+<body>
+<main>
+<p class="links"><a href="./">Week 2 lab</a> · <a href="Week%202%20-%20Isoquants%2C%20Substitution%20and%20Returns%20to%20Scale.pptx" download>Week 2 slides (PowerPoint)</a> · <a href="problem-set.pdf">Questions only (PDF)</a></p>
+<h1>Week 2 problem set: Isoquants, substitution and returns to scale</h1>
+<p class="lede">The Theory of Production, Week 2. Ten statements to evaluate and four problems on the marginal rate of technical substitution, convex sets, returns to scale and the elasticity of substitution.</p>
+<p>Throughout, a firm produces output \(q\) from capital \(K\) and labor \(L\) with the production function \(q = f(K, L)\); Problem 1 adds energy \(E\). Labor is on the horizontal axis of every diagram in input space. The marginal rate of technical substitution is the slope of an isoquant, \(MRTS = dK/dL = -MP_L/MP_K\); it is negative, and its magnitude is written \(|MRTS|\). Returns to scale compare \(f(\lambda K, \lambda L)\) with \(\lambda f(K, L)\) for \(\lambda \gt 1\). The elasticity of substitution is</p>
+<p>\[\sigma = \frac{\%\Delta (K/L)}{\%\Delta |MRTS|} = \frac{d\ln (K/L)}{d\ln |MRTS|},\]</p>
+<p>measured along an isoquant. A technology is called well behaved when it is monotonic: more of an input, with the others held fixed, gives more output.</p>
+<p class="screen-only">Every part has a Solution underneath it. It stays closed until you open it: work the part first, then check. The part marked Extension goes beyond what the Week 2 lectures cover.</p>
+<div class="tools"><button type="button" id="open-all">Show all solutions</button><button type="button" id="close-all">Hide all solutions</button></div>
+
+<h2 id="part1"><span class="partno">Part I</span>Evaluate each statement</h2>
+<p>Say whether each statement is true, false or true only under a condition, and explain. Use a diagram or an equation where it helps.</p>
+<ol class="parts">
+  <!-- source: Practice Midterm 1A, Part I, statement c -->
+  <li class="ps-part"><p>The magnitude of the slope of an isoquant is equal to the ratio of the average products of the inputs.</p>
+  <details class="sol"><summary>Solution</summary>
+  <p>False in general. The magnitude of the slope of an isoquant is the ratio of the marginal products, \(|MRTS| = MP_L/MP_K\), not of the average products.</p>
+  <p>The ratio of the average products is the same for every technology:</p>
+  <p>\[\frac{AP_L}{AP_K} = \frac{q/L}{q/K} = \frac{K}{L}.\]</p>
+  <p>So the statement claims that \(|MRTS| = K/L\) always. For the linear technology \(q = 2K + 4L\) the magnitude of the slope is 2 at every bundle, whatever \(K/L\) is. The two ratios agree only for special technologies. One is \(q = K^{1/2}L^{1/2}\), where \(MP_L/MP_K = K/L\); for \(q = K^{a}L^{b}\) in general, \(|MRTS| = (b/a)(K/L)\), which equals \(K/L\) only when the two exponents are equal.</p>
+  </details></li>
+
+  <!-- source: Problem Set 1, Part I, statement e -->
+  <li class="ps-part"><p>Two technologies have constant returns to scale and are identical except that one of them operates at 75 percent efficiency: from any input bundle it produces three quarters of what the other produces. Then the marginal products and the marginal rates of technical substitution of the two technologies must differ.</p>
+  <details class="sol"><summary>Solution</summary>
+  <p>Half of it is true. Write \(f_2(K, L) = \tfrac34 f_1(K, L)\). Differentiating, each marginal product of the second technology is three quarters of the first's:</p>
+  <p>\[\frac{\partial f_2}{\partial L} = \frac34\,\frac{\partial f_1}{\partial L}, \qquad \frac{\partial f_2}{\partial K} = \frac34\,\frac{\partial f_1}{\partial K}.\]</p>
+  <p>So the marginal products differ. The MRTS is minus the ratio of the marginal products, and the three quarters cancels in the ratio:</p>
+  <p>\[MRTS_2 = -\frac{\tfrac34\,\partial f_1/\partial L}{\tfrac34\,\partial f_1/\partial K} = MRTS_1.\]</p>
+  <p>The two technologies have the same MRTS at every bundle. Their isoquant maps are the same curves with different labels: the isoquant of the first technology for \(q\) units is the isoquant of the second for \(\tfrac34 q\). Constant returns to scale plays no part in the argument.</p>
+  </details></li>
+
+  <!-- source: Problem Set 1, Part I, statement c -->
+  <li class="ps-part"><p>If a technology must use its inputs in fixed proportions, then the marginal product of any one input, with the others held fixed, must be zero.</p>
+  <details class="sol"><summary>Solution</summary>
+  <p>It depends on the bundle. Take \(q = \min\{K, 2L\}\).</p>
+  <p>If \(K \gt 2L\), capital is in excess and output is \(q = 2L\). More capital adds nothing, so \(MP_K = 0\); more labor adds 2 units per worker, so \(MP_L = 2\). If \(K \lt 2L\), labor is in excess and \(q = K\): \(MP_L = 0\) and \(MP_K = 1\).</p>
+  <p>So the marginal product of the input that is in excess is zero, and the marginal product of the scarce input is positive. Only at a corner of an isoquant, where \(K = 2L\) exactly, does more of either input alone add nothing; and there a little less of either input lowers output, so the marginal product is not defined as a derivative. The statement is true of the input in excess and false of the other one.</p>
+  </details></li>
+
+  <!-- source: Practice Midterm 1A, Part I, statement b (also in the Question Pool) -->
+  <li class="ps-part"><p>The set of positive integers is a convex set.</p>
+  <details class="sol"><summary>Solution</summary>
+  <p>False. A set is convex if the whole segment between any two of its points lies in the set. Take the integers 1 and 2. Their average, \(1\tfrac12\), lies on the segment between them and is not a positive integer. One pair of points whose segment leaves the set is enough, and here every pair of different integers is such a pair. The positive real numbers, by contrast, are a convex set.</p>
+  </details></li>
+
+  <!-- source: Problem Set 1, Part I, statement f -->
+  <li class="ps-part"><p>Consider a short-run technology in which only one input is variable. If the marginal product of that input is increasing, then the short-run technology set is not convex.</p>
+  <details class="sol"><summary>Solution</summary>
+  <p>True. With one variable input the technology set is the region on and below the production function, \(T = \{(L, q) : q \le f(L)\}\). An increasing marginal product means \(f''(L) \gt 0\): the production function curves upward. The chord between two points of such a curve lies above the curve, and so outside the set.</p>
+  <p>For example, take \(q = L^2\), whose marginal product \(2L\) rises with labor. The points \((L, q) = (1, 1)\) and \((3, 9)\) are both in the set, on its frontier. Their midpoint is \((2, 5)\), and 2 workers make at most \(2^2 = 4\) units. The midpoint is not feasible, so the set is not convex.</p>
+  <figure>
+  <svg viewBox="0 0 420 300" role="img" aria-label="The region below the curve q equals L squared, with the chord between two points of the curve lying above the curve">
+    <line x1="46" y1="262" x2="404" y2="262" stroke="var(--rule)" stroke-width="1.5"/><line x1="46" y1="262" x2="46" y2="22" stroke="var(--rule)" stroke-width="1.5"/><text x="404" y="284" font-size="12" fill="var(--muted)" text-anchor="end">labor L</text><text x="52" y="18" font-size="12" fill="var(--muted)">output q</text><polygon points="46.0,262.0 51.8,261.9 57.6,261.7 63.4,261.4 69.2,261.0 75.0,260.4 80.8,259.7 86.6,258.9 92.4,257.9 98.2,256.8 104.0,255.6 109.8,254.2 115.6,252.8 121.4,251.1 127.1,249.4 132.9,247.6 138.7,245.6 144.5,243.4 150.3,241.2 156.1,238.8 161.9,236.3 167.7,233.7 173.5,230.9 179.3,228.0 185.1,225.0 190.9,221.9 196.7,218.6 202.5,215.2 208.3,211.6 214.1,208.0 219.9,204.2 225.7,200.3 231.5,196.2 237.3,192.1 243.1,187.8 248.9,183.3 254.7,178.8 260.5,174.1 266.3,169.3 272.1,164.3 277.8,159.2 283.6,154.0 289.4,148.7 295.2,143.3 301.0,137.7 306.8,131.9 312.6,126.1 318.4,120.1 324.2,114.0 330.0,107.8 335.8,101.4 341.6,95.0 347.4,88.3 353.2,81.6 359.0,74.7 364.8,67.7 370.6,60.6 376.4,53.3 382.2,46.0 388.0,38.4 393.8,30.8 393.8,262" fill="var(--const)" fill-opacity="0.14"/><polyline points="46.0,262.0 51.8,261.9 57.6,261.7 63.4,261.4 69.2,261.0 75.0,260.4 80.8,259.7 86.6,258.9 92.4,257.9 98.2,256.8 104.0,255.6 109.8,254.2 115.6,252.8 121.4,251.1 127.1,249.4 132.9,247.6 138.7,245.6 144.5,243.4 150.3,241.2 156.1,238.8 161.9,236.3 167.7,233.7 173.5,230.9 179.3,228.0 185.1,225.0 190.9,221.9 196.7,218.6 202.5,215.2 208.3,211.6 214.1,208.0 219.9,204.2 225.7,200.3 231.5,196.2 237.3,192.1 243.1,187.8 248.9,183.3 254.7,178.8 260.5,174.1 266.3,169.3 272.1,164.3 277.8,159.2 283.6,154.0 289.4,148.7 295.2,143.3 301.0,137.7 306.8,131.9 312.6,126.1 318.4,120.1 324.2,114.0 330.0,107.8 335.8,101.4 341.6,95.0 347.4,88.3 353.2,81.6 359.0,74.7 364.8,67.7 370.6,60.6 376.4,53.3 382.2,46.0 388.0,38.4 393.8,30.8" fill="none" stroke="var(--const)" stroke-width="2.5"/><line x1="148.3" y1="242.0" x2="352.9" y2="82.0" stroke="var(--fit)" stroke-width="2" stroke-dasharray="6 4"/><line x1="250.6" y1="162.0" x2="250.6" y2="262.0" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3"/><line x1="148.3" y1="262" x2="148.3" y2="267" stroke="var(--rule)" stroke-width="1.5"/><line x1="250.6" y1="262" x2="250.6" y2="267" stroke="var(--rule)" stroke-width="1.5"/><line x1="352.9" y1="262" x2="352.9" y2="267" stroke="var(--rule)" stroke-width="1.5"/><line x1="41" y1="182.0" x2="46" y2="182.0" stroke="var(--rule)" stroke-width="1.5"/><line x1="41" y1="162.0" x2="46" y2="162.0" stroke="var(--rule)" stroke-width="1.5"/><line x1="46.0" y1="162.0" x2="250.6" y2="162.0" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3"/><line x1="46.0" y1="182.0" x2="250.6" y2="182.0" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3"/><text x="148.3" y="280.0" font-size="12" fill="var(--muted)" text-anchor="middle">1</text><text x="250.6" y="280.0" font-size="12" fill="var(--muted)" text-anchor="middle">2</text><text x="352.9" y="280.0" font-size="12" fill="var(--muted)" text-anchor="middle">3</text><text x="38.0" y="186.0" font-size="12" fill="var(--muted)" text-anchor="end">4</text><text x="38.0" y="166.0" font-size="12" fill="var(--muted)" text-anchor="end">5</text><circle cx="148.3" cy="242.0" r="4.5" fill="var(--fit)"/><circle cx="352.9" cy="82.0" r="4.5" fill="var(--fit)"/><circle cx="250.6" cy="162.0" r="5" fill="var(--truth)"/><circle cx="250.6" cy="182.0" r="3.5" fill="var(--const)"/><text x="140.3" y="234.0" font-size="12" font-weight="600" fill="var(--fit)" text-anchor="end">(1, 1)</text><text x="342.9" y="76.0" font-size="12" font-weight="600" fill="var(--fit)" text-anchor="end">(3, 9)</text><text x="241.6" y="155.0" font-size="12" font-weight="600" fill="var(--truth)" text-anchor="end">(2, 5)</text><text x="327.3" y="230.0" font-size="12" font-weight="600" fill="var(--const)" text-anchor="middle">T</text><text x="311.9" y="54.0" font-size="12" fill="var(--const)" text-anchor="end">q = L²</text>
+  </svg>
+  <figcaption>The midpoint of the chord, (2, 5), is above the curve: 2 workers make at most 4. The set T is not convex.</figcaption></figure>
+  <p>The set below a production function is convex when the function is concave, that is when the marginal product is constant or diminishing.</p>
+  </details></li>
+
+  <!-- source: Question Pool, Part I, the statement on the average of two bundles -->
+  <li class="ps-part"><p>Two different input bundles both produce \(q\) units, on an isoquant with a diminishing MRTS. Then the average of the two bundles produces more than \(q\).</p>
+  <details class="sol"><summary>Solution</summary>
+  <p>True, for a well-behaved technology. A diminishing MRTS means the isoquant gets flatter from left to right: it bows toward the origin, and the set of bundles that make at least \(q\) is strictly convex. The average of the two bundles is the midpoint of the chord between them. The chord between two points of a curve bowed toward the origin lies above the curve, so the midpoint is above and to the right of some bundle on the isoquant. By monotonicity it makes more than \(q\).</p>
+  <p>For \(q = K^{1/2}L^{1/2}\), the bundles \((L, K) = (2, 8)\) and \((8, 2)\) both make 4 units, and their average \((5, 5)\) makes 5.</p>
+  <p>The condition matters. For the linear technology \(q = 2K + 4L\), whose MRTS is constant, the bundles \((1, 6)\) and \((3, 2)\) both make 16 and so does their average \((2, 4)\): no more than \(q\).</p>
+  </details></li>
+
+  <!-- source: Problem Set 1, Part I, statement b -->
+  <li class="ps-part"><p>Every technology that is linear in its inputs has constant returns to scale.</p>
+  <details class="sol"><summary>Solution</summary>
+  <p>True. A technology that is linear in its inputs has the form \(q = aK + bL\), or with three inputs \(q = aK + bL + cE\), and so on. Scaling every input by \(\lambda\):</p>
+  <p>\[f(\lambda K, \lambda L, \lambda E) = a\lambda K + b\lambda L + c\lambda E = \lambda\,(aK + bL + cE) = \lambda f(K, L, E).\]</p>
+  <p>The scale factor comes out of every term, whatever the number of inputs. Output changes in exactly the proportion that the inputs do, which is constant returns to scale. The argument needs every term to carry an input: a function with a constant added, such as \(aK + bL + 5\), is not linear in this sense and does not have constant returns.</p>
+  </details></li>
+
+  <!-- source: Problem Set 1, Part I, statement d -->
+  <li class="ps-part"><p>A technology can have a diminishing marginal product in an input and increasing returns to scale at the same time.</p>
+  <details class="sol"><summary>Solution</summary>
+  <p>True, and for every input at once. Take a Cobb-Douglas technology in which each exponent is below one and the exponents add to more than one, for example</p>
+  <p>\[q = K^{2/3}L^{2/3}.\]</p>
+  <p>The marginal product of labor is \(MP_L = \tfrac23 K^{2/3}L^{-1/3}\), which falls as labor rises with capital held fixed; the same holds for capital. Scaling both inputs by \(\lambda \gt 1\) gives \((\lambda K)^{2/3}(\lambda L)^{2/3} = \lambda^{4/3}q \gt \lambda q\): doubling both inputs multiplies output by \(2^{4/3} \approx 2.52\). The two properties answer different questions. Diminishing marginal product holds the other inputs fixed. Returns to scale moves all of them together.</p>
+  </details></li>
+
+  <!-- source: Practice Midterm 1B, Part I, statement b. Reworded to carry the replication argument in the statement: the source says only "the replication argument". -->
+  <li class="ps-part"><p>A firm can always double all of its inputs by building a second plant identical to its first and running the two side by side. This replication argument is consistent with decreasing returns to scale.</p>
+  <details class="sol"><summary>Solution</summary>
+  <p>False. Two identical plants use twice the inputs of one and make twice its output. So a firm that doubles every input can always at least double its output: \(f(2K, 2L) \ge 2 f(K, L)\). Decreasing returns to scale says \(f(2K, 2L) \lt 2 f(K, L)\), which the argument rules out. The replication argument is consistent with constant returns to scale and with increasing returns, where one large plant does better than two small ones.</p>
+  <p>When a technology does seem to have decreasing returns, the usual explanation is that some input was not doubled: the owner's attention, a site, a licence. Then the experiment was not a doubling of all inputs.</p>
+  </details></li>
+
+  <!-- source: Problem Set 2, Part I, statement d -->
+  <li class="ps-part"><p>The elasticity of substitution between the two inputs of a linear technology is infinite.</p>
+  <details class="sol"><summary>Solution</summary>
+  <p>True. The elasticity of substitution is the percentage change in the input ratio \(K/L\) along an isoquant, divided by the percentage change in the magnitude of the MRTS:</p>
+  <p>\[\sigma = \frac{\%\Delta (K/L)}{\%\Delta |MRTS|} = \frac{d\ln (K/L)}{d\ln |MRTS|}.\]</p>
+  <p>A linear technology \(q = aK + bL\) has straight isoquants, so its MRTS is the constant \(-b/a\) at every bundle. Moving along an isoquant changes \(K/L\) while \(|MRTS|\) does not change at all. The denominator is zero and the ratio is infinite. This fits what the linear technology models: perfect substitutes, exchanged at the same rate however much of each is in use.</p>
+  </details></li>
+</ol>
+
+<h2 id="part2"><span class="partno">Part II</span>Problems</h2>
+
+<section class="problem" id="p1">
+  <!-- source: Problem Set 1, Part II, #1, parts b and d. Parts a and c are in the Week 1 set. -->
+  <h3>Problem 1. Three inputs and a parameter, again</h3>
+  <p>The Week 1 set met the technology that makes output from capital \(K\), energy \(E\) and labor \(L\),</p>
+  <p>\[q = f(K, E, L) = K^{1/3}E^{1/2}L^{\gamma} + L,\]</p>
+  <p>where \(\gamma \gt 0\) is a constant. Its marginal products of capital and of energy are \(MP_K = \tfrac13 K^{-2/3}E^{1/2}L^{\gamma}\) and \(MP_E = \tfrac12 K^{1/3}E^{-1/2}L^{\gamma}\).</p>
+  <ol class="parts">
+    <li class="ps-part"><p>For what value of \(\gamma\) does the technology have constant returns to scale?</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>Scale all three inputs by \(\lambda\):</p>
+    <p>\[f(\lambda K, \lambda E, \lambda L) = \lambda^{\frac13 + \frac12 + \gamma}\,K^{1/3}E^{1/2}L^{\gamma} + \lambda L.\]</p>
+    <p>The second term already scales by \(\lambda\). The whole function scales by \(\lambda\) exactly when the first term does too, which needs \(\tfrac13 + \tfrac12 + \gamma = 1\):</p>
+    <p>\[\gamma = 1 - \tfrac13 - \tfrac12 = \tfrac16.\]</p>
+    <p>The technology is the sum of a Cobb-Douglas part and a linear part. The linear part has constant returns (the seventh statement of Part I), and a Cobb-Douglas technology has constant returns when its exponents add to one. The sum of two technologies with constant returns has constant returns, since \(g(\lambda x) + h(\lambda x) = \lambda g(x) + \lambda h(x) = \lambda\,[g(x) + h(x)]\).</p>
+    <p>For \(\lambda \gt 1\), a \(\gamma\) above \(\tfrac16\) makes the first term grow by more than \(\lambda\), which gives increasing returns to scale, and a \(\gamma\) below \(\tfrac16\) gives decreasing returns.</p>
+    </details></li>
+    <li class="ps-part"><p>Labor is held at \(L = 1\), and capital and energy are both variable. What is the marginal rate of technical substitution between capital and energy? Put energy on the horizontal axis.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>With energy on the horizontal axis, the slope of an isoquant is \(dK/dE\), and by the same argument as for capital and labor it is minus the ratio of the marginal products:</p>
+    <p>\[MRTS = \frac{dK}{dE} = -\frac{MP_E}{MP_K} = -\frac{\tfrac12 K^{1/3}E^{-1/2}L^{\gamma}}{\tfrac13 K^{-2/3}E^{1/2}L^{\gamma}} = -\frac32\,\frac{K}{E}.\]</p>
+    <p>The term \(L^{\gamma}\) cancels, so the answer does not depend on \(\gamma\) or on the level of labor; and the \(+L\) of the production function is a constant when labor is fixed, so it drops out of both derivatives. The MRTS is negative, and its magnitude falls as energy replaces capital along an isoquant: a diminishing MRTS. At Week 1's bundle, \(K = 8\) and \(E = 100\), it is \(-\tfrac32 \times \tfrac{8}{100} = -0.12\): near that bundle, one unit of energy fewer has to be made up by about 0.12 units of capital.</p>
+    </details></li>
+  </ol>
+</section>
+
+<section class="problem" id="p2">
+  <!-- source: Problem Set 1, Part II, #2, parts b to f. Part a is in the Week 1 set. -->
+  <h3>Problem 2. The CES technology</h3>
+  <p>The constant elasticity of substitution (CES) technology is</p>
+  <p>\[q = f(K, L) = \bigl[\alpha L^{\rho} + (1-\alpha)K^{\rho}\bigr]^{1/\rho},\]</p>
+  <p>where \(\alpha\) is between 0 and 1 and \(\rho \lt 1\) is a constant, not zero. The Week 1 set found its marginal products: \(MP_L = \alpha\,(q/L)^{1-\rho}\) and \(MP_K = (1-\alpha)\,(q/K)^{1-\rho}\).</p>
+  <ol class="parts">
+    <li class="ps-part"><p>Compute the marginal rate of technical substitution.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>\[MRTS = -\frac{MP_L}{MP_K} = -\frac{\alpha\,(q/L)^{1-\rho}}{(1-\alpha)\,(q/K)^{1-\rho}} = -\frac{\alpha}{1-\alpha}\left(\frac{K}{L}\right)^{1-\rho}.\]</p>
+    <p>Output \(q\) cancels: the slope of an isoquant depends only on the input ratio \(K/L\), so it is the same along any ray from the origin. Since \(1 - \rho \gt 0\), the magnitude falls as \(K/L\) falls along an isoquant: the MRTS is diminishing.</p>
+    </details></li>
+    <li class="ps-part"><p>Compute the elasticity of substitution between the two inputs.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>Take logs of the magnitude of the MRTS from part a:</p>
+    <p>\[\ln |MRTS| = \ln\frac{\alpha}{1-\alpha} + (1-\rho)\,\ln\frac{K}{L} \quad\Longrightarrow\quad \ln\frac{K}{L} = \frac{1}{1-\rho}\,\ln|MRTS| - \frac{1}{1-\rho}\,\ln\frac{\alpha}{1-\alpha}.\]</p>
+    <p>The elasticity of substitution is the derivative of \(\ln(K/L)\) with respect to \(\ln|MRTS|\):</p>
+    <p>\[\sigma = \frac{d\ln (K/L)}{d\ln |MRTS|} = \frac{1}{1-\rho}.\]</p>
+    <p>It is a constant: the same at every bundle and on every isoquant, which is what gives the technology its name. A one percent change in the slope of the isoquant goes with a change of \(1/(1-\rho)\) percent in the ratio of capital to labor. With \(\rho = -1\) it is \(\tfrac12\); with \(\rho = \tfrac12\) it is 2.</p>
+    </details></li>
+    <li class="ps-part"><p>What returns to scale does this technology have? Verify your answer.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>Constant returns to scale. Scale both inputs by \(\lambda\):</p>
+    <p>\[f(\lambda K, \lambda L) = \bigl[\alpha\lambda^{\rho}L^{\rho} + (1-\alpha)\lambda^{\rho}K^{\rho}\bigr]^{1/\rho} = \bigl(\lambda^{\rho}\bigr)^{1/\rho}\bigl[\alpha L^{\rho} + (1-\alpha)K^{\rho}\bigr]^{1/\rho} = \lambda f(K, L).\]</p>
+    <p>The function is homogeneous of degree one, for every value of \(\rho\) and \(\alpha\).</p>
+    </details></li>
+    <li class="ps-part"><p>For what value of \(\rho\) are the two inputs perfect substitutes?</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>At \(\rho = 1\). There are two ways to see it. Perfect substitutes means a linear technology, and putting \(\rho = 1\) into the production function gives</p>
+    <p>\[q = \alpha L + (1-\alpha)K.\]</p>
+    <p>Or use part b: perfect substitutes means an infinite elasticity of substitution (the last statement of Part I), and \(\sigma = 1/(1-\rho)\) grows without limit as \(\rho\) rises toward 1. At \(\rho = 1\) the MRTS of part a is the constant \(-\alpha/(1-\alpha)\). At the other end, as \(\rho\) falls toward minus infinity, \(\sigma\) falls toward zero and the isoquants approach right angles: fixed proportions.</p>
+    </details></li>
+    <li class="ps-part"><p><span style="font-size:.72rem;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--rule-soft);color:var(--muted);margin-right:6px;vertical-align:middle;">Extension</span> Use L'Hôpital's rule to show that as \(\rho\) goes to zero the CES technology becomes the Cobb-Douglas technology \(q = L^{\alpha}K^{1-\alpha}\). (Hint: take logs first.)</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>Putting \(\rho = 0\) straight into the formula gives \(1^{1/0}\), which means nothing. Take logs of both sides first:</p>
+    <p>\[\ln q = \frac{\ln\bigl[\alpha L^{\rho} + (1-\alpha)K^{\rho}\bigr]}{\rho} \equiv \frac{h(\rho)}{g(\rho)}.\]</p>
+    <p>As \(\rho\) goes to zero the numerator goes to \(\ln[\alpha + (1-\alpha)] = \ln 1 = 0\), and so does the denominator. L'Hôpital's rule says that when both go to zero, the limit of the ratio is the limit of the ratio of the derivatives. The derivative of the denominator is \(g'(\rho) = 1\). For the numerator, recall that the derivative of \(x^{\rho}\) with respect to \(\rho\) is \(x^{\rho}\ln x\):</p>
+    <p>\[h'(\rho) = \frac{\alpha L^{\rho}\ln L + (1-\alpha)K^{\rho}\ln K}{\alpha L^{\rho} + (1-\alpha)K^{\rho}} \;\longrightarrow\; \frac{\alpha\ln L + (1-\alpha)\ln K}{\alpha + (1-\alpha)} = \alpha\ln L + (1-\alpha)\ln K.\]</p>
+    <p>So \(\ln q \to \alpha\ln L + (1-\alpha)\ln K = \ln\bigl(L^{\alpha}K^{1-\alpha}\bigr)\), and raising \(e\) to both sides,</p>
+    <p>\[q \to L^{\alpha}K^{1-\alpha}.\]</p>
+    <p>This agrees with part b: at \(\rho = 0\) the elasticity of substitution is \(1/(1-0) = 1\), and the Cobb-Douglas technology has \(|MRTS| = \frac{\alpha}{1-\alpha}\,\frac{K}{L}\), proportional to \(K/L\). The weights \(\alpha\) and \(1-\alpha\) become the exponents.</p>
+    </details></li>
+  </ol>
+</section>
+
+<section class="problem" id="p3">
+  <!-- source: Practice Midterm 1A, Part II, #2, parts a to c (also in the Question Pool). Part d is in the Week 4 set. -->
+  <h3>Problem 3. Three parameters</h3>
+  <p>A two-input CES technology is written</p>
+  <p>\[q = f(K, L) = A\Bigl[\alpha L^{\frac{\sigma-1}{\sigma}} + \beta K^{\frac{\sigma-1}{\sigma}}\Bigr]^{\frac{\gamma\sigma}{\sigma-1}},\]</p>
+  <p>where \(A\), \(\alpha\), \(\beta\), \(\gamma\) and \(\sigma\) are positive constants and \(\sigma\) is not 1.</p>
+  <ol class="parts">
+    <li class="ps-part"><p>What role does the parameter \(A\) play in the technology? Explain.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>\(A\) is the total factor productivity of the technology. It multiplies the output of every bundle by the same factor: with a higher \(A\) the same inputs make more. It measures the part of output that the amounts of the inputs do not account for, and is used as a measure of how efficient a technology is.</p>
+    <p>It does not change the shape of the isoquants. Both marginal products are proportional to \(A\), so it cancels in their ratio, as in the second statement of Part I. A higher \(A\) leaves the isoquant map where it is and attaches a larger output to each curve.</p>
+    </details></li>
+    <li class="ps-part"><p>What property of the technology does the parameter \(\gamma\) control? Explain.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>Its returns to scale. Write \(p = (\sigma - 1)/\sigma\), so that the outer exponent is \(\gamma/p\), and scale both inputs by \(\lambda\):</p>
+    <p>\[f(\lambda K, \lambda L) = A\bigl[\alpha\lambda^{p}L^{p} + \beta\lambda^{p}K^{p}\bigr]^{\gamma/p} = \bigl(\lambda^{p}\bigr)^{\gamma/p}A\bigl[\alpha L^{p} + \beta K^{p}\bigr]^{\gamma/p} = \lambda^{\gamma}f(K, L).\]</p>
+    <p>The technology is homogeneous of degree \(\gamma\). For \(\lambda \gt 1\), it has decreasing returns to scale if \(\gamma \lt 1\), constant returns if \(\gamma = 1\) and increasing returns if \(\gamma \gt 1\).</p>
+    </details></li>
+    <li class="ps-part"><p>What property of the technology does the parameter \(\sigma\) control? Explain.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>The elasticity of substitution between the inputs, which measures how sharply the isoquants bend. By the chain rule, with \(p = (\sigma-1)/\sigma\) and \(B\) for the bracket,</p>
+    <p>\[MP_L = \frac{\gamma}{p}\,A\,B^{\frac{\gamma}{p}-1}\cdot \alpha p\,L^{p-1}, \qquad MP_K = \frac{\gamma}{p}\,A\,B^{\frac{\gamma}{p}-1}\cdot \beta p\,K^{p-1},\]</p>
+    <p>and everything but the last factor cancels in the ratio. Since \(p - 1 = -1/\sigma\),</p>
+    <p>\[|MRTS| = \frac{MP_L}{MP_K} = \frac{\alpha}{\beta}\left(\frac{K}{L}\right)^{1/\sigma} \quad\Longrightarrow\quad \ln\frac{K}{L} = \sigma\ln|MRTS| - \sigma\ln\frac{\alpha}{\beta}, \qquad \frac{d\ln (K/L)}{d\ln |MRTS|} = \sigma.\]</p>
+    <p>Neither \(A\) nor \(\gamma\) appears: they do not affect the shape of an isoquant. As \(\sigma\) falls toward zero the isoquants approach the right angles of a fixed-proportions technology, along which the input ratio does not change however the slope changes. As \(\sigma\) grows without limit they approach the parallel straight lines of a linear technology, the case of perfect substitutes. As \(\sigma\) approaches 1 the technology approaches the Cobb-Douglas form, as the last part of Problem 2 shows; this is the technology of Problem 2 with \(\rho = (\sigma - 1)/\sigma\), so that \(\sigma = 1/(1-\rho)\).</p>
+    </details></li>
+  </ol>
+</section>
+
+<section class="problem" id="p4">
+  <!-- source: Problem Set 2, Part II, #3, parts a and b. Parts c and d are in the Week 3 set and parts e to g in the Week 4 set. -->
+  <h3>Problem 4. Fixed proportions</h3>
+  <p>A technology makes one output from two inputs,</p>
+  <p>\[q = f(K, L) = \min\{\alpha L, \beta K\},\]</p>
+  <p>where \(\alpha\) and \(\beta\) are positive constants.</p>
+  <ol class="parts">
+    <li class="ps-part"><p>Draw the input-output slice of the technology set for each input, holding the other input fixed at an arbitrary level. Label every slope and every point that defines the picture.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>Hold capital at \(\bar K\). Output is the smaller of \(\alpha L\) and \(\beta\bar K\). It rises with labor only while \(\alpha L \lt \beta\bar K\), that is while</p>
+    <p>\[L \lt \frac{\beta}{\alpha}\,\bar K,\]</p>
+    <p>and over that range \(q = \alpha L\), a line through the origin with slope \(\alpha\). From there on, capital is the scarce input and output stays at \(\beta\bar K\). The technology set is the region on and below this kinked line.</p>
+    <figure>
+  <svg viewBox="0 0 420 300" role="img" aria-label="Output against labor with capital held fixed: a line of slope alpha up to a kink, then flat">
+    <line x1="46" y1="262" x2="404" y2="262" stroke="var(--rule)" stroke-width="1.5"/><line x1="46" y1="262" x2="46" y2="22" stroke="var(--rule)" stroke-width="1.5"/><text x="404" y="284" font-size="12" fill="var(--muted)" text-anchor="end">labor L</text><text x="52" y="18" font-size="12" fill="var(--muted)">output q</text><polygon points="46,262 196.4,113.2 404,113.2 404,262" fill="var(--const)" fill-opacity="0.14"/><polyline points="46,262 196.4,113.2 404,113.2" fill="none" stroke="var(--const)" stroke-width="2.5"/><line x1="196.4" y1="113.2" x2="196.4" y2="262.0" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3"/><line x1="46.0" y1="113.2" x2="196.4" y2="113.2" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3"/><line x1="196.4" y1="262" x2="196.4" y2="267" stroke="var(--rule)" stroke-width="1.5"/><line x1="41" y1="113.2" x2="46" y2="113.2" stroke="var(--rule)" stroke-width="1.5"/><circle cx="196.4" cy="113.2" r="4.5" fill="var(--const)"/><text x="196.4" y="281.0" font-size="12" fill="var(--muted)" text-anchor="middle">L = (β/α)·K̄</text><text x="52.0" y="106.2" font-size="12" fill="var(--muted)" text-anchor="start">q = β·K̄</text><text x="149.5" y="204.0" font-size="12" font-weight="600" fill="var(--const)" text-anchor="start">slope α</text><text x="256.4" y="105.2" font-size="12" font-weight="600" fill="var(--const)" text-anchor="start">slope 0</text><text x="296.6" y="190.0" font-size="12" font-weight="600" fill="var(--const)" text-anchor="middle">T</text>
+  </svg>
+  <figcaption>Capital held at K̄. Output rises with slope α until labor reaches (β/α)·K̄, and stays at β·K̄ after.</figcaption></figure>
+    <p>Hold labor at \(\bar L\) instead. Output rises with capital only while \(\beta K \lt \alpha\bar L\), that is while \(K \lt (\alpha/\beta)\bar L\), with slope \(\beta\); after that it stays at \(\alpha\bar L\).</p>
+    <figure>
+  <svg viewBox="0 0 420 300" role="img" aria-label="Output against capital with labor held fixed: a line of slope beta up to a kink, then flat">
+    <line x1="46" y1="262" x2="404" y2="262" stroke="var(--rule)" stroke-width="1.5"/><line x1="46" y1="262" x2="46" y2="22" stroke="var(--rule)" stroke-width="1.5"/><text x="404" y="284" font-size="12" fill="var(--muted)" text-anchor="end">capital K</text><text x="52" y="18" font-size="12" fill="var(--muted)">output q</text><polygon points="46,262 196.4,113.2 404,113.2 404,262" fill="var(--const)" fill-opacity="0.14"/><polyline points="46,262 196.4,113.2 404,113.2" fill="none" stroke="var(--const)" stroke-width="2.5"/><line x1="196.4" y1="113.2" x2="196.4" y2="262.0" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3"/><line x1="46.0" y1="113.2" x2="196.4" y2="113.2" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3"/><line x1="196.4" y1="262" x2="196.4" y2="267" stroke="var(--rule)" stroke-width="1.5"/><line x1="41" y1="113.2" x2="46" y2="113.2" stroke="var(--rule)" stroke-width="1.5"/><circle cx="196.4" cy="113.2" r="4.5" fill="var(--const)"/><text x="196.4" y="281.0" font-size="12" fill="var(--muted)" text-anchor="middle">K = (α/β)·L̄</text><text x="52.0" y="106.2" font-size="12" fill="var(--muted)" text-anchor="start">q = α·L̄</text><text x="149.5" y="204.0" font-size="12" font-weight="600" fill="var(--const)" text-anchor="start">slope β</text><text x="256.4" y="105.2" font-size="12" font-weight="600" fill="var(--const)" text-anchor="start">slope 0</text><text x="296.6" y="190.0" font-size="12" font-weight="600" fill="var(--const)" text-anchor="middle">T</text>
+  </svg>
+  <figcaption>Labor held at L̄. Output rises with slope β until capital reaches (α/β)·L̄, and stays at α·L̄ after.</figcaption></figure>
+    <p>In each picture the marginal product of the input on the horizontal axis is the slope: \(\alpha\) or \(\beta\) before the kink and zero after it. With \(\alpha = 2\) and \(\beta = 1\) these are the two slices of the deck's example, \(q = \min\{K, 2L\}\).</p>
+    </details></li>
+    <li class="ps-part"><p>Draw the isoquant map of this technology in input space. Be as precise as you can.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>This is a fixed-proportions technology, so each isoquant is a right angle. The corner of the isoquant for \(q\) units is where neither input is in excess, \(\alpha L = \beta K = q\):</p>
+    <p>\[L = \frac{q}{\alpha}, \qquad K = \frac{q}{\beta}.\]</p>
+    <p>From the corner the isoquant runs straight up (more capital adds nothing) and straight to the right (more labor adds nothing). All the corners lie on the ray from the origin where \(\alpha L = \beta K\),</p>
+    <p>\[K = \frac{\alpha}{\beta}\,L,\]</p>
+    <p>whose slope \(\alpha/\beta\) is the one ratio of capital to labor that wastes neither input.</p>
+    <figure>
+  <svg viewBox="0 0 420 300" role="img" aria-label="Three right-angled isoquants with their corners on a ray from the origin">
+    <line x1="46" y1="262" x2="404" y2="262" stroke="var(--rule)" stroke-width="1.5"/><line x1="46" y1="262" x2="46" y2="22" stroke="var(--rule)" stroke-width="1.5"/><text x="404" y="284" font-size="12" fill="var(--muted)" text-anchor="end">labor L</text><text x="52" y="18" font-size="12" fill="var(--muted)">capital K</text><line x1="46" y1="262" x2="311.9" y2="36.0" stroke="var(--muted)" stroke-width="1.2" stroke-dasharray="3 3"/><text x="317.9" y="40.0" font-size="12" fill="var(--muted)" text-anchor="start">K = (α/β)·L</text><polyline points="117.6,30 117.6,201.1 404,201.1" fill="none" stroke="var(--const)" stroke-width="2.5"/><circle cx="117.6" cy="201.1" r="4" fill="var(--const)"/><text x="400.0" y="194.1" font-size="12" font-weight="600" fill="var(--const)" text-anchor="end">q₁</text><polyline points="174.9,30 174.9,152.5 404,152.5" fill="none" stroke="var(--const)" stroke-width="2.5"/><circle cx="174.9" cy="152.5" r="4" fill="var(--const)"/><text x="400.0" y="145.5" font-size="12" font-weight="600" fill="var(--const)" text-anchor="end">q₂</text><line x1="174.9" y1="152.5" x2="174.9" y2="262.0" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3"/><line x1="46.0" y1="152.5" x2="174.9" y2="152.5" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3"/><line x1="174.9" y1="262" x2="174.9" y2="267" stroke="var(--rule)" stroke-width="1.5"/><line x1="41" y1="152.5" x2="46" y2="152.5" stroke="var(--rule)" stroke-width="1.5"/><text x="174.9" y="281.0" font-size="12" fill="var(--muted)" text-anchor="middle">q₂/α</text><text x="52.0" y="145.5" font-size="12" fill="var(--muted)" text-anchor="start">q₂/β</text><polyline points="232.2,30 232.2,103.8 404,103.8" fill="none" stroke="var(--const)" stroke-width="2.5"/><circle cx="232.2" cy="103.8" r="4" fill="var(--const)"/><text x="400.0" y="96.8" font-size="12" font-weight="600" fill="var(--const)" text-anchor="end">q₃</text>
+  </svg>
+  <figcaption>The isoquants for three outputs, q₁ &lt; q₂ &lt; q₃. The corner of the isoquant for q is at (q/α, q/β).</figcaption></figure>
+    <p>The MRTS is zero on the flat arm of each isoquant, the isoquant is vertical on the other arm, and at the corner the MRTS is not defined. The set of bundles that make at least \(q\) is convex and not strictly convex. The Week 3 and Week 4 sets come back to this technology to find its cost function.</p>
+    </details></li>
+  </ol>
+</section>
+</main>
+<script>
+document.getElementById('open-all').addEventListener('click',()=>document.querySelectorAll('details.sol').forEach(d=>{d.open=true;}));
+document.getElementById('close-all').addEventListener('click',()=>document.querySelectorAll('details.sol').forEach(d=>{d.open=false;}));
+window.addEventListener('DOMContentLoaded',()=>{
+  if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false});
+});
+</script>
+</body>
+</html>

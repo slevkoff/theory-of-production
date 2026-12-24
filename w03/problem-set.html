@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Week 3 Problem Set: Short-Run Cost, Economies of Scale and the Input Mix</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../katex/katex.min.css">
+<script defer src="../katex/katex.min.js"></script>
+<script defer src="../katex/auto-render.min.js"></script>
+<style>
+/* The problem-set page: one column of prose in the lab pages' type and colors, with a Solution under every part.
+   Printed, it is the questions alone. */
+:root{
+  --bg:#F3F6FA; --panel:#FFFFFF; --ink:#1B2733; --muted:#51606F; --rule:#D3DEE9; --rule-soft:#E6EDF4;
+  --accent:#0074C8; --accent-ink:#FFFFFF; --fit:#003B70; --truth:#C8372D; --const:#2E7D32; --mean:#B45309; --focus:#0074C8;
+  --font:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  box-sizing:border-box;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#00182F; --panel:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --accent:#75BEE9; --accent-ink:#00182F; --fit:#8CCBF0; --truth:#F0564A; --const:#7BD38F; --mean:#F2B46A; --focus:#9FD2F1; color-scheme:dark;
+  }
+}
+*,*::before,*::after{box-sizing:inherit;}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;}
+main{max-width:820px;margin:0 auto;padding:28px 18px 80px;}
+h1{font-size:clamp(1.6rem,3.2vw,2.2rem);line-height:1.15;font-weight:600;letter-spacing:-.01em;margin:0 0 10px;text-wrap:balance;}
+h2{font-size:1.3rem;font-weight:600;margin:44px 0 8px;}
+h2 .partno{display:block;font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:4px;}
+h3{font-size:1.05rem;font-weight:600;margin:30px 0 6px;}
+h3 .tag{font-size:.72rem;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--rule-soft);color:var(--muted);margin-left:8px;vertical-align:middle;}
+p{margin:0 0 12px;}
+a{color:var(--accent);}
+.links{font-size:.95rem;margin:0 0 .6rem;}
+.lede{font-size:1.06rem;color:var(--muted);}
+.katex{font-size:1.06em;}
+.katex-display{margin:.6em 0;overflow-x:auto;overflow-y:hidden;}
+.problem{border-top:1px solid var(--rule);margin-top:26px;}
+ol.parts{list-style:lower-alpha;padding-left:26px;margin:10px 0 0;}
+ol.parts > li{margin:0 0 14px;padding:10px 14px;background:var(--panel);border:1px solid var(--rule);border-radius:8px;}
+ol.parts > li::marker{font-weight:600;color:var(--accent);}
+ol.parts > li > p:last-of-type{margin-bottom:0;}
+.sol{margin-top:10px;border-top:1px dashed var(--rule);padding-top:6px;}
+.sol summary{cursor:pointer;font-weight:600;font-size:.86rem;color:var(--accent);list-style:none;display:inline-block;padding:3px 10px;border:1px solid var(--accent);border-radius:999px;user-select:none;}
+.sol summary::-webkit-details-marker{display:none;}
+.sol summary::before{content:'Show ';}
+.sol[open] summary::before{content:'Hide ';}
+.sol[open] summary{background:var(--accent);color:var(--accent-ink);}
+.sol p{margin:10px 0 2px;font-size:.96rem;}
+.sol table{border-collapse:collapse;font-size:.94rem;margin:8px 0 4px;font-variant-numeric:tabular-nums;}
+.sol th,.sol td{padding:5px 12px;border-bottom:1px solid var(--rule-soft);text-align:left;}
+.sol th{font-weight:600;color:var(--muted);font-size:.84rem;}
+figure{margin:10px 0 4px;}
+figure svg{display:block;max-width:420px;width:100%;height:auto;}
+figcaption{font-size:.84rem;color:var(--muted);margin-top:4px;}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 4px;}
+.tools button{font:inherit;font-size:.88rem;font-weight:600;padding:6px 12px;border-radius:7px;border:1px solid var(--accent);background:var(--panel);color:var(--accent);cursor:pointer;}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;}
+@media print{
+  :root{--bg:#fff;--panel:#fff;--ink:#000;--muted:#333;--rule:#bbb;--accent:#000;}
+  body{font-size:11.5pt;}
+  main{max-width:none;padding:0;}
+  .sol,.tools,.links,.screen-only{display:none!important;}
+  ol.parts > li{border:0;padding:2px 0;break-inside:avoid;}
+  .problem{break-inside:auto;}
+  h2,h3{break-after:avoid;break-inside:avoid;}
+  h2{margin-top:22pt;}
+  a{color:inherit;text-decoration:none;}
+}
+</style>
+</head>
+<body>
+<main>
+<p class="links"><a href="./">Week 3 lab</a> · <a href="Week%203%20-%20Short-Run%20Cost%2C%20Economies%20of%20Scale%20and%20the%20Input%20Mix.pptx" download>Week 3 slides (PowerPoint)</a> · <a href="problem-set.pdf">Questions only (PDF)</a></p>
+<h1>Week 3 problem set: Short-run cost, economies of scale and the input mix</h1>
+<p class="lede">The Theory of Production, Week 3. Four statements to evaluate and six problems on turning a technology into a cost function, on marginal and average cost, and on the cheapest bundle of inputs.</p>
+<p>Throughout, a firm produces output \(q\) from capital \(K\) and labor \(L\), pays the rental rate \(r\) for capital and the wage \(w\) for labor, and takes both prices as given. In the short run capital is fixed at \(\bar K\). Labor is on the horizontal axis of every diagram.</p>
+<p class="screen-only">Every part has a Solution underneath it. It stays closed until you open it: work the part first, then check. Problems marked Extension go beyond what the Week 3 lectures cover.</p>
+<div class="tools"><button type="button" id="open-all">Show all solutions</button><button type="button" id="close-all">Hide all solutions</button></div>
+
+<h2 id="part1"><span class="partno">Part I</span>Evaluate each statement</h2>
+<p>Say whether each statement is true, false or true only under a condition, and explain. Use a diagram or an equation where it helps.</p>
+<ol class="parts">
+  <!-- source: Problem Set 2, Part I, statement b -->
+  <li class="ps-part"><p>The average cost of production must be an increasing function of output if the marginal cost at the current level of production exceeds the average cost at that level.</p>
+  <details class="sol"><summary>Solution</summary>
+  <p>True. Differentiate average cost with the quotient rule:</p>
+  <p>\[\frac{d}{dq}AC(q) = \frac{d}{dq}\frac{C(q)}{q} = \frac{C'(q)\,q - C(q)}{q^2} = \frac{1}{q}\Bigl(MC(q) - \frac{C(q)}{q}\Bigr) = \frac{MC(q) - AC(q)}{q}.\]</p>
+  <p>Output is positive, so the slope of average cost has the sign of \(MC - AC\). If marginal cost exceeds average cost, average cost is rising at that output. Nothing about the cost function was assumed, so this holds for every technology.</p>
+  </details></li>
+
+  <!-- source: Question Pool, Part I, the statement on average variable cost -->
+  <li class="ps-part"><p>The average variable cost function reaches its minimum where it crosses the marginal cost function.</p>
+  <details class="sol"><summary>Solution</summary>
+  <p>True, when average variable cost has a lowest point at a positive output. Write \(C(q) = v(q) + F\) with \(v\) the variable cost. The fixed cost has no derivative, so \(MC = v'(q)\), and the quotient rule applied to \(AVC = v(q)/q\) gives</p>
+  <p>\[\frac{d}{dq}AVC(q) = \frac{MC(q) - AVC(q)}{q}.\]</p>
+  <p>Average variable cost is flat exactly where it equals marginal cost, falls where marginal cost is below it and rises where marginal cost is above it. So marginal cost crosses it at its lowest point, as it does average cost. The condition matters: for \(C = 5q^2 + 4000\), \(AVC = 5q\) rises from the first unit and has no interior minimum; the two curves meet only at \(q = 0\).</p>
+  </details></li>
+
+  <!-- source: Question Pool, Part I, the statement on constant marginal cost -->
+  <li class="ps-part"><p>A technology whose marginal cost is constant can have constant returns to scale.</p>
+  <details class="sol"><summary>Solution</summary>
+  <p>True. Take the linear technology \(q = 2K + 4L\), which has constant returns to scale: doubling both inputs doubles output. With the plant fixed at \(\bar K\), the labor requirement is \(L(q) = (q - 2\bar K)/4\), and the short-run cost function is</p>
+  <p>\[C(q) = \frac{w}{4}\,(q - 2\bar K) + r\bar K, \qquad MC(q) = \frac{w}{4}.\]</p>
+  <p>Marginal cost is constant because the marginal product of labor is constant: every extra unit of output takes a quarter of a worker. With \(\bar K = 1\), \(w = 4\) and \(r = 100\) this is \(C(q) = q + 98\), an example worked in the lecture.</p>
+  <p>The two properties are not the same thing, though. \(q = K^{1/2}L^{1/2}\) also has constant returns to scale, and its short-run marginal cost, \(10q\) in the deck's example, rises. Returns to scale is about changing every input together, and in the short run only labor changes. In the long run, when both inputs vary, constant returns does give a constant marginal cost; that is Week 4.</p>
+  </details></li>
+
+  <!-- source: Question Pool, Part I, the statement on the set of bundles that cost at most a given amount -->
+  <li class="ps-part"><p>The set of input bundles that cost at most a given amount is a convex set, as long as both input prices are positive.</p>
+  <details class="sol"><summary>Solution</summary>
+  <p>True. The set is \(\{(L, K) : wL + rK \le C,\ L \ge 0,\ K \ge 0\}\): the triangle between the axes and the isocost line for \(C\). Take two bundles in it, \((L_1, K_1)\) and \((L_2, K_2)\), and a point on the segment between them, with weights \(t\) and \(1 - t\). Its cost is</p>
+  <p>\[w\bigl(tL_1 + (1-t)L_2\bigr) + r\bigl(tK_1 + (1-t)K_2\bigr) = t\,(wL_1 + rK_1) + (1-t)\,(wL_2 + rK_2) \le tC + (1-t)C = C.\]</p>
+  <p>So every point between two bundles in the set is in the set. The cost of a bundle is linear in the bundle, and a set cut off by a straight line is always convex. This is the cost side of the tangency picture: a convex set of affordable bundles meeting a convex set of bundles that can produce \(q\).</p>
+  </details></li>
+</ol>
+
+<h2 id="part2"><span class="partno">Part II</span>Problems</h2>
+
+<section class="problem" id="p1">
+  <!-- source: Problem Set 2, Part II, #1 -->
+  <h3>Problem 1. Fixed cost and the efficient scale</h3>
+  <p>A technology gives the short-run cost function</p>
+  <p>\[C(q) = F + cq^2,\]</p>
+  <p>where \(F > 0\) and \(c > 0\) are the fixed and variable cost parameters.</p>
+  <ol class="parts">
+    <li class="ps-part"><p>Derive the average cost, average variable cost, average fixed cost and marginal cost functions.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>\[MC(q) = \frac{dC}{dq} = 2cq, \qquad AC(q) = \frac{C(q)}{q} = cq + \frac{F}{q}, \qquad AVC(q) = cq, \qquad AFC(q) = \frac{F}{q}.\]</p>
+    <p>Average cost is the sum of the last two.</p>
+    </details></li>
+    <li class="ps-part"><p>Find the efficient scale of production from your answers to part a. Check that minimizing average cost directly gives the same output.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>The efficient scale is the smallest output at which average cost is lowest, and average cost is lowest where it equals marginal cost:</p>
+    <p>\[2cq = cq + \frac{F}{q} \;\Longrightarrow\; cq^2 = F \;\Longrightarrow\; q^* = \sqrt{\frac{F}{c}}.\]</p>
+    <p>Directly: \(\dfrac{d}{dq}AC = c - \dfrac{F}{q^2} = 0\) gives \(q^2 = F/c\), the same output. The second derivative, \(2F/q^3\), is positive, so it is a minimum. The lowest average cost is \(AC(q^*) = 2\sqrt{cF}\).</p>
+    </details></li>
+    <li class="ps-part"><p>How does the efficient scale depend on \(F\) and on \(c\)? What does that say about fixed costs and economies of scale?</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>\(q^* = \sqrt{F/c}\) rises with the fixed cost and falls with the variable cost parameter. At every output below \(q^*\) average cost is falling, which is what economies of scale means, and at every output above it average cost is rising. A larger fixed cost therefore widens the range of output over which the firm has economies of scale, without limit as \(F\) grows; a larger \(c\) narrows it.</p>
+    <p>The reason is in the two parts of average cost. \(F/q\) falls as the fixed cost is spread over more units, and \(cq\) rises. The bigger the fixed cost is next to the variable cost, the longer the first effect wins. So firms in an industry with large fixed costs must be large to produce at the lowest cost per unit, and a market of a given size has room for few of them. Part 3 of the lab draws this.</p>
+    </details></li>
+  </ol>
+</section>
+
+<section class="problem" id="p2">
+  <!-- source: Problem Set 2, Part II, #2 a to g. Parts h to k are in the Week 4 set. -->
+  <h3>Problem 2. From a technology to cost, short run and long run</h3>
+  <p>A firm has the technology \(q = K^{1/2}L^{1/2}\). Labor costs $100 a unit and capital $1,000 a unit.</p>
+  <ol class="parts">
+    <li class="ps-part"><p>Write the total cost as a function of capital and labor only.</p>
+    <details class="sol"><summary>Solution</summary><p>\(C(K, L) = 100L + 1000K\).</p></details></li>
+    <li class="ps-part"><p>Capital is fixed at 100 units in the short run. What is the short-run production function?</p>
+    <details class="sol"><summary>Solution</summary><p>\(q = \sqrt{100L} = 10\sqrt{L}\).</p></details></li>
+    <li class="ps-part"><p>Invert your answer to part b and combine it with part a to find the short-run cost as a function of output.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>The labor requirement is \(L(q) = q^2/100\). Put it into the cost of the bundle, with \(K = 100\):</p>
+    <p>\[C(q) = 100\cdot\frac{q^2}{100} + 1000(100) = q^2 + 100{,}000.\]</p>
+    <p>The first term is the variable cost and the second the fixed cost.</p>
+    </details></li>
+    <li class="ps-part"><p>Find the short-run marginal and average cost functions.</p>
+    <details class="sol"><summary>Solution</summary><p>\(MC(q) = 2q\), and \(AC(q) = q + \dfrac{100{,}000}{q}\), the sum of \(AVC(q) = q\) and \(AFC(q) = 100{,}000/q\).</p></details></li>
+    <li class="ps-part"><p>Over what range of output does the firm have economies of scale in the short run?</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>Where average cost falls with output:</p>
+    <p>\[\frac{d}{dq}AC(q) = 1 - \frac{100{,}000}{q^2} < 0 \;\Longleftrightarrow\; q^2 < 100{,}000 \;\Longleftrightarrow\; q < 316.23.\]</p>
+    <p>The threshold is the efficient scale. Setting \(MC = AC\) finds the same output: \(2q = q + 100{,}000/q\) gives \(q = \sqrt{100{,}000}\).</p>
+    </details></li>
+    <li class="ps-part"><p>In the long run both inputs are variable. Write the firm's cost-minimization problem and find the cost-minimizing bundle, \(K^*(q)\) and \(L^*(q)\).</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>The problem is</p>
+    <p>\[\min_{K,\,L}\; 100L + 1000K \quad\text{subject to}\quad q = K^{1/2}L^{1/2}.\]</p>
+    <p>The solution is where an isocost line is tangent to the isoquant for \(q\). The marginal products are \(MP_L = \tfrac12 K^{1/2}L^{-1/2}\) and \(MP_K = \tfrac12 K^{-1/2}L^{1/2}\), so the tangency condition is</p>
+    <p>\[\frac{MP_L}{MP_K} = \frac{K}{L} = \frac{w}{r} = \frac{100}{1000} \;\Longrightarrow\; K = \frac{1}{10}L.\]</p>
+    <p>Put this into the isoquant: \(q = \sqrt{\tfrac{1}{10}L\cdot L} = L/\sqrt{10}\). So</p>
+    <p>\[L^*(q) = \sqrt{10}\,q \approx 3.16\,q, \qquad K^*(q) = \frac{1}{10}L^* = \frac{q}{\sqrt{10}} \approx 0.316\,q.\]</p>
+    <p>The same two equations come out of the Lagrangian for this problem, which is how Week 4 solves it.</p>
+    </details></li>
+    <li class="ps-part"><p>What is the equation of the output expansion path of the cost-minimizing firm? Plot it.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>The expansion path is the set of cost-minimizing bundles as output changes with the prices fixed. It is the tangency condition alone:</p>
+    <p>\[K = \frac{1}{10}L,\]</p>
+    <p>a ray from the origin with slope \(w/r = 0.1\). Every isoquant is tangent to an isocost line where it crosses this ray, so as the firm expands it moves out along the ray, keeping ten workers for each unit of capital. The plant of 100 units in parts b to e is on the ray when \(L = 1000\), which produces \(q = \sqrt{100 \times 1000} = 316.23\), the efficient scale of part e.</p>
+    </details></li>
+  </ol>
+</section>
+
+<section class="problem" id="p3">
+  <!-- source: Problem Set 2, Part II, #3 c and d. Parts a and b are in the Week 2 set, e to g in the Week 4 set. -->
+  <h3>Problem 3. Short-run cost with fixed proportions</h3>
+  <p>A technology produces one output from two inputs,</p>
+  <p>\[q = \min\{\alpha L,\; \beta K\},\]</p>
+  <p>where \(\alpha\) and \(\beta\) are positive productivity parameters. Capital is fixed at \(\bar K\) in the short run.</p>
+  <ol class="parts">
+    <li class="ps-part"><p>Find the short-run cost function. You will need to consider a range of output.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>Output is \(\alpha L\) as long as \(\alpha L \le \beta\bar K\), that is, as long as labor is the scarce input. In that range the labor requirement is \(L(q) = q/\alpha\), and</p>
+    <p>\[C(q) = \frac{w}{\alpha}\,q + r\bar K \qquad\text{for } 0 \le q \le \beta\bar K.\]</p>
+    <p>Beyond \(L = \beta\bar K/\alpha\) more labor adds nothing: the plant can produce at most \(\beta\bar K\). No amount of spending produces a larger output in the short run.</p>
+    </details></li>
+    <li class="ps-part"><p>Derive the short-run marginal cost and average cost functions.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>For \(q \le \beta\bar K\):</p>
+    <p>\[MC(q) = \frac{w}{\alpha}, \qquad AC(q) = \frac{w}{\alpha} + \frac{r\bar K}{q}.\]</p>
+    <p>Marginal cost is constant, because each unit of output takes \(1/\alpha\) workers whatever the output. Average cost is above it by the average fixed cost and falls all the way to the plant's capacity, so the lowest average cost is at capacity, \(q = \beta\bar K\).</p>
+    </details></li>
+  </ol>
+</section>
+
+<section class="problem" id="p4">
+  <!-- source: Practice Midterm 1B, Part II, #1 a. Parts b and c are in the Week 4 set. -->
+  <h3>Problem 4. Short-run cost with perfect substitutes</h3>
+  <p>A technology is given by \(q = 3L + 4K\).</p>
+  <ol class="parts">
+    <li class="ps-part"><p>Capital is fixed at 10 units. Find the short-run total cost as a function of output and the input prices.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>The short-run production function is \(q = 3L + 40\). Its inverse is the labor requirement, \(L(q) = (q - 40)/3\), and</p>
+    <p>\[C(q) = \frac{w}{3}\,(q - 40) + 10r \qquad\text{for } q \ge 40.\]</p>
+    <p>The plant alone produces 40 units, so for any output up to 40 the firm hires no labor and its cost is the rent, \(10r\). Above 40 each further unit takes a third of a worker, and marginal cost is the constant \(w/3\).</p>
+    </details></li>
+  </ol>
+</section>
+
+<section class="problem" id="p5">
+  <!-- source: Practice Midterm 2B, Part II, #2 a. Parts b to d are in the Week 6 set. -->
+  <h3>Problem 5. A cubic cost function</h3>
+  <p>A firm has the short-run cost function</p>
+  <p>\[C(q) = 30 + 9q - 2q^2 + \frac{q^3}{3}.\]</p>
+  <ol class="parts">
+    <li class="ps-part"><p>Compute the marginal cost and average cost functions.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>\[MC(q) = q^2 - 4q + 9 = (q - 2)^2 + 5, \qquad AC(q) = \frac{q^2}{3} - 2q + 9 + \frac{30}{q}.\]</p>
+    <p>The first three terms of average cost are the average variable cost and the last is the average fixed cost. Marginal cost is U-shaped with its lowest value, 5, at 2 units. Average variable cost is lowest at 3 units, where it is 6 and equals marginal cost. Part 5 of the lab plots all three.</p>
+    </details></li>
+  </ol>
+</section>
+
+<section class="problem" id="p6">
+  <!-- source: Practice Midterm 1B, Part II, #2 -->
+  <h3>Problem 6. Two plants <span class="tag">Extension</span></h3>
+  <p>A firm operates two plants. The average cost of production at each is</p>
+  <p>\[AC_1(q_1) = \frac{5}{2}q_1 + \frac{10}{q_1} \qquad\text{and}\qquad AC_2(q_2) = \frac{2}{3}q_2^{1/2}.\]</p>
+  <ol class="parts">
+    <li class="ps-part"><p>Find the marginal cost of production at each plant.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>Multiply each average cost by its output to get the total cost, then differentiate:</p>
+    <p>\[C_1(q_1) = \frac{5}{2}q_1^2 + 10 \;\Longrightarrow\; MC_1(q_1) = 5q_1, \qquad C_2(q_2) = \frac{2}{3}q_2^{3/2} \;\Longrightarrow\; MC_2(q_2) = q_2^{1/2}.\]</p>
+    </details></li>
+    <li class="ps-part"><p>The firm must produce \(q\) units in total. Find the cheapest way to divide production between the plants, as \(q_1^*(q)\) and \(q_2^*(q)\). The result is not tidy.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>The firm solves \(\min_{q_1, q_2}\; C_1(q_1) + C_2(q_2)\) subject to \(q_1 + q_2 = q\). At the cheapest division the marginal costs are equal. If they were not, making one unit fewer at the plant with the higher marginal cost and one more at the other would lower the total. So</p>
+    <p>\[5q_1 = (q - q_1)^{1/2} \;\Longrightarrow\; 25q_1^2 = q - q_1 \;\Longrightarrow\; 25q_1^2 + q_1 - q = 0.\]</p>
+    <p>The quadratic formula, taking the positive root, gives</p>
+    <p>\[q_1^*(q) = \frac{-1 + \sqrt{1 + 100q}}{50}, \qquad q_2^*(q) = q - q_1^*(q).\]</p>
+    <p>For \(q = 10\): \(q_1^* = 0.613\) and \(q_2^* = 9.387\), with a marginal cost of 3.06 at both plants and a total cost of 30.11. Making all 10 units at plant 2 would cost 31.08. The fixed cost of 10 at plant 1 is paid whichever division is chosen, so it plays no part in the answer.</p>
+    </details></li>
+  </ol>
+</section>
+</main>
+<script>
+document.getElementById('open-all').addEventListener('click',()=>document.querySelectorAll('details.sol').forEach(d=>{d.open=true;}));
+document.getElementById('close-all').addEventListener('click',()=>document.querySelectorAll('details.sol').forEach(d=>{d.open=false;}));
+window.addEventListener('DOMContentLoaded',()=>{
+  if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false});
+});
+</script>
+</body>
+</html>

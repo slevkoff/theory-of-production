@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Week 3: From Technology to Cost</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../katex/katex.min.css">
+<script defer src="../katex/katex.min.js"></script>
+<script defer src="../katex/auto-render.min.js"></script>
+<style>
+/* Layout: one column of prose at 70ch with full-width lab sections (sticky controls left, canvases right); same token system as the class's gradient-descent lab. */
+:root{
+  --bg:#F3F6FA; --panel:#FFFFFF; --ink:#1B2733; --muted:#51606F; --rule:#D3DEE9; --rule-soft:#E6EDF4;
+  --truth:#C8372D; --fit:#003B70; --const:#2E7D32; --dots:#6B7C8D; --mean:#B45309; --median:#6D28D9; --bar:#C5D3E0; --noise:#6D28D9;
+  --accent:#0074C8; --accent-ink:#FFFFFF; --warn-bg:#FFF4E5; --warn-ink:#7A4B00; --ok-bg:#E6F4EA; --ok-ink:#1E6B3A; --bad-bg:#FBE9E7; --bad-ink:#8E2A22;
+  --focus:#0074C8;
+  --font:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  box-sizing:border-box;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#00182F; --panel:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --truth:#F0564A; --fit:#8CCBF0; --const:#7BD38F; --dots:#9DB0C3; --mean:#F2B46A; --median:#C4A6FF; --bar:#234A72; --noise:#C4A6FF;
+    --accent:#75BEE9; --accent-ink:#00182F; --warn-bg:#3A2A10; --warn-ink:#F2C37B; --ok-bg:#15301F; --ok-ink:#8FD3A4; --bad-bg:#3B1A17; --bad-ink:#F3A099;
+    --focus:#9FD2F1; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#00182F; --panel:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+  --truth:#F0564A; --fit:#8CCBF0; --const:#7BD38F; --dots:#9DB0C3; --mean:#F2B46A; --median:#C4A6FF; --bar:#234A72; --noise:#C4A6FF;
+  --accent:#75BEE9; --accent-ink:#00182F; --warn-bg:#3A2A10; --warn-ink:#F2C37B; --ok-bg:#15301F; --ok-ink:#8FD3A4; --bad-bg:#3B1A17; --bad-ink:#F3A099;
+  --focus:#9FD2F1; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit;}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+main{max-width:1180px;margin:0 auto;padding-block:28px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));}
+h1{font-size:clamp(1.7rem,3.4vw,2.5rem);line-height:1.15;font-weight:600;letter-spacing:-.01em;margin:0 0 10px;max-width:24ch;text-wrap:balance;}
+h2{font-size:1.4rem;font-weight:600;margin:56px 0 10px;letter-spacing:-.005em;text-wrap:balance;}
+h2 .partno{display:block;font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:4px;}
+h3{font-size:1.05rem;font-weight:600;margin:0 0 6px;}
+h2 + h3, .lab + h3{margin-top:28px;}
+p{margin:0 0 12px;max-width:70ch;}
+a{color:var(--accent);}
+.lede{font-size:1.08rem;color:var(--muted);max-width:66ch;}
+.toc{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.9rem;margin:6px 0 14px;padding:0;list-style:none;}
+.toc li a{text-decoration:none;border-bottom:1px solid var(--rule);}
+.math{font-family:"Times New Roman",Times,Georgia,serif;font-size:1.08em;font-style:italic;}
+.math b{font-style:normal;font-weight:600;}
+.math .r{font-style:normal;}
+.math .det,.det{color:var(--noise);} .math .sto,.sto{color:var(--truth);}
+.formula{margin:8px 0 14px;padding:12px 16px;background:var(--panel);border:1px solid var(--rule);border-radius:8px;overflow-x:auto;max-width:70ch;}
+.formula .math{font-size:1.15rem;}
+.formula p{margin:0;max-width:none;}
+.formula p + p{margin-top:8px;}
+
+/* ---------- the labs ---------- */
+.lab{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;align-items:start;margin-top:22px;}
+@media (max-width:860px){.lab{grid-template-columns:1fr;}}
+.controls{position:sticky;top:12px;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:16px 16px 14px;min-width:0;}
+@media (max-width:860px){.controls{position:static;}}
+.ctl{margin-bottom:14px;}
+.ctl:last-child{margin-bottom:0;}
+.ctl .t{display:block;font-weight:600;font-size:.92rem;margin-bottom:5px;}
+.ctl .hint{font-size:.8rem;color:var(--muted);margin-top:4px;line-height:1.35;}
+.row{display:flex;gap:8px;align-items:center;}
+.row > *{min-width:0;}
+input[type=number],input[type=text],select{font:inherit;font-size:.92rem;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:6px 8px;width:100%;}
+input[type=number]{font-variant-numeric:tabular-nums;}
+input[type=range]{width:100%;accent-color:var(--accent);margin:4px 0 0;}
+.seg{display:flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden;}
+.seg button{flex:1;font:inherit;font-size:.84rem;padding:6px 3px;background:var(--bg);color:var(--ink);border:0;border-right:1px solid var(--rule);cursor:pointer;white-space:nowrap;min-width:0;}
+.seg button:last-child{border-right:0;}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:600;}
+.seg.wrap{flex-wrap:wrap;}
+.seg.wrap button{flex:1 1 30%;border-bottom:1px solid var(--rule);}
+.seg.wrap button:nth-last-child(-n+3){border-bottom:0;}
+.seg.wrap button:nth-child(3n){border-right:0;}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:.92rem;cursor:pointer;}
+.check input{margin-top:5px;accent-color:var(--accent);}
+.params{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.params .g{display:flex;flex-direction:column;gap:2px;}
+.params .g span{font-size:.78rem;color:var(--muted);}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 16px;}
+.btns.one{grid-template-columns:1fr;}
+button.b{font:inherit;font-size:.95rem;font-weight:600;padding:9px 10px;border-radius:7px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer;}
+button.b.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);}
+.btns button.b.primary{grid-column:1 / -1;font-size:1.02rem;padding:11px;}
+button.b.secondary{border-color:var(--accent);color:var(--accent);background:var(--panel);font-size:.9rem;padding:7px 10px;}
+button.b:disabled{opacity:.45;cursor:default;}
+button.b.link{border:0;background:none;color:var(--accent);padding:2px 0;font-weight:500;font-size:.86rem;text-decoration:underline;text-underline-offset:3px;}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;}
+.resetrow{margin-top:10px;padding-top:10px;border-top:1px solid var(--rule-soft);}
+.seedbox{display:flex;gap:8px;align-items:center;}
+.seedbox input[type=number]{flex:1;}
+.seedbox .check{flex:none;white-space:nowrap;}
+
+.stage{display:flex;flex-direction:column;gap:16px;min-width:0;}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px 14px 10px;min-width:0;}
+.panel h3{font-size:.95rem;font-weight:600;margin:0 0 8px;color:var(--ink);}
+.panel .cap{font-size:.82rem;color:var(--muted);margin:6px 0 0;max-width:none;line-height:1.4;}
+canvas{display:block;width:100%;max-width:100%;}
+canvas.hero{height:400px;}
+@media (max-width:600px){canvas.hero{height:300px;}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media (max-width:700px){.two{grid-template-columns:1fr;}}
+.two canvas{height:280px;}
+canvas.mid{height:300px;}
+.legend{display:flex;gap:14px;font-size:.82rem;color:var(--muted);margin-top:8px;flex-wrap:wrap;}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px solid var(--fit);vertical-align:middle;margin-right:6px;}
+.legend i.truth{border-top-color:var(--truth);}
+.legend i.truth.dash{border-top-style:dashed;}
+.legend i.truth.dgp{border-top:5px dotted var(--truth);}
+.legend i.fit{border-top-color:var(--fit);}
+.legend i.fit.dash{border-top-style:dashed;}
+.legend i.const{border-top-color:var(--const);}
+.legend i.const.dash{border-top-style:dashed;}
+.legend i.mean{border-top:3px dotted var(--mean);}
+.legend i.median{border-top:3px dotted var(--median);}
+.legend i.bar{width:14px;height:12px;border:0;background:var(--bar);}
+.legend i.dot{width:8px;height:8px;border:0;border-radius:50%;background:var(--dots);}
+.legend i.faint{border-top:2px solid var(--fit);opacity:.35;}
+.legend.toggles label{display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--ink);}
+.legend.toggles label i{margin-right:0;}
+.legend.toggles input{margin:0;accent-color:var(--accent);}
+.legend.toggles label.off{color:var(--muted);text-decoration:line-through;}
+.legend i.band{width:14px;height:12px;border:0;background:var(--fit);opacity:.2;}
+.status{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px;margin-top:12px;padding-top:12px;border-top:1px solid var(--rule-soft);}
+.status.three{grid-template-columns:repeat(3,minmax(0,1fr));}
+@media (max-width:600px){.status,.status.three{grid-template-columns:repeat(2,minmax(0,1fr));}}
+.stat .k{font-size:.74rem;color:var(--muted);line-height:1.2;}
+.stat .v{font-size:1.15rem;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.stat .v.truth{color:var(--truth);} .stat .v.fit{color:var(--fit);} .stat .v.const{color:var(--const);}
+.statusline{margin-top:10px;font-size:.9rem;color:var(--muted);min-height:1.4em;}
+.draws{margin-top:8px;font-size:.86rem;color:var(--muted);font-variant-numeric:tabular-nums;font-family:var(--mono);word-break:break-word;}
+.draws b{color:var(--ink);font-family:var(--font);font-weight:600;}
+.badge{display:inline-block;font-size:.8rem;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--rule-soft);color:var(--muted);vertical-align:middle;}
+.badge.ok{background:var(--ok-bg);color:var(--ok-ink);}
+.badge.warn{background:var(--warn-bg);color:var(--warn-ink);}
+.badge.bad{background:var(--bad-bg);color:var(--bad-ink);}
+table.cmp{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.93rem;margin-top:4px;}
+table.cmp th,table.cmp td{text-align:right;padding:7px 10px;border-bottom:1px solid var(--rule-soft);}
+table.cmp th:first-child,table.cmp td:first-child{text-align:left;}
+table.cmp th{font-weight:600;font-size:.82rem;color:var(--muted);}
+table.cmp td.truth{color:var(--truth);font-weight:600;}
+table.cmp td.fit{color:var(--fit);font-weight:600;}
+table.cmp td.const{color:var(--const);font-weight:600;}
+table.cmp tr.sum td{border-top:2px solid var(--rule);}
+.cmp-wrap{overflow-x:auto;}
+.empty{color:var(--muted);font-size:.92rem;padding:10px 0 4px;}
+.popref{font-size:.86rem;color:var(--muted);margin-top:8px;line-height:1.5;}
+.popref b{color:var(--ink);font-weight:600;}
+
+/* ---------- prose blocks ---------- */
+.block{border-left:4px solid var(--rule);padding:10px 16px;margin:14px 0;background:var(--panel);border-radius:0 8px 8px 0;max-width:72ch;}
+.block p{max-width:none;}
+.block p:last-child{margin-bottom:0;}
+.block.try{border-color:var(--accent);}
+.block.think{border-color:var(--fit);}
+.block.gotcha{border-color:var(--truth);}
+.block.check{border-color:var(--const);}
+.block .tag{font-weight:600;font-size:.86rem;margin:0 0 4px;}
+.block.try .tag{color:var(--accent);}
+.block.think .tag{color:var(--fit);}
+.block.gotcha .tag{color:var(--truth);}
+.block.check .tag{color:var(--const);}
+.sol{margin-top:10px;border-top:1px dashed var(--rule);padding-top:6px;}
+.sol summary{cursor:pointer;font-weight:600;font-size:.86rem;color:var(--accent);list-style:none;display:inline-block;padding:3px 10px;border:1px solid var(--accent);border-radius:999px;user-select:none;}
+.sol summary::-webkit-details-marker{display:none;}
+.sol summary::before{content:'Show ';}
+.sol[open] summary::before{content:'Hide ';}
+.sol[open] summary{background:var(--accent);color:var(--accent-ink);}
+.sol p{margin:10px 0 2px;font-size:.95rem;max-width:none;}
+ol.q li .sol{margin-top:8px;}
+.exp{margin:26px 0;padding-top:4px;border-top:1px solid var(--rule);max-width:76ch;}
+.exp h3{margin-top:18px;}
+.settings{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.9rem;font-variant-numeric:tabular-nums;margin:6px 0 10px;align-items:center;}
+.settings span{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:3px 9px;}
+.elements{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0 6px;max-width:980px;}
+.elements div{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:12px 14px;font-size:.92rem;min-width:0;}
+.elements div > b{display:block;margin-bottom:4px;}
+.elements div > span{color:var(--muted);}
+ol.q{max-width:72ch;padding-left:22px;}
+ol.q li{margin-bottom:10px;}
+.code-seg{max-width:260px;margin:14px 0 10px;}
+.codewrap{max-width:980px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);overflow:hidden;margin-bottom:18px;}
+.codebar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 14px;border-bottom:1px solid var(--rule-soft);font-size:.88rem;font-weight:600;}
+.codebar em{font-style:normal;font-weight:400;color:var(--muted);margin-left:8px;}
+.codewrap pre{margin:0;padding:14px 16px;overflow:auto;max-height:72vh;font-family:var(--mono);font-size:12.5px;line-height:1.5;color:var(--ink);tab-size:4;}
+.codewrap code{font-family:inherit;}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;scroll-behavior:auto!important;}}
+/* ---------- show or hide one of two side-by-side panels ---------- */
+.phead{display:flex;align-items:center;justify-content:space-between;gap:6px 10px;flex-wrap:wrap;margin-bottom:6px;}
+.phead h3{margin:0;flex:1 1 150px;}
+.phead .paneseg{width:auto;flex:none;margin-left:auto;}
+.phead .paneseg button{flex:none;padding:3px 10px;font-size:.74rem;}
+.two > .panel[hidden]{display:none!important;}
+.two > .panel.span2{grid-column:1 / -1;}
+@media (max-width:700px){.phead .paneseg{display:none;}}
+
+
+/* a Checkpoint block is a block, not the flex row of a checkbox label */
+.block.check{display:block;cursor:default;font-size:inherit;gap:0;}
+/* ---------- this course: equations, and the Core or Extension mark on an experiment ---------- */
+.katex{font-size:1.06em;}
+.formula .katex-display{margin:.35em 0;}
+.formula{max-width:78ch;}
+.exp h3 .badge{margin-left:8px;font-size:.72rem;}
+.params label.g{cursor:default;}
+.params .g b{color:var(--ink);font-weight:600;}
+.legend .katex{font-size:1em;}
+.status{grid-template-columns:repeat(4,minmax(0,1fr));}
+@media (max-width:600px){.status,.status.three{grid-template-columns:repeat(2,minmax(0,1fr));}}
+.stat .v{font-size:1.05rem;}
+table.cmp td .math{font-size:1em;}
+</style>
+<style id="pa-uniform">
+/* pa-uniform: one style for every lab page. The same block is in every page, and it is the block the Predictive Analytics
+   course uses (copied from that course's Style/uniform.css on 15 December 2026), so the sites look alike.
+   Edit shared/uniform.css, then run   py shared/unify.py   from the course folder to write it into every lab page again.
+   Palette: University of San Diego. Founders Blue #003B70, Immaculata Blue #0074C8, Torero Blue #75BEE9, white and gray.
+   Blue carries the page itself (links, buttons, switches). Red, green, amber and purple are kept for data series and for right/wrong feedback. */
+:root{
+  --pa-font:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --pa-mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --pa-do:#0074C8; --pa-think:#003B70; --pa-gotcha:#C8372D; --pa-check:#2E7D32;
+  --bg:#F3F6FA; --panel:#FFFFFF; --surface:#FFFFFF; --ink:#1B2733; --muted:#51606F; --rule:#D3DEE9; --rule-soft:#E6EDF4;
+  --accent:#0074C8; --accent-ink:#FFFFFF; --focus:#0074C8;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --pa-do:#75BEE9; --pa-think:#A9D5F2; --pa-gotcha:#F0564A; --pa-check:#7BD38F;
+    --bg:#00182F; --panel:#06284A; --surface:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --accent:#75BEE9; --accent-ink:#00182F; --focus:#9FD2F1; }
+}
+:root[data-theme="dark"]{ --pa-do:#75BEE9; --pa-think:#A9D5F2; --pa-gotcha:#F0564A; --pa-check:#7BD38F;
+    --bg:#00182F; --panel:#06284A; --surface:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --accent:#75BEE9; --accent-ink:#00182F; --focus:#9FD2F1; }
+
+/* type: one family for text and headings; Times stays for mathematics where a page sets it */
+html body{font-family:var(--pa-font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+html h1,html h2,html h3,html h4{font-family:var(--pa-font);font-weight:600}
+html h1{font-size:clamp(1.7rem,3.4vw,2.5rem);line-height:1.15;letter-spacing:-.01em}
+html h2{font-size:1.4rem;line-height:1.2;letter-spacing:-.005em}
+html h3{font-size:1.05rem}
+html h2 .partno,html h2 .num{display:block;font-family:var(--pa-font);font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 4px}
+html code,html pre,html kbd,html samp{font-family:var(--pa-mono)}
+html a{color:var(--accent)}
+html button.primary,html button.b.primary,html .btn:not(.quiet){background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+
+/* Solution tabs: a pill that reads "Show Solution", then "Hide Solution" */
+html details.sol{margin:10px 0 2px;padding:0;border:0;border-radius:0;background:none}
+html details.sol summary,html details.sol[open] summary{cursor:pointer;font-family:var(--pa-font);font-weight:600;font-size:.86rem;line-height:1.5;color:var(--accent);list-style:none;display:inline-block;padding:3px 10px;margin:0;border:1px solid var(--accent);border-radius:999px;background:none;-webkit-user-select:none;user-select:none}
+html details.sol summary::-webkit-details-marker{display:none}
+html details.sol summary::before{content:'Show '}
+html details.sol[open] summary::before{content:'Hide '}
+html details.sol summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+html details.sol p,html details.sol .ans{font-size:.95rem}
+html ol.q details.sol{margin:8px 0 14px}
+
+/* Do this, Checkpoint, Think about it, Gotcha: white card, colored rule on the left, colored label */
+html .block{border-left:4px solid var(--rule);border-radius:0 8px 8px 0;padding:10px 16px;margin:14px 0}
+html .note.do,html .note.think,html .note.gotcha,html .note.check{border-left:4px solid var(--c);border-radius:0 8px 8px 0;padding:10px 16px;margin:14px 0}
+html .block{background:var(--panel)}
+html .block .tag,html .note .kind{display:block;font-family:var(--pa-font);font-weight:600;font-size:.86rem;margin:0 0 4px}
+html .block.try,html .block.dothis{border-left-color:var(--pa-do)}
+html .block.try .tag,html .block.dothis .tag{color:var(--pa-do)}
+html .block.think{border-left-color:var(--pa-think)}
+html .block.think .tag{color:var(--pa-think)}
+html .block.gotcha{border-left-color:var(--pa-gotcha)}
+html .block.gotcha .tag{color:var(--pa-gotcha)}
+html .block.check{border-left-color:var(--pa-check)}
+html .block.check .tag{color:var(--pa-check)}
+html .note.do,html .prompts .do{--c:var(--pa-do)}
+html .note.think,html .prompts .think{--c:var(--pa-think)}
+html .note.gotcha,html .prompts .gotcha{--c:var(--pa-gotcha)}
+html .note.check,html .prompts .check{--c:var(--pa-check)}
+
+/* legend entries that switch a plot element on and off: a checkbox, the key, the name; faded when off */
+html .legend{font-family:var(--pa-font);font-size:.82rem;color:var(--muted);gap:6px 14px}
+html label.lgck,html .legend.toggles label,html .legend label.tog,html .legend label.lgi{display:inline-flex!important;align-items:center;gap:6px!important;margin-left:0!important;cursor:pointer;-webkit-user-select:none;user-select:none;color:inherit!important;text-decoration:none!important}
+html label.lgck input,html .legend.toggles label input,html .legend label.tog input,html .legend label.lgi input{margin:0!important;width:14px;height:14px;accent-color:var(--accent);flex:none;order:-1}
+html label.lgck i,html .legend.toggles label i,html .legend label.tog i,html .legend label.lgi i{margin-right:0}
+html label.lgck:has(input:not(:checked)),html .legend.toggles label:has(input:not(:checked)),html .legend label.tog:has(input:not(:checked)),html .legend label.lgi:has(input:not(:checked)),html .legend label.off{opacity:.55!important}
+html .legend label[hidden]{display:none!important}
+
+/* the Hide / Both switch at the top of each plot window */
+html .paneseg,html .seg[data-pane-seg]{width:auto;flex:none;padding:0;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:none}
+html .paneseg button,html button[data-pane-mode]{flex:none;min-width:0;font:inherit;font-family:var(--pa-font);font-size:.74rem;font-weight:400;line-height:1.3;padding:3px 10px;margin:0;border:0;border-right:1px solid var(--rule);border-radius:0;background:var(--bg);color:var(--ink);cursor:pointer;white-space:nowrap}
+html .paneseg button+button,html button[data-pane-mode]+button[data-pane-mode]{border-left:0}
+html .paneseg button:last-child,html button[data-pane-mode]:last-child{border-right:0}
+html .paneseg button:hover,html button[data-pane-mode]:hover{background:var(--rule-soft,var(--bg))}
+html .seg button[aria-pressed="true"],html .paneseg button[aria-pressed="true"],html button[data-pane-mode][aria-pressed="true"]{background:var(--accent);color:var(--accent-ink,#fff);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<p class="slides-link" style="margin:0 0 0.6rem;font-size:0.95rem;"><a href="Week%203%20-%20Short-Run%20Cost%2C%20Economies%20of%20Scale%20and%20the%20Input%20Mix.pptx" download style="color:var(--accent);">Download the Week 3 slides (PowerPoint)</a> · <a href="problem-set.html" style="color:var(--accent);">Week 3 problem set</a></p>
+<h1>Week 3: From technology to cost</h1>
+<p class="lede">The Theory of Production, Week 3. Five parts on what it costs to produce. You turn a production function into a cost function, read marginal and average cost off it, see how a fixed cost sets the size a firm wants to be, let the firm choose its plant as well as its labor, and then meet a cost function with U-shaped curves and a firm with two plants.</p>
+<ul class="toc">
+  <li><a href="#part1">Part 1. From production to cost</a></li>
+  <li><a href="#part2">Part 2. Marginal and average cost</a></li>
+  <li><a href="#part3">Part 3. Fixed cost and efficient scale</a></li>
+  <li><a href="#part4">Part 4. Letting capital vary</a></li>
+  <li><a href="#part5">Part 5. A cubic cost, and two plants</a></li>
+  <li><a href="#writeup">Write-up</a></li>
+  <li><a href="#scripts">R and Python scripts</a></li>
+</ul>
+<p>This lab follows the Week 3 deck and its two lectures. Weeks 1 and 2 described a technology, \(q = f(K, L)\). This week puts prices on the inputs: labor \(L\) is hired at the wage \(w\), capital \(K\) is rented at the rate \(r\), and the firm takes both prices as given. Its problem is to produce a required output \(q\) as cheaply as it can:</p>
+<div class="formula"><p>\[\min_{K,\,L}\; wL + rK \quad \text{subject to} \quad q = f(K, L).\]</p></div>
+<p>In the short run the plant is already built: capital is fixed at \(\bar K\), and labor is the only choice. The numbers the page opens with are the deck's worked example: the technology \(q = K^{1/2}L^{1/2}\), a plant of \(\bar K = 4\), and the prices \((w, r) = (20, 1000)\). They give the short-run cost function \(C(q) = 5q^2 + 4000\), which Parts 1 to 3 take apart. Part 4 lets the plant vary, which is where the second lecture ends and Week 4 begins.</p>
+<p>Every Do this, Checkpoint and Think about it prompt, and every write-up question, has a Solution tab underneath it. It stays closed until you open it; work the prompt first, then check. On each plot, the checkboxes in the legend hide or show each item. Where two panels sit side by side, the Hide and Both buttons above them let one panel take the full width. Experiments are marked Core or Extension; the Core ones cover what the lectures teach.</p>
+
+<!-- =================================================================== PART 1 -->
+<h2 id="part1"><span class="partno">Part 1</span>From the production function to the cost function</h2>
+<p>With the plant fixed, the firm has no real choice to make: to produce \(q\) it must hire exactly the labor that the plant needs for \(q\), no less, and it would not pay for more. So the short-run cost function comes out of the technology in four steps, which the deck works through.</p>
+<div class="elements">
+  <div><b>1. The short-run production function</b><span>Put \(\bar K\) into the technology: \(q = f(\bar K, L)\), a function of labor alone. Here \(q = \sqrt{4L} = 2\sqrt{L}\).</span></div>
+  <div><b>2. Invert it</b><span>Solve for the labor that produces \(q\), the labor requirement: \(L(q) = q^2/4\). On a graph this swaps the axes, a mirror image across the 45-degree line.</span></div>
+  <div><b>3. Add up the spending</b><span>\(C = wL + r\bar K = 20L + 4000\). The rent on the plant is owed whatever the output.</span></div>
+  <div><b>4. Substitute</b><span>\(C(q) = w\,L(q) + r\bar K = 5q^2 + 4000\): a variable cost that depends on output, and a fixed cost that does not.</span></div>
+</div>
+<p>The panel does the same for the technology \(q = \bar K^{1/2}L^{\beta}\), so that you can change how fast the marginal product of labor diminishes. The deck's example is \(\beta = 0.5\).</p>
+
+<section class="lab" id="lab-a" aria-label="Interactive: a short-run production function, its mirror image and the cost function">
+  <div class="controls">
+    <div class="ctl">
+      <label class="t" for="a-k">Plant \(\bar K\): <span id="a-k-v">4</span></label>
+      <input type="range" id="a-k" min="1" max="9" step="1" value="4">
+    </div>
+    <div class="ctl">
+      <label class="t" for="a-beta">Exponent on labor β: <span id="a-beta-v">0.50</span></label>
+      <input type="range" id="a-beta" min="0.3" max="0.9" step="0.05" value="0.5">
+      <div class="hint">The smaller β is, the faster the marginal product of labor falls.</div>
+    </div>
+    <div class="ctl">
+      <span class="t">Input prices</span>
+      <div class="params">
+        <label class="g"><span>wage w</span><input type="number" id="a-w" min="1" max="500" step="1" value="20"></label>
+        <label class="g"><span>rental rate r</span><input type="number" id="a-r" min="1" max="5000" step="10" value="1000"></label>
+      </div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="a-q">Output to produce: <span id="a-q-v">10</span></label>
+      <input type="range" id="a-q" min="0" max="16" step="0.5" value="10">
+    </div>
+    <div class="resetrow"><button class="b link" type="button" id="a-reset">Restore defaults</button></div>
+  </div>
+  <div class="stage">
+    <div class="two">
+      <div class="panel">
+        <div class="phead"><h3>The plant: output against labor</h3><div class="seg paneseg" role="group" aria-label="Show or hide this panel"><button type="button" data-act="hide">Hide</button><button type="button" data-act="both" aria-pressed="true">Both</button></div></div>
+        <canvas id="a-left" role="img" aria-label="The short-run production function, the 45-degree line and the labor requirement curve, which is its mirror image"></canvas>
+        <div class="legend toggles" data-for="a-left"><label><input type="checkbox" data-layer="f" checked><i class="fit"></i><span>production function (across: L, up: q)</span></label><label><input type="checkbox" data-layer="mirror" checked><i class="median" style="border-top-style:solid"></i><span>labor requirement (across: q, up: L)</span></label><label><input type="checkbox" data-layer="line" checked><i style="border-top:2px dotted var(--dots)"></i><span>45-degree line</span></label></div>
+      </div>
+      <div class="panel">
+        <div class="phead"><h3>Cost against output</h3><div class="seg paneseg" role="group" aria-label="Show or hide this panel"><button type="button" data-act="hide">Hide</button><button type="button" data-act="both" aria-pressed="true">Both</button></div></div>
+        <canvas id="a-right" role="img" aria-label="Variable cost, fixed cost and total cost against output"></canvas>
+        <div class="legend toggles" data-for="a-right"><label><input type="checkbox" data-layer="vc" checked><i class="median" style="border-top-style:solid"></i><span>variable cost, w·L(q)</span></label><label><input type="checkbox" data-layer="fc" checked><i style="border-top:3px dashed var(--mean)"></i><span>fixed cost, r·K̄</span></label><label><input type="checkbox" data-layer="tc" checked><i class="truth"></i><span>total cost C(q)</span></label></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="status">
+        <div class="stat"><div class="k">Labor requirement L(q)</div><div class="v" id="a-L" style="color:var(--median)"></div></div>
+        <div class="stat"><div class="k">Variable cost</div><div class="v" id="a-vc"></div></div>
+        <div class="stat"><div class="k">Fixed cost</div><div class="v" id="a-fc" style="color:var(--mean)"></div></div>
+        <div class="stat"><div class="k">Total cost C(q)</div><div class="v truth" id="a-tc"></div></div>
+      </div>
+      <p class="cap" id="a-note"></p>
+    </div>
+  </div>
+</section>
+
+<h3>Guided experiments</h3>
+<p>Each experiment loads settings into the panel above. Press the button, follow the instructions, and record what you see; the write-up asks about it.</p>
+
+<div class="exp" id="exp1">
+  <h3>1. The four steps, with the deck's numbers <span class="badge">Core</span></h3>
+  <div class="settings"><span>K̄ = 4, β = 0.5</span><span>w = 20, r = 1000</span><span>q = 10</span><button class="b link" data-lab="a" data-load='{"k":4,"beta":0.5,"w":20,"r":1000,"q":10}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the labor requirement, the variable cost, the fixed cost and the total cost at 10 units. Then slide the output down to 5 and read them again. By what factor did the labor requirement change when output halved?</p><details class="sol"><summary>Solution</summary><p>At 10 units: 25 workers, variable cost 500, fixed cost 4,000, total cost 4,500. At 5 units: 6.25 workers, variable cost 125, fixed cost 4,000, total cost 4,125. Halving output cut the labor requirement to a quarter, because \(L(q) = q^2/4\): labor rises with the square of output. That is diminishing marginal product seen from the other side. Each further unit of output needs more extra labor than the one before.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>In the left panel the purple curve is the blue curve reflected in the dotted line. In the right panel the total cost curve is the variable cost curve moved straight up by 4,000, and it starts at 4,000, not at zero.</p><details class="sol"><summary>Solution</summary><p>The blue curve is \(q = 2\sqrt{L}\) and the purple one is \(L = q^2/4\): the same pairs of numbers with the axes swapped, which is what reflection in the 45-degree line does. Multiplying the labor requirement by the wage gives the variable cost, \(5q^2\). Adding the rent, \(1000 \times 4\), gives \(C(q) = 5q^2 + 4000\). At zero output the firm hires nobody and still owes the rent.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Why write cost as a function of output and not of labor? The firm chooses labor, after all, and \(C = 20L + 4000\) is a simpler formula.</p><details class="sol"><summary>Solution</summary><p>\(C = 20L + 4000\) says only that one more worker costs the wage, which the firm already knows. It has no technology in it. Cost as a function of output answers the question the firm will need answered when it decides how much to sell: what does one more unit of output cost? The answer depends on how much labor that unit takes, and that is the production function, built in through the labor requirement.</p></details></div>
+</div>
+
+<div class="exp" id="exp2">
+  <h3>2. Stretch and shift <span class="badge">Core</span></h3>
+  <div class="settings"><span>K̄ = 4, β = 0.5</span><span>w = 20, r = 1000</span><span>q = 10</span><button class="b link" data-lab="a" data-load='{"k":4,"beta":0.5,"w":20,"r":1000,"q":10}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Change the wage to 40 and watch the right panel. Put it back to 20, and change the rental rate to 2,000. Which price moves which curve, and does either change the left panel?</p><details class="sol"><summary>Solution</summary><p>Doubling the wage doubles the variable cost at every output, from 500 to 1,000 at 10 units: the purple curve is stretched upward, pivoting on the origin, and total cost goes with it, to 5,000. The fixed cost does not move. Doubling the rental rate raises the fixed cost from 4,000 to 8,000 and moves the total cost curve straight up by 4,000 without changing its shape. Neither price touches the left panel: the labor requirement is technology, not prices.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Which of the two changes raises the cost of producing one more unit?</p><details class="sol"><summary>Solution</summary><p>Only the wage. The cost of one more unit is the slope of the total cost curve. A higher wage makes the curve steeper at every output; a higher rental rate shifts it up and leaves its slope alone. In the short run the rent on the plant is paid whether the firm produces 1 unit or 15, so it cannot matter for the cost of the next unit. Part 2 calls that slope marginal cost.</p></details></div>
+</div>
+
+<div class="exp" id="exp3">
+  <h3>3. The shape comes from the technology <span class="badge">Core</span></h3>
+  <div class="settings"><span>K̄ = 4, β = 0.9</span><span>w = 20, r = 1000</span><span>q = 5</span><button class="b link" data-lab="a" data-load='{"k":4,"beta":0.9,"w":20,"r":1000,"q":5}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>With β = 0.9 the marginal product of labor falls slowly. Look at both panels, and read the variable cost of 5 units. Then slide β down to 0.5 and to 0.3 and read it each time.</p><details class="sol"><summary>Solution</summary><p>The variable cost of 5 units is 55.36 at β = 0.9, 125.00 at β = 0.5 and 424.13 at β = 0.3. At β = 0.9 the production function is nearly a straight line, so its mirror image is too, and the cost curve is nearly a straight line above the fixed cost. As β falls the production function bends over sooner, the labor requirement turns upward more sharply, and the cost curve steepens faster.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>A production function that flattens gives a cost function that steepens. The faster the marginal product of labor diminishes, the faster the cost of each further unit rises.</p><details class="sol"><summary>Solution</summary><p>The cost of one more unit of output is the wage times the extra labor it takes, and the extra labor per unit of output is one over the marginal product of labor. So marginal cost is \(w/MP_L\). With a constant wage, a falling marginal product is a rising marginal cost. This is the sense in which the cost function inherits its shape from the technology.</p></details></div>
+  <div class="block gotcha"><p class="tag">Gotcha</p><p>The plant is bigger than it looks in the cost formula. Slide \(\bar K\) up with everything else fixed: the fixed cost rises, and the variable cost falls, because a bigger plant makes each worker more productive. A plant is not only a bill. Whether the bigger plant is worth its rent depends on how much the firm produces, which is Part 4.</p></div>
+</div>
+
+<!-- =================================================================== PART 2 -->
+<h2 id="part2"><span class="partno">Part 2</span>Marginal and average cost</h2>
+<p>Two numbers summarize a cost function at an output. Marginal cost is its slope, the cost of one more unit. Average cost is the cost per unit so far. For the worked example:</p>
+<div class="formula"><p>\[MC(q) = \frac{dC}{dq} = 10q, \qquad AC(q) = \frac{C(q)}{q} = 5q + \frac{4000}{q}.\]</p></div>
+<p>Average cost splits into two parts, one for each kind of cost: average variable cost \(AVC(q) = 5q\) and average fixed cost \(AFC(q) = 4000/q\). The deck proves a relationship between the two summaries that holds for every cost function,</p>
+<div class="formula"><p>\[\frac{d\,AC(q)}{dq} = \frac{MC(q) - AC(q)}{q},\]</p></div>
+<p>so average cost falls wherever marginal cost is below it, rises wherever marginal cost is above it, and is flat, at its lowest, where the two are equal. The output where average cost is lowest is the firm's efficient scale. The left panel shows both numbers as slopes on the total cost curve; the right panel plots them.</p>
+
+<section class="lab" id="lab-b" aria-label="Interactive: marginal, average, average variable and average fixed cost">
+  <div class="controls">
+    <div class="ctl">
+      <label class="t" for="b-k">Plant \(\bar K\): <span id="b-k-v">4</span></label>
+      <input type="range" id="b-k" min="1" max="9" step="1" value="4">
+    </div>
+    <div class="ctl">
+      <span class="t">Input prices</span>
+      <div class="params">
+        <label class="g"><span>wage w</span><input type="number" id="b-w" min="1" max="500" step="1" value="20"></label>
+        <label class="g"><span>rental rate r</span><input type="number" id="b-r" min="1" max="5000" step="10" value="1000"></label>
+      </div>
+      <div class="hint" id="b-formula"></div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="b-q">Output: <span id="b-q-v">10</span></label>
+      <input type="range" id="b-q" min="1" max="60" step="0.5" value="10">
+    </div>
+    <div class="btns one">
+      <button class="b primary" type="button" id="b-go">Go to the efficient scale</button>
+    </div>
+    <div class="resetrow"><button class="b link" type="button" id="b-reset">Restore defaults</button></div>
+  </div>
+  <div class="stage">
+    <div class="two">
+      <div class="panel">
+        <div class="phead"><h3>Total cost</h3><div class="seg paneseg" role="group" aria-label="Show or hide this panel"><button type="button" data-act="hide">Hide</button><button type="button" data-act="both" aria-pressed="true">Both</button></div></div>
+        <canvas id="b-left" role="img" aria-label="The total cost curve with its tangent line and the ray from the origin at the chosen output"></canvas>
+        <div class="legend toggles" data-for="b-left"><label><input type="checkbox" data-layer="c" checked><i class="dot" style="background:var(--dots);width:22px;height:3px;border-radius:0"></i><span>C(q)</span></label><label><input type="checkbox" data-layer="tan" checked><i class="truth"></i><span>tangent (its slope is MC)</span></label><label><input type="checkbox" data-layer="ray" checked><i class="fit dash"></i><span>ray from the origin (its slope is AC)</span></label></div>
+      </div>
+      <div class="panel">
+        <div class="phead"><h3>Cost per unit</h3><div class="seg paneseg" role="group" aria-label="Show or hide this panel"><button type="button" data-act="hide">Hide</button><button type="button" data-act="both" aria-pressed="true">Both</button></div></div>
+        <canvas id="b-right" role="img" aria-label="Marginal cost, average cost, average variable cost and average fixed cost against output"></canvas>
+        <div class="legend toggles" data-for="b-right"><label><input type="checkbox" data-layer="mc" checked><i class="truth"></i><span>MC</span></label><label><input type="checkbox" data-layer="ac" checked><i class="fit"></i><span>AC</span></label><label><input type="checkbox" data-layer="avc" checked><i class="median" style="border-top-style:solid"></i><span>AVC</span></label><label><input type="checkbox" data-layer="afc" checked><i class="mean" style="border-top-style:solid"></i><span>AFC</span></label></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="status">
+        <div class="stat"><div class="k">Marginal cost</div><div class="v truth" id="b-mc"></div></div>
+        <div class="stat"><div class="k">Average cost</div><div class="v fit" id="b-ac"></div></div>
+        <div class="stat"><div class="k">Average variable cost</div><div class="v" id="b-avc" style="color:var(--median)"></div></div>
+        <div class="stat"><div class="k">Average fixed cost</div><div class="v" id="b-afc" style="color:var(--mean)"></div></div>
+      </div>
+      <p class="cap" id="b-note"></p>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp4">
+  <h3>4. Two slopes on one curve <span class="badge">Core</span></h3>
+  <div class="settings"><span>K̄ = 4</span><span>w = 20, r = 1000</span><span>q = 10</span><button class="b link" data-lab="b" data-load='{"k":4,"w":20,"r":1000,"q":10}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the four costs per unit at 10 units. In the left panel, compare the slope of the red tangent with the slope of the blue dashed ray. Then slide the output to 40 and compare them again.</p><details class="sol"><summary>Solution</summary><p>At 10 units: marginal cost 100, average cost 450, average variable cost 50, average fixed cost 400. The ray from the origin is much steeper than the tangent: the average so far, 450 a unit, is well above the cost of the next unit, 100. At 40 units: marginal cost 400, average cost 300, average variable cost 200, average fixed cost 100. Now the tangent is the steeper line.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>At 10 units average cost is falling and at 40 units it is rising. The proof's formula gives the slope of the average cost curve: \((100 - 450)/10 = -35\) at 10 units and \((400 - 300)/40 = 2.5\) at 40.</p><details class="sol"><summary>Solution</summary><p>Differentiate \(AC = 5q + 4000/q\) directly: \(5 - 4000/q^2\), which is \(5 - 40 = -35\) at 10 and \(5 - 2.5 = 2.5\) at 40, the same numbers. The reasoning is the reasoning of any average. A unit that costs less than the average so far pulls the average down; one that costs more pulls it up.</p></details></div>
+</div>
+
+<div class="exp" id="exp5">
+  <h3>5. The efficient scale <span class="badge">Core</span></h3>
+  <div class="settings"><span>K̄ = 4</span><span>w = 20, r = 1000</span><span>q = 20</span><button class="b link" data-lab="b" data-load='{"k":4,"w":20,"r":1000,"q":20}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Slide the output until marginal cost and average cost are as close as you can get them, then press Go to the efficient scale. What has happened to the two lines in the left panel?</p><details class="sol"><summary>Solution</summary><p>The efficient scale is \(q^* = 20\sqrt 2 = 28.28\), where marginal cost and average cost are both 282.84. In the left panel the ray from the origin and the tangent have become the same line: the ray just touches the cost curve. That is the flattest ray that reaches the curve, so no output has a lower cost per unit.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Setting \(MC = AC\): \(10q = 5q + 4000/q\), so \(5q^2 = 4000\) and \(q^* = \sqrt{800} = 20\sqrt 2\). To the left of it the firm has economies of scale; to the right, diseconomies of scale.</p><details class="sol"><summary>Solution</summary><p>Subtract \(5q\) from both sides, multiply by \(q\), divide by 5 and take the square root. Economies of scale means the cost per unit falls as output grows, which is the range where marginal cost is below average cost, here every output below 28.28. Beyond it each further unit costs more than the average, and the average rises.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>The firm is at its efficient scale. Does that mean it should produce 28.28 units?</p><details class="sol"><summary>Solution</summary><p>Not yet. The efficient scale is the output with the lowest cost per unit, and nothing has been said about what a unit sells for. A firm that maximizes profit compares the price with marginal cost, and may well produce more or less than this. The efficient scale matters for a different reason, taken up in Part 3 and again in Week 7: it is the size a firm in a competitive industry is pushed toward in the long run.</p></details></div>
+</div>
+
+<div class="exp" id="exp6">
+  <h3>6. Fixed cost spread thin <span class="badge">Core</span></h3>
+  <div class="settings"><span>K̄ = 4</span><span>w = 20, r = 1000</span><span>q = 5</span><button class="b link" data-lab="b" data-load='{"k":4,"w":20,"r":1000,"q":5}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Slide the output from 5 up to 60 and watch the amber and purple curves in the right panel. Which one drives average cost at small outputs, and which at large?</p><details class="sol"><summary>Solution</summary><p>At 5 units average fixed cost is 800 and average variable cost is 25, so average cost, 825, is nearly all fixed cost. Average fixed cost falls all the way, as the same 4,000 is spread over more units, and average variable cost rises all the way. At 60 units they are 66.67 and 300. Below the efficient scale the falling amber curve wins and average cost falls; above it the rising purple curve wins.</p></details></div>
+  <div class="block gotcha"><p class="tag">Gotcha</p><p>Two things here are special to this example. Average variable cost starts at zero and rises from the first unit; for other technologies it can start high, fall and then rise, as in Part 5. And the two curves cross exactly at the efficient scale, at 141.42 each; that is a property of a quadratic variable cost, not a rule. What is general: average fixed cost always falls, and average cost is always their sum.</p></div>
+</div>
+
+<!-- =================================================================== PART 3 -->
+<h2 id="part3"><span class="partno">Part 3</span>Fixed cost and the efficient scale</h2>
+<p>The lecture closes the short run with an argument about industries. Write the cost function with one parameter for each kind of cost,</p>
+<div class="formula"><p>\[C(q) = cq^2 + F, \qquad\text{so}\qquad MC = 2cq,\quad AC = cq + \frac{F}{q},\quad q^* = \sqrt{F/c}.\]</p></div>
+<p>The efficient scale rises with the fixed cost. A firm with a large fixed cost has to produce a lot before its average cost stops falling, so an industry with large fixed costs is served by few, large firms. The panel draws the cost curves for the \(c\) and \(F\) you choose, with the average cost curve of the worked example (\(c = 5\), \(F = 4000\)) kept in the background for comparison, and counts how many firms of efficient size a market would hold.</p>
+
+<section class="lab" id="lab-c" aria-label="Interactive: how a fixed cost moves the efficient scale">
+  <div class="controls">
+    <div class="ctl">
+      <label class="t" for="c-F">Fixed cost F: <span id="c-F-v">4,000</span></label>
+      <input type="range" id="c-F" min="500" max="20000" step="500" value="4000">
+    </div>
+    <div class="ctl">
+      <label class="t" for="c-c">Variable cost parameter c: <span id="c-c-v">5</span></label>
+      <input type="range" id="c-c" min="1" max="20" step="1" value="5">
+    </div>
+    <div class="ctl">
+      <label class="t" for="c-Q">Market size (units sold): <span id="c-Q-v">1,000</span></label>
+      <input type="range" id="c-Q" min="100" max="5000" step="100" value="1000">
+      <div class="hint">How many units the whole industry sells, taken as given.</div>
+    </div>
+    <div class="resetrow"><button class="b link" type="button" id="c-reset">Restore defaults</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3>Cost per unit</h3>
+      <canvas id="c-plot" class="hero" role="img" aria-label="Marginal, average, average variable and average fixed cost for the chosen parameters, with the average cost curve of the worked example behind them"></canvas>
+      <div class="legend toggles" data-for="c-plot"><label><input type="checkbox" data-layer="mc" checked><i class="truth"></i><span>MC</span></label><label><input type="checkbox" data-layer="ac" checked><i class="fit"></i><span>AC</span></label><label><input type="checkbox" data-layer="avc" checked><i class="median" style="border-top-style:solid"></i><span>AVC</span></label><label><input type="checkbox" data-layer="afc" checked><i class="mean" style="border-top-style:solid"></i><span>AFC</span></label><label><input type="checkbox" data-layer="ref" checked><i style="border-top:3px dashed var(--dots)"></i><span>AC of the worked example</span></label></div>
+      <div class="status">
+        <div class="stat"><div class="k">Efficient scale √(F/c)</div><div class="v const" id="c-qs"></div></div>
+        <div class="stat"><div class="k">Lowest average cost</div><div class="v fit" id="c-min"></div></div>
+        <div class="stat"><div class="k">Firms of that size in the market</div><div class="v" id="c-n"></div></div>
+        <div class="stat"><div class="k">Worked example</div><div class="v" id="c-ref" style="color:var(--dots)"></div></div>
+      </div>
+      <p class="cap" id="c-note"></p>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp7">
+  <h3>7. A higher fixed cost <span class="badge">Core</span></h3>
+  <div class="settings"><span>F = 4,000, c = 5</span><span>market of 1,000 units</span><button class="b link" data-lab="c" data-load='{"F":4000,"c":5,"Q":1000}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Raise the fixed cost slowly from 4,000 to 16,000. Watch which curves move and which do not, and what happens to the efficient scale and to the number of firms.</p><details class="sol"><summary>Solution</summary><p>Marginal cost and average variable cost do not move: neither has \(F\) in it. Average fixed cost shifts up and to the right, and average cost, which is the sum of the amber and purple curves, goes with it. Its lowest point slides up and to the right along the marginal cost line, from 28.28 units at 282.84 to 56.57 units at 565.69. Four times the fixed cost doubles the efficient scale, and a market of 1,000 units holds 17.68 firms of that size where it held 35.36.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The lowest point of average cost is always on the marginal cost line, whatever \(F\) is. With a higher fixed cost the firm has economies of scale over a wider range of output.</p><details class="sol"><summary>Solution</summary><p>Average cost is lowest where it equals marginal cost, and the marginal cost line \(2cq\) does not depend on \(F\), so every lowest point sits on that line; a higher one has to be farther along it. Every output below \(\sqrt{F/c}\) has falling average cost, so raising \(F\) widens that range. This is the before-and-after picture that the lecture draws by hand.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>The lecture asks the class for industries with very large fixed costs. Name two, and say what the count of firms in this experiment suggests about them.</p><details class="sol"><summary>Solution</summary><p>The class offered pharmaceuticals, energy, steel and internet service, and the lecturer added cable, telecommunications and airlines: an internet provider must build its network before it serves one customer. In each, a firm has to be large to get its cost per unit down, so a market of a given size has room for few of them. Few, large firms are easier to turn into one, which is why these industries draw the attention of competition authorities.</p></details></div>
+</div>
+
+<div class="exp" id="exp8">
+  <h3>8. Same lowest cost, different industry <span class="badge">Core</span></h3>
+  <div class="settings"><span>F = 4,000, c = 20</span><span>market of 1,000 units</span><button class="b link" data-lab="c" data-load='{"F":4000,"c":20,"Q":1000}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the efficient scale, the lowest average cost and the number of firms. Compare them with the end of experiment 7, where \(F\) was 16,000 and \(c\) was 5.</p><details class="sol"><summary>Solution</summary><p>Here the efficient scale is 14.14, the lowest average cost is 565.69 and the market holds 70.71 firms. At the end of experiment 7 the lowest average cost was the same, 565.69, with an efficient scale of 56.57 and 17.68 firms. The two industries produce at the same cost per unit, and one has four times as many firms as the other.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The lowest average cost is \(2\sqrt{cF}\), which depends on the product of the two parameters. The efficient scale is \(\sqrt{F/c}\), which depends on their ratio.</p><details class="sol"><summary>Solution</summary><p>Put \(q^* = \sqrt{F/c}\) into \(AC = cq + F/q\): \(c\sqrt{F/c} + F/\sqrt{F/c} = \sqrt{cF} + \sqrt{cF}\). So what a unit costs at best is set by how large both kinds of cost are, and how big a firm must be to get there is set by which kind dominates. Fixed cost large relative to variable cost means large firms.</p></details></div>
+</div>
+
+<!-- =================================================================== PART 4 -->
+<h2 id="part4"><span class="partno">Part 4</span>Letting capital vary</h2>
+<p>In the long run the firm can build a different plant, so it chooses both inputs. The second lecture of the week ends by solving that problem with a picture. An <b>isocost line</b> is every bundle that costs the same amount, \(wL + rK = C\), a straight line with slope \(-w/r\); lines farther from the origin cost more. The firm must be on the isoquant for \(q\), and wants the lowest isocost line that reaches it. Two conditions pin the bundle down:</p>
+<div class="formula"><p>\[\text{tangency:}\quad \frac{MP_L}{MP_K} = \frac{w}{r}, \qquad\qquad \text{isoquant:}\quad q = f(K, L).\]</p></div>
+<p>For \(q = K^{1/2}L^{1/2}\) the tangency is \(K/L = w/r\), and together with the isoquant it gives the conditional input demands \(L^* = q\sqrt{r/w}\) and \(K^* = q\sqrt{w/r}\). The tangency can be read another way, which the lecture uses to say which way to move from a bundle that is not the cheapest: compare \(MP_L/w\) with \(MP_K/r\), the output each input adds per dollar spent on it.</p>
+
+<section class="lab" id="lab-d" aria-label="Interactive: a bundle on an isoquant, its isocost line and output per dollar">
+  <div class="controls">
+    <div class="ctl">
+      <span class="t">Input prices</span>
+      <div class="params">
+        <label class="g"><span>wage w</span><input type="number" id="d-w" min="1" max="500" step="1" value="20"></label>
+        <label class="g"><span>rental rate r</span><input type="number" id="d-r" min="1" max="5000" step="10" value="1000"></label>
+      </div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="d-q">Output to produce: <span id="d-q-v">10</span></label>
+      <input type="range" id="d-q" min="1" max="40" step="1" value="10">
+    </div>
+    <div class="ctl">
+      <label class="t" for="d-L">Labor in your bundle: <span id="d-L-v"></span></label>
+      <input type="range" id="d-L" min="0" max="1000" step="1" value="500">
+      <div class="hint">Slide, or drag the amber dot on the plot. Capital adjusts so the bundle stays on the isoquant.</div>
+    </div>
+    <div class="btns">
+      <button class="b primary" type="button" id="d-go">Go to the cheapest bundle</button>
+      <button class="b secondary" type="button" id="d-plant" style="grid-column:1 / -1">Go to the bundle with the plant of 4</button>
+    </div>
+    <div class="resetrow"><button class="b link" type="button" id="d-reset">Restore defaults</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3 id="d-title">Input space</h3>
+      <canvas id="d-plot" class="hero" role="img" aria-label="An isoquant in labor and capital space with the isocost line through the chosen bundle, the lowest isocost line that reaches the isoquant and the short-run plant"></canvas>
+      <div class="legend toggles" data-for="d-plot"><label><input type="checkbox" data-layer="isoq" checked><i class="fit"></i><span>isoquant</span></label><label><input type="checkbox" data-layer="mine" checked><i class="mean" style="border-top-style:solid"></i><span>isocost through your bundle</span></label><label><input type="checkbox" data-layer="best" checked><i class="const dash"></i><span>lowest isocost that reaches the isoquant</span></label><label><input type="checkbox" data-layer="plant" checked><i style="border-top:2px dotted var(--dots)"></i><span>the plant of Parts 1 to 3, K̄ = 4</span></label></div>
+      <div class="status">
+        <div class="stat"><div class="k">Labor, capital</div><div class="v" id="d-bundle"></div></div>
+        <div class="stat"><div class="k">Cost of your bundle</div><div class="v" id="d-cost" style="color:var(--mean)"></div></div>
+        <div class="stat"><div class="k">Lowest cost for this output</div><div class="v const" id="d-min"></div></div>
+        <div class="stat"><div class="k">Cost with the plant of 4</div><div class="v" id="d-sr"></div></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>At your bundle <span class="badge" id="d-badge"></span></h3>
+      <div class="cmp-wrap"><table class="cmp">
+        <thead><tr><th></th><th>Labor</th><th>Capital</th></tr></thead>
+        <tbody>
+          <tr><td>Slopes: isoquant <span class="math">MP<sub>L</sub>/MP<sub>K</sub></span> against isocost <span class="math">w/r</span></td><td id="d-mrts"></td><td id="d-wr"></td></tr>
+          <tr><td>Marginal product</td><td id="d-mpl"></td><td id="d-mpk"></td></tr>
+          <tr><td>Output per dollar: <span class="math">MP<sub>L</sub>/w</span> against <span class="math">MP<sub>K</sub>/r</span></td><td id="d-mplw"></td><td id="d-mpkr"></td></tr>
+        </tbody>
+      </table></div>
+      <p class="cap" id="d-note"></p>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp9">
+  <h3>9. Stuck with the plant <span class="badge">Core</span></h3>
+  <div class="settings"><span>w = 20, r = 1000</span><span>q = 10</span><span>bundle: L = 25, K = 4</span><button class="b link" data-lab="d" data-load='{"w":20,"r":1000,"q":10,"L":25}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>This is the firm of Parts 1 to 3 producing 10 units: 25 workers in a plant of 4, for 4,500. Read output per dollar for each input. Then drag the bundle the way that row points, until the amber line lies on the green dashed line.</p><details class="sol"><summary>Solution</summary><p>Labor adds \(0.2/20 = 0.0100\) units of output per dollar and capital adds \(1.25/1000 = 0.00125\). A dollar moved from capital to labor raises output, so the same output can be had for less by using more labor and less capital: move down and to the right. The cost falls to 2,828.43 at \(L = 70.71\), \(K = 1.41\), where each input adds 0.00354 per dollar. For 10 units a day, the plant of 4 is nearly three times too big.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>At the cheapest bundle the two slopes in the first row are equal, 0.0200, and the bundle is \(L^* = q\sqrt{r/w} = 10\sqrt{50}\), \(K^* = q\sqrt{w/r} = 10\sqrt{0.02}\).</p><details class="sol"><summary>Solution</summary><p>The tangency is \(K/L = w/r = 0.02\), so \(K = 0.02L\). Put that into the isoquant \(\sqrt{KL} = 10\): \(\sqrt{0.02}\,L = 10\), so \(L = 70.71\) and \(K = 0.02(70.71) = 1.41\). Both conditions are needed. The tangency alone holds at one bundle on every isoquant; the isoquant equation picks the one that produces 10.</p></details></div>
+</div>
+
+<div class="exp" id="exp10">
+  <h3>10. Which way from here? <span class="badge">Core</span></h3>
+  <div class="settings"><span>w = 20, r = 1000</span><span>q = 10</span><span>bundle: L = 150, K = 0.67</span><button class="b link" data-lab="d" data-load='{"w":20,"r":1000,"q":10,"L":150}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>This bundle is on the other side of the cheapest one. Compare the two slopes, and compare output per dollar. Which input should the firm use more of? The deck calls the two off-tangency bundles A and B; this is one and experiment 9 started at the other.</p><details class="sol"><summary>Solution</summary><p>Here the isoquant is flatter than the isocost line: \(MP_L/MP_K = 0.00444\) against \(w/r = 0.0200\). Labor adds \(0.0333/20 = 0.00167\) per dollar and capital \(7.5/1000 = 0.00750\). Capital is now the better buy, so the firm should use more capital and less labor, moving up and to the left. The bundle costs 3,666.67, against 2,828.43 at the tangency.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>State a rule that tells the firm which way to move from any bundle on the isoquant, using only the two slopes.</p><details class="sol"><summary>Solution</summary><p>Where the isoquant is steeper than the isocost line, use more labor: move down the isoquant. Where it is flatter, use more capital: move up. The slope of the isoquant is the rate at which the technology lets labor replace capital, and the slope of the isocost line is the rate at which the market does. If the technology values labor more highly than the market charges for it, buy labor. The firm stops where the two rates agree.</p></details></div>
+</div>
+
+<div class="exp" id="exp11">
+  <h3>11. When the plant is the right size <span class="badge">Core</span></h3>
+  <div class="settings"><span>w = 20, r = 1000</span><span>q = 28.28</span><span>bundle with the plant of 4</span><button class="b link" data-lab="d" data-load='{"w":20,"r":1000,"q":28.284271247,"L":"plant"}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>The output is the efficient scale of Part 2, \(20\sqrt 2\). The bundle is the short-run one, with the plant of 4. Where is it on the isoquant, and what does the cost row show?</p><details class="sol"><summary>Solution</summary><p>The short-run bundle, \(L = 200\) and \(K = 4\), is the cheapest bundle: the amber line lies on the green one and the three costs are all 8,000. At this output a firm free to choose its plant would choose 4, \(K^* = 28.28\sqrt{0.02} = 4\). The cost per unit is \(8000/28.28 = 282.84\), the lowest average cost found in Part 2.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Slide the output to 10 and to 40 and press Go to the bundle with the plant of 4 each time. At every output other than 28.28 the plant of 4 costs more than the cheapest bundle.</p><details class="sol"><summary>Solution</summary><p>At 10 units the plant costs 4,500 against 2,828.43; at 40 units, 12,000 against 11,313.71. Below 28.28 the plant is too big, and above it the plant is too small. The firm that can choose its plant never does worse than the firm that cannot, and does exactly as well only when the fixed plant happens to be the one it would have chosen. Week 4 draws this as a long-run cost curve lying under the short-run one and touching it at one point.</p></details></div>
+</div>
+
+<!-- =================================================================== PART 5 -->
+<h2 id="part5"><span class="partno">Part 5</span>A cubic cost, and two plants</h2>
+<p>Two extensions. The first is a cost function whose curves have the U shapes of the lecture's general diagrams, which the quadratic example cannot show. The second is a firm that can produce in two places.</p>
+<h3>A cubic cost function</h3>
+<p>\(C(q) = F + 9q - 2q^2 + q^3/3\). Its marginal cost, \(q^2 - 4q + 9\), falls and then rises, as it does for a technology whose marginal product of labor first rises and then diminishes. The panel opens with \(F = 30\).</p>
+
+<section class="lab" id="lab-e" aria-label="Interactive: U-shaped marginal, average variable and average cost for a cubic cost function">
+  <div class="controls">
+    <div class="ctl">
+      <label class="t" for="e-F">Fixed cost F: <span id="e-F-v">30</span></label>
+      <input type="range" id="e-F" min="0" max="90" step="5" value="30">
+    </div>
+    <div class="ctl">
+      <label class="t" for="e-q">Output: <span id="e-q-v">2</span></label>
+      <input type="range" id="e-q" min="0.5" max="9" step="0.1" value="2">
+    </div>
+    <div class="resetrow"><button class="b link" type="button" id="e-reset">Restore defaults</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3>Cost per unit</h3>
+      <canvas id="e-plot" class="hero" role="img" aria-label="U-shaped marginal cost, average variable cost and average cost curves"></canvas>
+      <div class="legend toggles" data-for="e-plot"><label><input type="checkbox" data-layer="mc" checked><i class="truth"></i><span>MC</span></label><label><input type="checkbox" data-layer="avc" checked><i class="median" style="border-top-style:solid"></i><span>AVC</span></label><label><input type="checkbox" data-layer="ac" checked><i class="fit"></i><span>AC</span></label><label><input type="checkbox" data-layer="min" checked><i class="dot" style="background:var(--const)"></i><span>lowest point of each curve</span></label></div>
+      <div class="status">
+        <div class="stat"><div class="k">Marginal cost</div><div class="v truth" id="e-mc"></div></div>
+        <div class="stat"><div class="k">Average variable cost</div><div class="v" id="e-avc" style="color:var(--median)"></div></div>
+        <div class="stat"><div class="k">Average cost</div><div class="v fit" id="e-ac"></div></div>
+        <div class="stat"><div class="k">Efficient scale</div><div class="v const" id="e-qs"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp12">
+  <h3>12. Three lowest points <span class="badge">Extension</span></h3>
+  <div class="settings"><span>F = 30</span><span>q = 2</span><button class="b link" data-lab="e" data-load='{"F":30,"q":2}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Find the output at which each of the three curves is lowest, and read marginal cost at each. Then raise \(F\) to 60 and see which of the three lowest points moves.</p><details class="sol"><summary>Solution</summary><p>Marginal cost is lowest at 2 units, where it is 5. Average variable cost is lowest at 3 units, where it is 6, and marginal cost there is 6 too. Average cost is lowest at 4.89 units, where it is 13.33, and marginal cost there is 13.33. With \(F = 60\) the lowest point of average cost moves to 5.74 units and 18.96; the other two do not move, since neither curve has \(F\) in it.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Marginal cost passes through the lowest point of average variable cost and through the lowest point of average cost, in that order, on its way up.</p><details class="sol"><summary>Solution</summary><p>The proof in Part 2 used nothing about the cost function except that the average is the total divided by \(q\). Apply it to variable cost instead of total cost and it says average variable cost falls while marginal cost is below it and rises once marginal cost is above it. So marginal cost crosses each average at that average's lowest point. Average cost lies above average variable cost by the average fixed cost, so marginal cost reaches it later.</p></details></div>
+</div>
+
+<h3>Two plants</h3>
+<p>A firm has two plants with total costs \(C_1(q_1) = \tfrac52 q_1^2 + 10\) and \(C_2(q_2) = \tfrac23 q_2^{3/2}\), and must produce \(q\) units between them. Its only choice is the split. The panel plots the marginal cost at each plant against the amount made at plant 1: as more is made there, plant 1's marginal cost rises and plant 2's, with less to make, falls.</p>
+
+<section class="lab" id="lab-f" aria-label="Interactive: dividing output between two plants">
+  <div class="controls">
+    <div class="ctl">
+      <label class="t" for="f-q">Total output: <span id="f-q-v">10</span></label>
+      <input type="range" id="f-q" min="1" max="20" step="1" value="10">
+    </div>
+    <div class="ctl">
+      <label class="t" for="f-s">Made at plant 1: <span id="f-s-v"></span></label>
+      <input type="range" id="f-s" min="0" max="1000" step="1" value="500">
+    </div>
+    <div class="btns one">
+      <button class="b primary" type="button" id="f-go">Go to the cheapest split</button>
+    </div>
+    <div class="resetrow"><button class="b link" type="button" id="f-reset">Restore defaults</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3>Marginal cost at each plant</h3>
+      <canvas id="f-plot" class="hero" role="img" aria-label="The marginal cost at plant 1 rising and the marginal cost at plant 2 falling as more output is made at plant 1"></canvas>
+      <div class="legend toggles" data-for="f-plot"><label><input type="checkbox" data-layer="m1" checked><i class="truth"></i><span>marginal cost at plant 1</span></label><label><input type="checkbox" data-layer="m2" checked><i class="fit"></i><span>marginal cost at plant 2</span></label><label><input type="checkbox" data-layer="best" checked><i class="dot" style="background:var(--const)"></i><span>cheapest split</span></label></div>
+      <div class="status">
+        <div class="stat"><div class="k">Plant 1, plant 2</div><div class="v" id="f-split"></div></div>
+        <div class="stat"><div class="k">Marginal costs</div><div class="v" id="f-mcs"></div></div>
+        <div class="stat"><div class="k">Total cost of this split</div><div class="v" id="f-cost" style="color:var(--mean)"></div></div>
+        <div class="stat"><div class="k">Lowest total cost</div><div class="v const" id="f-min"></div></div>
+      </div>
+      <p class="cap" id="f-note"></p>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp13">
+  <h3>13. Equalize marginal costs <span class="badge">Extension</span></h3>
+  <div class="settings"><span>total output 10</span><span>5 units at each plant</span><button class="b link" data-lab="f" data-load='{"q":10,"q1":5}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>With half the output at each plant, read the two marginal costs and the total cost. Move output toward the plant where the next unit is cheaper, until the total cost stops falling.</p><details class="sol"><summary>Solution</summary><p>At 5 units each, the marginal cost is 25 at plant 1 and 2.24 at plant 2, and the total cost is 79.95. Making one unit fewer at plant 1 and one more at plant 2 saves about 25 and adds about 2.24, so output should move to plant 2. The cost falls to 30.11 at 0.61 units in plant 1 and 9.39 in plant 2, where both marginal costs are 3.06.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The cheapest split solves \(5q_1 = \sqrt{q - q_1}\). Squaring, \(25q_1^2 + q_1 - q = 0\), so \(q_1 = \bigl(-1 + \sqrt{1 + 100q}\bigr)/50\).</p><details class="sol"><summary>Solution</summary><p>\(MC_1 = 5q_1\) and \(MC_2 = q_2^{1/2}\) with \(q_2 = q - q_1\). If they differed, moving a unit from the plant with the higher marginal cost to the other would lower the total, so at the cheapest split they are equal. For \(q = 10\): \(q_1 = (-1 + \sqrt{1001})/50 = 0.613\). It is the same logic as output per dollar in Part 4: at a minimum there is no trade left that saves money.</p></details></div>
+  <div class="block gotcha"><p class="tag">Gotcha</p><p>Plant 2 is cheaper per unit at these outputs and has no fixed cost, yet the firm still uses plant 1 a little: making everything at plant 2 costs 31.08, not 30.11. What matters is the cost of the next unit, not the average. Plant 1's first units cost almost nothing at the margin. Its fixed cost of 10 is paid either way here, so it does not enter the decision.</p></div>
+</div>
+
+<!-- =================================================================== WRITE-UP -->
+<h2 id="writeup">Write-up</h2>
+<ol class="q">
+  <li>From experiment 1, write out the four steps that take \(q = K^{1/2}L^{1/2}\) with \(\bar K = 4\) and \((w, r) = (20, 1000)\) to its short-run cost function, and report the labor requirement and the three costs at 5 and at 10 units.<details class="sol"><summary>Solution</summary><p>Short-run production function: \(q = 2\sqrt L\). Labor requirement: \(L(q) = q^2/4\). Spending: \(C = 20L + 4000\). Cost function: \(C(q) = 5q^2 + 4000\). At 5 units: 6.25 workers, variable cost 125, fixed cost 4,000, total 4,125. At 10 units: 25 workers, 500, 4,000 and 4,500.</p></details></li>
+  <li>From experiment 3, explain in two or three sentences why a production function with diminishing marginal product of labor gives a cost function with rising marginal cost. Use the variable cost of 5 units at β = 0.9, 0.5 and 0.3 as your evidence.<details class="sol"><summary>Solution</summary><p>Marginal cost is the wage times the extra labor one more unit of output takes, \(w/MP_L\). When the marginal product of labor falls as labor is added, each further unit of output takes more labor than the last, so at a constant wage it costs more. The variable cost of 5 units is 55.36, 125.00 and 424.13 as β falls from 0.9 to 0.5 to 0.3: the faster the marginal product diminishes, the more labor the same output needs and the more steeply cost rises.</p></details></li>
+  <li>From experiments 4 and 5, report marginal and average cost at 10, 28.28 and 40 units, say whether average cost is falling, flat or rising at each, and state the rule that connects the two.<details class="sol"><summary>Solution</summary><p>At 10 units: MC 100, AC 450, falling. At 28.28: both 282.84, flat, the lowest average cost. At 40: MC 400, AC 300, rising. The slope of average cost is \((MC - AC)/q\): average cost falls where marginal cost is below it, rises where marginal cost is above it, and is at its lowest where they are equal.</p></details></li>
+  <li>From experiments 7 and 8, make a table with a row for each of \((c, F) = (5, 4000)\), \((5, 16000)\) and \((20, 4000)\) and columns for the efficient scale, the lowest average cost and the number of firms in a market of 1,000 units. What does the table say about industries with large fixed costs?<details class="sol"><summary>Solution</summary><p>\((5, 4000)\): 28.28, 282.84, 35.36 firms. \((5, 16000)\): 56.57, 565.69, 17.68 firms. \((20, 4000)\): 14.14, 565.69, 70.71 firms. The efficient scale is \(\sqrt{F/c}\), so it grows with the fixed cost relative to the variable cost. An industry with large fixed costs needs large firms to reach its lowest cost per unit, and a market of a given size then holds few of them.</p></details></li>
+  <li>From experiments 9 and 11, compare the cost of producing 10 units and 28.28 units with the plant of 4 and with the cheapest bundle. Explain why the plant of 4 is wrong for one output and right for the other.<details class="sol"><summary>Solution</summary><p>10 units: 4,500 with the plant of 4, and 2,828.43 with the cheapest bundle, \((70.71, 1.41)\). 28.28 units: 8,000 both ways, with the bundle \((200, 4)\). The cheapest bundle has \(K^* = q\sqrt{w/r} = 0.1414q\), which is 1.41 at 10 units and 4 at 28.28. At 10 units the firm is paying rent on capital that adds little per dollar; at 28.28 the plant is the one it would have built.</p></details></li>
+  <li>Extension. From experiment 13, explain why the firm makes some output at plant 1 even though plant 2 is cheaper per unit, and state the condition that the cheapest split satisfies.<details class="sol"><summary>Solution</summary><p>The split is decided unit by unit. The first units at plant 1 have a marginal cost near zero, \(5q_1\), while plant 2's marginal cost at nearly 10 units is over 3, so moving a little output to plant 1 saves money. That stops being true once plant 1's marginal cost has risen to plant 2's. The condition is \(MC_1(q_1) = MC_2(q_2)\) with \(q_1 + q_2 = q\); for 10 units, 0.61 and 9.39 units, at a marginal cost of 3.06.</p></details></li>
+</ol>
+
+<h2 id="checklist">Before you move on</h2>
+<p>You are ready for the Week 3 problem set and for Week 4 if you can do each of these without the page open.</p>
+<ol class="q">
+  <li>Derive a short-run cost function from a production function, a plant size and two input prices, in four steps.</li>
+  <li>Compute marginal, average, average variable and average fixed cost from a cost function, and find the efficient scale.</li>
+  <li>Prove that the slope of average cost has the sign of marginal cost minus average cost.</li>
+  <li>Say how a higher fixed cost changes the efficient scale and the number of firms a market holds.</li>
+  <li>Draw an isoquant and isocost lines, mark the cheapest bundle, and say which way to move from a bundle on either side of it.</li>
+</ol>
+
+<h2 id="scripts">Check the algebra in R or Python</h2>
+<p>There is no data set this week, so the scripts do not replicate an analysis. They solve the page's problems a second way, so that you can check your own algebra against a machine. Each one inverts the short-run production function and builds the cost function, finds the efficient scale two ways, tabulates the efficient scale against the fixed cost, walks along an isoquant to the cheapest bundle, and solves the cubic cost and the two plants. The Python script also does the four steps and the proof about average and marginal cost symbolically. Run them a section at a time and change the numbers.</p>
+<div class="seg code-seg" role="group" aria-label="Choose a language">
+  <button type="button" data-lang="r" aria-pressed="true">R</button>
+  <button type="button" data-lang="py" aria-pressed="false">Python</button>
+</div>
+<div class="codewrap" id="code-r">
+  <div class="codebar"><span>week03_short_run_cost.R <em>base R, no packages required</em></span><button class="b link copy" type="button" data-target="src-r">Copy script</button></div>
+  <pre><code id="src-r"><!-- script:week03_short_run_cost.R -->###########################################################################
+####  WEEK 3: SHORT-RUN COST, ECONOMIES OF SCALE AND THE INPUT MIX     ####
+####  A NUMERICAL CHECK OF THE ALGEBRA ON THE LAB PAGE                 ####
+####  Base R only: no packages are needed. Run it section by section.  ####
+###########################################################################
+
+#THE TECHNOLOGY IS q = K^(1/2) * L^(1/2). LABOR COSTS w, CAPITAL COSTS r.
+#IN THE SHORT RUN THE PLANT IS FIXED AT Kbar. THESE ARE THE DECK'S NUMBERS.
+w &lt;- 20; r &lt;- 1000; Kbar &lt;- 4
+
+###########################################################################
+##PART 1: FROM THE PRODUCTION FUNCTION TO THE COST FUNCTION              ##
+###########################################################################
+
+#STEP 1: THE SHORT-RUN PRODUCTION FUNCTION, q = f(L) WITH K = Kbar.
+f_SR &lt;- function(L) sqrt(Kbar * L)
+
+#STEP 2: INVERT IT. THE LABOR REQUIREMENT IS THE LABOR THAT PRODUCES q.
+#NUMERICALLY: SOLVE f_SR(L) = q FOR L. BY HAND: L(q) = q^2 / Kbar.
+L_required &lt;- function(q) uniroot(function(L) f_SR(L) - q, c(0, 1e6), tol = 1e-10)$root
+c(numeric = L_required(10), by_hand = 10^2 / Kbar)                  #25 AND 25
+
+#STEPS 3 AND 4: SPEND w ON EACH UNIT OF THAT LABOR AND r ON EACH UNIT OF THE PLANT.
+C &lt;- function(q) w * q^2 / Kbar + r * Kbar                          #C(q) = 5 q^2 + 4000
+c(numeric = w * L_required(10) + r * Kbar, formula = C(10))         #4500 AND 4500
+
+#THE COST FUNCTION INHERITS ITS SHAPE FROM THE PRODUCTION FUNCTION: MIRRORED
+#ACROSS THE 45-DEGREE LINE, STRETCHED BY w, SHIFTED UP BY THE FIXED COST.
+q &lt;- c(0, 5, 10, 20)
+rbind(q = q, labor_requirement = q^2 / Kbar, variable_cost = w * q^2 / Kbar, total_cost = C(q))
+
+###########################################################################
+##PART 2: MARGINAL AND AVERAGE COSTS                                     ##
+###########################################################################
+
+MC  &lt;- function(q) 2 * w * q / Kbar          #10 q
+AC  &lt;- function(q) C(q) / q                  #5 q + 4000 / q
+AVC &lt;- function(q) w * q / Kbar              #5 q
+AFC &lt;- function(q) r * Kbar / q              #4000 / q
+q &lt;- c(10, 20 * sqrt(2), 40)
+round(rbind(q = q, MC = MC(q), AC = AC(q), AVC = AVC(q), AFC = AFC(q)), 2)
+#AT 10: MC 100 BELOW AC 450, SO AC IS FALLING. AT 28.28: BOTH 282.84. AT 40: MC 400 ABOVE AC 300.
+
+#THE EFFICIENT SCALE: THE OUTPUT THAT MINIMIZES AC, WHICH IS WHERE MC = AC.
+c(minimize_AC = optimize(AC, c(1, 200), tol = 1e-10)$minimum,
+  MC_equals_AC = uniroot(function(q) MC(q) - AC(q), c(1, 200), tol = 1e-10)$root,
+  by_hand = 20 * sqrt(2))                                           #28.2843 THREE TIMES
+
+#THE SLOPE OF AC HAS THE SIGN OF MC - AC, AS THE PROOF SAYS: (MC - AC) / q.
+h &lt;- 1e-6; q &lt;- c(10, 40)
+rbind(slope_of_AC = (AC(q + h) - AC(q)) / h, MC_minus_AC_over_q = (MC(q) - AC(q)) / q)
+
+###########################################################################
+##PART 3: FIXED COST AND THE EFFICIENT SCALE                             ##
+###########################################################################
+
+#FOR C(q) = c q^2 + F THE EFFICIENT SCALE IS sqrt(F / c) AND THE LOWEST AC IS 2 sqrt(c F).
+scale &lt;- function(c, F) c(c = c, F = F, efficient_scale = sqrt(F / c), lowest_AC = 2 * sqrt(c * F),
+                          firms_in_a_market_of_1000 = 1000 / sqrt(F / c))
+round(rbind(scale(5, 4000), scale(5, 16000), scale(20, 4000)), 2)
+#28.28 AND 282.84 WITH 35.36 FIRMS; FOUR TIMES THE FIXED COST: 56.57 AND 565.69 WITH 17.68 FIRMS.
+
+###########################################################################
+##PART 4: LETTING CAPITAL VARY                                           ##
+###########################################################################
+
+#ON THE ISOQUANT FOR q, CAPITAL IS K = q^2 / L. WALK ALONG IT AND TAKE THE CHEAPEST BUNDLE.
+cheapest &lt;- function(q) { o &lt;- optimize(function(L) w * L + r * q^2 / L, c(1e-6, 1e5), tol = 1e-10)
+                          c(q = q, L = o$minimum, K = q^2 / o$minimum, cost = o$objective, short_run_cost = C(q)) }
+round(rbind(cheapest(10), cheapest(20 * sqrt(2)), cheapest(60)), 2)
+#q = 10: (70.71, 1.41) FOR 2828.43 AGAINST 4500. q = 28.28: THE PLANT OF 4 IS THE CHEAPEST, 8000 EITHER WAY.
+
+#OUTPUT PER DOLLAR AT THE SHORT-RUN BUNDLE (L = 25, K = 4) AND AT THE CHEAPEST ONE.
+per_dollar &lt;- function(K, L) c(labor = 0.5 * sqrt(K / L) / w, capital = 0.5 * sqrt(L / K) / r)
+rbind(short_run = per_dollar(4, 25), cheapest = per_dollar(10 * sqrt(w / r), 10 * sqrt(r / w)))
+#0.0100 AND 0.00125; THEN 0.00354 AND 0.00354.
+
+###########################################################################
+##PART 5: A CUBIC COST, AND TWO PLANTS (EXTENSION)                       ##
+###########################################################################
+
+#TC = 30 + 9q - 2q^2 + q^3/3: U-SHAPED MARGINAL, AVERAGE VARIABLE AND AVERAGE COST.
+TC3 &lt;- function(q) 30 + 9 * q - 2 * q^2 + q^3 / 3
+MC3 &lt;- function(q) q^2 - 4 * q + 9; AVC3 &lt;- function(q) q^2 / 3 - 2 * q + 9; AC3 &lt;- function(q) TC3(q) / q
+low &lt;- function(f) { o &lt;- optimize(f, c(0.1, 20), tol = 1e-10); c(at = o$minimum, value = o$objective) }
+round(rbind(MC = low(MC3), AVC = low(AVC3), AC = low(AC3)), 3)
+#MC IS LOWEST AT 2 (5), AVC AT 3 (6), AC AT 4.885 (13.326). MC PASSES THROUGH THE LOWEST POINT OF EACH AVERAGE.
+c(MC_at_3 = MC3(3), MC_at_AC_minimum = MC3(low(AC3)["at"]))
+
+#TWO PLANTS: TC1 = 2.5 q1^2 + 10 AND TC2 = (2/3) q2^(3/2). SPLIT 10 UNITS AT THE LOWEST COST.
+total &lt;- function(q1, q) 2.5 * q1^2 + 10 + (2 / 3) * (q - q1)^1.5
+o &lt;- optimize(total, c(0, 10), q = 10, tol = 1e-10)
+q1 &lt;- o$minimum
+round(c(q1 = q1, q2 = 10 - q1, MC1 = 5 * q1, MC2 = sqrt(10 - q1), cost = o$objective,
+        by_hand_q1 = (-1 + sqrt(1 + 100 * 10)) / 50, all_in_plant_2 = total(0, 10), half_each = total(5, 10)), 3)
+#q1 = 0.613, q2 = 9.387, BOTH MARGINAL COSTS 3.064, COST 30.113; 31.082 AND 79.954 THE OTHER WAYS.<!-- /script --></code></pre>
+</div>
+<div class="codewrap" id="code-py" hidden>
+  <div class="codebar"><span>week03_short_run_cost.py <em>needs numpy and sympy</em></span><button class="b link copy" type="button" data-target="src-py">Copy script</button></div>
+  <pre><code id="src-py"><!-- script:week03_short_run_cost.py -->###########################################################################
+####  WEEK 3: SHORT-RUN COST, ECONOMIES OF SCALE AND THE INPUT MIX     ####
+####  A NUMERICAL AND SYMBOLIC CHECK OF THE ALGEBRA ON THE LAB PAGE    ####
+####  Needs numpy and sympy. Run it section by section.                ####
+###########################################################################
+import numpy as np
+import sympy as sp
+
+#THE TECHNOLOGY IS q = K^(1/2) * L^(1/2). LABOR COSTS w, CAPITAL COSTS r.
+#IN THE SHORT RUN THE PLANT IS FIXED AT Kbar. THESE ARE THE DECK'S NUMBERS.
+w, r, Kbar = 20.0, 1000.0, 4.0
+
+###########################################################################
+##PART 1: FROM THE PRODUCTION FUNCTION TO THE COST FUNCTION              ##
+###########################################################################
+
+#THE FOUR STEPS OF THE DECK, IN SYMBOLS.
+q_, L_, K_ = sp.symbols("q L K", positive=True)
+short_run = sp.sqrt(sp.Integer(4) * L_)                        #STEP 1: q = f(L) WITH K = 4
+labor_req = sp.solve(sp.Eq(short_run, q_), L_)[0]              #STEP 2: INVERT IT
+cost_fn = sp.expand(20 * labor_req + 1000 * 4)                 #STEPS 3 AND 4
+print("PART 1")
+print("  labor requirement L(q) =", labor_req, "  cost function C(q) =", cost_fn)
+#L(q) = q**2/4 AND C(q) = 5*q**2 + 4000.
+
+def C(q): return w * q**2 / Kbar + r * Kbar
+for q in (0, 5, 10, 20):
+    print("  q = %2d: labor %6.2f, variable cost %7.2f, total cost %7.2f" % (q, q**2 / Kbar, w * q**2 / Kbar, C(q)))
+
+###########################################################################
+##PART 2: MARGINAL AND AVERAGE COSTS                                     ##
+###########################################################################
+
+MC_s, AC_s = sp.diff(cost_fn, q_), sp.expand(cost_fn / q_)
+print("PART 2")
+print("  MC(q) =", MC_s, "  AC(q) =", AC_s, "  AVC(q) =", sp.expand((cost_fn - 4000) / q_), "  AFC(q) =", 4000 / q_)
+for q in (10, 20 * np.sqrt(2), 40):
+    print("  q = %5.2f: MC %6.2f, AC %6.2f, AVC %6.2f, AFC %6.2f" % (q, 10 * q, 5 * q + 4000 / q, 5 * q, 4000 / q))
+#AT 10: MC 100 BELOW AC 450. AT 28.28: BOTH 282.84. AT 40: MC 400 ABOVE AC 300.
+
+#THE EFFICIENT SCALE: WHERE AC IS LOWEST, WHICH IS WHERE MC = AC.
+print("  AC is lowest at q =", sp.solve(sp.diff(AC_s, q_), q_), " MC = AC at q =", sp.solve(sp.Eq(MC_s, AC_s), q_))
+#BOTH 20*sqrt(2) = 28.2843.
+
+#THE PROOF, FOR ANY COST FUNCTION: THE SLOPE OF AC IS (MC - AC) / q.
+Cq = sp.Function("C")(q_)
+print("  d/dq [C(q)/q] - (C'(q) - C(q)/q)/q =", sp.simplify(sp.diff(Cq / q_, q_) - (sp.diff(Cq, q_) - Cq / q_) / q_))
+
+###########################################################################
+##PART 3: FIXED COST AND THE EFFICIENT SCALE                             ##
+###########################################################################
+
+c_, F_ = sp.symbols("c F", positive=True)
+ac = c_ * q_ + F_ / q_
+qstar = sp.solve(sp.diff(ac, q_), q_)[0]
+print("PART 3")
+print("  for C = c q^2 + F: efficient scale", qstar, " lowest AC", sp.simplify(ac.subs(q_, qstar)))
+for c, F in ((5, 4000), (5, 16000), (20, 4000)):
+    print("  c = %2d, F = %5d: efficient scale %.2f, lowest AC %.2f, firms in a market of 1000: %.2f" % (
+        c, F, np.sqrt(F / c), 2 * np.sqrt(c * F), 1000 / np.sqrt(F / c)))
+#28.28 AND 282.84 WITH 35.36 FIRMS; FOUR TIMES THE FIXED COST: 56.57 AND 565.69 WITH 17.68 FIRMS.
+
+###########################################################################
+##PART 4: LETTING CAPITAL VARY                                           ##
+###########################################################################
+
+#ON THE ISOQUANT FOR q, CAPITAL IS K = q^2 / L. WALK ALONG IT AND TAKE THE CHEAPEST BUNDLE.
+print("PART 4")
+Lgrid = np.linspace(1, 600, 5_990_001)                         #STEPS OF 0.0001
+for q in (10, 20 * np.sqrt(2), 60):
+    cost = w * Lgrid + r * q**2 / Lgrid
+    i = cost.argmin()
+    print("  q = %5.2f: L = %6.2f, K = %.2f, cost %8.2f against %8.2f with the plant of 4" % (
+        q, Lgrid[i], q**2 / Lgrid[i], cost[i], C(q)))
+#q = 10: (70.71, 1.41) FOR 2828.43 AGAINST 4500. q = 28.28: THE PLANT OF 4 IS THE CHEAPEST, 8000 EITHER WAY.
+
+#THE SAME FROM THE TWO CONDITIONS OF THE DECK: TANGENCY AND THE ISOQUANT.
+w_, r_ = sp.symbols("w r", positive=True)
+sol = sp.solve([sp.Eq(K_ / L_, w_ / r_), sp.Eq(sp.sqrt(K_ * L_), q_)], [K_, L_], dict=True)[0]
+print("  L* =", sp.simplify(sol[L_]), "  K* =", sp.simplify(sol[K_]))
+for name, K, L in (("short-run bundle", 4.0, 25.0), ("cheapest bundle", 10 * np.sqrt(w / r), 10 * np.sqrt(r / w))):
+    print("  %-16s output per dollar: labor %.5f, capital %.5f" % (name, 0.5 * np.sqrt(K / L) / w, 0.5 * np.sqrt(L / K) / r))
+#0.01000 AND 0.00125; THEN 0.00354 AND 0.00354.
+
+###########################################################################
+##PART 5: A CUBIC COST, AND TWO PLANTS (EXTENSION)                       ##
+###########################################################################
+
+TC3 = 30 + 9 * q_ - 2 * q_**2 + q_**3 / 3
+MC3, AVC3, AC3 = sp.diff(TC3, q_), sp.expand((TC3 - 30) / q_), sp.expand(TC3 / q_)
+print("PART 5")
+print("  MC =", MC3, "  AVC =", AVC3)
+print("  MC is lowest at q =", sp.solve(sp.diff(MC3, q_), q_), " AVC at q =", sp.solve(sp.diff(AVC3, q_), q_),
+      " AC at q = %.3f" % sp.nsolve(sp.diff(AC3, q_), q_, 5))
+qa = float(sp.nsolve(sp.diff(AC3, q_), q_, 5))
+print("  at q = 3: MC = %s = AVC = %s.  At q = %.3f: MC = %.3f = AC = %.3f" % (MC3.subs(q_, 3), AVC3.subs(q_, 3), qa, MC3.subs(q_, qa), AC3.subs(q_, qa)))
+#MC IS LOWEST AT 2, AVC AT 3 (6), AC AT 4.885 (13.326). MC PASSES THROUGH THE LOWEST POINT OF EACH AVERAGE.
+
+#TWO PLANTS: TC1 = 2.5 q1^2 + 10 AND TC2 = (2/3) q2^(3/2). SPLIT 10 UNITS AT THE LOWEST COST.
+def total(q1, q): return 2.5 * q1**2 + 10 + (2 / 3) * (q - q1)**1.5
+g = np.linspace(0, 10, 1_000_001)
+q1 = g[total(g, 10).argmin()]
+print("  q1 = %.3f, q2 = %.3f, MC1 = %.3f, MC2 = %.3f, cost %.3f" % (q1, 10 - q1, 5 * q1, np.sqrt(10 - q1), total(q1, 10)))
+print("  by hand q1 = %.3f; all in plant 2 costs %.3f; half each costs %.3f" % ((-1 + np.sqrt(1 + 100 * 10)) / 50, total(0, 10), total(5, 10)))
+#q1 = 0.613, q2 = 9.387, BOTH MARGINAL COSTS 3.064, COST 30.113; 31.082 AND 79.954 THE OTHER WAYS.<!-- /script --></code></pre>
+</div>
+</main>
+
+<script>
+(function(){
+'use strict';
+/* ============================================================ utilities */
+const $=id=>document.getElementById(id);
+const fmt=(v,d=2)=>Number.isFinite(v)?v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}):'–';
+const sig=v=>!Number.isFinite(v)?'–':(Math.abs(v)<1?v.toPrecision(3):fmt(v,2));
+const pair=(L,K)=>fmt(L,2)+', '+(K<1?K.toFixed(3):fmt(K,2));
+function theme(){const s=getComputedStyle(document.documentElement);const g=k=>s.getPropertyValue(k).trim();
+  return {ink:g('--ink'),muted:g('--muted'),rule:g('--rule'),ruleSoft:g('--rule-soft'),truth:g('--truth'),fit:g('--fit'),constc:g('--const'),dots:g('--dots'),mean:g('--mean'),median:g('--median'),panel:g('--panel')};}
+function alpha(hex,a){const h=hex.replace('#','');const n=parseInt(h.length===3?h.split('').map(c=>c+c).join(''):h,16);return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`;}
+function niceCeil(v){if(!(v>0))return 1;const mag=Math.pow(10,Math.floor(Math.log10(v)));const r=v/mag;const steps=[1,1.2,1.5,2,2.5,3,4,5,6,8,10];for(const s of steps)if(r<=s+1e-9)return s*mag;return 10*mag;}
+function niceTicks(lo,hi,count){const span=hi-lo;if(!(span>0))return[lo];const raw=span/count;const mag=Math.pow(10,Math.floor(Math.log10(raw)));const r=raw/mag;const step=(r<1.5?1:r<3?2:r<7?5:10)*mag;const t=[];for(let v=Math.ceil(lo/step-1e-9)*step;v<=hi+step*1e-9;v+=step)t.push(Math.abs(v)<step*1e-9?0:v);return t;}
+function tickFmt(v){const a=Math.abs(v);if(a>=1000)return Math.round(v).toLocaleString('en-US');if(Number.isInteger(v))return String(v);if(a>=10)return v.toFixed(1);return (+v.toFixed(3)).toString();}
+
+/* ============================================================ canvas frame */
+function setupCanvas(canvas){const dpr=window.devicePixelRatio||1;const r=canvas.getBoundingClientRect();const w=Math.max(40,Math.round(r.width)),h=Math.max(40,Math.round(r.height));
+  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}
+  const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);return{ctx,w,h};}
+function frame(canvas,o){
+  const {ctx,w,h}=setupCanvas(canvas);const th=theme();
+  const L=o.left??52,R=o.right??14,T=o.top??12,B=o.bottom??(o.xlabel?38:24);
+  const pw=w-L-R,ph=h-T-B;
+  const X=x=>L+(x-o.xmin)/(o.xmax-o.xmin)*pw;
+  const Y=y=>T+ph-(y-o.ymin)/(o.ymax-o.ymin)*ph;
+  const xInv=px=>o.xmin+(px-L)/pw*(o.xmax-o.xmin);
+  const yInv=py=>o.ymin+(T+ph-py)/ph*(o.ymax-o.ymin);
+  ctx.clearRect(0,0,w,h);
+  ctx.font='11px "IBM Plex Sans",sans-serif';ctx.lineWidth=1;
+  const xt=niceTicks(o.xmin,o.xmax,Math.max(3,Math.floor(pw/70)));
+  const yt=niceTicks(o.ymin,o.ymax,Math.max(3,Math.floor(ph/50)));
+  ctx.strokeStyle=th.ruleSoft;
+  for(const v of yt){ctx.beginPath();ctx.moveTo(L,Y(v));ctx.lineTo(L+pw,Y(v));ctx.stroke();}
+  for(const v of xt){ctx.beginPath();ctx.moveTo(X(v),T);ctx.lineTo(X(v),T+ph);ctx.stroke();}
+  ctx.strokeStyle=th.rule;ctx.beginPath();ctx.moveTo(L,T);ctx.lineTo(L,T+ph);ctx.lineTo(L+pw,T+ph);ctx.stroke();
+  ctx.fillStyle=th.muted;ctx.textAlign='center';ctx.textBaseline='top';
+  for(const v of xt)ctx.fillText(tickFmt(v),X(v),T+ph+4);
+  ctx.textAlign='right';ctx.textBaseline='middle';
+  for(const v of yt)ctx.fillText(tickFmt(v),L-5,Y(v));
+  if(o.xlabel){ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillText(o.xlabel,L+pw/2,h-2);}
+  if(o.ylabel){ctx.save();ctx.translate(11,T+ph/2);ctx.rotate(-Math.PI/2);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(o.ylabel,0,0);ctx.restore();}
+  const clip=()=>{ctx.save();ctx.beginPath();ctx.rect(L,T,pw,ph);ctx.clip();};
+  const unclip=()=>ctx.restore();
+  /* a curve y = f(x) between x0 and x1; values outside the frame are clipped, not drawn to */
+  const curve=(f,color,width,dash,x0,x1,n)=>{clip();ctx.strokeStyle=color;ctx.lineWidth=width||2;ctx.setLineDash(dash||[]);ctx.beginPath();const N=n||400;const a=x0??o.xmin,b=x1??o.xmax;let pen=false;
+    for(let i=0;i<=N;i++){const x=a+(b-a)*i/N;const y=f(x);if(!Number.isFinite(y)){pen=false;continue;}
+      const yy=Math.max(o.ymin-3*(o.ymax-o.ymin),Math.min(o.ymax+3*(o.ymax-o.ymin),y));if(!pen){ctx.moveTo(X(x),Y(yy));pen=true;}else ctx.lineTo(X(x),Y(yy));}
+    ctx.stroke();ctx.setLineDash([]);unclip();};
+  const poly=(pts,color,width,dash)=>{clip();ctx.strokeStyle=color;ctx.lineWidth=width||2;ctx.setLineDash(dash||[]);ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(X(p[0]),Y(p[1])):ctx.moveTo(X(p[0]),Y(p[1])));ctx.stroke();ctx.setLineDash([]);unclip();};
+  const seg=(x1,y1,x2,y2,color,width,dash)=>poly([[x1,y1],[x2,y2]],color,width,dash);
+  const dot=(x,y,color,r,ring)=>{ctx.save();ctx.fillStyle=color;ctx.beginPath();ctx.arc(X(x),Y(y),r||4.5,0,2*Math.PI);ctx.fill();if(ring){ctx.strokeStyle=th.panel;ctx.lineWidth=2;ctx.stroke();}ctx.restore();};
+  const label=(x,y,text,color,dx,dy,align)=>{ctx.save();ctx.fillStyle=color;ctx.font='600 11px "IBM Plex Sans",sans-serif';ctx.textAlign=align||'left';ctx.textBaseline='middle';ctx.fillText(text,X(x)+(dx??7),Y(y)+(dy??-9));ctx.restore();};
+  return{ctx,X,Y,xInv,yInv,L,T,pw,ph,w,h,th,curve,poly,seg,dot,label};
+}
+const redrawAll=[];
+function watch(canvases,fn){redrawAll.push(fn);const ro=new ResizeObserver(()=>fn());canvases.forEach(c=>ro.observe(c));}
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>redrawAll.forEach(f=>f()));
+new MutationObserver(()=>redrawAll.forEach(f=>f())).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+/* ============================================================ small interface helpers */
+function segSet(el,attr,value){el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[attr]===String(value))));}
+function segOn(el,attr,fn){el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!el.contains(b))return;segSet(el,attr,b.dataset[attr]);fn(b.dataset[attr]);});}
+function layer(canvasId,name){const box=document.querySelector(`.legend[data-for="${canvasId}"] input[data-layer="${name}"]`);return !box||box.checked;}
+function setLayer(canvasId,name,on){const box=document.querySelector(`.legend[data-for="${canvasId}"] input[data-layer="${name}"]`);if(box){box.checked=on;box.closest('label').classList.toggle('off',!on);}}
+function legends(canvasId,fn){document.querySelectorAll(`.legend[data-for="${canvasId}"] input[data-layer]`).forEach(box=>box.addEventListener('change',()=>{box.closest('label').classList.toggle('off',!box.checked);fn();}));}
+function num(id,fallback){const v=parseFloat($(id).value);return Number.isFinite(v)&&v>0?v:fallback;}
+/* drag on a canvas: fn gets the pointer position in canvas pixels */
+function draggable(canvas,fn){let down=false;const at=e=>{const r=canvas.getBoundingClientRect();fn(e.clientX-r.left,e.clientY-r.top);};
+  canvas.style.touchAction='none';canvas.style.cursor='grab';
+  canvas.addEventListener('pointerdown',e=>{down=true;canvas.setPointerCapture(e.pointerId);at(e);});
+  canvas.addEventListener('pointermove',e=>{if(down)at(e);});
+  const up=()=>{down=false;};canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);}
+const labs={};
+
+/* ============================================================ PART 1: from the production function to the cost function */
+(function(){
+  const DEF={k:4,beta:0.5,w:20,r:1000,q:10};const S=Object.assign({},DEF);const M=40,QMAX=16;
+  const left=$('a-left'),right=$('a-right');
+  const Lreq=q=>Math.pow(q/Math.sqrt(S.k),1/S.beta);            /* the labor that produces q in the plant */
+  const fSR=L=>Math.sqrt(S.k)*Math.pow(L,S.beta);
+  function read(){S.k=+$('a-k').value;S.beta=+$('a-beta').value;S.w=num('a-w',DEF.w);S.r=num('a-r',DEF.r);S.q=+$('a-q').value;}
+  function write(){$('a-k').value=S.k;$('a-beta').value=S.beta;$('a-w').value=S.w;$('a-r').value=S.r;$('a-q').value=S.q;}
+  function draw(){
+    const {k,beta,w,r,q}=S;const L=Lreq(q),vc=w*L,fc=r*k,tc=vc+fc;
+    $('a-k-v').textContent=k;$('a-beta-v').textContent=beta.toFixed(2);$('a-q-v').textContent=q;
+    let F=frame(left,{xmin:0,xmax:M,ymin:0,ymax:M,xlabel:'labor L (blue), output q (purple)',ylabel:'output q (blue), labor L (purple)'});let th=F.th;
+    if(layer('a-left','line'))F.seg(0,0,M,M,th.dots,1.5,[2,4]);
+    if(layer('a-left','f'))F.curve(fSR,th.fit,2.5,null,0,M);
+    if(layer('a-left','mirror'))F.curve(Lreq,th.median,2.5,null,0,M);
+    if(layer('a-left','f')&&L<=M){F.dot(L,q,th.fit,5,true);}
+    if(layer('a-left','mirror')&&L<=M){F.dot(q,L,th.median,5,true);}
+    const top=Math.max(w*Lreq(QMAX)+fc,1);
+    F=frame(right,{xmin:0,xmax:QMAX,ymin:0,ymax:niceCeil(1.05*top),xlabel:'output q',ylabel:'dollars',left:62});th=F.th;
+    if(layer('a-right','fc'))F.seg(0,fc,QMAX,fc,th.mean,2,[6,4]);
+    if(layer('a-right','vc')){F.curve(x=>w*Lreq(x),th.median,2.5,null,0,QMAX);F.dot(q,vc,th.median,4.5,true);}
+    if(layer('a-right','tc')){F.curve(x=>w*Lreq(x)+fc,th.truth,2.5,null,0,QMAX);F.dot(q,tc,th.truth,5.5,true);}
+    $('a-L').textContent=fmt(L);$('a-vc').textContent=fmt(vc);$('a-fc').textContent=fmt(fc);$('a-tc').textContent=fmt(tc);
+    $('a-note').textContent=beta===0.5?`With β = 0.5 the labor requirement is L(q) = q²/${k}, so C(q) = ${+(w/k).toFixed(3)}q² + ${fmt(fc,0)}.`
+      :`The labor requirement is L(q) = (q/√${k}) to the power ${(1/beta).toFixed(2)}. The cost function is ${w} times that, plus ${fmt(fc,0)}.`;
+  }
+  ['a-k','a-beta','a-w','a-r','a-q'].forEach(id=>$(id).addEventListener('input',()=>{read();draw();}));
+  legends('a-left',draw);legends('a-right',draw);
+  function load(o){Object.assign(S,o);write();draw();}
+  $('a-reset').addEventListener('click',()=>load(DEF));
+  labs.a={load};watch([left,right],draw);write();draw();
+})();
+
+/* ============================================================ PART 2: marginal and average cost, for C(q) = (w/K)q^2 + rK */
+(function(){
+  const DEF={k:4,w:20,r:1000,q:10};const S=Object.assign({},DEF);const QMAX=60;
+  const left=$('b-left'),right=$('b-right');
+  function read(){S.k=+$('b-k').value;S.w=num('b-w',DEF.w);S.r=num('b-r',DEF.r);S.q=+$('b-q').value;}
+  function write(){$('b-k').value=S.k;$('b-w').value=S.w;$('b-r').value=S.r;$('b-q').value=S.q;}
+  function draw(){
+    const {k,w,r,q}=S;const c=w/k,Fc=r*k;const C=x=>c*x*x+Fc,MC=x=>2*c*x,AC=x=>c*x+Fc/x,AVC=x=>c*x,AFC=x=>Fc/x;const qs=Math.sqrt(Fc/c);
+    $('b-k-v').textContent=k;$('b-q-v').textContent=(+q.toFixed(2));
+    $('b-formula').textContent=`C(q) = ${+c.toFixed(3)}q² + ${fmt(Fc,0)}`;
+    let F=frame(left,{xmin:0,xmax:QMAX,ymin:0,ymax:niceCeil(1.05*C(QMAX)),xlabel:'output q',ylabel:'dollars',left:62});let th=F.th;
+    if(layer('b-left','ray'))F.seg(0,0,QMAX,AC(q)*QMAX,th.fit,2,[6,4]);
+    if(layer('b-left','tan'))F.seg(0,C(q)-MC(q)*q,QMAX,C(q)+MC(q)*(QMAX-q),th.truth,2);
+    if(layer('b-left','c'))F.curve(C,th.dots,2.5,null,0,QMAX);
+    F.dot(q,C(q),th.ink,5,true);
+    F=frame(right,{xmin:0,xmax:QMAX,ymin:0,ymax:niceCeil(2.6*AC(qs)),xlabel:'output q',ylabel:'dollars per unit',left:56});th=F.th;
+    if(layer('b-right','afc'))F.curve(AFC,th.mean,2,null,0.5,QMAX);
+    if(layer('b-right','avc'))F.curve(AVC,th.median,2,null,0,QMAX);
+    if(layer('b-right','mc'))F.curve(MC,th.truth,2.5,null,0,QMAX);
+    if(layer('b-right','ac'))F.curve(AC,th.fit,2.5,null,0.5,QMAX);
+    F.seg(q,0,q,F.yInv(F.T),th.dots,1,[3,3]);
+    if(layer('b-right','afc'))F.dot(q,AFC(q),th.mean,4,true);if(layer('b-right','avc'))F.dot(q,AVC(q),th.median,4,true);
+    if(layer('b-right','mc'))F.dot(q,MC(q),th.truth,5,true);if(layer('b-right','ac'))F.dot(q,AC(q),th.fit,5,true);
+    if(qs<=QMAX){F.dot(qs,AC(qs),th.constc,3.5);F.label(qs,AC(qs),'q* = '+fmt(qs),th.constc,0,-16,'center');}
+    $('b-mc').textContent=fmt(MC(q));$('b-ac').textContent=fmt(AC(q));$('b-avc').textContent=fmt(AVC(q));$('b-afc').textContent=fmt(AFC(q));
+    const d=MC(q)-AC(q);
+    $('b-note').textContent=Math.abs(d)<0.005*AC(q)?`Marginal cost equals average cost: this is the efficient scale, q* = ${fmt(qs)}, and average cost is at its lowest, ${fmt(AC(qs))}.`
+      :(d<0?`Marginal cost is below average cost, so average cost is falling: its slope is (MC − AC)/q = ${sig(d/q)}. The firm has economies of scale here.`
+           :`Marginal cost is above average cost, so average cost is rising: its slope is (MC − AC)/q = ${sig(d/q)}. The firm has diseconomies of scale here.`);
+  }
+  ['b-k','b-w','b-r','b-q'].forEach(id=>$(id).addEventListener('input',()=>{read();draw();}));
+  $('b-go').addEventListener('click',()=>{S.q=Math.min(QMAX,Math.sqrt(S.r*S.k/(S.w/S.k)));$('b-q').value=S.q;draw();});
+  legends('b-left',draw);legends('b-right',draw);
+  function load(o){Object.assign(S,o);write();draw();}
+  $('b-reset').addEventListener('click',()=>load(DEF));
+  labs.b={load};watch([left,right],draw);write();draw();
+})();
+
+/* ============================================================ PART 3: fixed cost and the efficient scale, C(q) = c q^2 + F */
+(function(){
+  const DEF={F:4000,c:5,Q:1000};const REF={F:4000,c:5};const S=Object.assign({},DEF);const QMAX=100;
+  const canvas=$('c-plot');
+  function read(){S.F=+$('c-F').value;S.c=+$('c-c').value;S.Q=+$('c-Q').value;}
+  function write(){$('c-F').value=S.F;$('c-c').value=S.c;$('c-Q').value=S.Q;}
+  function draw(){
+    const {F:Fx,c,Q}=S;const qs=Math.sqrt(Fx/c),low=2*Math.sqrt(c*Fx),rq=Math.sqrt(REF.F/REF.c),rlow=2*Math.sqrt(REF.c*REF.F);
+    $('c-F-v').textContent=fmt(Fx,0);$('c-c-v').textContent=c;$('c-Q-v').textContent=fmt(Q,0);
+    const F=frame(canvas,{xmin:0,xmax:QMAX,ymin:0,ymax:1500,xlabel:'output q',ylabel:'dollars per unit',left:56});const th=F.th;
+    if(layer('c-plot','ref')){F.curve(x=>REF.c*x+REF.F/x,th.dots,2,[6,4],0.5,QMAX);F.dot(rq,rlow,th.dots,4,true);}
+    if(layer('c-plot','afc'))F.curve(x=>Fx/x,th.mean,2,null,0.5,QMAX);
+    if(layer('c-plot','avc'))F.curve(x=>c*x,th.median,2,null,0,QMAX);
+    if(layer('c-plot','mc'))F.curve(x=>2*c*x,th.truth,2.5,null,0,QMAX);
+    if(layer('c-plot','ac')){F.curve(x=>c*x+Fx/x,th.fit,2.5,null,0.5,QMAX);if(qs<=QMAX){F.dot(qs,low,th.constc,5.5,true);F.label(qs,low,'q* = '+fmt(qs),th.constc,-4,16,'center');}}
+    $('c-qs').textContent=fmt(qs);$('c-min').textContent=fmt(low);$('c-n').textContent=fmt(Q/qs);$('c-ref').textContent=fmt(rq)+' at '+fmt(rlow);
+    $('c-note').textContent=`Average cost falls up to ${fmt(qs)} units and rises after. A market of ${fmt(Q,0)} units holds ${fmt(Q/qs)} firms of that size; with the worked example's costs it would hold ${fmt(Q/rq)}.`;
+  }
+  ['c-F','c-c','c-Q'].forEach(id=>$(id).addEventListener('input',()=>{read();draw();}));
+  legends('c-plot',draw);
+  function load(o){Object.assign(S,o);write();draw();}
+  $('c-reset').addEventListener('click',()=>load(DEF));
+  labs.c={load};watch([canvas],draw);write();draw();
+})();
+
+/* ============================================================ PART 4: letting capital vary, q = K^(1/2) L^(1/2) */
+(function(){
+  const DEF={w:20,r:1000,q:10,L:25};const S=Object.assign({},DEF);const KBAR=4;let F=null,box=null;
+  const canvas=$('d-plot');
+  const best=()=>({L:S.q*Math.sqrt(S.r/S.w),K:S.q*Math.sqrt(S.w/S.r),C:2*Math.sqrt(S.w*S.r)*S.q});
+  function range(){const o=best();const xmax=niceCeil(2.4*o.L),ymax=niceCeil(Math.max(4.2*o.K,1.5*KBAR));return{o,xmax,ymax,Lmin:S.q*S.q/ymax};}
+  function read(){S.w=num('d-w',DEF.w);S.r=num('d-r',DEF.r);S.q=+$('d-q').value;}
+  function write(){$('d-w').value=S.w;$('d-r').value=S.r;$('d-q').value=S.q;}
+  function draw(){
+    const {o,xmax,ymax,Lmin}=box=range();S.L=Math.min(xmax,Math.max(Lmin,S.L));
+    const {w,r,q,L}=S;const K=q*q/L,C=w*L+r*K;
+    $('d-q-v').textContent=(+q.toFixed(2));$('d-L').value=Math.round((L-Lmin)/(xmax-Lmin)*1000);$('d-L-v').textContent=fmt(L);
+    $('d-title').textContent=`Input space: the isoquant for ${+q.toFixed(2)} units`;
+    F=frame(canvas,{xmin:0,xmax,ymin:0,ymax,xlabel:'labor L',ylabel:'capital K'});const th=F.th;
+    if(layer('d-plot','plant')){F.seg(0,KBAR,xmax,KBAR,th.dots,1.5,[2,4]);F.label(xmax,KBAR,'K̄ = 4',th.muted,-6,-9,'right');}
+    if(layer('d-plot','isoq'))F.curve(x=>q*q/x,th.fit,2.5,null,Lmin*0.999,xmax);
+    if(layer('d-plot','best')){F.seg(0,o.C/r,o.C/w,0,th.constc,2,[6,4]);F.dot(o.L,o.K,th.constc,4.5,true);}
+    if(layer('d-plot','mine'))F.seg(0,C/r,C/w,0,th.mean,2);
+    F.dot(L,K,th.mean,6,true);
+    const mL=0.5*Math.sqrt(K/L),mK=0.5*Math.sqrt(L/K);const done=Math.abs(C-o.C)/o.C<5e-5;
+    $('d-bundle').textContent=pair(L,K);$('d-cost').textContent=fmt(C);$('d-min').textContent=fmt(o.C);$('d-sr').textContent=fmt(w*q*q/KBAR+r*KBAR);
+    $('d-mrts').textContent=sig(mL/mK);$('d-wr').textContent=sig(w/r);$('d-mpl').textContent=sig(mL);$('d-mpk').textContent=sig(mK);$('d-mplw').textContent=sig(mL/w);$('d-mpkr').textContent=sig(mK/r);
+    const badge=$('d-badge');
+    if(done){badge.textContent='cheapest bundle';badge.className='badge ok';$('d-note').textContent='The isoquant and the isocost line have the same slope here, and each input adds the same output per dollar. No other bundle on the isoquant costs less.';}
+    else if(mL/w>mK/r){badge.textContent='use more labor';badge.className='badge warn';$('d-note').textContent=`The isoquant is steeper than the isocost line. A dollar spent on labor adds ${sig((mL/w)/(mK/r))} times as much output as a dollar spent on capital: move down the isoquant.`;}
+    else{badge.textContent='use more capital';badge.className='badge warn';$('d-note').textContent=`The isoquant is flatter than the isocost line. A dollar spent on capital adds ${sig((mK/r)/(mL/w))} times as much output as a dollar spent on labor: move up the isoquant.`;}
+  }
+  ['d-w','d-r','d-q'].forEach(id=>$(id).addEventListener('input',()=>{read();draw();}));
+  $('d-L').addEventListener('input',()=>{S.L=box.Lmin+(+$('d-L').value)/1000*(box.xmax-box.Lmin);draw();});
+  $('d-go').addEventListener('click',()=>{S.L=best().L;draw();});
+  $('d-plant').addEventListener('click',()=>{S.L=S.q*S.q/KBAR;draw();});
+  draggable(canvas,px=>{if(!F)return;S.L=F.xInv(px);draw();});
+  legends('d-plot',draw);
+  function load(o){Object.assign(S,{w:o.w,r:o.r,q:o.q});write();S.L=o.L==='best'?best().L:(o.L==='plant'?S.q*S.q/KBAR:o.L);draw();}
+  $('d-reset').addEventListener('click',()=>load(DEF));
+  labs.d={load};watch([canvas],draw);write();draw();
+})();
+
+/* ============================================================ PART 5a: a cubic cost, C(q) = F + 9q - 2q^2 + q^3/3 */
+(function(){
+  const DEF={F:30,q:2};const S=Object.assign({},DEF);const QMAX=9;const canvas=$('e-plot');
+  const MC=q=>q*q-4*q+9,AVC=q=>q*q/3-2*q+9;
+  function write(){$('e-F').value=S.F;$('e-q').value=S.q;}
+  function draw(){
+    const {F:Fx,q}=S;const AC=x=>AVC(x)+Fx/x;
+    let lo=3,hi=30;for(let i=0;i<80;i++){const m=(lo+hi)/2;if(m*m*m-3*m*m-1.5*Fx<0)lo=m;else hi=m;}const qs=Fx>0?(lo+hi)/2:3;   /* where AC is lowest */
+    $('e-F-v').textContent=Fx;$('e-q-v').textContent=q.toFixed(1);
+    const F=frame(canvas,{xmin:0,xmax:QMAX,ymin:0,ymax:40,xlabel:'output q',ylabel:'dollars per unit'});const th=F.th;
+    if(layer('e-plot','avc'))F.curve(AVC,th.median,2,null,0,QMAX);
+    if(layer('e-plot','mc'))F.curve(MC,th.truth,2.5,null,0,QMAX);
+    if(layer('e-plot','ac')&&Fx>0)F.curve(AC,th.fit,2.5,null,0.3,QMAX);
+    if(layer('e-plot','min')){F.dot(2,5,th.constc,4.5,true);F.dot(3,6,th.constc,4.5,true);if(Fx>0&&qs<=QMAX)F.dot(qs,AC(qs),th.constc,4.5,true);}
+    F.seg(q,0,q,40,th.dots,1,[3,3]);
+    if(layer('e-plot','avc'))F.dot(q,AVC(q),th.median,4,true);if(layer('e-plot','mc'))F.dot(q,MC(q),th.truth,5,true);if(layer('e-plot','ac')&&Fx>0)F.dot(q,AC(q),th.fit,5,true);
+    $('e-mc').textContent=fmt(MC(q));$('e-avc').textContent=fmt(AVC(q));$('e-ac').textContent=fmt(AC(q));$('e-qs').textContent=fmt(qs)+' at '+fmt(AC(qs));
+  }
+  $('e-F').addEventListener('input',()=>{S.F=+$('e-F').value;draw();});$('e-q').addEventListener('input',()=>{S.q=+$('e-q').value;draw();});
+  legends('e-plot',draw);
+  function load(o){Object.assign(S,o);write();draw();}
+  $('e-reset').addEventListener('click',()=>load(DEF));
+  labs.e={load};watch([canvas],draw);write();draw();
+})();
+
+/* ============================================================ PART 5b: two plants, C1 = 2.5 q1^2 + 10 and C2 = (2/3) q2^(3/2) */
+(function(){
+  const DEF={q:10,q1:5};const S=Object.assign({},DEF);const canvas=$('f-plot');
+  const total=(q1,q)=>2.5*q1*q1+10+(2/3)*Math.pow(q-q1,1.5);
+  const bestOf=q=>(-1+Math.sqrt(1+100*q))/50;
+  function write(){$('f-q').value=S.q;$('f-s').value=Math.round(S.q1/S.q*1000);}
+  function draw(){
+    const {q}=S;S.q1=Math.min(q,Math.max(0,S.q1));const q1=S.q1,q2=q-q1,b=bestOf(q);
+    $('f-q-v').textContent=q;$('f-s-v').textContent=fmt(q1)+' of '+q;
+    const xmax=q;const F=frame(canvas,{xmin:0,xmax,ymin:0,ymax:niceCeil(3*q),xlabel:'output made at plant 1 (the rest is made at plant 2)',ylabel:'dollars per unit'});const th=F.th;
+    if(layer('f-plot','m1'))F.curve(x=>5*x,th.truth,2.5,null,0,xmax);
+    if(layer('f-plot','m2'))F.curve(x=>Math.sqrt(Math.max(0,q-x)),th.fit,2.5,null,0,xmax);
+    if(layer('f-plot','best')){F.dot(b,5*b,th.constc,5.5,true);F.label(b,5*b,'both '+fmt(5*b),th.constc,8,-10);}
+    if(q1<=xmax){if(layer('f-plot','m1'))F.dot(q1,5*q1,th.truth,5,true);if(layer('f-plot','m2'))F.dot(q1,Math.sqrt(q2),th.fit,5,true);}
+    $('f-split').textContent=fmt(q1)+', '+fmt(q2);$('f-mcs').textContent=fmt(5*q1)+', '+fmt(Math.sqrt(q2));$('f-cost').textContent=fmt(total(q1,q));$('f-min').textContent=fmt(total(b,q));
+    const d=5*q1-Math.sqrt(q2);
+    $('f-note').textContent=Math.abs(q1-b)<0.004*q?'The marginal costs are equal: no unit can be moved from one plant to the other and save money.'
+      :(d>0?`The next unit costs ${fmt(5*q1)} at plant 1 and ${fmt(Math.sqrt(q2))} at plant 2: move output to plant 2.`
+           :`The next unit costs ${fmt(5*q1)} at plant 1 and ${fmt(Math.sqrt(q2))} at plant 2: move output to plant 1.`);
+  }
+  $('f-q').addEventListener('input',()=>{const old=S.q;S.q=+$('f-q').value;S.q1=S.q1/old*S.q;write();draw();});
+  $('f-s').addEventListener('input',()=>{S.q1=(+$('f-s').value)/1000*S.q;draw();});
+  $('f-go').addEventListener('click',()=>{S.q1=bestOf(S.q);write();draw();});
+  legends('f-plot',draw);
+  function load(o){Object.assign(S,o);write();draw();}
+  $('f-reset').addEventListener('click',()=>load(DEF));
+  labs.f={load};watch([canvas],draw);write();draw();
+})();
+
+/* show one of two side-by-side panels at full width, or both */
+document.querySelectorAll('.two').forEach(two=>{
+  const panes=[...two.querySelectorAll(':scope > .panel')];
+  two.addEventListener('click',e=>{const b=e.target.closest('.paneseg button');if(!b)return;const me=b.closest('.panel'),other=panes.find(p=>p!==me);
+    if(b.dataset.act==='hide'){me.hidden=true;other.hidden=false;other.classList.add('span2');}else{panes.forEach(p=>{p.hidden=false;p.classList.remove('span2');});}
+    const both=panes.every(p=>!p.hidden);
+    panes.forEach(p=>p.querySelectorAll('.paneseg button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.act==='both'&&both))));
+  });
+});
+
+/* ============================================================ settings buttons, the script tabs, the equations */
+document.querySelectorAll('button[data-lab][data-load]').forEach(b=>b.addEventListener('click',()=>{
+  labs[b.dataset.lab].load(JSON.parse(b.dataset.load));
+  $('lab-'+b.dataset.lab).scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+}));
+const codeSeg=document.querySelector('.code-seg');
+if(codeSeg)segOn(codeSeg,'lang',lang=>{$('code-r').hidden=lang!=='r';$('code-py').hidden=lang!=='py';});
+document.querySelectorAll('button.copy').forEach(b=>b.addEventListener('click',()=>{
+  navigator.clipboard.writeText($(b.dataset.target).textContent).then(()=>{const t=b.textContent;b.textContent='Copied';setTimeout(()=>{b.textContent=t;},1500);});
+}));
+window.addEventListener('DOMContentLoaded',()=>{
+  if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code'],throwOnError:false});
+});
+})();
+</script>
+</body>
+</html>

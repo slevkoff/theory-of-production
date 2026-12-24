@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Week 1: The Technology Set and the Production Function</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../katex/katex.min.css">
+<script defer src="../katex/katex.min.js"></script>
+<script defer src="../katex/auto-render.min.js"></script>
+<style>
+/* Layout: one column of prose at 70ch with full-width lab sections (sticky controls left, canvases right); same token system as the class's gradient-descent lab. */
+:root{
+  --bg:#F3F6FA; --panel:#FFFFFF; --ink:#1B2733; --muted:#51606F; --rule:#D3DEE9; --rule-soft:#E6EDF4;
+  --truth:#C8372D; --fit:#003B70; --const:#2E7D32; --dots:#6B7C8D; --mean:#B45309; --median:#6D28D9; --bar:#C5D3E0; --noise:#6D28D9;
+  --accent:#0074C8; --accent-ink:#FFFFFF; --warn-bg:#FFF4E5; --warn-ink:#7A4B00; --ok-bg:#E6F4EA; --ok-ink:#1E6B3A; --bad-bg:#FBE9E7; --bad-ink:#8E2A22;
+  --focus:#0074C8;
+  --font:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  box-sizing:border-box;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#00182F; --panel:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --truth:#F0564A; --fit:#8CCBF0; --const:#7BD38F; --dots:#9DB0C3; --mean:#F2B46A; --median:#C4A6FF; --bar:#234A72; --noise:#C4A6FF;
+    --accent:#75BEE9; --accent-ink:#00182F; --warn-bg:#3A2A10; --warn-ink:#F2C37B; --ok-bg:#15301F; --ok-ink:#8FD3A4; --bad-bg:#3B1A17; --bad-ink:#F3A099;
+    --focus:#9FD2F1; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#00182F; --panel:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+  --truth:#F0564A; --fit:#8CCBF0; --const:#7BD38F; --dots:#9DB0C3; --mean:#F2B46A; --median:#C4A6FF; --bar:#234A72; --noise:#C4A6FF;
+  --accent:#75BEE9; --accent-ink:#00182F; --warn-bg:#3A2A10; --warn-ink:#F2C37B; --ok-bg:#15301F; --ok-ink:#8FD3A4; --bad-bg:#3B1A17; --bad-ink:#F3A099;
+  --focus:#9FD2F1; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit;}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+main{max-width:1180px;margin:0 auto;padding-block:28px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));}
+h1{font-size:clamp(1.7rem,3.4vw,2.5rem);line-height:1.15;font-weight:600;letter-spacing:-.01em;margin:0 0 10px;max-width:24ch;text-wrap:balance;}
+h2{font-size:1.4rem;font-weight:600;margin:56px 0 10px;letter-spacing:-.005em;text-wrap:balance;}
+h2 .partno{display:block;font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:4px;}
+h3{font-size:1.05rem;font-weight:600;margin:0 0 6px;}
+h2 + h3, .lab + h3{margin-top:28px;}
+p{margin:0 0 12px;max-width:70ch;}
+a{color:var(--accent);}
+.lede{font-size:1.08rem;color:var(--muted);max-width:66ch;}
+.toc{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.9rem;margin:6px 0 14px;padding:0;list-style:none;}
+.toc li a{text-decoration:none;border-bottom:1px solid var(--rule);}
+.math{font-family:"Times New Roman",Times,Georgia,serif;font-size:1.08em;font-style:italic;}
+.math b{font-style:normal;font-weight:600;}
+.math .r{font-style:normal;}
+.math .det,.det{color:var(--noise);} .math .sto,.sto{color:var(--truth);}
+.formula{margin:8px 0 14px;padding:12px 16px;background:var(--panel);border:1px solid var(--rule);border-radius:8px;overflow-x:auto;max-width:70ch;}
+.formula .math{font-size:1.15rem;}
+.formula p{margin:0;max-width:none;}
+.formula p + p{margin-top:8px;}
+
+/* ---------- the labs ---------- */
+.lab{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;align-items:start;margin-top:22px;}
+@media (max-width:860px){.lab{grid-template-columns:1fr;}}
+.controls{position:sticky;top:12px;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:16px 16px 14px;min-width:0;}
+@media (max-width:860px){.controls{position:static;}}
+.ctl{margin-bottom:14px;}
+.ctl:last-child{margin-bottom:0;}
+.ctl .t{display:block;font-weight:600;font-size:.92rem;margin-bottom:5px;}
+.ctl .hint{font-size:.8rem;color:var(--muted);margin-top:4px;line-height:1.35;}
+.row{display:flex;gap:8px;align-items:center;}
+.row > *{min-width:0;}
+input[type=number],input[type=text],select{font:inherit;font-size:.92rem;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:6px 8px;width:100%;}
+input[type=number]{font-variant-numeric:tabular-nums;}
+input[type=range]{width:100%;accent-color:var(--accent);margin:4px 0 0;}
+.seg{display:flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden;}
+.seg button{flex:1;font:inherit;font-size:.84rem;padding:6px 3px;background:var(--bg);color:var(--ink);border:0;border-right:1px solid var(--rule);cursor:pointer;white-space:nowrap;min-width:0;}
+.seg button:last-child{border-right:0;}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:600;}
+.seg.wrap{flex-wrap:wrap;}
+.seg.wrap button{flex:1 1 30%;border-bottom:1px solid var(--rule);}
+.seg.wrap button:nth-last-child(-n+3){border-bottom:0;}
+.seg.wrap button:nth-child(3n){border-right:0;}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:.92rem;cursor:pointer;}
+.check input{margin-top:5px;accent-color:var(--accent);}
+.params{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.params .g{display:flex;flex-direction:column;gap:2px;}
+.params .g span{font-size:.78rem;color:var(--muted);}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 16px;}
+.btns.one{grid-template-columns:1fr;}
+button.b{font:inherit;font-size:.95rem;font-weight:600;padding:9px 10px;border-radius:7px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer;}
+button.b.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);}
+.btns button.b.primary{grid-column:1 / -1;font-size:1.02rem;padding:11px;}
+button.b.secondary{border-color:var(--accent);color:var(--accent);background:var(--panel);font-size:.9rem;padding:7px 10px;}
+button.b:disabled{opacity:.45;cursor:default;}
+button.b.link{border:0;background:none;color:var(--accent);padding:2px 0;font-weight:500;font-size:.86rem;text-decoration:underline;text-underline-offset:3px;}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;}
+.resetrow{margin-top:10px;padding-top:10px;border-top:1px solid var(--rule-soft);}
+.seedbox{display:flex;gap:8px;align-items:center;}
+.seedbox input[type=number]{flex:1;}
+.seedbox .check{flex:none;white-space:nowrap;}
+
+.stage{display:flex;flex-direction:column;gap:16px;min-width:0;}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px 14px 10px;min-width:0;}
+.panel h3{font-size:.95rem;font-weight:600;margin:0 0 8px;color:var(--ink);}
+.panel .cap{font-size:.82rem;color:var(--muted);margin:6px 0 0;max-width:none;line-height:1.4;}
+canvas{display:block;width:100%;max-width:100%;}
+canvas.hero{height:400px;}
+@media (max-width:600px){canvas.hero{height:300px;}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media (max-width:700px){.two{grid-template-columns:1fr;}}
+.two canvas{height:280px;}
+canvas.mid{height:300px;}
+.legend{display:flex;gap:14px;font-size:.82rem;color:var(--muted);margin-top:8px;flex-wrap:wrap;}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px solid var(--fit);vertical-align:middle;margin-right:6px;}
+.legend i.truth{border-top-color:var(--truth);}
+.legend i.truth.dash{border-top-style:dashed;}
+.legend i.truth.dgp{border-top:5px dotted var(--truth);}
+.legend i.fit{border-top-color:var(--fit);}
+.legend i.fit.dash{border-top-style:dashed;}
+.legend i.const{border-top-color:var(--const);}
+.legend i.const.dash{border-top-style:dashed;}
+.legend i.mean{border-top:3px dotted var(--mean);}
+.legend i.median{border-top:3px dotted var(--median);}
+.legend i.bar{width:14px;height:12px;border:0;background:var(--bar);}
+.legend i.dot{width:8px;height:8px;border:0;border-radius:50%;background:var(--dots);}
+.legend i.faint{border-top:2px solid var(--fit);opacity:.35;}
+.legend.toggles label{display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--ink);}
+.legend.toggles label i{margin-right:0;}
+.legend.toggles input{margin:0;accent-color:var(--accent);}
+.legend.toggles label.off{color:var(--muted);text-decoration:line-through;}
+.legend i.band{width:14px;height:12px;border:0;background:var(--fit);opacity:.2;}
+.status{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px;margin-top:12px;padding-top:12px;border-top:1px solid var(--rule-soft);}
+.status.three{grid-template-columns:repeat(3,minmax(0,1fr));}
+@media (max-width:600px){.status,.status.three{grid-template-columns:repeat(2,minmax(0,1fr));}}
+.stat .k{font-size:.74rem;color:var(--muted);line-height:1.2;}
+.stat .v{font-size:1.15rem;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.stat .v.truth{color:var(--truth);} .stat .v.fit{color:var(--fit);} .stat .v.const{color:var(--const);}
+.statusline{margin-top:10px;font-size:.9rem;color:var(--muted);min-height:1.4em;}
+.draws{margin-top:8px;font-size:.86rem;color:var(--muted);font-variant-numeric:tabular-nums;font-family:var(--mono);word-break:break-word;}
+.draws b{color:var(--ink);font-family:var(--font);font-weight:600;}
+.badge{display:inline-block;font-size:.8rem;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--rule-soft);color:var(--muted);vertical-align:middle;}
+.badge.ok{background:var(--ok-bg);color:var(--ok-ink);}
+.badge.warn{background:var(--warn-bg);color:var(--warn-ink);}
+.badge.bad{background:var(--bad-bg);color:var(--bad-ink);}
+table.cmp{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.93rem;margin-top:4px;}
+table.cmp th,table.cmp td{text-align:right;padding:7px 10px;border-bottom:1px solid var(--rule-soft);}
+table.cmp th:first-child,table.cmp td:first-child{text-align:left;}
+table.cmp th{font-weight:600;font-size:.82rem;color:var(--muted);}
+table.cmp td.truth{color:var(--truth);font-weight:600;}
+table.cmp td.fit{color:var(--fit);font-weight:600;}
+table.cmp td.const{color:var(--const);font-weight:600;}
+table.cmp tr.sum td{border-top:2px solid var(--rule);}
+.cmp-wrap{overflow-x:auto;}
+.empty{color:var(--muted);font-size:.92rem;padding:10px 0 4px;}
+.popref{font-size:.86rem;color:var(--muted);margin-top:8px;line-height:1.5;}
+.popref b{color:var(--ink);font-weight:600;}
+
+/* ---------- prose blocks ---------- */
+.block{border-left:4px solid var(--rule);padding:10px 16px;margin:14px 0;background:var(--panel);border-radius:0 8px 8px 0;max-width:72ch;}
+.block p{max-width:none;}
+.block p:last-child{margin-bottom:0;}
+.block.try{border-color:var(--accent);}
+.block.think{border-color:var(--fit);}
+.block.gotcha{border-color:var(--truth);}
+.block.check{border-color:var(--const);}
+.block .tag{font-weight:600;font-size:.86rem;margin:0 0 4px;}
+.block.try .tag{color:var(--accent);}
+.block.think .tag{color:var(--fit);}
+.block.gotcha .tag{color:var(--truth);}
+.block.check .tag{color:var(--const);}
+.sol{margin-top:10px;border-top:1px dashed var(--rule);padding-top:6px;}
+.sol summary{cursor:pointer;font-weight:600;font-size:.86rem;color:var(--accent);list-style:none;display:inline-block;padding:3px 10px;border:1px solid var(--accent);border-radius:999px;user-select:none;}
+.sol summary::-webkit-details-marker{display:none;}
+.sol summary::before{content:'Show ';}
+.sol[open] summary::before{content:'Hide ';}
+.sol[open] summary{background:var(--accent);color:var(--accent-ink);}
+.sol p{margin:10px 0 2px;font-size:.95rem;max-width:none;}
+ol.q li .sol{margin-top:8px;}
+.exp{margin:26px 0;padding-top:4px;border-top:1px solid var(--rule);max-width:76ch;}
+.exp h3{margin-top:18px;}
+.settings{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.9rem;font-variant-numeric:tabular-nums;margin:6px 0 10px;align-items:center;}
+.settings span{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:3px 9px;}
+.elements{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0 6px;max-width:980px;}
+.elements div{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:12px 14px;font-size:.92rem;min-width:0;}
+.elements div > b{display:block;margin-bottom:4px;}
+.elements div > span{color:var(--muted);}
+ol.q{max-width:72ch;padding-left:22px;}
+ol.q li{margin-bottom:10px;}
+.code-seg{max-width:260px;margin:14px 0 10px;}
+.codewrap{max-width:980px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);overflow:hidden;margin-bottom:18px;}
+.codebar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 14px;border-bottom:1px solid var(--rule-soft);font-size:.88rem;font-weight:600;}
+.codebar em{font-style:normal;font-weight:400;color:var(--muted);margin-left:8px;}
+.codewrap pre{margin:0;padding:14px 16px;overflow:auto;max-height:72vh;font-family:var(--mono);font-size:12.5px;line-height:1.5;color:var(--ink);tab-size:4;}
+.codewrap code{font-family:inherit;}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;scroll-behavior:auto!important;}}
+/* ---------- show or hide one of two side-by-side panels ---------- */
+.phead{display:flex;align-items:center;justify-content:space-between;gap:6px 10px;flex-wrap:wrap;margin-bottom:6px;}
+.phead h3{margin:0;flex:1 1 150px;}
+.phead .paneseg{width:auto;flex:none;margin-left:auto;}
+.phead .paneseg button{flex:none;padding:3px 10px;font-size:.74rem;}
+.two > .panel[hidden]{display:none!important;}
+.two > .panel.span2{grid-column:1 / -1;}
+@media (max-width:700px){.phead .paneseg{display:none;}}
+
+
+/* a Checkpoint block is a block, not the flex row of a checkbox label */
+.block.check{display:block;cursor:default;font-size:inherit;gap:0;}
+/* ---------- this course: equations, and the Core or Extension mark on an experiment ---------- */
+.katex{font-size:1.06em;}
+.formula .katex-display{margin:.35em 0;}
+.formula{max-width:78ch;}
+.exp h3 .badge{margin-left:8px;font-size:.72rem;}
+.params label.g{cursor:default;}
+.params .g b{color:var(--ink);font-weight:600;}
+.legend .katex{font-size:1em;}
+.status{grid-template-columns:repeat(4,minmax(0,1fr));}
+@media (max-width:600px){.status,.status.three{grid-template-columns:repeat(2,minmax(0,1fr));}}
+.stat .v{font-size:1.05rem;}
+table.cmp td .math{font-size:1em;}
+</style>
+<style id="pa-uniform">
+/* pa-uniform: one style for every lab page. The same block is in every page, and it is the block the Predictive Analytics
+   course uses (copied from that course's Style/uniform.css on 15 December 2026), so the sites look alike.
+   Edit shared/uniform.css, then run   py shared/unify.py   from the course folder to write it into every lab page again.
+   Palette: University of San Diego. Founders Blue #003B70, Immaculata Blue #0074C8, Torero Blue #75BEE9, white and gray.
+   Blue carries the page itself (links, buttons, switches). Red, green, amber and purple are kept for data series and for right/wrong feedback. */
+:root{
+  --pa-font:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --pa-mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --pa-do:#0074C8; --pa-think:#003B70; --pa-gotcha:#C8372D; --pa-check:#2E7D32;
+  --bg:#F3F6FA; --panel:#FFFFFF; --surface:#FFFFFF; --ink:#1B2733; --muted:#51606F; --rule:#D3DEE9; --rule-soft:#E6EDF4;
+  --accent:#0074C8; --accent-ink:#FFFFFF; --focus:#0074C8;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --pa-do:#75BEE9; --pa-think:#A9D5F2; --pa-gotcha:#F0564A; --pa-check:#7BD38F;
+    --bg:#00182F; --panel:#06284A; --surface:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --accent:#75BEE9; --accent-ink:#00182F; --focus:#9FD2F1; }
+}
+:root[data-theme="dark"]{ --pa-do:#75BEE9; --pa-think:#A9D5F2; --pa-gotcha:#F0564A; --pa-check:#7BD38F;
+    --bg:#00182F; --panel:#06284A; --surface:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --accent:#75BEE9; --accent-ink:#00182F; --focus:#9FD2F1; }
+
+/* type: one family for text and headings; Times stays for mathematics where a page sets it */
+html body{font-family:var(--pa-font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+html h1,html h2,html h3,html h4{font-family:var(--pa-font);font-weight:600}
+html h1{font-size:clamp(1.7rem,3.4vw,2.5rem);line-height:1.15;letter-spacing:-.01em}
+html h2{font-size:1.4rem;line-height:1.2;letter-spacing:-.005em}
+html h3{font-size:1.05rem}
+html h2 .partno,html h2 .num{display:block;font-family:var(--pa-font);font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 4px}
+html code,html pre,html kbd,html samp{font-family:var(--pa-mono)}
+html a{color:var(--accent)}
+html button.primary,html button.b.primary,html .btn:not(.quiet){background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+
+/* Solution tabs: a pill that reads "Show Solution", then "Hide Solution" */
+html details.sol{margin:10px 0 2px;padding:0;border:0;border-radius:0;background:none}
+html details.sol summary,html details.sol[open] summary{cursor:pointer;font-family:var(--pa-font);font-weight:600;font-size:.86rem;line-height:1.5;color:var(--accent);list-style:none;display:inline-block;padding:3px 10px;margin:0;border:1px solid var(--accent);border-radius:999px;background:none;-webkit-user-select:none;user-select:none}
+html details.sol summary::-webkit-details-marker{display:none}
+html details.sol summary::before{content:'Show '}
+html details.sol[open] summary::before{content:'Hide '}
+html details.sol summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+html details.sol p,html details.sol .ans{font-size:.95rem}
+html ol.q details.sol{margin:8px 0 14px}
+
+/* Do this, Checkpoint, Think about it, Gotcha: white card, colored rule on the left, colored label */
+html .block{border-left:4px solid var(--rule);border-radius:0 8px 8px 0;padding:10px 16px;margin:14px 0}
+html .note.do,html .note.think,html .note.gotcha,html .note.check{border-left:4px solid var(--c);border-radius:0 8px 8px 0;padding:10px 16px;margin:14px 0}
+html .block{background:var(--panel)}
+html .block .tag,html .note .kind{display:block;font-family:var(--pa-font);font-weight:600;font-size:.86rem;margin:0 0 4px}
+html .block.try,html .block.dothis{border-left-color:var(--pa-do)}
+html .block.try .tag,html .block.dothis .tag{color:var(--pa-do)}
+html .block.think{border-left-color:var(--pa-think)}
+html .block.think .tag{color:var(--pa-think)}
+html .block.gotcha{border-left-color:var(--pa-gotcha)}
+html .block.gotcha .tag{color:var(--pa-gotcha)}
+html .block.check{border-left-color:var(--pa-check)}
+html .block.check .tag{color:var(--pa-check)}
+html .note.do,html .prompts .do{--c:var(--pa-do)}
+html .note.think,html .prompts .think{--c:var(--pa-think)}
+html .note.gotcha,html .prompts .gotcha{--c:var(--pa-gotcha)}
+html .note.check,html .prompts .check{--c:var(--pa-check)}
+
+/* legend entries that switch a plot element on and off: a checkbox, the key, the name; faded when off */
+html .legend{font-family:var(--pa-font);font-size:.82rem;color:var(--muted);gap:6px 14px}
+html label.lgck,html .legend.toggles label,html .legend label.tog,html .legend label.lgi{display:inline-flex!important;align-items:center;gap:6px!important;margin-left:0!important;cursor:pointer;-webkit-user-select:none;user-select:none;color:inherit!important;text-decoration:none!important}
+html label.lgck input,html .legend.toggles label input,html .legend label.tog input,html .legend label.lgi input{margin:0!important;width:14px;height:14px;accent-color:var(--accent);flex:none;order:-1}
+html label.lgck i,html .legend.toggles label i,html .legend label.tog i,html .legend label.lgi i{margin-right:0}
+html label.lgck:has(input:not(:checked)),html .legend.toggles label:has(input:not(:checked)),html .legend label.tog:has(input:not(:checked)),html .legend label.lgi:has(input:not(:checked)),html .legend label.off{opacity:.55!important}
+html .legend label[hidden]{display:none!important}
+
+/* the Hide / Both switch at the top of each plot window */
+html .paneseg,html .seg[data-pane-seg]{width:auto;flex:none;padding:0;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:none}
+html .paneseg button,html button[data-pane-mode]{flex:none;min-width:0;font:inherit;font-family:var(--pa-font);font-size:.74rem;font-weight:400;line-height:1.3;padding:3px 10px;margin:0;border:0;border-right:1px solid var(--rule);border-radius:0;background:var(--bg);color:var(--ink);cursor:pointer;white-space:nowrap}
+html .paneseg button+button,html button[data-pane-mode]+button[data-pane-mode]{border-left:0}
+html .paneseg button:last-child,html button[data-pane-mode]:last-child{border-right:0}
+html .paneseg button:hover,html button[data-pane-mode]:hover{background:var(--rule-soft,var(--bg))}
+html .seg button[aria-pressed="true"],html .paneseg button[aria-pressed="true"],html button[data-pane-mode][aria-pressed="true"]{background:var(--accent);color:var(--accent-ink,#fff);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<p class="slides-link" style="margin:0 0 0.6rem;font-size:0.95rem;"><a href="Week%201%20-%20Technology%20Sets%20and%20Production%20Functions.pptx" download style="color:var(--accent);">Download the Week 1 slides (PowerPoint)</a> · <a href="problem-set.html" style="color:var(--accent);">Week 1 problem set</a></p>
+<h1>Week 1: The technology set and the production function</h1>
+<p class="lede">The Theory of Production, Week 1. Five parts on how to describe what a firm can do. You cut slices through a technology, sort points into feasible, efficient and impossible, read the marginal and the average product off a curve, test two properties a well-behaved technology has, and draw the map of isoquants that the rest of the course is read from.</p>
+<ul class="toc">
+  <li><a href="#part1">Part 1. Slices of a technology</a></li>
+  <li><a href="#part2">Part 2. Feasible, efficient, impossible</a></li>
+  <li><a href="#part3">Part 3. Marginal and average product</a></li>
+  <li><a href="#part4">Part 4. Two properties of a technology</a></li>
+  <li><a href="#part5">Part 5. The isoquant map</a></li>
+  <li><a href="#writeup">Write-up</a></li>
+  <li><a href="#scripts">R and Python scripts</a></li>
+</ul>
+<p>This lab follows the Week 1 deck and its lecture. A technology is an abstract relationship between what goes into a productive process, the inputs, and what comes out of it, the outputs. The lecture's example is a coal-fired power plant: capital, labor and fuel go in; electricity and pollution come out. This course mostly works with two inputs, capital \(K\) and labor \(L\), and one output \(q\), and describes the technology by a production function,</p>
+<div class="formula"><p>\[q = f(K, L),\]</p></div>
+<p>which gives the most output that the inputs \((K, L)\) can make.</p>
+<p>The slides for this week draw every idea as a sketch, with no numbers. The page puts numbers on them with the technology that the later weeks use, \(q = K^{1/2}L^{1/2}\), and a plant of \(K = 4\) units of capital, in which 25 workers make 10 units. Part 3 uses a second technology, with an S shape, because the Cobb-Douglas one is too well behaved to show everything the lecture draws.</p>
+<p>One note on the recording: near 22:40 the lecturer's connection drops for about ten seconds, and two build steps of one slide are never seen. Nothing taught is lost.</p>
+<p>Every Do this, Checkpoint and Think about it prompt, and every write-up question, has a Solution tab underneath it. It stays closed until you open it; work the prompt first, then check. On each plot, the checkboxes in the legend hide or show each item. Where two panels sit side by side, the Hide and Both buttons above them let one panel take the full width. Experiments are marked Core or Extension; the Core ones cover what the lecture teaches.</p>
+
+<!-- =================================================================== PART 1 -->
+<h2 id="part1"><span class="partno">Part 1</span>Slices of a technology</h2>
+<p>A production function with two inputs is a surface: a height \(q\) above every point \((L, K)\) of the floor. A surface is hard to draw and harder to read, so the lecture looks at it one slice at a time, and calls each way of slicing an orientation.</p>
+<div class="elements">
+  <div><b>Input-output</b><span>Hold one input fixed and plot output against the other. With capital fixed this is the short-run production function, \(q = f(\bar K, L)\).</span></div>
+  <div><b>Input-input</b><span>Hold output fixed and plot the combinations of inputs that make exactly that much. This curve is an isoquant.</span></div>
+  <div><b>Output-output</b><span>With more than one output, hold the inputs fixed and plot one output against another. The power plant has it (electricity against pollution); a one-output technology does not, and it returns in Week 10.</span></div>
+</div>
+<p>The top panel draws the surface \(q = K^{1/2}L^{1/2}\) and the two cuts. The blue curve is the cut at the plant size you choose; the green curve is the cut at the output you choose, with its shadow on the floor. The two panels underneath show each cut flat, the way the slides draw them.</p>
+
+<section class="lab" id="lab-a" aria-label="Interactive: a production surface with an input-output slice and an input-input slice">
+  <div class="controls">
+    <div class="ctl">
+      <label class="t" for="a-k">Plant (capital held fixed): <span id="a-k-v">4</span></label>
+      <input type="range" id="a-k" min="1" max="9" step="1" value="4">
+      <div class="hint">Cuts the input-output slice, in blue.</div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="a-q">Output held fixed: <span id="a-q-v">10</span></label>
+      <input type="range" id="a-q" min="2" max="20" step="1" value="10">
+      <div class="hint">Cuts the input-input slice, in green.</div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="a-rot">Turn the surface: <span id="a-rot-v">40°</span></label>
+      <input type="range" id="a-rot" min="10" max="80" step="5" value="40">
+    </div>
+    <div class="resetrow"><button class="b link" type="button" id="a-reset">Restore defaults</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3>The technology as a surface</h3>
+      <canvas id="a-surf" class="hero" role="img" aria-label="The production surface over labor and capital, with the curve at the chosen plant size and the level curve at the chosen output"></canvas>
+      <div class="legend toggles" data-for="a-surf"><label><input type="checkbox" data-layer="mesh" checked><i style="border-top:2px solid var(--dots)"></i><span>the surface q = f(K, L)</span></label><label><input type="checkbox" data-layer="slice" checked><i class="fit"></i><span>cut at the plant size</span></label><label><input type="checkbox" data-layer="level" checked><i class="const"></i><span>cut at the output level, and its shadow on the floor</span></label></div>
+    </div>
+    <div class="two">
+      <div class="panel">
+        <div class="phead"><h3 id="a-left-title">Input-output slice</h3><div class="seg paneseg" role="group" aria-label="Show or hide this panel"><button type="button" data-act="hide">Hide</button><button type="button" data-act="both" aria-pressed="true">Both</button></div></div>
+        <canvas id="a-left" role="img" aria-label="Output against labor with capital fixed"></canvas>
+        <div class="legend toggles" data-for="a-left"><label><input type="checkbox" data-layer="f" checked><i class="fit"></i><span>short-run production function</span></label><label><input type="checkbox" data-layer="level" checked><i class="const dash"></i><span>the output held fixed</span></label></div>
+      </div>
+      <div class="panel">
+        <div class="phead"><h3 id="a-right-title">Input-input slice</h3><div class="seg paneseg" role="group" aria-label="Show or hide this panel"><button type="button" data-act="hide">Hide</button><button type="button" data-act="both" aria-pressed="true">Both</button></div></div>
+        <canvas id="a-right" role="img" aria-label="Capital against labor with output fixed: an isoquant"></canvas>
+        <div class="legend toggles" data-for="a-right"><label><input type="checkbox" data-layer="iso" checked><i class="const"></i><span>isoquant</span></label><label><input type="checkbox" data-layer="plant" checked><i class="fit dash"></i><span>the plant size held fixed</span></label></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="status">
+        <div class="stat"><div class="k">Where the slices meet (L, K, q)</div><div class="v truth" id="a-pt"></div></div>
+        <div class="stat"><div class="k">The blue slice</div><div class="v fit" id="a-fq"></div></div>
+        <div class="stat"><div class="k">The green slice</div><div class="v const" id="a-iso"></div></div>
+        <div class="stat"><div class="k">Workers needed for that output in that plant</div><div class="v" id="a-need"></div></div>
+      </div>
+      <p class="cap" id="a-note"></p>
+    </div>
+  </div>
+</section>
+
+<h3>Guided experiments</h3>
+<p>Each experiment loads settings into the panel above it. Press the button, follow the instructions, and record what you see; the write-up asks about it.</p>
+
+<div class="exp" id="exp1">
+  <h3>1. Two slices, one point <span class="badge">Core</span></h3>
+  <div class="settings"><span>plant of 4</span><span>output of 10</span><button class="b link" data-lab="a" data-load='{"k":4,"q":10,"rot":40}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Find the red dot on the surface and in each flat panel, and read where the slices meet. Then raise the output held fixed to 14, and watch which curves move in which panels.</p><details class="sol"><summary>Solution</summary><p>The slices meet at 25 workers, 4 units of capital and 10 units of output. The same point is on the blue curve at height 10 and on the green curve at capital 4. Raising the output to 14 lifts the green cut higher up the surface and moves the isoquant in the right-hand panel up and to the right; the blue curve does not move, because the plant has not changed. The meeting point slides along the blue curve to 49 workers.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The blue slice is \(q = 2\sqrt{L}\) and the green slice is \(K = 100/L\). Both are \(q = K^{1/2}L^{1/2}\) with one of the three variables held at a number.</p><details class="sol"><summary>Solution</summary><p>Put \(K = 4\) into \(q = \sqrt{KL}\): \(q = \sqrt{4L} = 2\sqrt L\), output as a function of labor alone. Put \(q = 10\) instead: \(10 = \sqrt{KL}\), so \(KL = 100\) and \(K = 100/L\), capital as a function of labor alone. The point \((L, K, q) = (25, 4, 10)\) satisfies both, since \(2\sqrt{25} = 10\) and \(100/25 = 4\).</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>The lecture's scatter plots of power plants are slices of this kind: energy against heat input, energy against labor, capital against labor. What is different about a slice cut from data?</p><details class="sol"><summary>Solution</summary><p>In the panel, cutting the input-output slice holds capital at exactly 4 while labor changes. In the data nothing is held fixed: the plants that use more labor also have more capital and burn more fuel, so a plot of energy against labor mixes the effect of labor with the effect of everything that moves with it. That is why the lecture's plot of capital against labor slopes up (plants with more machines have more people to run them), where an isoquant slopes down. A slice of a production function is a thought experiment that the data only approximate.</p></details></div>
+</div>
+
+<div class="exp" id="exp2">
+  <h3>2. A different plant <span class="badge">Core</span></h3>
+  <div class="settings"><span>plant of 1</span><span>output of 10</span><button class="b link" data-lab="a" data-load='{"k":1,"q":10,"rot":40}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>With a plant of 1, read how many workers 10 units need. Raise the plant to 2, 4 and 9 and read it each time. Turn the surface as you go, and say what each line of the grey mesh is.</p><details class="sol"><summary>Solution</summary><p>10 units need 100 workers in a plant of 1 (off the plot), 50 in a plant of 2, 25 in a plant of 4 and 11.11 in a plant of 9. A bigger plant lifts the whole blue slice, so the same output is reached with less labor. The mesh lines that run in the labor direction are these same slices, one for each plant size from 0 to 10; the lines that run the other way are slices with labor held fixed and capital varying.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>In a plant of \(K\), \(q\) units need \(L = q^2/K\) workers. The meeting point moves along the green isoquant as the plant changes, and along the blue slice as the output changes.</p><details class="sol"><summary>Solution</summary><p>Solve \(q = \sqrt{KL}\) for labor: \(L = q^2/K\). For 10 units that is \(100/K\): 100, 50, 25 and 11.11. Changing the plant with output held at 10 keeps the point on the isoquant for 10 and moves it to a different capital. This is the first sight of the idea that Week 3 turns into cost: a firm can make the same output with a small plant and many workers or a large plant and few.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>The surface touches the floor along both axes. What does that say about this technology, and is it true of every technology?</p><details class="sol"><summary>Solution</summary><p>With no labor, or with no capital, output is zero however much there is of the other input: \(\sqrt{K \cdot 0} = 0\). Both inputs are essential. It is a property of this production function, not of technologies in general. For the linear technology \(q = 2K + 4L\), which Part 4 uses, a plant with no workers still makes \(2K\).</p></details></div>
+</div>
+
+<!-- =================================================================== PART 2 -->
+<h2 id="part2"><span class="partno">Part 2</span>Feasible, efficient, impossible</h2>
+<p>The production function gives the most that inputs can make. A firm can also make less than that: it can waste. The technology set collects everything that is possible,</p>
+<div class="formula"><p>\[T = \{(q, K, L) \;:\; q \le f(K, L)\},\]</p></div>
+<p>read aloud as "the set of points \((q, K, L)\) such that \(q\) is no more than \(f(K, L)\)". Its boundary, where \(q = f(K, L)\), is the efficient frontier. A point on the frontier is the most output from those inputs, and also the least input for that output.</p>
+<p>The left panel is the technology set in the input-output slice, with the plant at 4. The right panel is the same set seen in input space for an output of 10: the shaded region holds the bundles that can make 10 units, and its edge is the isoquant. Drag the red point in either panel, or use the sliders.</p>
+
+<section class="lab" id="lab-b" aria-label="Interactive: classify a point against the technology set, in the input-output slice and in input space">
+  <div class="controls">
+    <div class="ctl">
+      <span class="t">Left panel: a point with the plant at 4</span>
+      <label class="t" for="b-L" style="margin-top:6px">Labor: <span id="b-L-v">25.0</span></label>
+      <input type="range" id="b-L" min="0.5" max="50" step="0.5" value="25">
+      <label class="t" for="b-q">Output: <span id="b-q-v">6.0</span></label>
+      <input type="range" id="b-q" min="0" max="20" step="0.5" value="6">
+    </div>
+    <div class="btns">
+      <button class="b primary" type="button" id="b-up">Up to the frontier</button>
+      <button class="b secondary" type="button" id="b-leftward">Left to the frontier</button>
+    </div>
+    <div class="ctl">
+      <span class="t">Right panel: a bundle, for 10 units</span>
+      <label class="t" for="b-bL" style="margin-top:6px">Labor: <span id="b-bL-v">50.0</span></label>
+      <input type="range" id="b-bL" min="1" max="60" step="0.1" value="50">
+      <label class="t" for="b-bK">Capital: <span id="b-bK-v">8.0</span></label>
+      <input type="range" id="b-bK" min="0.2" max="12" step="0.1" value="8">
+    </div>
+    <div class="btns one">
+      <button class="b primary" type="button" id="b-scaleit">Scale the bundle to the isoquant</button>
+    </div>
+    <div class="resetrow"><button class="b link" type="button" id="b-reset">Restore defaults</button></div>
+  </div>
+  <div class="stage">
+    <div class="two">
+      <div class="panel">
+        <div class="phead"><h3>Output against labor <span class="badge" id="b-badge1"></span></h3><div class="seg paneseg" role="group" aria-label="Show or hide this panel"><button type="button" data-act="hide">Hide</button><button type="button" data-act="both" aria-pressed="true">Both</button></div></div>
+        <canvas id="b-left" role="img" aria-label="The technology set under the short-run production function, with a point to classify"></canvas>
+        <div class="legend toggles" data-for="b-left"><label><input type="checkbox" data-layer="set" checked><i class="band" style="background:var(--const)"></i><span>technology set</span></label><label><input type="checkbox" data-layer="front" checked><i class="const"></i><span>efficient frontier, q = f(4, L)</span></label><label><input type="checkbox" data-layer="moves" checked><i style="border-top:2px dotted var(--dots)"></i><span>the two ways to the frontier</span></label></div>
+      </div>
+      <div class="panel">
+        <div class="phead"><h3>Input space, for 10 units <span class="badge" id="b-badge2"></span></h3><div class="seg paneseg" role="group" aria-label="Show or hide this panel"><button type="button" data-act="hide">Hide</button><button type="button" data-act="both" aria-pressed="true">Both</button></div></div>
+        <canvas id="b-right" role="img" aria-label="The bundles of labor and capital that can make 10 units, bounded by the isoquant, with a bundle to classify"></canvas>
+        <div class="legend toggles" data-for="b-right"><label><input type="checkbox" data-layer="set" checked><i class="band" style="background:var(--const)"></i><span>bundles that can make 10</span></label><label><input type="checkbox" data-layer="iso" checked><i class="const"></i><span>isoquant for 10</span></label><label><input type="checkbox" data-layer="ray" checked><i style="border-top:2px dotted var(--dots)"></i><span>ray from the origin</span></label><label><input type="checkbox" data-layer="ab" checked><i class="dot" style="background:var(--fit)"></i><span>the lecture's A and B</span></label></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="status">
+        <div class="stat"><div class="k">Left point (q, K, L)</div><div class="v truth" id="b-pt"></div></div>
+        <div class="stat"><div class="k">Most output from that labor</div><div class="v const" id="b-top"></div></div>
+        <div class="stat"><div class="k">Least labor for that output</div><div class="v const" id="b-need"></div></div>
+      </div>
+      <p class="cap" id="b-note1"></p>
+      <div class="status">
+        <div class="stat"><div class="k">Right bundle (L, K)</div><div class="v truth" id="b-bundle"></div></div>
+        <div class="stat"><div class="k">Most it can make</div><div class="v" id="b-can"></div></div>
+        <div class="stat"><div class="k">Scale that puts it on the isoquant</div><div class="v" id="b-scale"></div></div>
+        <div class="stat"><div class="k">The bundle on its ray that makes 10</div><div class="v const" id="b-on"></div></div>
+      </div>
+      <p class="cap" id="b-note2"></p>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp3">
+  <h3>3. Three points with 25 workers <span class="badge">Core</span></h3>
+  <div class="settings"><span>plant of 4</span><span>25 workers, 6 units</span><button class="b link" data-lab="b" data-load='{"L":25,"q":6,"bL":50,"bK":8}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>In the left panel, read the verdict on 6 units from 25 workers, and the two numbers beside it. Press Up to the frontier and read the verdict again. Then slide the output to 12.</p><details class="sol"><summary>Solution</summary><p>6 units from 25 workers is feasible and not efficient: the same 25 workers could make 10 units, or the same 6 units could be made by 9 workers. After Up to the frontier the point is at 10 units and is efficient. At 12 units it is impossible: 25 workers make at most 10 in this plant, and 12 units would take 36.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>\((6, 4, 25)\) and \((10, 4, 25)\) are in \(T\), and \((12, 4, 25)\) is not. Only \((10, 4, 25)\) is on the efficient frontier.</p><details class="sol"><summary>Solution</summary><p>\(f(4, 25) = \sqrt{100} = 10\). The set asks for \(q \le 10\): 6 and 10 pass, 12 fails. The frontier asks for \(q = 10\) exactly. The weak inequality is what lets the set include the points under the curve as well as the curve itself: producing less than the most is always possible.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>The lecture gives two ways to see that a point under the curve is inefficient. What are they, and what do the two dotted lines in the panel have to do with them?</p><details class="sol"><summary>Solution</summary><p>Move straight up: the same inputs could make more output. Or move straight left: the same output could be made with less input. The vertical dotted line is the first, ending at the most output for that labor; the horizontal one is the second, ending at the least labor for that output. They are the two readings of the frontier in the deck: the maximum output from given inputs, and the minimum input for a given output. A point is efficient when both lines have length zero.</p></details></div>
+</div>
+
+<div class="exp" id="exp4">
+  <h3>4. The lecture's A and B <span class="badge">Core</span></h3>
+  <div class="settings"><span>bundle B: 50 workers, 8 capital</span><button class="b link" data-lab="b" data-load='{"L":25,"q":10,"bL":50,"bK":8}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>In the right panel the red bundle starts on B. Read its verdict, what it can make, and the scale. Press Scale the bundle to the isoquant. Then set the bundle to 10 workers and 4 units of capital.</p><details class="sol"><summary>Solution</summary><p>B, at (50, 8), is inside the set: it can make 10 units, and as many as 20. Half of it is enough for 10, and scaling it by 0.500 lands it on A, at (25, 4), on the isoquant. The bundle (10, 4) is below the isoquant: it makes at most 6.32 units, and would have to be 1.581 times as large, (15.81, 6.32), to make 10.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>In the deck's notation, for the output level 10: \(A \in T_{bdy}\), the boundary, and \(B \in T_{int}\), the interior. A and B lie on one ray from the origin.</p><details class="sol"><summary>Solution</summary><p>A makes exactly 10, \(\sqrt{4 \times 25} = 10\), so it is on the isoquant, which is the boundary of the set in this picture. B makes \(\sqrt{8 \times 50} = 20\), more than 10, so for the output level 10 it lies strictly inside. Both have \(K/L = 0.16\), so one is a multiple of the other: B is twice A. The lecture points this out: cutting capital and labor by the same factor scales B down to A and still makes the 10 units.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>A student asks whether B can be produced at all. The lecturer's answer is that B is feasible but costs more. Why does it cost more, when no prices have been mentioned?</p><details class="sol"><summary>Solution</summary><p>Inputs are not free: workers are paid and the owners of capital are paid. B uses twice as much of both inputs as A to make the same 10 units, so whatever the two prices are, as long as they are positive, B costs twice what A does. No particular prices are needed to say that a bundle with more of everything costs more. Choosing among the bundles that are on the isoquant, which trade one input for the other, does need prices, and that is Week 3.</p></details></div>
+  <div class="block gotcha"><p class="tag">Gotcha</p><p>Efficient is always efficient for some output. B is wasteful as a way to make 10 units and exactly right as a way to make 20. The shaded region in the right panel is drawn for 10 units; for another output the isoquant, and the verdict on every bundle, would be different.</p></div>
+</div>
+
+<!-- =================================================================== PART 3 -->
+<h2 id="part3"><span class="partno">Part 3</span>Marginal and average product</h2>
+<p>Two numbers describe a point on the short-run production function. The marginal product of labor is the slope of the curve there, what one more worker adds. The average product of labor is output per worker so far.</p>
+<div class="formula"><p>\[MP_L = \frac{\partial f(K, L)}{\partial L}, \qquad AP_L = \frac{f(K, L)}{L}.\]</p></div>
+<p>On the graph the marginal product is the slope of the tangent line, and the average product is the slope of the ray from the origin to the point. The lecture compares them on an S-shaped technology: one worker alone can hardly run the plant, a second more than doubles the output, and later workers crowd each other. The panel uses</p>
+<div class="formula"><p>\[q = 100\,e^{-20/L}, \qquad MP_L = \frac{20}{L^2}\,q, \qquad AP_L = \frac{q}{L}.\]</p></div>
+<p>The left panel shows the curve with its tangent and its ray; the right panel plots the two slopes against labor.</p>
+
+<section class="lab" id="lab-c" aria-label="Interactive: the marginal and the average product of labor on an S-shaped production function">
+  <div class="controls">
+    <div class="ctl">
+      <label class="t" for="c-L">Labor: <span id="c-L-v">5</span></label>
+      <input type="range" id="c-L" min="1" max="60" step="0.5" value="5">
+    </div>
+    <div class="btns">
+      <button class="b primary" type="button" id="c-gomp">Go to the highest marginal product</button>
+      <button class="b secondary" type="button" id="c-goap" style="grid-column:1 / -1">Go to the highest average product</button>
+    </div>
+    <div class="resetrow"><button class="b link" type="button" id="c-reset">Restore defaults</button></div>
+  </div>
+  <div class="stage">
+    <div class="two">
+      <div class="panel">
+        <div class="phead"><h3>Output against labor</h3><div class="seg paneseg" role="group" aria-label="Show or hide this panel"><button type="button" data-act="hide">Hide</button><button type="button" data-act="both" aria-pressed="true">Both</button></div></div>
+        <canvas id="c-left" role="img" aria-label="An S-shaped production function with its tangent line and the ray from the origin at the chosen labor"></canvas>
+        <div class="legend toggles" data-for="c-left"><label><input type="checkbox" data-layer="f" checked><i class="const"></i><span>production function</span></label><label><input type="checkbox" data-layer="tan" checked><i class="truth"></i><span>tangent (its slope is MP)</span></label><label><input type="checkbox" data-layer="ray" checked><i class="fit dash"></i><span>ray from the origin (its slope is AP)</span></label></div>
+      </div>
+      <div class="panel">
+        <div class="phead"><h3>The two slopes</h3><div class="seg paneseg" role="group" aria-label="Show or hide this panel"><button type="button" data-act="hide">Hide</button><button type="button" data-act="both" aria-pressed="true">Both</button></div></div>
+        <canvas id="c-right" role="img" aria-label="The marginal product and the average product of labor against labor"></canvas>
+        <div class="legend toggles" data-for="c-right"><label><input type="checkbox" data-layer="mp" checked><i class="truth"></i><span>marginal product</span></label><label><input type="checkbox" data-layer="ap" checked><i class="fit"></i><span>average product</span></label><label><input type="checkbox" data-layer="peaks" checked><i style="border-top:2px dotted var(--dots)"></i><span>where each is highest</span></label></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="status">
+        <div class="stat"><div class="k">Output</div><div class="v const" id="c-q"></div></div>
+        <div class="stat"><div class="k">Marginal product</div><div class="v truth" id="c-mp"></div></div>
+        <div class="stat"><div class="k">Average product</div><div class="v fit" id="c-ap"></div></div>
+        <div class="stat"><div class="k">Slope of the average product, (MP − AP)/L</div><div class="v" id="c-slope"></div></div>
+      </div>
+      <p class="cap" id="c-note"></p>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp5">
+  <h3>5. A tangent and a ray <span class="badge">Core</span></h3>
+  <div class="settings"><span>5 workers</span><button class="b link" data-lab="c" data-load='{"L":5}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the output, the marginal product and the average product at 5 workers, and compare the slopes of the red tangent and the blue dashed ray. Then slide to 40 workers and do the same.</p><details class="sol"><summary>Solution</summary><p>At 5 workers: output 1.83, marginal product 1.465, average product 0.366. The tangent is four times as steep as the ray: the next worker adds far more than the average worker has so far. At 40 workers: output 60.65, marginal product 0.758, average product 1.516. Now the ray is the steeper line, and the next worker adds half of what the average worker has.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>100 units made by 5 workers is an average product of 20 units per worker. In the panel, 1.83 units made by 5 workers is 0.366 per worker.</p><details class="sol"><summary>Solution</summary><p>The average product is output divided by labor, nothing more: \(1.83/5 = 0.366\) and \(60.65/40 = 1.516\). On the graph a ray from the origin to the point \((L, q)\) rises \(q\) over a run of \(L\), so its slope is \(q/L\). The first pair of numbers is the lecture's own arithmetic example.</p></details></div>
+</div>
+
+<div class="exp" id="exp6">
+  <h3>6. They do not peak together <span class="badge">Core</span></h3>
+  <div class="settings"><span>10 workers</span><button class="b link" data-lab="c" data-load='{"L":10}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>At 10 workers the marginal product is at its highest. Read both products. Press Go to the highest average product and read them again. What has happened to the tangent and the ray?</p><details class="sol"><summary>Solution</summary><p>At 10 workers the marginal product is 2.707, its peak, and the average product is 1.353 and still rising. At 20 workers the average product is at its peak, 1.839, and the marginal product is 1.839 too, already on its way down. The tangent and the ray have become the same line: the ray from the origin just touches the curve.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The deck proves that the slope of the average product is \((MP_L - AP_L)/L\). At 5 workers that is \(+0.2198\); at 20 it is zero; at 40 it is \(-0.0190\).</p><details class="sol"><summary>Solution</summary><p>By the quotient rule, \(\dfrac{d}{dL}\dfrac{f(L)}{L} = \dfrac{f'(L)\,L - f(L)}{L^2} = \dfrac{1}{L}\Bigl(f'(L) - \dfrac{f(L)}{L}\Bigr) = \dfrac{MP_L - AP_L}{L}\). So the average product rises where the marginal product is above it, falls where the marginal product is below it, and is flat, at its highest, where they are equal. \((1.465 - 0.366)/5 = 0.2198\) and \((0.758 - 1.516)/40 = -0.0190\). Nothing was assumed about \(f\), so this holds for every technology, not only this one.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Why should a marginal value above the average pull the average up? The lecture's example is a very rich man joining the class meeting.</p><details class="sol"><summary>Solution</summary><p>An average moves toward whatever is added to it. If someone far richer than the average person in the meeting joins, the average wealth in the meeting rises; if someone with nothing joins, it falls. A worker who adds more output than the average worker so far raises output per worker, and one who adds less lowers it. The marginal product can be falling and still be pulling the average up, as it is between 10 and 20 workers here: what matters is whether it is above the average, not which way it is heading.</p></details></div>
+  <div class="block gotcha"><p class="tag">Gotcha</p><p>The marginal product peaks where the production function is steepest, its inflection point, at 10 workers. The average product peaks later, at 20, where the marginal product crosses it from above. "The marginal product curve reaches its maximum where it meets the average product curve" has the two names the wrong way round.</p></div>
+</div>
+
+<!-- =================================================================== PART 4 -->
+<h2 id="part4"><span class="partno">Part 4</span>Two properties of a technology</h2>
+<p>The lecture asks what a plot of output against labor should look like, and settles on two restrictions.</p>
+<div class="elements">
+  <div><b>Monotonicity</b><span>More of an input never means less output, holding the others fixed: \(MP_L = \partial f/\partial L \gt 0\). The curve slopes up.</span></div>
+  <div><b>Diminishing marginal product</b><span>Each further unit of an input adds less than the one before, holding the others fixed: \(\partial MP_L/\partial L = \partial^2 f/\partial L^2 \lt 0\). The curve is concave, a frown.</span></div>
+</div>
+<p>Both are conditions on derivatives, so both can be checked. The panel does it for four short-run technologies: the linear and Cobb-Douglas technologies that Week 2's lecture works through, the S shape of Part 3 with a plant-size slider added, and, as an Extension, a technology from the problem set with a parameter \(\gamma\). The left panel shows output against labor with its tangent; the right panel shows the marginal product, whose height tests the first property and whose slope tests the second.</p>
+
+<section class="lab" id="lab-d" aria-label="Interactive: monotonicity and diminishing marginal product for four short-run technologies">
+  <div class="controls">
+    <div class="ctl">
+      <span class="t">Technology</span>
+      <div class="seg wrap" role="group" aria-label="Choose a technology" id="d-tech">
+        <button type="button" data-t="lin" style="flex:1 1 45%">Linear</button><button type="button" data-t="cd" aria-pressed="true" style="flex:1 1 45%;border-right:0;border-bottom:1px solid var(--rule)">Cobb-Douglas</button><button type="button" data-t="s" style="flex:1 1 45%;border-right:1px solid var(--rule)">S shape</button><button type="button" data-t="ext" style="flex:1 1 45%">With γ</button>
+      </div>
+      <div class="hint" id="d-formula"></div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="d-k">Plant K: <span id="d-k-v">4</span></label>
+      <input type="range" id="d-k" min="1" max="9" step="1" value="4">
+    </div>
+    <div class="ctl">
+      <label class="t" for="d-g">Exponent γ (for the last technology): <span id="d-g-v">0.50</span></label>
+      <input type="range" id="d-g" min="0.25" max="2" step="0.25" value="0.5">
+    </div>
+    <div class="ctl">
+      <label class="t" for="d-L">Labor: <span id="d-L-v">25</span></label>
+      <input type="range" id="d-L" min="1" max="60" step="1" value="25">
+    </div>
+    <div class="resetrow"><button class="b link" type="button" id="d-reset">Restore defaults</button></div>
+  </div>
+  <div class="stage">
+    <div class="two">
+      <div class="panel">
+        <div class="phead"><h3>Output against labor</h3><div class="seg paneseg" role="group" aria-label="Show or hide this panel"><button type="button" data-act="hide">Hide</button><button type="button" data-act="both" aria-pressed="true">Both</button></div></div>
+        <canvas id="d-left" role="img" aria-label="The short-run production function of the chosen technology with its tangent at the chosen labor"></canvas>
+        <div class="legend toggles" data-for="d-left"><label><input type="checkbox" data-layer="f" checked><i class="const"></i><span>production function</span></label><label><input type="checkbox" data-layer="tan" checked><i class="truth"></i><span>tangent</span></label></div>
+      </div>
+      <div class="panel">
+        <div class="phead"><h3>Its slope: the marginal product</h3><div class="seg paneseg" role="group" aria-label="Show or hide this panel"><button type="button" data-act="hide">Hide</button><button type="button" data-act="both" aria-pressed="true">Both</button></div></div>
+        <canvas id="d-right" role="img" aria-label="The marginal product of labor against labor for the chosen technology"></canvas>
+        <div class="legend toggles" data-for="d-right"><label><input type="checkbox" data-layer="mp" checked><i class="truth"></i><span>marginal product of labor</span></label></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="status">
+        <div class="stat"><div class="k">Output</div><div class="v const" id="d-q"></div></div>
+        <div class="stat"><div class="k">Marginal product (first derivative)</div><div class="v truth" id="d-mp"></div></div>
+        <div class="stat"><div class="k">Its slope (second derivative)</div><div class="v" id="d-d2"></div></div>
+      </div>
+      <div class="status">
+        <div class="stat"><div class="k">Monotonicity, across the plot</div><div class="v" id="d-mono"></div></div>
+        <div class="stat"><div class="k">Diminishing marginal product, across the plot</div><div class="v" id="d-dmp"></div></div>
+      </div>
+      <p class="cap" id="d-note"></p>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp7">
+  <h3>7. Cobb-Douglas: both hold <span class="badge">Core</span></h3>
+  <div class="settings"><span>Cobb-Douglas</span><span>plant of 4, 25 workers</span><button class="b link" data-lab="d" data-load='{"t":"cd","k":4,"g":0.5,"L":25}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the output, the marginal product and its slope at 25 workers, and the two verdicts. Slide the labor down to 5 and read them again. Then put the labor back to 25 and raise the plant to 9.</p><details class="sol"><summary>Solution</summary><p>At 25 workers: output 10.00, marginal product 0.200, slope −0.0040. At 5 workers: output 4.47, marginal product 0.447, slope −0.0447. The marginal product is positive everywhere and falls from the first worker on, so both properties hold at every level of labor. In a plant of 9 the 25th worker adds 0.300, not 0.200: more capital makes each worker more productive.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>For \(q = K^{1/2}L^{1/2}\), \(MP_L = \tfrac12\sqrt{K/L}\), which is positive, and its derivative in labor is \(-\tfrac14 K^{1/2}L^{-3/2}\), which is negative.</p><details class="sol"><summary>Solution</summary><p>\(\partial q/\partial L = \tfrac12 K^{1/2}L^{-1/2}\). With \(K = 4\) and \(L = 25\): \(\tfrac12 \times 2/5 = 0.2\). Differentiate again: \(-\tfrac14 K^{1/2}L^{-3/2} = -\tfrac14 \times 2/125 = -0.004\). The first derivative has \(K\) in it, which is why the plant matters for the marginal product of labor: \(\tfrac12\sqrt{9/25} = 0.3\).</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Why should the marginal product of labor fall as workers are added? The lecture's answer starts from what is being held fixed.</p><details class="sol"><summary>Solution</summary><p>Capital is fixed: the plant is a factory of a given size, with its machines and its production line. The first workers have all of it to work with. Workers who keep being added share the same machines and floor space, get in each other's way, and each adds less than the one before. The property is about adding one input while the others stay put. It says nothing about what happens when the plant grows along with the workforce; that is returns to scale, in Week 2.</p></details></div>
+</div>
+
+<div class="exp" id="exp8">
+  <h3>8. Linear: one holds <span class="badge">Core</span></h3>
+  <div class="settings"><span>linear</span><span>plant of 4, 25 workers</span><button class="b link" data-lab="d" data-load='{"t":"lin","k":4,"g":0.5,"L":25}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the marginal product and its slope at 25 workers and at 5, and the two verdicts. Then raise the plant to 9 and say what changed.</p><details class="sol"><summary>Solution</summary><p>The marginal product is 4.000 at every level of labor, and its slope is zero. Monotonicity holds; diminishing marginal product fails, because the marginal product is constant: it does not rise, and it does not fall either. A bigger plant raises output at every level of labor, by 2 units for each unit of capital (108 to 118 at 25 workers), and leaves the marginal product of labor at 4.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>For \(q = 2K + 4L\), \(MP_L = 4\) and \(\partial MP_L/\partial L = 0\). The marginal product of labor does not depend on the plant.</p><details class="sol"><summary>Solution</summary><p>The production function is a straight line in labor with slope 4, so its first derivative is the constant 4 and its second is zero. The strict inequality in the definition of diminishing marginal product is not met. \(K\) enters only through the term \(2K\), which shifts the line up without changing its slope: in this technology the inputs do not help each other. They are perfect substitutes, which Week 2 takes up.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Could the marginal product of a worker ever be negative, so that monotonicity failed? The lecturer argues that it need not be, with a worker sent to stand in the corner.</p><details class="sol"><summary>Solution</summary><p>Suppose one more worker would get in the way so badly that output fell. The firm does not have to let that happen: it can leave the worker idle, standing in the corner, and produce what it produced before. So with the option of not using an input, more of the input never has to lower output. This is why monotonicity is a reasonable thing to assume about a production function, which records the most that the inputs can make, not what a badly run firm would make.</p></details></div>
+</div>
+
+<div class="exp" id="exp9">
+  <h3>9. The S shape: one holds only past a point <span class="badge">Core</span></h3>
+  <div class="settings"><span>S shape</span><span>plant of 4, 5 workers</span><button class="b link" data-lab="d" data-load='{"t":"s","k":4,"g":0.5,"L":5}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the marginal product and its slope at 5 workers, then at 25. Slide the labor across the plot and find where the slope changes sign. What do the two verdicts say?</p><details class="sol"><summary>Solution</summary><p>At 5 workers the marginal product is 1.465 and its slope is +0.5861: it is increasing. At 25 workers the marginal product is 1.438 and its slope is −0.0690: it is diminishing. The sign changes at 10 workers, where the marginal product is highest. Monotonicity holds at every level of labor. Diminishing marginal product holds only past 10 workers.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>With the plant at 4 this is the technology of Part 3, \(q = 100\,e^{-20/L}\). Its second derivative has the sign of \(10 - L\).</p><details class="sol"><summary>Solution</summary><p>\(MP_L = 2000\,e^{-20/L}/L^2\), and differentiating again gives \(4000\,(10 - L)\,e^{-20/L}/L^4\). Everything in it is positive except \(10 - L\), so the marginal product rises below 10 workers and falls above. The lecture says the same of its sketch: the property holds only past a threshold. In the left panel the curve is a smile up to 10 workers and a frown after: a positive second derivative, then a negative one.</p></details></div>
+  <div class="block gotcha"><p class="tag">Gotcha</p><p>Diminishing marginal product does not mean diminishing output. Past 10 workers each worker adds less than the one before, and output still rises with every worker. The curve flattens; it does not turn down.</p></div>
+</div>
+
+<div class="exp" id="exp10">
+  <h3>10. A technology with a parameter <span class="badge">Extension</span></h3>
+  <div class="settings"><span>q = 20L<sup>γ</sup> + L</span><span>γ = 0.5, 25 workers</span><button class="b link" data-lab="d" data-load='{"t":"ext","k":4,"g":0.5,"L":25}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>This is the technology of Problem 1 of the problem set, \(q = K^{1/3}E^{1/2}L^{\gamma} + L\), with capital at 8 and energy at 100, so that \(q = 20L^{\gamma} + L\). Read the output, the marginal product and its slope at 25 workers with γ = 0.5. Then set γ to 1 and to 1.5.</p><details class="sol"><summary>Solution</summary><p>With γ = 0.5: output 125.00, marginal product 3.000, slope −0.0400, and the marginal product diminishes at every level of labor. With γ = 1: output 525.00, marginal product 21.000, slope zero; the technology has become linear in labor. With γ = 1.5: output 2,525.00, marginal product 151.000, slope +3.0000; the marginal product rises at every level of labor and the curve is a smile.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>\(MP_L = 20\gamma L^{\gamma - 1} + 1\) and its slope is \(20\gamma(\gamma - 1)L^{\gamma - 2}\), which has the sign of \(\gamma - 1\).</p><details class="sol"><summary>Solution</summary><p>\(K^{1/3}E^{1/2} = 8^{1/3} \times 100^{1/2} = 2 \times 10 = 20\). Differentiating \(20L^{\gamma} + L\) once gives \(20\gamma L^{\gamma-1} + 1\), which is positive for every positive γ, so the technology is always monotonic in labor. Differentiating again gives \(20\gamma(\gamma - 1)L^{\gamma-2}\): negative when γ is below 1, zero when γ is 1 and positive when γ is above 1. So the shape of the short-run production function is decided by whether the exponent on labor is below, at or above one.</p></details></div>
+</div>
+
+<!-- =================================================================== PART 5 -->
+<h2 id="part5"><span class="partno">Part 5</span>The isoquant map</h2>
+<p>The lecture ends back in input space. An isoquant is a level curve of the production function: the bundles \((K, L)\) that make exactly \(q\) when nothing is wasted. It is the producer's version of an indifference curve. Draw one for each of several outputs and the result is the isoquant map, a picture of the whole surface seen from above. For a well-behaved technology the deck lists what the map must look like.</p>
+<div class="elements">
+  <div><b>Higher means more</b><span>Isoquants up and to the right belong to higher outputs.</span></div>
+  <div><b>They slope down</b><span>To keep output the same with less of one input, the firm needs more of the other.</span></div>
+  <div><b>They never cross</b><span>A bundle makes one most output, not two.</span></div>
+  <div><b>They bow in toward the origin</b><span>The lecture leaves this one for next week.</span></div>
+</div>
+<p>The first three follow from monotonicity. The panel draws the map for \(q = K^{1/2}L^{1/2}\) and two bundles that you can drag. The green region holds every bundle with at least as much of both inputs as bundle 1; the red region holds every bundle with no more of either. The amber line is the tangent to the isoquant at bundle 1.</p>
+
+<section class="lab" id="lab-e" aria-label="Interactive: an isoquant map with two bundles, the regions with more and with less of both inputs, and the tangent at the first bundle">
+  <div class="controls">
+    <div class="ctl">
+      <span class="t">Bundle 1</span>
+      <label class="t" for="e-L1" style="margin-top:6px">Labor: <span id="e-L1-v">25.0</span></label>
+      <input type="range" id="e-L1" min="1" max="60" step="0.5" value="25">
+      <label class="t" for="e-K1">Capital: <span id="e-K1-v">4.0</span></label>
+      <input type="range" id="e-K1" min="0.2" max="12" step="0.1" value="4">
+    </div>
+    <div class="ctl">
+      <span class="t">Bundle 2</span>
+      <label class="t" for="e-L2" style="margin-top:6px">Labor: <span id="e-L2-v">50.0</span></label>
+      <input type="range" id="e-L2" min="1" max="60" step="0.5" value="50">
+      <label class="t" for="e-K2">Capital: <span id="e-K2-v">8.0</span></label>
+      <input type="range" id="e-K2" min="0.2" max="12" step="0.1" value="8">
+    </div>
+    <div class="btns one">
+      <button class="b primary" type="button" id="e-same">Put bundle 2 on bundle 1's isoquant</button>
+    </div>
+    <div class="resetrow"><button class="b link" type="button" id="e-reset">Restore defaults</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3>Input space</h3>
+      <canvas id="e-plot" class="hero" role="img" aria-label="Isoquants for outputs of 5, 10, 15 and 20, two bundles, the isoquant through the first bundle and its tangent line"></canvas>
+      <div class="legend toggles" data-for="e-plot"><label><input type="checkbox" data-layer="map" checked><i style="border-top:2px solid var(--dots)"></i><span>isoquant map</span></label><label><input type="checkbox" data-layer="mine" checked><i class="fit"></i><span>isoquant through bundle 1</span></label><label><input type="checkbox" data-layer="quad" checked><i class="band" style="background:var(--const)"></i><span>more of both, and less of both, than bundle 1</span></label><label><input type="checkbox" data-layer="tan" checked><i class="mean" style="border-top-style:solid"></i><span>tangent at bundle 1</span></label></div>
+      <div class="status">
+        <div class="stat"><div class="k">Output of bundle 1</div><div class="v fit" id="e-q1"></div></div>
+        <div class="stat"><div class="k">Output of bundle 2</div><div class="v truth" id="e-q2"></div></div>
+        <div class="stat"><div class="k">Slope of the tangent at bundle 1</div><div class="v" id="e-slope" style="color:var(--mean)"></div></div>
+        <div class="stat"><div class="k">Capital that replaces one worker there</div><div class="v" id="e-trade"></div></div>
+      </div>
+      <p class="cap" id="e-note"></p>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp11">
+  <h3>11. Higher means more <span class="badge">Core</span></h3>
+  <div class="settings"><span>bundle 1: (25, 4)</span><span>bundle 2: (50, 8)</span><button class="b link" data-lab="e" data-load='{"L1":25,"K1":4,"L2":50,"K2":8}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the output of each bundle. Drag bundle 2 around inside the green region, then inside the red region, and watch its output against bundle 1's.</p><details class="sol"><summary>Solution</summary><p>Bundle 1, (25, 4), makes 10.00 and bundle 2, (50, 8), makes 20.00. Anywhere in the green region bundle 2 has at least as much of both inputs and makes more than 10; anywhere in the red region it has no more of either and makes less than 10. Only in the two unshaded corners, where it has more of one input and less of the other, can it make more, less or the same.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Monotonicity says more of an input, with the other held fixed, gives more output. So every bundle up and to the right of another is on a higher isoquant.</p><details class="sol"><summary>Solution</summary><p>Go from bundle 1 to a bundle in the green region in two steps: first add the extra labor with capital held fixed, then add the extra capital with labor held fixed. Output does not fall at either step, and rises at any step that adds something. So the bundle makes more than bundle 1 and cannot be on bundle 1's isoquant. Higher isoquants, up and to the right, mean more output.</p></details></div>
+</div>
+
+<div class="exp" id="exp12">
+  <h3>12. Sloping down, and never crossing <span class="badge">Core</span></h3>
+  <div class="settings"><span>bundle 1: (25, 4)</span><span>bundle 2: (50, 4)</span><button class="b link" data-lab="e" data-load='{"L1":25,"K1":4,"L2":50,"K2":4}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Bundle 2 has twice the labor of bundle 1 and the same capital. Read its output. Press Put bundle 2 on bundle 1's isoquant and read where it goes. Which regions does the blue isoquant pass through, and which does it stay out of?</p><details class="sol"><summary>Solution</summary><p>At (50, 4) bundle 2 makes 14.14, more than bundle 1's 10. To get back to 10 units with 50 workers it has to give up capital: the button moves it to (50, 2). The blue isoquant runs through the two unshaded corners only. It never enters the green region or the red one, so it has to fall from left to right.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>An isoquant that sloped up would pass through the green region, and then two bundles on one isoquant would differ by having more of both inputs. Two isoquants that crossed would give one bundle two different outputs, or put a bundle with more of both inputs on the lower one.</p><details class="sol"><summary>Solution</summary><p>Sloping down: experiment 11 showed that every bundle in the green region makes strictly more than bundle 1, so none of them can be on its isoquant. An upward-sloping stretch through bundle 1 would have to go there. As the lecture puts it, an isoquant that sloped up would mean one input was a "bad" that hurt production. Never crossing: suppose the isoquants for 10 and for 15 crossed at a bundle. Follow each a little way from the crossing. On one side of it the isoquant for 15 lies below and to the left of the isoquant for 10, so a bundle making 15 has less of both inputs than a bundle making 10, which monotonicity rules out. The lecture calls it a logical contradiction.</p></details></div>
+</div>
+
+<div class="exp" id="exp13">
+  <h3>13. The slope of the tangent <span class="badge">Core</span></h3>
+  <div class="settings"><span>bundle 1: (25, 4)</span><span>bundle 2: (50, 2)</span><button class="b link" data-lab="e" data-load='{"L1":25,"K1":4,"L2":50,"K2":2}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the slope of the tangent at bundle 1. Then move bundle 1 to (50, 2) and to (10, 10), which are on the same isoquant, and read the slope each time.</p><details class="sol"><summary>Solution</summary><p>At (25, 4) the slope is −0.1600: near that bundle, one worker fewer has to be made up by about 0.16 units of capital to keep output at 10. At (50, 2) it is −0.0400, and at (10, 10) it is −1.0000. All three bundles make 10 units. The isoquant is steep where the firm has much capital and few workers, and flat where it has many workers and little capital.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Along the isoquant \(K = q^2/L\), so its slope is \(dK/dL = -q^2/L^2 = -K/L\). The lecture names this slope the marginal rate of technical substitution, the MRTS.</p><details class="sol"><summary>Solution</summary><p>Differentiate \(K = q^2 L^{-1}\) with \(q\) held fixed: \(-q^2 L^{-2}\). Since \(q^2 = KL\) on the isoquant, that is \(-KL/L^2 = -K/L\): \(-4/25 = -0.16\), \(-2/50 = -0.04\), \(-10/10 = -1\). The MRTS is the slope of the tangent line at a point on the isoquant, \(dK/dL\) with output held fixed, and it is negative because isoquants slope down. This is where the lecture stops. Week 2 computes the MRTS for any technology, as minus the ratio of the marginal products.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>The magnitude of the slope fell from 1 to 0.16 to 0.04 as labor rose from 10 to 25 to 50. What does that say about swapping workers for machines, and which of the deck's four properties is it?</p><details class="sol"><summary>Solution</summary><p>When the firm has few workers and much capital, a worker is hard to replace: losing one takes a whole unit of capital to make up. When it has many workers and little capital, a worker is easy to replace: 0.04 units of capital will do. The more of an input the firm already uses, the less of the other input one unit of it is worth. On the graph this is the isoquant bowing in toward the origin, the fourth property on the deck's list, which the lecture calls diminishing MRTS and leaves for Week 2.</p></details></div>
+</div>
+
+<!-- =================================================================== WRITE-UP -->
+<h2 id="writeup">Write-up</h2>
+<ol class="q">
+  <li>From experiments 1 and 2, write the equations of the input-output slice with the plant at 4 and of the input-input slice at 10 units, give the point where they meet, and report how many workers 10 units need in plants of 2, 4 and 9.<details class="sol"><summary>Solution</summary><p>Input-output slice: \(q = 2\sqrt L\). Input-input slice: \(K = 100/L\). They meet at \((L, K, q) = (25, 4, 10)\). In a plant of \(K\), 10 units need \(100/K\) workers: 50, 25 and 11.11.</p></details></li>
+  <li>From experiments 3 and 4, classify each of these as efficient, feasible but not efficient, or impossible, and give the number that decides it: 6 units from 25 workers in a plant of 4; 12 units from 25 workers in a plant of 4; the bundle (50, 8) as a way to make 10 units; the bundle (10, 4) as a way to make 10 units.<details class="sol"><summary>Solution</summary><p>6 units from 25 workers: feasible but not efficient, since those inputs make 10 (or 6 units need only 9 workers). 12 units from 25 workers: impossible, since those inputs make at most 10 (12 would need 36 workers). The bundle (50, 8): feasible but not efficient for 10 units, since it can make 20 and half of it, (25, 4), is enough. The bundle (10, 4): it cannot make 10 units; it makes at most 6.32.</p></details></li>
+  <li>From experiments 5 and 6, report the marginal and the average product of labor at 5, 10, 20 and 40 workers on the S-shaped technology, say whether the average product is rising, flat or falling at each, and state the rule that connects the two.<details class="sol"><summary>Solution</summary><p>At 5 workers: MP 1.465, AP 0.366, rising. At 10: MP 2.707 (its highest), AP 1.353, rising. At 20: both 1.839, flat, the highest average product. At 40: MP 0.758, AP 1.516, falling. The slope of the average product is \((MP_L - AP_L)/L\): the average rises where the marginal is above it, falls where the marginal is below it, and is highest where they are equal.</p></details></li>
+  <li>From experiments 7 to 9, make a table with a row for each of the linear, Cobb-Douglas and S-shaped technologies (plant of 4) and columns for the marginal product at 5 and at 25 workers, whether monotonicity holds, and whether diminishing marginal product holds.<details class="sol"><summary>Solution</summary><p>Linear: 4.000 and 4.000; monotonicity holds; diminishing marginal product fails, because the marginal product is constant. Cobb-Douglas: 0.447 and 0.200; both hold at every level of labor. S shape: 1.465 and 1.438, with a peak of 2.707 at 10 workers between them; monotonicity holds; diminishing marginal product holds only past 10 workers.</p></details></li>
+  <li>From experiments 11 and 12, explain in three or four sentences why an isoquant of a monotonic technology must slope down, using the green and red regions of the panel.<details class="sol"><summary>Solution</summary><p>Every bundle in the green region has at least as much of both inputs as bundle 1 and more of one, so by monotonicity it makes more output than bundle 1. Every bundle in the red region makes less. Bundles on bundle 1's isoquant make exactly the same output, so the isoquant cannot pass through either region. That leaves the two corners where one input is higher and the other lower, so moving along the isoquant to more labor means less capital.</p></details></li>
+  <li>From experiment 13, report the slope of the isoquant for 10 units at (10, 10), (25, 4) and (50, 2), give its formula, and say what the lecture names it.<details class="sol"><summary>Solution</summary><p>−1.0000, −0.1600 and −0.0400. Along the isoquant \(K = 100/L\), so the slope is \(-100/L^2 = -K/L\). It is the marginal rate of technical substitution, the MRTS: the slope of the tangent line at a point on the isoquant, which says how much capital replaces one worker with output held fixed.</p></details></li>
+</ol>
+
+<h2 id="checklist">Before you move on</h2>
+<p>You are ready for the Week 1 problem set and for Week 2 if you can do each of these without the page open.</p>
+<ol class="q">
+  <li>Say what a technology, a production function and a technology set are, and write the technology set in set notation.</li>
+  <li>Tell an efficient point from a feasible one and from an impossible one, in an input-output slice and in input space.</li>
+  <li>Compute a marginal and an average product, find them as slopes on a graph, and prove that the average product is highest where the two are equal.</li>
+  <li>State monotonicity and diminishing marginal product as conditions on derivatives, and test a production function for each.</li>
+  <li>Draw an isoquant map and explain from monotonicity why isoquants slope down, do not cross, and stand for more output the farther out they are.</li>
+</ol>
+
+<h2 id="scripts">Check the algebra in R or Python</h2>
+<p>There is no data set this week, so the scripts do not replicate an analysis. They compute the page's numbers a second way, so that you can check your own algebra against a machine. Each one tabulates the two slices, classifies the points of Part 2, finds where the marginal and the average product of the S-shaped technology peak, differentiates the four technologies of Part 4 once and twice, and computes the slope of the isoquant at the bundles of Part 5. The Python script also does the derivatives and the proof about the average product symbolically. Run them a section at a time and change the numbers.</p>
+<div class="seg code-seg" role="group" aria-label="Choose a language">
+  <button type="button" data-lang="r" aria-pressed="true">R</button>
+  <button type="button" data-lang="py" aria-pressed="false">Python</button>
+</div>
+<div class="codewrap" id="code-r">
+  <div class="codebar"><span>week01_technology.R <em>base R, no packages required</em></span><button class="b link copy" type="button" data-target="src-r">Copy script</button></div>
+  <pre><code id="src-r"><!-- script:week01_technology.R -->###########################################################################
+####  WEEK 1: TECHNOLOGY SETS AND PRODUCTION FUNCTIONS                 ####
+####  A NUMERICAL CHECK OF THE ALGEBRA ON THE LAB PAGE                 ####
+####  Base R only: no packages are needed. Run it section by section.  ####
+###########################################################################
+
+#THE TECHNOLOGY IS q = K^(1/2) * L^(1/2): CAPITAL K AND LABOR L MAKE OUTPUT q.
+#THE PLANT OF THE WORKED EXAMPLE HAS 4 UNITS OF CAPITAL.
+f &lt;- function(K, L) sqrt(K * L)
+Kbar &lt;- 4
+
+###########################################################################
+##PART 1: SLICES OF A TECHNOLOGY                                         ##
+###########################################################################
+
+#THE INPUT-OUTPUT SLICE: FIX CAPITAL AND LET LABOR VARY. q = 2*sqrt(L).
+L &lt;- c(0, 4, 9, 16, 25, 36, 49)
+rbind(L = L, q = f(Kbar, L))
+
+#THE INPUT-INPUT SLICE: FIX OUTPUT AT 10 AND ASK WHICH BUNDLES MAKE EXACTLY THAT. K = 100 / L.
+L &lt;- c(10, 20, 25, 40, 50)
+rbind(L = L, K = 10^2 / L, check_q = f(10^2 / L, L))
+
+#THE TWO SLICES MEET AT ONE POINT: 25 WORKERS, 4 UNITS OF CAPITAL, 10 UNITS OF OUTPUT.
+#WITH OTHER PLANTS THE SAME 10 UNITS NEED OTHER AMOUNTS OF LABOR: L = q^2 / K.
+K &lt;- c(1, 2, 4, 9)
+round(rbind(plant = K, workers_for_10_units = 10^2 / K, output_of_25_workers = f(K, 25)), 2)
+
+###########################################################################
+##PART 2: FEASIBLE, EFFICIENT, IMPOSSIBLE                                ##
+###########################################################################
+
+#THE TECHNOLOGY SET IS T = {(q, K, L) : q &lt;= f(K, L)}. A POINT ON THE FRONTIER HAS q = f(K, L).
+verdict &lt;- function(q, K, L) {
+  top &lt;- f(K, L)
+  if (abs(q - top) &lt; 1e-9) "efficient: on the frontier" else if (q &lt; top) "feasible but inefficient" else "impossible"
+}
+points &lt;- rbind(c(10, 4, 25), c(6, 4, 25), c(12, 4, 25))
+data.frame(q = points[, 1], K = points[, 2], L = points[, 3],
+           verdict = apply(points, 1, function(p) verdict(p[1], p[2], p[3])),
+           most_output_from_these_inputs = f(points[, 2], points[, 3]),
+           least_labor_for_q = points[, 1]^2 / points[, 2])
+#(6, 4, 25) WASTES INPUTS: THE SAME INPUTS MAKE 10, AND 6 UNITS NEED ONLY 9 WORKERS.
+#(12, 4, 25) CANNOT BE DONE: 12 UNITS NEED 36 WORKERS IN THIS PLANT.
+
+#IN INPUT SPACE, FOR 10 UNITS: A = (L, K) = (25, 4) IS ON THE ISOQUANT; B = (50, 8) IS INSIDE THE SET.
+bundles &lt;- rbind(A = c(25, 4), B = c(50, 8), C = c(10, 4))
+scale &lt;- 10 / f(bundles[, 2], bundles[, 1])
+round(cbind(L = bundles[, 1], K = bundles[, 2], can_make = f(bundles[, 2], bundles[, 1]), scale_to_isoquant = scale,
+            scaled_L = scale * bundles[, 1], scaled_K = scale * bundles[, 2]), 3)
+#B MAKES 20. HALF OF B IS A. C MAKES ONLY 6.32, SO IT IS NOT IN THE SET FOR 10 UNITS.
+
+###########################################################################
+##PART 3: THE MARGINAL AND THE AVERAGE PRODUCT ON AN S-SHAPED TECHNOLOGY ##
+###########################################################################
+
+#THE S SHAPE: q = 100 * exp(-20 / L).
+s  &lt;- function(L) 100 * exp(-20 / L)
+MP &lt;- function(L) (s(L + 1e-6) - s(L - 1e-6)) / 2e-6        #THE SLOPE, NUMERICALLY. BY HAND: (20 / L^2) * s(L)
+AP &lt;- function(L) s(L) / L
+L &lt;- c(5, 10, 20, 40)
+round(rbind(L = L, q = s(L), MP = MP(L), MP_by_hand = 20 / L^2 * s(L), AP = AP(L),
+            slope_of_AP_formula = (MP(L) - AP(L)) / L,
+            slope_of_AP_numeric = (AP(L + 1e-5) - AP(L - 1e-5)) / 2e-5), 4)
+#MP: 1.465, 2.707, 1.839, 0.758. AP: 0.366, 1.353, 1.839, 1.516.
+
+#WHERE EACH IS LARGEST.
+c(MP_peaks_at = optimize(MP, c(1, 60), maximum = TRUE, tol = 1e-9)$maximum,
+  AP_peaks_at = optimize(AP, c(1, 60), maximum = TRUE, tol = 1e-9)$maximum,
+  MP_there = MP(20), AP_there = AP(20))
+#THE MARGINAL PRODUCT PEAKS AT 10 WORKERS AND THE AVERAGE PRODUCT AT 20, WHERE THE TWO ARE EQUAL.
+
+###########################################################################
+##PART 4: MONOTONICITY AND DIMINISHING MARGINAL PRODUCT                  ##
+###########################################################################
+
+#FOUR SHORT-RUN TECHNOLOGIES. MONOTONICITY IS A POSITIVE FIRST DERIVATIVE IN LABOR;
+#DIMINISHING MARGINAL PRODUCT IS A NEGATIVE SECOND DERIVATIVE.
+technologies &lt;- list(
+  linear       = function(L, K = 4) 2 * K + 4 * L,
+  Cobb_Douglas = function(L, K = 4) sqrt(K * L),
+  S_shape      = function(L, K = 4) 25 * K * exp(-20 / L),
+  gamma_0.5    = function(L, gamma = 0.5) 20 * L^gamma + L)        #K = 8 AND E = 100 ARE ALREADY IN THE 20
+d1 &lt;- function(g, L) (g(L + 1e-4) - g(L - 1e-4)) / 2e-4
+d2 &lt;- function(g, L) (g(L + 1e-3) - 2 * g(L) + g(L - 1e-3)) / 1e-6
+round(t(sapply(technologies, function(g) c(q_at_5 = g(5), MP_at_5 = d1(g, 5), slope_of_MP_at_5 = d2(g, 5),
+                                            q_at_25 = g(25), MP_at_25 = d1(g, 25), slope_of_MP_at_25 = d2(g, 25)))), 4)
+#LINEAR: MP IS 4 EVERYWHERE, SO IT DOES NOT DIMINISH. COBB-DOUGLAS: MP FALLS FROM THE FIRST WORKER.
+#S SHAPE: MP RISES UP TO 10 WORKERS AND FALLS AFTER.
+
+#THE LAST TECHNOLOGY, q = 20 L^gamma + L: MP FALLS ONLY IF gamma &lt; 1.
+gamma &lt;- c(0.5, 1, 1.5)
+rbind(gamma = gamma, q_at_25 = 20 * 25^gamma + 25, MP_at_25 = 20 * gamma * 25^(gamma - 1) + 1,
+      slope_of_MP_at_25 = 20 * gamma * (gamma - 1) * 25^(gamma - 2))
+#125 AND 3 WITH gamma = 0.5; 525 AND 21 WITH gamma = 1; 2525 AND 151 WITH gamma = 1.5.
+
+#A BIGGER PLANT: WHAT IT DOES TO THE MARGINAL PRODUCT OF THE 25TH WORKER.
+round(sapply(c(K_4 = 4, K_9 = 9), function(K) c(
+  linear = d1(function(L) technologies$linear(L, K), 25),
+  Cobb_Douglas = d1(function(L) technologies$Cobb_Douglas(L, K), 25),
+  S_shape = d1(function(L) technologies$S_shape(L, K), 25))), 3)
+#LINEAR: 4 AND 4. COBB-DOUGLAS: 0.2 AND 0.3. S SHAPE: 1.438 AND 3.235.
+
+###########################################################################
+##PART 5: THE ISOQUANT MAP                                               ##
+###########################################################################
+
+#OUTPUT AT A FEW BUNDLES (L, K), AND THE SLOPE OF THE ISOQUANT THROUGH EACH.
+#ALONG AN ISOQUANT K = q^2 / L, SO ITS SLOPE IS -q^2 / L^2 = -K / L.
+bundles &lt;- rbind(c(25, 4), c(50, 2), c(10, 10), c(50, 8), c(30, 6))
+q &lt;- f(bundles[, 2], bundles[, 1])
+isoquant &lt;- function(L, q) q^2 / L
+round(cbind(L = bundles[, 1], K = bundles[, 2], q = q, slope_by_hand = -bundles[, 2] / bundles[, 1],
+            slope_numeric = (isoquant(bundles[, 1] + 1e-5, q) - isoquant(bundles[, 1] - 1e-5, q)) / 2e-5), 4)
+#(25, 4), (50, 2) AND (10, 10) ALL MAKE 10 UNITS, WITH SLOPES -0.16, -0.04 AND -1.
+#(50, 8) HAS MORE OF BOTH INPUTS THAN (25, 4) AND MAKES MORE: 20 UNITS.
+
+#THE SLOPE IS ALSO MINUS THE RATIO OF THE MARGINAL PRODUCTS, WHICH WEEK 2 DERIVES.
+MPL &lt;- (f(4, 25 + 1e-6) - f(4, 25 - 1e-6)) / 2e-6
+MPK &lt;- (f(4 + 1e-6, 25) - f(4 - 1e-6, 25)) / 2e-6
+c(MP_L = MPL, MP_K = MPK, minus_ratio = -MPL / MPK)                 #0.2, 1.25, -0.16<!-- /script --></code></pre>
+</div>
+<div class="codewrap" id="code-py" hidden>
+  <div class="codebar"><span>week01_technology.py <em>needs numpy and sympy</em></span><button class="b link copy" type="button" data-target="src-py">Copy script</button></div>
+  <pre><code id="src-py"><!-- script:week01_technology.py -->###########################################################################
+####  WEEK 1: TECHNOLOGY SETS AND PRODUCTION FUNCTIONS                 ####
+####  A NUMERICAL AND SYMBOLIC CHECK OF THE ALGEBRA ON THE LAB PAGE    ####
+####  Needs numpy and sympy. Run it section by section.                ####
+###########################################################################
+import numpy as np
+import sympy as sp
+
+#THE TECHNOLOGY IS q = K^(1/2) * L^(1/2): CAPITAL K AND LABOR L MAKE OUTPUT q.
+#THE PLANT OF THE WORKED EXAMPLE HAS 4 UNITS OF CAPITAL.
+def f(K, L): return np.sqrt(K * L)
+Kbar = 4.0
+
+###########################################################################
+##PART 1: SLICES OF A TECHNOLOGY                                         ##
+###########################################################################
+
+#THE INPUT-OUTPUT SLICE: FIX CAPITAL AND LET LABOR VARY. q = 2*sqrt(L).
+print("PART 1")
+for L in (0, 4, 9, 16, 25, 36, 49):
+    print("  K = 4, L = %2d: q = %5.2f" % (L, f(Kbar, L)))
+#THE INPUT-INPUT SLICE: FIX OUTPUT AT 10 AND ASK WHICH BUNDLES MAKE EXACTLY THAT. K = 100 / L.
+for L in (10, 20, 25, 40, 50):
+    K = 10**2 / L
+    print("  q = 10, L = %2d: K = %5.2f, and f(K, L) = %5.2f" % (L, K, f(K, L)))
+#THE TWO SLICES MEET AT ONE POINT: 25 WORKERS, 4 UNITS OF CAPITAL, 10 UNITS OF OUTPUT.
+#WITH OTHER PLANTS THE SAME 10 UNITS NEED OTHER AMOUNTS OF LABOR: L = q^2 / K.
+for K in (1, 2, 4, 9):
+    print("  a plant of %d makes 10 units with %6.2f workers, and 25 workers make %5.2f units in it" % (K, 10**2 / K, f(K, 25)))
+
+###########################################################################
+##PART 2: FEASIBLE, EFFICIENT, IMPOSSIBLE                                ##
+###########################################################################
+
+#THE TECHNOLOGY SET IS T = {(q, K, L) : q &lt;= f(K, L)}. A POINT ON THE FRONTIER HAS q = f(K, L).
+def verdict(q, K, L):
+    top = f(K, L)
+    if abs(q - top) &lt; 1e-9: return "efficient: on the frontier"
+    return "feasible but inefficient" if q &lt; top else "impossible"
+print("PART 2")
+for q, K, L in ((10, 4, 25), (6, 4, 25), (12, 4, 25)):
+    print("  (q, K, L) = (%2d, %d, %d): %-27s the most these inputs make is %5.2f; the least labor for q is %5.2f" % (
+        q, K, L, verdict(q, K, L) + ".", f(K, L), q**2 / K))
+#(6, 4, 25) WASTES INPUTS: THE SAME INPUTS MAKE 10, AND 6 UNITS NEED ONLY 9 WORKERS.
+#(12, 4, 25) CANNOT BE DONE: 12 UNITS NEED 36 WORKERS IN THIS PLANT.
+
+#IN INPUT SPACE, FOR 10 UNITS: A = (L, K) = (25, 4) IS ON THE ISOQUANT; B = (50, 8) IS INSIDE THE SET.
+for name, L, K in (("A", 25, 4), ("B", 50, 8), ("C", 10, 4)):
+    scale = 10 / f(K, L)
+    print("  bundle %s = (%d, %d) can make %5.2f; scaled by %.3f it is (%.2f, %.2f), which makes %.2f" % (
+        name, L, K, f(K, L), scale, scale * L, scale * K, f(scale * K, scale * L)))
+#B MAKES 20. HALF OF B IS A. C MAKES ONLY 6.32, SO IT IS NOT IN THE SET FOR 10 UNITS.
+
+###########################################################################
+##PART 3: THE MARGINAL AND THE AVERAGE PRODUCT ON AN S-SHAPED TECHNOLOGY ##
+###########################################################################
+
+#THE S SHAPE: q = 100 * exp(-20 / L).
+def s(L): return 100 * np.exp(-20 / L)
+def MP(L): return 20 / L**2 * s(L)                     #THE DERIVATIVE OF s
+def AP(L): return s(L) / L
+print("PART 3")
+for L in (5, 10, 20, 40):
+    print("  L = %2d: q = %5.2f, MP = %.3f, AP = %.3f, slope of AP = (MP - AP)/L = %+.4f, numerically %+.4f" % (
+        L, s(L), MP(L), AP(L), (MP(L) - AP(L)) / L, (AP(L + 1e-5) - AP(L - 1e-5)) / 2e-5))
+#MP: 1.465, 2.707, 1.839, 0.758. AP: 0.366, 1.353, 1.839, 1.516.
+grid = np.linspace(1, 60, 590001)
+print("  MP is largest at L = %.2f; AP is largest at L = %.2f, where MP = %.3f and AP = %.3f" % (
+    grid[MP(grid).argmax()], grid[AP(grid).argmax()], MP(grid[AP(grid).argmax()]), AP(grid[AP(grid).argmax()])))
+#THE MARGINAL PRODUCT PEAKS AT 10 WORKERS AND THE AVERAGE PRODUCT AT 20, WHERE THE TWO ARE EQUAL.
+
+#IN SYMBOLS, THE SAME TWO PEAKS, AND THE PROOF FOR ANY f: THE SLOPE OF AP IS (MP - AP) / L.
+L_ = sp.symbols("L", positive=True)
+s_ = 100 * sp.exp(-20 / L_)
+print("  MP' = 0 at L =", sp.solve(sp.diff(s_, L_, 2), L_), "  AP' = 0 at L =", sp.solve(sp.diff(s_ / L_, L_), L_))
+g = sp.Function("f")(L_)
+print("  d/dL [f(L)/L] - (f'(L) - f(L)/L)/L =", sp.simplify(sp.diff(g / L_, L_) - (sp.diff(g, L_) - g / L_) / L_))
+
+###########################################################################
+##PART 4: MONOTONICITY AND DIMINISHING MARGINAL PRODUCT                  ##
+###########################################################################
+
+#FOUR SHORT-RUN TECHNOLOGIES. MONOTONICITY IS A POSITIVE FIRST DERIVATIVE IN LABOR;
+#DIMINISHING MARGINAL PRODUCT IS A NEGATIVE SECOND DERIVATIVE.
+K_, g_ = sp.symbols("K gamma", positive=True)
+technologies = {
+    "linear, 2K + 4L":               2 * K_ + 4 * L_,
+    "Cobb-Douglas, K^(1/2) L^(1/2)": sp.sqrt(K_ * L_),
+    "S shape, 25 K exp(-20/L)":      25 * K_ * sp.exp(-20 / L_),
+    "20 L^gamma + L (K = 8, E = 100)": 20 * L_**g_ + L_,
+}
+print("PART 4")
+for name, expr in technologies.items():
+    print("  %-32s MP_L = %s;  its slope = %s" % (name, sp.simplify(sp.diff(expr, L_)), sp.simplify(sp.diff(expr, L_, 2))))
+values = {K_: 4, g_: sp.Rational(1, 2)}
+for name, expr in technologies.items():
+    row = []
+    for L in (5, 25):
+        row.append("L = %2d: q %8.2f, MP %7.3f, slope of MP %+8.4f" % (
+            L, float(expr.subs(values).subs(L_, L)), float(sp.diff(expr, L_).subs(values).subs(L_, L)), float(sp.diff(expr, L_, 2).subs(values).subs(L_, L))))
+    print("  %-32s %s | %s" % (name, row[0], row[1]))
+#LINEAR: MP IS 4 EVERYWHERE, SO IT DOES NOT DIMINISH. COBB-DOUGLAS: MP FALLS FROM THE FIRST WORKER.
+#S SHAPE: MP RISES UP TO 10 WORKERS AND FALLS AFTER. THE LAST: MP FALLS ONLY IF gamma &lt; 1.
+for gamma in (0.5, 1.0, 1.5):
+    print("  gamma = %.1f: at 25 workers q = %8.2f, MP = %7.2f, slope of MP = %+.3f" % (
+        gamma, 20 * 25**gamma + 25, 20 * gamma * 25**(gamma - 1) + 1, 20 * gamma * (gamma - 1) * 25**(gamma - 2)))
+#125 AND 3 WITH gamma = 0.5; 525 AND 21 WITH gamma = 1; 2525 AND 151 WITH gamma = 1.5.
+
+#A BIGGER PLANT: WHAT IT DOES TO THE MARGINAL PRODUCT OF THE 25TH WORKER.
+for K in (4, 9):
+    print("  K = %d: linear MP = 4, Cobb-Douglas MP = %.3f, S-shape MP = %.3f" % (K, 0.5 * np.sqrt(K / 25), 25 * K * 20 / 25**2 * np.exp(-20 / 25)))
+
+###########################################################################
+##PART 5: THE ISOQUANT MAP                                               ##
+###########################################################################
+
+#OUTPUT AT A FEW BUNDLES (L, K), AND THE SLOPE OF THE ISOQUANT THROUGH EACH.
+#ALONG AN ISOQUANT K = q^2 / L, SO ITS SLOPE IS -q^2 / L^2 = -K / L.
+print("PART 5")
+for L, K in ((25, 4), (50, 2), (10, 10), (50, 8), (30, 6)):
+    q = f(K, L)
+    numeric = ((q**2 / (L + 1e-5)) - (q**2 / (L - 1e-5))) / 2e-5
+    print("  bundle (%2d, %2d): q = %5.2f, slope of its isoquant = %.4f (numerically %.4f)" % (L, K, q, -K / L, numeric))
+#(25, 4), (50, 2) AND (10, 10) ALL MAKE 10 UNITS, WITH SLOPES -0.16, -0.04 AND -1.
+#(50, 8) HAS MORE OF BOTH INPUTS THAN (25, 4) AND MAKES MORE: 20 UNITS.
+
+#THE SLOPE IS ALSO MINUS THE RATIO OF THE MARGINAL PRODUCTS, WHICH WEEK 2 DERIVES.
+fs = sp.sqrt(K_ * L_)
+print("  -MP_L / MP_K =", sp.simplify(-sp.diff(fs, L_) / sp.diff(fs, K_)))<!-- /script --></code></pre>
+</div>
+</main>
+
+<script>
+(function(){
+'use strict';
+/* ============================================================ utilities */
+const $=id=>document.getElementById(id);
+const fmt=(v,d=2)=>Number.isFinite(v)?v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}):'–';
+const sig=v=>!Number.isFinite(v)?'–':(Math.abs(v)<1?v.toPrecision(3):fmt(v,2));
+const pair=(L,K)=>fmt(L,2)+', '+(K<1?K.toFixed(3):fmt(K,2));
+function theme(){const s=getComputedStyle(document.documentElement);const g=k=>s.getPropertyValue(k).trim();
+  return {ink:g('--ink'),muted:g('--muted'),rule:g('--rule'),ruleSoft:g('--rule-soft'),truth:g('--truth'),fit:g('--fit'),constc:g('--const'),dots:g('--dots'),mean:g('--mean'),median:g('--median'),panel:g('--panel')};}
+function alpha(hex,a){const h=hex.replace('#','');const n=parseInt(h.length===3?h.split('').map(c=>c+c).join(''):h,16);return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`;}
+function niceCeil(v){if(!(v>0))return 1;const mag=Math.pow(10,Math.floor(Math.log10(v)));const r=v/mag;const steps=[1,1.2,1.5,2,2.5,3,4,5,6,8,10];for(const s of steps)if(r<=s+1e-9)return s*mag;return 10*mag;}
+function niceTicks(lo,hi,count){const span=hi-lo;if(!(span>0))return[lo];const raw=span/count;const mag=Math.pow(10,Math.floor(Math.log10(raw)));const r=raw/mag;const step=(r<1.5?1:r<3?2:r<7?5:10)*mag;const t=[];for(let v=Math.ceil(lo/step-1e-9)*step;v<=hi+step*1e-9;v+=step)t.push(Math.abs(v)<step*1e-9?0:v);return t;}
+function tickFmt(v){const a=Math.abs(v);if(a>=1000)return Math.round(v).toLocaleString('en-US');if(Number.isInteger(v))return String(v);if(a>=10)return v.toFixed(1);return (+v.toFixed(3)).toString();}
+
+/* ============================================================ canvas frame */
+function setupCanvas(canvas){const dpr=window.devicePixelRatio||1;const r=canvas.getBoundingClientRect();const w=Math.max(40,Math.round(r.width)),h=Math.max(40,Math.round(r.height));
+  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}
+  const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);return{ctx,w,h};}
+function frame(canvas,o){
+  const {ctx,w,h}=setupCanvas(canvas);const th=theme();
+  const L=o.left??52,R=o.right??14,T=o.top??12,B=o.bottom??(o.xlabel?38:24);
+  const pw=w-L-R,ph=h-T-B;
+  const X=x=>L+(x-o.xmin)/(o.xmax-o.xmin)*pw;
+  const Y=y=>T+ph-(y-o.ymin)/(o.ymax-o.ymin)*ph;
+  const xInv=px=>o.xmin+(px-L)/pw*(o.xmax-o.xmin);
+  const yInv=py=>o.ymin+(T+ph-py)/ph*(o.ymax-o.ymin);
+  ctx.clearRect(0,0,w,h);
+  ctx.font='11px "IBM Plex Sans",sans-serif';ctx.lineWidth=1;
+  const xt=niceTicks(o.xmin,o.xmax,Math.max(3,Math.floor(pw/70)));
+  const yt=niceTicks(o.ymin,o.ymax,Math.max(3,Math.floor(ph/50)));
+  ctx.strokeStyle=th.ruleSoft;
+  for(const v of yt){ctx.beginPath();ctx.moveTo(L,Y(v));ctx.lineTo(L+pw,Y(v));ctx.stroke();}
+  for(const v of xt){ctx.beginPath();ctx.moveTo(X(v),T);ctx.lineTo(X(v),T+ph);ctx.stroke();}
+  ctx.strokeStyle=th.rule;ctx.beginPath();ctx.moveTo(L,T);ctx.lineTo(L,T+ph);ctx.lineTo(L+pw,T+ph);ctx.stroke();
+  ctx.fillStyle=th.muted;ctx.textAlign='center';ctx.textBaseline='top';
+  for(const v of xt)ctx.fillText(tickFmt(v),X(v),T+ph+4);
+  ctx.textAlign='right';ctx.textBaseline='middle';
+  for(const v of yt)ctx.fillText(tickFmt(v),L-5,Y(v));
+  if(o.xlabel){ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillText(o.xlabel,L+pw/2,h-2);}
+  if(o.ylabel){ctx.save();ctx.translate(11,T+ph/2);ctx.rotate(-Math.PI/2);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(o.ylabel,0,0);ctx.restore();}
+  const clip=()=>{ctx.save();ctx.beginPath();ctx.rect(L,T,pw,ph);ctx.clip();};
+  const unclip=()=>ctx.restore();
+  /* a curve y = f(x) between x0 and x1; values outside the frame are clipped, not drawn to */
+  const curve=(f,color,width,dash,x0,x1,n)=>{clip();ctx.strokeStyle=color;ctx.lineWidth=width||2;ctx.setLineDash(dash||[]);ctx.beginPath();const N=n||400;const a=x0??o.xmin,b=x1??o.xmax;let pen=false;
+    for(let i=0;i<=N;i++){const x=a+(b-a)*i/N;const y=f(x);if(!Number.isFinite(y)){pen=false;continue;}
+      const yy=Math.max(o.ymin-3*(o.ymax-o.ymin),Math.min(o.ymax+3*(o.ymax-o.ymin),y));if(!pen){ctx.moveTo(X(x),Y(yy));pen=true;}else ctx.lineTo(X(x),Y(yy));}
+    ctx.stroke();ctx.setLineDash([]);unclip();};
+  const poly=(pts,color,width,dash)=>{clip();ctx.strokeStyle=color;ctx.lineWidth=width||2;ctx.setLineDash(dash||[]);ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(X(p[0]),Y(p[1])):ctx.moveTo(X(p[0]),Y(p[1])));ctx.stroke();ctx.setLineDash([]);unclip();};
+  const seg=(x1,y1,x2,y2,color,width,dash)=>poly([[x1,y1],[x2,y2]],color,width,dash);
+  const dot=(x,y,color,r,ring)=>{ctx.save();ctx.fillStyle=color;ctx.beginPath();ctx.arc(X(x),Y(y),r||4.5,0,2*Math.PI);ctx.fill();if(ring){ctx.strokeStyle=th.panel;ctx.lineWidth=2;ctx.stroke();}ctx.restore();};
+  const label=(x,y,text,color,dx,dy,align)=>{ctx.save();ctx.fillStyle=color;ctx.font='600 11px "IBM Plex Sans",sans-serif';ctx.textAlign=align||'left';ctx.textBaseline='middle';ctx.fillText(text,X(x)+(dx??7),Y(y)+(dy??-9));ctx.restore();};
+  return{ctx,X,Y,xInv,yInv,L,T,pw,ph,w,h,th,curve,poly,seg,dot,label};
+}
+const redrawAll=[];
+function watch(canvases,fn){redrawAll.push(fn);const ro=new ResizeObserver(()=>fn());canvases.forEach(c=>ro.observe(c));}
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>redrawAll.forEach(f=>f()));
+new MutationObserver(()=>redrawAll.forEach(f=>f())).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+/* ============================================================ small interface helpers */
+function segSet(el,attr,value){el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[attr]===String(value))));}
+function segOn(el,attr,fn){el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!el.contains(b))return;segSet(el,attr,b.dataset[attr]);fn(b.dataset[attr]);});}
+function layer(canvasId,name){const box=document.querySelector(`.legend[data-for="${canvasId}"] input[data-layer="${name}"]`);return !box||box.checked;}
+function setLayer(canvasId,name,on){const box=document.querySelector(`.legend[data-for="${canvasId}"] input[data-layer="${name}"]`);if(box){box.checked=on;box.closest('label').classList.toggle('off',!on);}}
+function legends(canvasId,fn){document.querySelectorAll(`.legend[data-for="${canvasId}"] input[data-layer]`).forEach(box=>box.addEventListener('change',()=>{box.closest('label').classList.toggle('off',!box.checked);fn();}));}
+function num(id,fallback){const v=parseFloat($(id).value);return Number.isFinite(v)&&v>0?v:fallback;}
+/* drag on a canvas: fn gets the pointer position in canvas pixels */
+function draggable(canvas,fn){let down=false;const at=e=>{const r=canvas.getBoundingClientRect();fn(e.clientX-r.left,e.clientY-r.top);};
+  canvas.style.touchAction='none';canvas.style.cursor='grab';
+  canvas.addEventListener('pointerdown',e=>{down=true;canvas.setPointerCapture(e.pointerId);at(e);});
+  canvas.addEventListener('pointermove',e=>{if(down)at(e);});
+  const up=()=>{down=false;};canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);}
+const labs={};
+
+/* The worked example of the page: q = K^(1/2) L^(1/2), with a plant of 4 units of capital. */
+const tech=(K,L)=>Math.sqrt(Math.max(0,K)*Math.max(0,L));
+const KBAR=4;
+
+/* ============================================================ PART 1: slices of a technology */
+(function(){
+  const DEF={k:4,q:10,rot:40};const S=Object.assign({},DEF);const LM=50,KM=10,QM=Math.sqrt(LM*KM);
+  const surf=$('a-surf'),left=$('a-left'),right=$('a-right');
+  function read(){S.k=+$('a-k').value;S.q=+$('a-q').value;S.rot=+$('a-rot').value;}
+  function write(){$('a-k').value=S.k;$('a-q').value=S.q;$('a-rot').value=S.rot;}
+  function draw3d(){
+    const {ctx,w,h}=setupCanvas(surf);const th=theme();ctx.clearRect(0,0,w,h);
+    const t=S.rot*Math.PI/180,el=30*Math.PI/180,zs=0.7;
+    const sc=Math.min((w-124)/(Math.cos(t)+Math.sin(t)),(h-56)/((Math.cos(t)+Math.sin(t))*Math.sin(el)+zs*Math.cos(el)));
+    const x0=w/2-(Math.cos(t)-Math.sin(t))/2*sc,y0=h-30;
+    const P=(L,K,q)=>{const x=L/LM,y=K/KM,z=q/QM;return [x0+(x*Math.cos(t)-y*Math.sin(t))*sc,y0-(x*Math.sin(t)+y*Math.cos(t))*sc*Math.sin(el)-z*sc*zs*Math.cos(el)];};
+    const path=(pts,color,width,dash)=>{ctx.strokeStyle=color;ctx.lineWidth=width||1;ctx.setLineDash(dash||[]);ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke();ctx.setLineDash([]);};
+    const text=(p,s,color,dx,dy,align)=>{ctx.fillStyle=color;ctx.font='600 11px "IBM Plex Sans",sans-serif';ctx.textAlign=align||'left';ctx.textBaseline='middle';ctx.fillText(s,p[0]+(dx||0),p[1]+(dy||0));};
+    const line=(fn,a,b,n)=>{const pts=[];for(let i=0;i<=n;i++)pts.push(fn(a+(b-a)*i/n));return pts;};
+    /* the floor, the three axes and their labels */
+    path([P(0,0,0),P(LM,0,0),P(LM,KM,0),P(0,KM,0),P(0,0,0)],th.rule,1);path([P(0,KM,0),P(0,KM,QM)],th.rule,1);
+    text(P(LM,0,0),'labor L',th.muted,6,8);text(P(0,KM,0),'capital K',th.muted,-6,8,'right');text(P(0,KM,QM),'output q',th.muted,0,-10,'center');[10,20].forEach(v=>{const p=P(0,KM,v);path([[p[0]-4,p[1]],[p[0],p[1]]],th.rule,1);text(p,String(v),th.muted,-7,0,'right');});
+    text(P(LM,0,0),String(LM),th.muted,-2,14,'center');text(P(0,KM,0),String(KM),th.muted,2,14,'center');
+    /* the surface as a mesh: lines of constant capital and lines of constant labor */
+    if(layer('a-surf','mesh')){
+      for(let K=0;K<=KM;K+=1)path(line(L=>P(L,K,tech(K,L)),0,LM,50),alpha(th.dots,0.45),1);
+      for(let L=0;L<=LM;L+=5)path(line(K=>P(L,K,tech(K,L)),0,KM,40),alpha(th.dots,0.45),1);}
+    /* the slice at the plant size: a curtain down to the floor, and the curve on the surface */
+    if(layer('a-surf','slice')){
+      path([P(0,S.k,0),P(LM,S.k,0)],th.fit,1,[4,4]);path([P(LM,S.k,0),P(LM,S.k,tech(S.k,LM))],th.fit,1,[4,4]);
+      path(line(L=>P(L,S.k,tech(S.k,L)),0,LM,80),th.fit,3);}
+    /* the level curve at the chosen output: on the surface, and its shadow on the floor */
+    if(layer('a-surf','level')){
+      const kLo=S.q*S.q/LM;
+      if(kLo<=KM){path(line(K=>P(S.q*S.q/K,K,0),kLo,KM,80),th.constc,1.5,[4,4]);path(line(K=>P(S.q*S.q/K,K,S.q),kLo,KM,80),th.constc,3);}}
+    const Lm=S.q*S.q/S.k;
+    if(Lm<=LM){const p=P(Lm,S.k,S.q);ctx.fillStyle=th.truth;ctx.beginPath();ctx.arc(p[0],p[1],5.5,0,2*Math.PI);ctx.fill();ctx.strokeStyle=th.panel;ctx.lineWidth=2;ctx.stroke();
+      path([P(Lm,S.k,0),p],th.truth,1,[2,3]);}
+  }
+  function draw(){
+    const {k,q}=S;const Lm=q*q/k;
+    $('a-k-v').textContent=k;$('a-q-v').textContent=q;$('a-rot-v').textContent=S.rot+'°';
+    $('a-left-title').textContent=`Input-output slice: capital fixed at ${k}`;$('a-right-title').textContent=`Input-input slice: output fixed at ${q}`;
+    draw3d();
+    let F=frame(left,{xmin:0,xmax:LM,ymin:0,ymax:24,xlabel:'labor L',ylabel:'output q'});let th=F.th;
+    if(layer('a-left','level'))F.seg(0,q,LM,q,th.constc,1.5,[4,4]);
+    if(layer('a-left','f'))F.curve(x=>tech(k,x),th.fit,2.5,null,0,LM);
+    if(Lm<=LM)F.dot(Lm,q,th.truth,5.5,true);
+    F=frame(right,{xmin:0,xmax:LM,ymin:0,ymax:KM,xlabel:'labor L',ylabel:'capital K'});th=F.th;
+    if(layer('a-right','plant'))F.seg(0,k,LM,k,th.fit,1.5,[4,4]);
+    if(layer('a-right','iso'))F.curve(x=>q*q/x,th.constc,2.5,null,q*q/KM*0.999,LM);
+    if(Lm<=LM)F.dot(Lm,k,th.truth,5.5,true);
+    $('a-pt').textContent=Lm<=LM?`${fmt(Lm)}, ${k}, ${q}`:'off the plot';$('a-fq').textContent=`q = ${fmt(Math.sqrt(k),3)}·√L`;$('a-iso').textContent=`K = ${fmt(q*q,0)} / L`;$('a-need').textContent=fmt(Lm);
+    $('a-note').textContent=`The two slices pass through the same point of the surface: in a plant of ${k}, ${q} units of output take ${fmt(Lm)} workers.`;
+  }
+  ['a-k','a-q','a-rot'].forEach(id=>$(id).addEventListener('input',()=>{read();draw();}));
+  legends('a-surf',draw);legends('a-left',draw);legends('a-right',draw);
+  function load(o){Object.assign(S,o);write();draw();}
+  $('a-reset').addEventListener('click',()=>load(DEF));
+  labs.a={load};watch([surf,left,right],draw);write();draw();
+})();
+
+/* ============================================================ PART 2: feasible, efficient, impossible */
+(function(){
+  const DEF={L:25,q:6,bL:50,bK:8};const S=Object.assign({},DEF);const LM=50,QMAX=20,BL=60,BK=12,Q=10;let FL=null,FR=null;
+  const left=$('b-left'),right=$('b-right');
+  const near=(a,b)=>Math.abs(a-b)<=0.012*Math.max(1,Math.abs(b));
+  function write(){$('b-L').value=S.L;$('b-q').value=S.q;$('b-bL').value=S.bL;$('b-bK').value=S.bK;}
+  function read(){S.L=+$('b-L').value;S.q=+$('b-q').value;S.bL=+$('b-bL').value;S.bK=+$('b-bK').value;}
+  function badge(id,kind,text){const b=$(id);b.textContent=text;b.className='badge '+kind;}
+  function draw(){
+    const {L,q,bL,bK}=S;const top=tech(KBAR,L),need=q*q/KBAR;
+    $('b-L-v').textContent=fmt(L,1);$('b-q-v').textContent=fmt(q,1);$('b-bL-v').textContent=fmt(bL,1);$('b-bK-v').textContent=fmt(bK,1);
+    FL=frame(left,{xmin:0,xmax:LM,ymin:0,ymax:QMAX,xlabel:'labor L',ylabel:'output q'});let F=FL,th=F.th;
+    if(layer('b-left','set')){const c=F.ctx;c.save();c.fillStyle=alpha(th.constc,0.16);c.beginPath();c.moveTo(F.X(0),F.Y(0));for(let i=0;i<=100;i++){const x=LM*i/100;c.lineTo(F.X(x),F.Y(Math.min(QMAX,tech(KBAR,x))));}c.lineTo(F.X(LM),F.Y(0));c.closePath();c.fill();c.restore();}
+    if(layer('b-left','front'))F.curve(x=>tech(KBAR,x),th.constc,2.5,null,0,LM);
+    if(layer('b-left','moves')&&!near(q,top)){F.seg(L,q,L,top,th.dots,1.5,[3,3]);if(need<=LM)F.seg(L,q,need,q,th.dots,1.5,[3,3]);F.dot(L,top,th.constc,4,true);if(need<=LM)F.dot(need,q,th.constc,4,true);}
+    F.dot(L,q,th.truth,6,true);
+    if(near(q,top))badge('b-badge1','ok','efficient: on the frontier');else if(q<top)badge('b-badge1','warn','feasible, not efficient');else badge('b-badge1','bad','impossible');
+    $('b-pt').textContent=`${fmt(q,1)}, 4, ${fmt(L,1)}`;$('b-top').textContent=fmt(top);$('b-need').textContent=fmt(need);
+    $('b-note1').textContent=near(q,top)?`With ${fmt(L,1)} workers this plant makes at most ${fmt(top)} units, and ${fmt(q,1)} units take at least ${fmt(need)} workers. Nothing is wasted.`
+      :(q<top?`The point is in the technology set. The same ${fmt(L,1)} workers could make ${fmt(top)} units (move up), or the same ${fmt(q,1)} units could be made by ${fmt(need)} workers (move left).`
+             :`The point is outside the technology set. ${fmt(L,1)} workers make at most ${fmt(top)} units in this plant; ${fmt(q,1)} units would take ${fmt(need)} workers.`);
+    const can=tech(bK,bL),sc=Q/can;
+    FR=frame(right,{xmin:0,xmax:BL,ymin:0,ymax:BK,xlabel:'labor L',ylabel:'capital K'});F=FR;th=F.th;
+    if(layer('b-right','set')){const c=F.ctx;c.save();c.fillStyle=alpha(th.constc,0.16);c.beginPath();c.moveTo(F.X(Q*Q/BK),F.Y(BK));for(let i=0;i<=100;i++){const x=Q*Q/BK+(BL-Q*Q/BK)*i/100;c.lineTo(F.X(x),F.Y(Q*Q/x));}c.lineTo(F.X(BL),F.Y(BK));c.closePath();c.fill();c.restore();}
+    if(layer('b-right','iso'))F.curve(x=>Q*Q/x,th.constc,2.5,null,Q*Q/BK*0.999,BL);
+    if(layer('b-right','ray')){const m=bK/bL;F.seg(0,0,Math.min(BL,BK/m),Math.min(BK,BL*m),th.dots,1.5,[3,3]);if(sc*bL<=BL&&sc*bK<=BK)F.dot(sc*bL,sc*bK,th.constc,4,true);}
+    if(layer('b-right','ab')){F.dot(25,4,th.fit,4,true);F.label(25,4,'A',th.fit,-12,10);F.dot(50,8,th.fit,4,true);F.label(50,8,'B',th.fit,8,-9);}
+    F.dot(bL,bK,th.truth,6,true);
+    if(near(can,Q))badge('b-badge2','ok','on the isoquant');else if(can>Q)badge('b-badge2','warn','inside the set');else badge('b-badge2','bad','cannot make 10');
+    $('b-bundle').textContent=`${fmt(bL,1)}, ${fmt(bK,1)}`;$('b-can').textContent=fmt(can);$('b-scale').textContent=fmt(sc,3);$('b-on').textContent=`${fmt(sc*bL)}, ${fmt(sc*bK)}`;
+    $('b-note2').textContent=near(can,Q)?'This bundle makes exactly 10 units and no smaller bundle on its ray does: it is on the boundary of the set, the isoquant.'
+      :(can>Q?`This bundle can make 10 units, and as many as ${fmt(can)}. For 10 units it uses more of both inputs than it needs: ${fmt(sc,3)} of it is enough.`
+             :`This bundle makes at most ${fmt(can)} units, so it is not in the set for 10 units. It would have to be ${fmt(sc,3)} times as large.`);
+  }
+  ['b-L','b-q','b-bL','b-bK'].forEach(id=>$(id).addEventListener('input',()=>{read();draw();}));
+  $('b-up').addEventListener('click',()=>{S.q=Math.min(QMAX,tech(KBAR,S.L));write();draw();});
+  $('b-leftward').addEventListener('click',()=>{S.L=Math.min(LM,S.q*S.q/KBAR);write();draw();});
+  $('b-scaleit').addEventListener('click',()=>{const sc=Q/tech(S.bK,S.bL);if(Number.isFinite(sc)){S.bL=sc*S.bL;S.bK=sc*S.bK;write();draw();}});
+  draggable(left,(px,py)=>{if(!FL)return;S.L=Math.min(LM,Math.max(0.5,FL.xInv(px)));S.q=Math.min(QMAX,Math.max(0,FL.yInv(py)));write();draw();});
+  draggable(right,(px,py)=>{if(!FR)return;S.bL=Math.min(BL,Math.max(1,FR.xInv(px)));S.bK=Math.min(BK,Math.max(0.2,FR.yInv(py)));write();draw();});
+  legends('b-left',draw);legends('b-right',draw);
+  function load(o){Object.assign(S,o);write();draw();}
+  $('b-reset').addEventListener('click',()=>load(DEF));
+  labs.b={load};watch([left,right],draw);write();draw();
+})();
+
+/* ============================================================ PART 3: the marginal and the average product on an S-shaped technology */
+(function(){
+  const DEF={L:5};const S=Object.assign({},DEF);const LM=60;
+  const left=$('c-left'),right=$('c-right');
+  const s=L=>L>0?100*Math.exp(-20/L):0,MP=L=>L>0?20/(L*L)*s(L):0,AP=L=>L>0?s(L)/L:0;
+  function write(){$('c-L').value=S.L;}
+  function draw(){
+    const L=S.L;$('c-L-v').textContent=(+L.toFixed(2));
+    let F=frame(left,{xmin:0,xmax:LM,ymin:0,ymax:80,xlabel:'labor L',ylabel:'output q'});let th=F.th;
+    if(layer('c-left','ray'))F.seg(0,0,LM,AP(L)*LM,th.fit,2,[6,4]);
+    if(layer('c-left','tan'))F.seg(0,s(L)-MP(L)*L,LM,s(L)+MP(L)*(LM-L),th.truth,2);
+    if(layer('c-left','f'))F.curve(s,th.constc,2.5,null,0.5,LM);
+    F.dot(L,s(L),th.ink,5.5,true);
+    F=frame(right,{xmin:0,xmax:LM,ymin:0,ymax:3,xlabel:'labor L',ylabel:'output per worker'});th=F.th;
+    if(layer('c-right','peaks')){F.seg(10,0,10,MP(10),th.dots,1,[3,3]);F.seg(20,0,20,AP(20),th.dots,1,[3,3]);}
+    if(layer('c-right','mp'))F.curve(MP,th.truth,2.5,null,0.5,LM);
+    if(layer('c-right','ap'))F.curve(AP,th.fit,2.5,null,0.5,LM);
+    if(layer('c-right','peaks')){F.dot(10,MP(10),th.truth,3.5);F.dot(20,AP(20),th.fit,3.5);}
+    if(layer('c-right','mp'))F.dot(L,MP(L),th.truth,5,true);if(layer('c-right','ap'))F.dot(L,AP(L),th.fit,5,true);
+    $('c-q').textContent=fmt(s(L));$('c-mp').textContent=fmt(MP(L),3);$('c-ap').textContent=fmt(AP(L),3);$('c-slope').textContent=((MP(L)-AP(L))/L>=0?'+':'−')+Math.abs((MP(L)-AP(L))/L).toFixed(4);
+    const d=MP(L)-AP(L);
+    $('c-note').textContent=Math.abs(d)<0.0005?'The marginal product equals the average product: the ray from the origin is tangent to the curve, and the average product is at its highest.'
+      :(d>0?`The next worker adds more than the average so far, so the average product is rising. The marginal product is ${L<10?'still rising too':(L===10?'at its highest':'already falling')}.`
+           :'The next worker adds less than the average so far, so the average product is falling. The marginal product is falling too.');
+  }
+  $('c-L').addEventListener('input',()=>{S.L=+$('c-L').value;draw();});
+  $('c-gomp').addEventListener('click',()=>{S.L=10;write();draw();});$('c-goap').addEventListener('click',()=>{S.L=20;write();draw();});
+  legends('c-left',draw);legends('c-right',draw);
+  function load(o){Object.assign(S,o);write();draw();}
+  $('c-reset').addEventListener('click',()=>load(DEF));
+  labs.c={load};watch([left,right],draw);write();draw();
+})();
+
+/* ============================================================ PART 4: monotonicity and diminishing marginal product */
+(function(){
+  const DEF={t:'cd',k:4,g:0.5,L:25};const S=Object.assign({},DEF);const LM=60;
+  const left=$('d-left'),right=$('d-right'),seg=$('d-tech');
+  /* each technology: output, its first derivative in labor (the marginal product) and its second */
+  const T={
+    lin:{name:'q = 2K + 4L',f:L=>2*S.k+4*L,d1:L=>4,d2:L=>0},
+    cd:{name:'q = K^½ · L^½',f:L=>Math.sqrt(S.k*L),d1:L=>0.5*Math.sqrt(S.k/L),d2:L=>-0.25*Math.sqrt(S.k)*Math.pow(L,-1.5)},
+    s:{name:'q = 25K · e^(−20/L)',f:L=>25*S.k*Math.exp(-20/L),d1:L=>500*S.k*Math.exp(-20/L)/(L*L),d2:L=>1000*S.k*(10-L)*Math.exp(-20/L)/Math.pow(L,4)},
+    ext:{name:'q = K^⅓ · E^½ · L^γ + L, with K = 8 and E = 100: q = 20L^γ + L',f:L=>20*Math.pow(L,S.g)+L,d1:L=>20*S.g*Math.pow(L,S.g-1)+1,d2:L=>20*S.g*(S.g-1)*Math.pow(L,S.g-2)}};
+  function read(){S.k=+$('d-k').value;S.g=+$('d-g').value;S.L=+$('d-L').value;}
+  function write(){$('d-k').value=S.k;$('d-g').value=S.g;$('d-L').value=S.L;segSet(seg,'t',S.t);}
+  function draw(){
+    const {t,k,g,L}=S;const o=T[t];
+    $('d-k-v').textContent=k;$('d-g-v').textContent=g.toFixed(2);$('d-L-v').textContent=L;$('d-formula').textContent=o.name;
+    $('d-k').disabled=t==='ext';$('d-g').disabled=t!=='ext';
+    let top=0,mtop=0,rises=false,falls=false,neg=false;
+    for(let i=1;i<=240;i++){const x=LM*i/240;top=Math.max(top,o.f(x));if(x>=1)mtop=Math.max(mtop,o.d1(x));if(o.d2(x)>1e-12)rises=true;if(o.d2(x)<-1e-12)falls=true;if(o.d1(x)<=0)neg=true;}
+    let F=frame(left,{xmin:0,xmax:LM,ymin:0,ymax:niceCeil(1.05*top),xlabel:'labor L',ylabel:'output q',left:58});let th=F.th;
+    if(layer('d-left','tan'))F.seg(0,o.f(L)-o.d1(L)*L,LM,o.f(L)+o.d1(L)*(LM-L),th.truth,2);
+    if(layer('d-left','f'))F.curve(o.f,th.constc,2.5,null,0.25,LM);
+    F.dot(L,o.f(L),th.ink,5.5,true);
+    F=frame(right,{xmin:0,xmax:LM,ymin:0,ymax:niceCeil(1.1*mtop),xlabel:'labor L',ylabel:'marginal product of labor',left:58});th=F.th;
+    if(layer('d-right','mp')){F.curve(o.d1,th.truth,2.5,null,1,LM);F.dot(L,o.d1(L),th.truth,5.5,true);}
+    $('d-q').textContent=fmt(o.f(L));$('d-mp').textContent=fmt(o.d1(L),3);$('d-d2').textContent=(o.d2(L)>=0?'+':'−')+Math.abs(o.d2(L)).toFixed(4);
+    const mono=$('d-mono'),dmp=$('d-dmp');
+    mono.textContent=neg?'fails somewhere':'holds at every L';mono.className='v '+(neg?'truth':'const');
+    dmp.textContent=!rises&&falls?'holds at every L':(rises&&falls?'only past L = 10':(rises?'fails: MP rises':'fails: constant MP'));dmp.className='v '+(!rises&&falls?'const':'truth');
+    $('d-note').textContent=o.d2(L)<-1e-12?`At ${L} workers one more adds ${fmt(o.d1(L),3)} units, and each further worker adds less than the one before.`
+      :(o.d2(L)>1e-12?`At ${L} workers one more adds ${fmt(o.d1(L),3)} units, and each further worker adds more than the one before: the marginal product is increasing here.`
+                     :`At ${L} workers one more adds ${fmt(o.d1(L),3)} units, the same as every other worker: the marginal product is constant.`);
+  }
+  ['d-k','d-g','d-L'].forEach(id=>$(id).addEventListener('input',()=>{read();draw();}));
+  segOn(seg,'t',v=>{S.t=v;draw();});
+  legends('d-left',draw);legends('d-right',draw);
+  function load(o){Object.assign(S,o);write();draw();}
+  $('d-reset').addEventListener('click',()=>load(DEF));
+  labs.d={load};watch([left,right],draw);write();draw();
+})();
+
+/* ============================================================ PART 5: the isoquant map */
+(function(){
+  const DEF={L1:25,K1:4,L2:50,K2:8};const S=Object.assign({},DEF);const LM=60,KM=12;let F=null,grab=1;
+  const canvas=$('e-plot');
+  function read(){S.L1=+$('e-L1').value;S.K1=+$('e-K1').value;S.L2=+$('e-L2').value;S.K2=+$('e-K2').value;}
+  function write(){$('e-L1').value=S.L1;$('e-K1').value=S.K1;$('e-L2').value=S.L2;$('e-K2').value=S.K2;}
+  function draw(){
+    const {L1,K1,L2,K2}=S;const q1=tech(K1,L1),q2=tech(K2,L2);
+    $('e-L1-v').textContent=fmt(L1,1);$('e-K1-v').textContent=fmt(K1,1);$('e-L2-v').textContent=fmt(L2,1);$('e-K2-v').textContent=fmt(K2,1);
+    F=frame(canvas,{xmin:0,xmax:LM,ymin:0,ymax:KM,xlabel:'labor L',ylabel:'capital K'});const th=F.th;const c=F.ctx;
+    if(layer('e-plot','quad')){c.save();c.fillStyle=alpha(th.constc,0.13);c.fillRect(F.X(L1),F.Y(KM),F.X(LM)-F.X(L1),F.Y(K1)-F.Y(KM));c.fillStyle=alpha(th.truth,0.11);c.fillRect(F.X(0),F.Y(K1),F.X(L1)-F.X(0),F.Y(0)-F.Y(K1));c.restore();
+      F.label(LM,KM,'more of both: more output',th.constc,-6,12,'right');F.label(0,0,'less of both: less output',th.truth,6,-10);}
+    if(layer('e-plot','map'))[5,10,15,20].forEach(q=>{F.curve(x=>q*q/x,alpha(th.dots,0.8),1.5,null,q*q/KM*0.999,LM);const lx=Math.min(LM,Math.max(q*q/KM,q*q/2.2));if(q*q/LM<=KM)F.label(LM,q*q/LM,'q = '+q,th.muted,-4,-8,'right');});
+    if(layer('e-plot','mine'))F.curve(x=>q1*q1/x,th.fit,2.5,null,q1*q1/KM*0.999,LM);
+    if(layer('e-plot','tan')){const m=-K1/L1;F.seg(0,K1-m*L1,LM,K1+m*(LM-L1),th.mean,2);}
+    F.dot(L2,K2,th.truth,6,true);F.label(L2,K2,'2',th.truth,9,-9);F.dot(L1,K1,th.fit,6,true);F.label(L1,K1,'1',th.fit,9,-9);
+    $('e-q1').textContent=fmt(q1);$('e-q2').textContent=fmt(q2);$('e-slope').textContent='−'+(K1/L1).toFixed(4);$('e-trade').textContent=(K1/L1).toFixed(4);
+    const more=L2>=L1&&K2>=K1&&(L2>L1||K2>K1),less=L2<=L1&&K2<=K1&&(L2<L1||K2<K1);
+    $('e-note').textContent=Math.abs(q1-q2)<0.005?'The two bundles make the same output: they are on one isoquant. One has more labor and less capital than the other.'
+      :(more?`Bundle 2 has at least as much of each input as bundle 1 and more of one, so it makes more: ${fmt(q2)} against ${fmt(q1)}.`
+        :(less?`Bundle 2 has no more of either input than bundle 1 and less of one, so it makes less: ${fmt(q2)} against ${fmt(q1)}.`
+              :`Bundle 2 has more of one input and less of the other than bundle 1. Which makes more depends on the technology: here ${fmt(q2)} against ${fmt(q1)}.`));
+  }
+  ['e-L1','e-K1','e-L2','e-K2'].forEach(id=>$(id).addEventListener('input',()=>{read();draw();}));
+  $('e-same').addEventListener('click',()=>{const q=tech(S.K1,S.L1);S.K2=Math.min(KM,Math.max(0.2,q*q/S.L2));write();draw();});
+  canvas.addEventListener('pointerdown',e=>{if(!F)return;const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+    const d1=Math.hypot(F.X(S.L1)-x,F.Y(S.K1)-y),d2=Math.hypot(F.X(S.L2)-x,F.Y(S.K2)-y);grab=d2<d1?2:1;},true);
+  draggable(canvas,(px,py)=>{if(!F)return;const L=Math.min(LM,Math.max(1,F.xInv(px))),K=Math.min(KM,Math.max(0.2,F.yInv(py)));
+    if(grab===2){S.L2=L;S.K2=K;}else{S.L1=L;S.K1=K;}write();draw();});
+  legends('e-plot',draw);
+  function load(o){Object.assign(S,o);write();draw();}
+  $('e-reset').addEventListener('click',()=>load(DEF));
+  labs.e={load};watch([canvas],draw);write();draw();
+})();
+
+/* show one of two side-by-side panels at full width, or both */
+document.querySelectorAll('.two').forEach(two=>{
+  const panes=[...two.querySelectorAll(':scope > .panel')];
+  two.addEventListener('click',e=>{const b=e.target.closest('.paneseg button');if(!b)return;const me=b.closest('.panel'),other=panes.find(p=>p!==me);
+    if(b.dataset.act==='hide'){me.hidden=true;other.hidden=false;other.classList.add('span2');}else{panes.forEach(p=>{p.hidden=false;p.classList.remove('span2');});}
+    const both=panes.every(p=>!p.hidden);
+    panes.forEach(p=>p.querySelectorAll('.paneseg button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.act==='both'&&both))));
+  });
+});
+
+/* ============================================================ settings buttons, the script tabs, the equations */
+document.querySelectorAll('button[data-lab][data-load]').forEach(b=>b.addEventListener('click',()=>{
+  labs[b.dataset.lab].load(JSON.parse(b.dataset.load));
+  $('lab-'+b.dataset.lab).scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+}));
+const codeSeg=document.querySelector('.code-seg');
+if(codeSeg)segOn(codeSeg,'lang',lang=>{$('code-r').hidden=lang!=='r';$('code-py').hidden=lang!=='py';});
+document.querySelectorAll('button.copy').forEach(b=>b.addEventListener('click',()=>{
+  navigator.clipboard.writeText($(b.dataset.target).textContent).then(()=>{const t=b.textContent;b.textContent='Copied';setTimeout(()=>{b.textContent=t;},1500);});
+}));
+window.addEventListener('DOMContentLoaded',()=>{
+  if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code'],throwOnError:false});
+});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Week 8: Revealed Profit Maximization, Total Surplus and Policy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../katex/katex.min.css">
+<script defer src="../katex/katex.min.js"></script>
+<script defer src="../katex/auto-render.min.js"></script>
+<style>
+/* Layout: one column of prose at 70ch with full-width lab sections (sticky controls left, canvases right); same token system as the class's gradient-descent lab. */
+:root{
+  --bg:#F3F6FA; --panel:#FFFFFF; --ink:#1B2733; --muted:#51606F; --rule:#D3DEE9; --rule-soft:#E6EDF4;
+  --truth:#C8372D; --fit:#003B70; --const:#2E7D32; --dots:#6B7C8D; --mean:#B45309; --median:#6D28D9; --bar:#C5D3E0; --noise:#6D28D9;
+  --accent:#0074C8; --accent-ink:#FFFFFF; --warn-bg:#FFF4E5; --warn-ink:#7A4B00; --ok-bg:#E6F4EA; --ok-ink:#1E6B3A; --bad-bg:#FBE9E7; --bad-ink:#8E2A22;
+  --focus:#0074C8;
+  --font:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  box-sizing:border-box;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#00182F; --panel:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --truth:#F0564A; --fit:#8CCBF0; --const:#7BD38F; --dots:#9DB0C3; --mean:#F2B46A; --median:#C4A6FF; --bar:#234A72; --noise:#C4A6FF;
+    --accent:#75BEE9; --accent-ink:#00182F; --warn-bg:#3A2A10; --warn-ink:#F2C37B; --ok-bg:#15301F; --ok-ink:#8FD3A4; --bad-bg:#3B1A17; --bad-ink:#F3A099;
+    --focus:#9FD2F1; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#00182F; --panel:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+  --truth:#F0564A; --fit:#8CCBF0; --const:#7BD38F; --dots:#9DB0C3; --mean:#F2B46A; --median:#C4A6FF; --bar:#234A72; --noise:#C4A6FF;
+  --accent:#75BEE9; --accent-ink:#00182F; --warn-bg:#3A2A10; --warn-ink:#F2C37B; --ok-bg:#15301F; --ok-ink:#8FD3A4; --bad-bg:#3B1A17; --bad-ink:#F3A099;
+  --focus:#9FD2F1; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit;}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+main{max-width:1180px;margin:0 auto;padding-block:28px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));}
+h1{font-size:clamp(1.7rem,3.4vw,2.5rem);line-height:1.15;font-weight:600;letter-spacing:-.01em;margin:0 0 10px;max-width:24ch;text-wrap:balance;}
+h2{font-size:1.4rem;font-weight:600;margin:56px 0 10px;letter-spacing:-.005em;text-wrap:balance;}
+h2 .partno{display:block;font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:4px;}
+h3{font-size:1.05rem;font-weight:600;margin:0 0 6px;}
+h2 + h3, .lab + h3{margin-top:28px;}
+p{margin:0 0 12px;max-width:70ch;}
+a{color:var(--accent);}
+.lede{font-size:1.08rem;color:var(--muted);max-width:66ch;}
+.toc{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.9rem;margin:6px 0 14px;padding:0;list-style:none;}
+.toc li a{text-decoration:none;border-bottom:1px solid var(--rule);}
+.math{font-family:"Times New Roman",Times,Georgia,serif;font-size:1.08em;font-style:italic;}
+.math b{font-style:normal;font-weight:600;}
+.math .r{font-style:normal;}
+.math .det,.det{color:var(--noise);} .math .sto,.sto{color:var(--truth);}
+.formula{margin:8px 0 14px;padding:12px 16px;background:var(--panel);border:1px solid var(--rule);border-radius:8px;overflow-x:auto;max-width:70ch;}
+.formula .math{font-size:1.15rem;}
+.formula p{margin:0;max-width:none;}
+.formula p + p{margin-top:8px;}
+
+/* ---------- the labs ---------- */
+.lab{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;align-items:start;margin-top:22px;}
+@media (max-width:860px){.lab{grid-template-columns:1fr;}}
+.controls{position:sticky;top:12px;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:16px 16px 14px;min-width:0;}
+@media (max-width:860px){.controls{position:static;}}
+.ctl{margin-bottom:14px;}
+.ctl:last-child{margin-bottom:0;}
+.ctl .t{display:block;font-weight:600;font-size:.92rem;margin-bottom:5px;}
+.ctl .hint{font-size:.8rem;color:var(--muted);margin-top:4px;line-height:1.35;}
+.row{display:flex;gap:8px;align-items:center;}
+.row > *{min-width:0;}
+input[type=number],input[type=text],select{font:inherit;font-size:.92rem;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:6px 8px;width:100%;}
+input[type=number]{font-variant-numeric:tabular-nums;}
+input[type=range]{width:100%;accent-color:var(--accent);margin:4px 0 0;}
+.seg{display:flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden;}
+.seg button{flex:1;font:inherit;font-size:.84rem;padding:6px 3px;background:var(--bg);color:var(--ink);border:0;border-right:1px solid var(--rule);cursor:pointer;white-space:nowrap;min-width:0;}
+.seg button:last-child{border-right:0;}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:600;}
+.seg.wrap{flex-wrap:wrap;}
+.seg.wrap button{flex:1 1 30%;border-bottom:1px solid var(--rule);}
+.seg.wrap button:nth-last-child(-n+3){border-bottom:0;}
+.seg.wrap button:nth-child(3n){border-right:0;}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:.92rem;cursor:pointer;}
+.check input{margin-top:5px;accent-color:var(--accent);}
+.params{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.params .g{display:flex;flex-direction:column;gap:2px;}
+.params .g span{font-size:.78rem;color:var(--muted);}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 16px;}
+.btns.one{grid-template-columns:1fr;}
+button.b{font:inherit;font-size:.95rem;font-weight:600;padding:9px 10px;border-radius:7px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer;}
+button.b.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);}
+.btns button.b.primary{grid-column:1 / -1;font-size:1.02rem;padding:11px;}
+button.b.secondary{border-color:var(--accent);color:var(--accent);background:var(--panel);font-size:.9rem;padding:7px 10px;}
+button.b:disabled{opacity:.45;cursor:default;}
+button.b.link{border:0;background:none;color:var(--accent);padding:2px 0;font-weight:500;font-size:.86rem;text-decoration:underline;text-underline-offset:3px;}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;}
+.resetrow{margin-top:10px;padding-top:10px;border-top:1px solid var(--rule-soft);}
+.seedbox{display:flex;gap:8px;align-items:center;}
+.seedbox input[type=number]{flex:1;}
+.seedbox .check{flex:none;white-space:nowrap;}
+
+.stage{display:flex;flex-direction:column;gap:16px;min-width:0;}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px 14px 10px;min-width:0;}
+.panel h3{font-size:.95rem;font-weight:600;margin:0 0 8px;color:var(--ink);}
+.panel .cap{font-size:.82rem;color:var(--muted);margin:6px 0 0;max-width:none;line-height:1.4;}
+canvas{display:block;width:100%;max-width:100%;}
+canvas.hero{height:400px;}
+@media (max-width:600px){canvas.hero{height:300px;}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media (max-width:700px){.two{grid-template-columns:1fr;}}
+.two canvas{height:280px;}
+canvas.mid{height:300px;}
+.legend{display:flex;gap:14px;font-size:.82rem;color:var(--muted);margin-top:8px;flex-wrap:wrap;}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px solid var(--fit);vertical-align:middle;margin-right:6px;}
+.legend i.truth{border-top-color:var(--truth);}
+.legend i.truth.dash{border-top-style:dashed;}
+.legend i.truth.dgp{border-top:5px dotted var(--truth);}
+.legend i.fit{border-top-color:var(--fit);}
+.legend i.fit.dash{border-top-style:dashed;}
+.legend i.const{border-top-color:var(--const);}
+.legend i.const.dash{border-top-style:dashed;}
+.legend i.mean{border-top:3px dotted var(--mean);}
+.legend i.median{border-top:3px dotted var(--median);}
+.legend i.bar{width:14px;height:12px;border:0;background:var(--bar);}
+.legend i.dot{width:8px;height:8px;border:0;border-radius:50%;background:var(--dots);}
+.legend i.faint{border-top:2px solid var(--fit);opacity:.35;}
+.legend.toggles label{display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--ink);}
+.legend.toggles label i{margin-right:0;}
+.legend.toggles input{margin:0;accent-color:var(--accent);}
+.legend.toggles label.off{color:var(--muted);text-decoration:line-through;}
+.legend i.band{width:14px;height:12px;border:0;background:var(--fit);opacity:.2;}
+.status{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px;margin-top:12px;padding-top:12px;border-top:1px solid var(--rule-soft);}
+.status.three{grid-template-columns:repeat(3,minmax(0,1fr));}
+@media (max-width:600px){.status,.status.three{grid-template-columns:repeat(2,minmax(0,1fr));}}
+.stat .k{font-size:.74rem;color:var(--muted);line-height:1.2;}
+.stat .v{font-size:1.15rem;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.stat .v.truth{color:var(--truth);} .stat .v.fit{color:var(--fit);} .stat .v.const{color:var(--const);}
+.statusline{margin-top:10px;font-size:.9rem;color:var(--muted);min-height:1.4em;}
+.draws{margin-top:8px;font-size:.86rem;color:var(--muted);font-variant-numeric:tabular-nums;font-family:var(--mono);word-break:break-word;}
+.draws b{color:var(--ink);font-family:var(--font);font-weight:600;}
+.badge{display:inline-block;font-size:.8rem;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--rule-soft);color:var(--muted);vertical-align:middle;}
+.badge.ok{background:var(--ok-bg);color:var(--ok-ink);}
+.badge.warn{background:var(--warn-bg);color:var(--warn-ink);}
+.badge.bad{background:var(--bad-bg);color:var(--bad-ink);}
+table.cmp{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.93rem;margin-top:4px;}
+table.cmp th,table.cmp td{text-align:right;padding:7px 10px;border-bottom:1px solid var(--rule-soft);}
+table.cmp th:first-child,table.cmp td:first-child{text-align:left;}
+table.cmp th{font-weight:600;font-size:.82rem;color:var(--muted);}
+table.cmp td.truth{color:var(--truth);font-weight:600;}
+table.cmp td.fit{color:var(--fit);font-weight:600;}
+table.cmp td.const{color:var(--const);font-weight:600;}
+table.cmp tr.sum td{border-top:2px solid var(--rule);}
+.cmp-wrap{overflow-x:auto;}
+.empty{color:var(--muted);font-size:.92rem;padding:10px 0 4px;}
+.popref{font-size:.86rem;color:var(--muted);margin-top:8px;line-height:1.5;}
+.popref b{color:var(--ink);font-weight:600;}
+
+/* ---------- prose blocks ---------- */
+.block{border-left:4px solid var(--rule);padding:10px 16px;margin:14px 0;background:var(--panel);border-radius:0 8px 8px 0;max-width:72ch;}
+.block p{max-width:none;}
+.block p:last-child{margin-bottom:0;}
+.block.try{border-color:var(--accent);}
+.block.think{border-color:var(--fit);}
+.block.gotcha{border-color:var(--truth);}
+.block.check{border-color:var(--const);}
+.block .tag{font-weight:600;font-size:.86rem;margin:0 0 4px;}
+.block.try .tag{color:var(--accent);}
+.block.think .tag{color:var(--fit);}
+.block.gotcha .tag{color:var(--truth);}
+.block.check .tag{color:var(--const);}
+.sol{margin-top:10px;border-top:1px dashed var(--rule);padding-top:6px;}
+.sol summary{cursor:pointer;font-weight:600;font-size:.86rem;color:var(--accent);list-style:none;display:inline-block;padding:3px 10px;border:1px solid var(--accent);border-radius:999px;user-select:none;}
+.sol summary::-webkit-details-marker{display:none;}
+.sol summary::before{content:'Show ';}
+.sol[open] summary::before{content:'Hide ';}
+.sol[open] summary{background:var(--accent);color:var(--accent-ink);}
+.sol p{margin:10px 0 2px;font-size:.95rem;max-width:none;}
+ol.q li .sol{margin-top:8px;}
+.exp{margin:26px 0;padding-top:4px;border-top:1px solid var(--rule);max-width:76ch;}
+.exp h3{margin-top:18px;}
+.settings{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.9rem;font-variant-numeric:tabular-nums;margin:6px 0 10px;align-items:center;}
+.settings span{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:3px 9px;}
+.elements{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0 6px;max-width:980px;}
+.elements div{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:12px 14px;font-size:.92rem;min-width:0;}
+.elements div > b{display:block;margin-bottom:4px;}
+.elements div > span{color:var(--muted);}
+ol.q{max-width:72ch;padding-left:22px;}
+ol.q li{margin-bottom:10px;}
+.code-seg{max-width:260px;margin:14px 0 10px;}
+.codewrap{max-width:980px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);overflow:hidden;margin-bottom:18px;}
+.codebar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 14px;border-bottom:1px solid var(--rule-soft);font-size:.88rem;font-weight:600;}
+.codebar em{font-style:normal;font-weight:400;color:var(--muted);margin-left:8px;}
+.codewrap pre{margin:0;padding:14px 16px;overflow:auto;max-height:72vh;font-family:var(--mono);font-size:12.5px;line-height:1.5;color:var(--ink);tab-size:4;}
+.codewrap code{font-family:inherit;}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;scroll-behavior:auto!important;}}
+/* ---------- show or hide one of two side-by-side panels ---------- */
+.phead{display:flex;align-items:center;justify-content:space-between;gap:6px 10px;flex-wrap:wrap;margin-bottom:6px;}
+.phead h3{margin:0;flex:1 1 150px;}
+.phead .paneseg{width:auto;flex:none;margin-left:auto;}
+.phead .paneseg button{flex:none;padding:3px 10px;font-size:.74rem;}
+.two > .panel[hidden]{display:none!important;}
+.two > .panel.span2{grid-column:1 / -1;}
+@media (max-width:700px){.phead .paneseg{display:none;}}
+
+
+/* a Checkpoint block is a block, not the flex row of a checkbox label */
+.block.check{display:block;cursor:default;font-size:inherit;gap:0;}
+/* ---------- this course: equations, and the Core or Extension mark on an experiment ---------- */
+.katex{font-size:1.06em;}
+.formula .katex-display{margin:.35em 0;}
+.formula{max-width:78ch;}
+.exp h3 .badge{margin-left:8px;font-size:.72rem;}
+.params label.g{cursor:default;}
+.params .g b{color:var(--ink);font-weight:600;}
+.legend .katex{font-size:1em;}
+.status{grid-template-columns:repeat(4,minmax(0,1fr));}
+@media (max-width:600px){.status,.status.three{grid-template-columns:repeat(2,minmax(0,1fr));}}
+.stat .v{font-size:1.05rem;}
+table.cmp td .math{font-size:1em;}
+</style>
+<style id="pa-uniform">
+/* pa-uniform: one style for every lab page. The same block is in every page, and it is the block the Predictive Analytics
+   course uses (copied from that course's Style/uniform.css on 15 December 2026), so the sites look alike.
+   Edit shared/uniform.css, then run   py shared/unify.py   from the course folder to write it into every lab page again.
+   Palette: University of San Diego. Founders Blue #003B70, Immaculata Blue #0074C8, Torero Blue #75BEE9, white and gray.
+   Blue carries the page itself (links, buttons, switches). Red, green, amber and purple are kept for data series and for right/wrong feedback. */
+:root{
+  --pa-font:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --pa-mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --pa-do:#0074C8; --pa-think:#003B70; --pa-gotcha:#C8372D; --pa-check:#2E7D32;
+  --bg:#F3F6FA; --panel:#FFFFFF; --surface:#FFFFFF; --ink:#1B2733; --muted:#51606F; --rule:#D3DEE9; --rule-soft:#E6EDF4;
+  --accent:#0074C8; --accent-ink:#FFFFFF; --focus:#0074C8;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --pa-do:#75BEE9; --pa-think:#A9D5F2; --pa-gotcha:#F0564A; --pa-check:#7BD38F;
+    --bg:#00182F; --panel:#06284A; --surface:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --accent:#75BEE9; --accent-ink:#00182F; --focus:#9FD2F1; }
+}
+:root[data-theme="dark"]{ --pa-do:#75BEE9; --pa-think:#A9D5F2; --pa-gotcha:#F0564A; --pa-check:#7BD38F;
+    --bg:#00182F; --panel:#06284A; --surface:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --accent:#75BEE9; --accent-ink:#00182F; --focus:#9FD2F1; }
+
+/* type: one family for text and headings; Times stays for mathematics where a page sets it */
+html body{font-family:var(--pa-font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+html h1,html h2,html h3,html h4{font-family:var(--pa-font);font-weight:600}
+html h1{font-size:clamp(1.7rem,3.4vw,2.5rem);line-height:1.15;letter-spacing:-.01em}
+html h2{font-size:1.4rem;line-height:1.2;letter-spacing:-.005em}
+html h3{font-size:1.05rem}
+html h2 .partno,html h2 .num{display:block;font-family:var(--pa-font);font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 4px}
+html code,html pre,html kbd,html samp{font-family:var(--pa-mono)}
+html a{color:var(--accent)}
+html button.primary,html button.b.primary,html .btn:not(.quiet){background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+
+/* Solution tabs: a pill that reads "Show Solution", then "Hide Solution" */
+html details.sol{margin:10px 0 2px;padding:0;border:0;border-radius:0;background:none}
+html details.sol summary,html details.sol[open] summary{cursor:pointer;font-family:var(--pa-font);font-weight:600;font-size:.86rem;line-height:1.5;color:var(--accent);list-style:none;display:inline-block;padding:3px 10px;margin:0;border:1px solid var(--accent);border-radius:999px;background:none;-webkit-user-select:none;user-select:none}
+html details.sol summary::-webkit-details-marker{display:none}
+html details.sol summary::before{content:'Show '}
+html details.sol[open] summary::before{content:'Hide '}
+html details.sol summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+html details.sol p,html details.sol .ans{font-size:.95rem}
+html ol.q details.sol{margin:8px 0 14px}
+
+/* Do this, Checkpoint, Think about it, Gotcha: white card, colored rule on the left, colored label */
+html .block{border-left:4px solid var(--rule);border-radius:0 8px 8px 0;padding:10px 16px;margin:14px 0}
+html .note.do,html .note.think,html .note.gotcha,html .note.check{border-left:4px solid var(--c);border-radius:0 8px 8px 0;padding:10px 16px;margin:14px 0}
+html .block{background:var(--panel)}
+html .block .tag,html .note .kind{display:block;font-family:var(--pa-font);font-weight:600;font-size:.86rem;margin:0 0 4px}
+html .block.try,html .block.dothis{border-left-color:var(--pa-do)}
+html .block.try .tag,html .block.dothis .tag{color:var(--pa-do)}
+html .block.think{border-left-color:var(--pa-think)}
+html .block.think .tag{color:var(--pa-think)}
+html .block.gotcha{border-left-color:var(--pa-gotcha)}
+html .block.gotcha .tag{color:var(--pa-gotcha)}
+html .block.check{border-left-color:var(--pa-check)}
+html .block.check .tag{color:var(--pa-check)}
+html .note.do,html .prompts .do{--c:var(--pa-do)}
+html .note.think,html .prompts .think{--c:var(--pa-think)}
+html .note.gotcha,html .prompts .gotcha{--c:var(--pa-gotcha)}
+html .note.check,html .prompts .check{--c:var(--pa-check)}
+
+/* legend entries that switch a plot element on and off: a checkbox, the key, the name; faded when off */
+html .legend{font-family:var(--pa-font);font-size:.82rem;color:var(--muted);gap:6px 14px}
+html label.lgck,html .legend.toggles label,html .legend label.tog,html .legend label.lgi{display:inline-flex!important;align-items:center;gap:6px!important;margin-left:0!important;cursor:pointer;-webkit-user-select:none;user-select:none;color:inherit!important;text-decoration:none!important}
+html label.lgck input,html .legend.toggles label input,html .legend label.tog input,html .legend label.lgi input{margin:0!important;width:14px;height:14px;accent-color:var(--accent);flex:none;order:-1}
+html label.lgck i,html .legend.toggles label i,html .legend label.tog i,html .legend label.lgi i{margin-right:0}
+html label.lgck:has(input:not(:checked)),html .legend.toggles label:has(input:not(:checked)),html .legend label.tog:has(input:not(:checked)),html .legend label.lgi:has(input:not(:checked)),html .legend label.off{opacity:.55!important}
+html .legend label[hidden]{display:none!important}
+
+/* the Hide / Both switch at the top of each plot window */
+html .paneseg,html .seg[data-pane-seg]{width:auto;flex:none;padding:0;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:none}
+html .paneseg button,html button[data-pane-mode]{flex:none;min-width:0;font:inherit;font-family:var(--pa-font);font-size:.74rem;font-weight:400;line-height:1.3;padding:3px 10px;margin:0;border:0;border-right:1px solid var(--rule);border-radius:0;background:var(--bg);color:var(--ink);cursor:pointer;white-space:nowrap}
+html .paneseg button+button,html button[data-pane-mode]+button[data-pane-mode]{border-left:0}
+html .paneseg button:last-child,html button[data-pane-mode]:last-child{border-right:0}
+html .paneseg button:hover,html button[data-pane-mode]:hover{background:var(--rule-soft,var(--bg))}
+html .seg button[aria-pressed="true"],html .paneseg button[aria-pressed="true"],html button[data-pane-mode][aria-pressed="true"]{background:var(--accent);color:var(--accent-ink,#fff);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<p class="slides-link" style="margin:0 0 0.6rem;font-size:0.95rem;"><a href="Week%208%20-%20Revealed%20Profit%20Maximization%20and%20Market%20Welfare.pptx" download style="color:var(--accent);">Download the Week 8 slides (PowerPoint)</a> · <a href="problem-set.html" style="color:var(--accent);">Week 8 problem set</a></p>
+<h1>Week 8: Revealed profit maximization, total surplus and policy</h1>
+<p class="lede">The Theory of Production, Week 8. Five parts that close the theory of the firm and put it to work in a market. You test observed choices for profit maximization without knowing the technology, watch one market find its price, measure the gains from trade and see what a price floor or ceiling does to them, fit a tax and a subsidy between the two curves, and open a market to trade.</p>
+<ul class="toc">
+  <li><a href="#part1">Part 1. Revealed profit maximization</a></li>
+  <li><a href="#part2">Part 2. One market: equilibrium and adjustment</a></li>
+  <li><a href="#part3">Part 3. Total surplus, and what price controls do to it</a></li>
+  <li><a href="#part4">Part 4. Taxes and subsidies</a></li>
+  <li><a href="#part5">Part 5. A small open economy and a tariff (Extension)</a></li>
+  <li><a href="#writeup">Write-up</a></li>
+  <li><a href="#scripts">R and Python scripts</a></li>
+</ul>
+<p>This lab follows the Week 8 deck. Weeks 6 and 7 began with a technology and worked out what a profit-maximizing firm would do. Part 1 runs the other way: it begins with what a firm did and asks whether that could have been profit maximization. The rest of the week leaves the single firm for the market it sells in. The market's supply curve is the firms' marginal cost, as Week 7 built it; its demand curve is taken as given, and read as the buyers' marginal benefit.</p>
+<p>The page uses the deck's examples:</p>
+<div class="elements">
+  <div><b>Week 6's firm, observed</b><span>Three choices of the firm with \(q = 2\sqrt{L}\): 25 workers and 10 units at prices \((p, w) = (100, 20)\); 16 and 8 at \((100, 25)\); 56.25 and 15 at \((150, 20)\). Part 1 pretends the technology is not known.</span></div>
+  <div><b>The deck's market, Example 1</b><span>2,000 consumers who each demand \(I/(2p)\), with an income of \(I = 10\), and 100 firms that each supply \(p/4\): demand \(10{,}000/p\), supply \(25p\), a price of 20 and 500 units.</span></div>
+  <div><b>The deck's tax example</b><span>\(MB(Q) = 100 - Q\) and \(MC(Q) = Q\): 50 units at a price of 50. A tax of 10 leaves 45 units; a subsidy of 10 makes it 55. Parts 3 and 4 use this market.</span></div>
+  <div><b>The lecture's pizza market</b><span>500 pizzas at $10; with a tax of $1.50, 450 pizzas, buyers paying $11 and sellers getting $9.50. The straight lines through those numbers are \(MB = 20 - Q/50\) and \(MC = 5 + Q/100\).</span></div>
+</div>
+<p>Every Do this, Checkpoint and Think about it prompt, and every write-up question, has a Solution tab underneath it. It stays closed until you open it; work the prompt first, then check. On each plot, the checkboxes in the legend hide or show each item. Where two panels sit side by side, the Hide and Both buttons above them let one panel take the full width. Experiments are marked Core or Extension; the Core ones cover what the lectures teach.</p>
+
+<!-- =================================================================== PART 1 -->
+<h2 id="part1"><span class="partno">Part 1</span>Revealed profit maximization</h2>
+<p>A production function is not something a firm publishes. What can be seen, period after period, is what the firm did and what prices it faced: its output \(q^t\), its labor \(L^t\), and the prices \(p^t\) and \(w^t\). Suppose the technology did not change between periods, and the firm maximized profit in each. Then in period \(t\) the firm could have made any other period's choice, since that choice was feasible, and it did not. So its own choice must earn at least as much at period \(t\)'s prices:</p>
+<div class="formula"><p>\[p^t q^t - w^t L^t \;\ge\; p^t q^s - w^t L^s \qquad\text{for every other period } s.\]</p></div>
+<p>This is the weak axiom of revealed profit maximization. It can be checked with data alone. In a picture, the isoprofit line through period \(t\)'s choice has slope \(w^t/p^t\), the real wage of that period, and the inequality says that no other observed choice lies above it. More than that: the whole technology set must lie under the line, since any feasible point above it would have earned more. Each observation cuts a piece away, and many observations outline the technology from above.</p>
+<p>Write the inequality for the pair \((t, s)\) and again for \((s, t)\), and add them. The levels cancel and only changes are left, with \(\Delta\) for the change from period \(s\) to period \(t\):</p>
+<div class="formula"><p>\[\Delta p\,\Delta q - \Delta w\,\Delta L \;\ge\; 0.\]</p></div>
+<p>With more inputs each brings its own term, \(-\Delta r\,\Delta K\) and so on. This one line holds the comparative statics of the firm, with no production function in sight.</p>
+<p>The panel shows three observed choices, each with its isoprofit line, and the region under all the lines. A fourth observation is yours: set its prices and drag its choice.</p>
+
+<section class="lab" id="lab-a" aria-label="Interactive: observed choices of labor and output, the isoprofit line through each, and the region in which the technology must lie">
+  <div class="controls">
+    <div class="ctl">
+      <span class="t">Observations</span>
+      <div class="seg" role="group" aria-label="Show three or four observations" id="a-show"><button type="button" data-on="0">The three</button><button type="button" data-on="1" aria-pressed="true">Add a fourth</button></div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="a-p">Fourth period: price of output, p: <span id="a-p-v">100</span></label>
+      <input type="range" id="a-p" min="50" max="200" step="2" value="100">
+    </div>
+    <div class="ctl">
+      <label class="t" for="a-w">Fourth period: wage, w: <span id="a-w-v">40</span></label>
+      <input type="range" id="a-w" min="10" max="40" step="5" value="40">
+    </div>
+    <div class="ctl">
+      <label class="t" for="a-L">Its labor, L: <span id="a-L-v">6.25</span></label>
+      <input type="range" id="a-L" min="1" max="80" step="0.25" value="6.25">
+    </div>
+    <div class="ctl">
+      <label class="t" for="a-q">Its output, q: <span id="a-q-v">5.00</span></label>
+      <input type="range" id="a-q" min="0" max="20" step="0.25" value="5">
+    </div>
+    <div class="ctl">
+      <span class="t">Compare the fourth with period</span>
+      <div class="seg" role="group" aria-label="Choose the period to compare with" id="a-cmp"><button type="button" data-s="1" aria-pressed="true">1</button><button type="button" data-s="2">2</button><button type="button" data-s="3">3</button></div>
+    </div>
+    <div class="resetrow"><button class="b link" type="button" id="a-reset">Restore defaults</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3>Observed choices and their isoprofit lines <span class="badge" id="a-badge"></span></h3>
+      <canvas id="a-plot" class="hero" role="img" aria-label="Output against labor: each observed choice as a point with the isoprofit line of its period through it, and the region under all the lines shaded"></canvas>
+      <div class="legend toggles" data-for="a-plot"><label><input type="checkbox" data-layer="lines" checked><i class="fit"></i><span>the isoprofit line of each period (1 blue, 2 purple, 3 orange, 4 red)</span></label><label><input type="checkbox" data-layer="set" checked><i style="border-top:0;width:14px;height:10px;background:var(--const);opacity:.3"></i><span>where the technology must lie</span></label><label class="off"><input type="checkbox" data-layer="f"><i class="const"></i><span>the true technology, q = 2√L</span></label></div>
+    </div>
+    <div class="panel">
+      <div class="status">
+        <div class="stat"><div class="k">The fourth choice (L, q)</div><div class="v truth" id="a-pt"></div></div>
+        <div class="stat"><div class="k">Its profit at its own prices</div><div class="v" id="a-own"></div></div>
+        <div class="stat"><div class="k">The most another observed choice would earn at those prices</div><div class="v" id="a-best"></div></div>
+        <div class="stat"><div class="k">Pairs that fail (period, the choice that beats it)</div><div class="v" id="a-fail"></div></div>
+      </div>
+      <div class="status">
+        <div class="stat"><div class="k">Δp · Δq</div><div class="v" id="a-dpdq"></div></div>
+        <div class="stat"><div class="k">Δw · ΔL</div><div class="v" id="a-dwdl"></div></div>
+        <div class="stat"><div class="k">Δp·Δq − Δw·ΔL</div><div class="v truth" id="a-test"></div></div>
+        <div class="stat"><div class="k">Smallest Δq that passes</div><div class="v" id="a-min"></div></div>
+      </div>
+      <p class="cap" id="a-note"></p>
+    </div>
+  </div>
+</section>
+
+<h3>Guided experiments</h3>
+<p>Each experiment loads settings into the panel above it. Press the button, follow the instructions, and record what you see; the write-up asks about it.</p>
+
+<div class="exp" id="exp1">
+  <h3>1. Choices that pass <span class="badge">Core</span></h3>
+  <div class="settings"><span>fourth period: p = 100, w = 40</span><span>choice (6.25, 5)</span><button class="b link" data-lab="a" data-load='{"on":1,"p":100,"w":40,"L":6.25,"q":5,"s":1}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the fourth choice's profit at its own prices, and the most that any of the other three choices would earn at those prices. Check which pairs fail. Then tick the true technology in the legend and see where it lies.</p><details class="sol"><summary>Solution</summary><p>At a price of 100 and a wage of 40 the fourth choice earns 250.00, and the best of the other three would earn 160.00 there. No pair fails: no point lies above another period's line, and the panel reports that the data are consistent with profit maximization. The true technology, \(q = 2\sqrt{L}\), lies inside the shaded region and touches each of the four lines at that period's choice. The lines are tangent to a curve the data never show.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The isoprofit line of period \(t\) is \(q = q^t + \dfrac{w^t}{p^t}(L - L^t)\). A profit-maximizing firm chooses the point of its technology where this line is tangent, so the technology lies on or below it.</p><details class="sol"><summary>Solution</summary><p>Profit at period \(t\)'s prices is \(p^tq - w^tL\). The points that earn what the firm earned satisfy \(p^tq - w^tL = p^tq^t - w^tL^t\), which rearranges to the line above; its slope is the real wage. For the fourth period the real wage is \(40/100 = 0.4\), and the firm's rule \(MP_L = w/p\) gives \(1/\sqrt{L} = 0.4\), so \(L = 6.25\) and \(q = 2\sqrt{6.25} = 5\): the fourth choice is what Week 6's firm would do, with a profit of \(500 - 250 = 250\). A feasible point above the line would earn more than the firm's choice, which contradicts profit maximization. So every observation says: the technology is under this line.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>With four observations the shaded region is still much larger than the true technology set. What would shrink it?</p><details class="sol"><summary>Solution</summary><p>More observations at different prices. Each one adds a line that touches the true frontier at a new point and cuts away what lies above it. With choices at many real wages the lines wrap the frontier more and more closely, and in the limit their lower edge is the frontier. The lines can never cut into the technology, so what the data give is a bound from above that tightens. That is the sense in which a technology can be recovered from observed behavior.</p></details></div>
+</div>
+
+<div class="exp" id="exp2">
+  <h3>2. Choices that fail <span class="badge">Core</span></h3>
+  <div class="settings"><span>fourth period: p = 100, w = 40</span><span>choice (36, 12)</span><button class="b link" data-lab="a" data-load='{"on":1,"p":100,"w":40,"L":36,"q":12,"s":1}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>The fourth choice is now 36 workers and 12 units. Read its profit, the most another choice would earn, and the pairs that fail. Then lower the fourth period's wage to 20 and move the choice to 30 workers and 14 units.</p><details class="sol"><summary>Solution</summary><p>At (36, 12) with a wage of 40 the fourth choice loses 240.00, where the choice of period 1 would have earned 160.00. The pairs 4–1 and 4–2 fail: choices 1 and 2 lie above line 4. With a wage of 20 and the choice (30, 14), the fourth choice earns 800.00 against 500.00 for the best of the others, so it passes its own test; but now 1–4, 2–4 and 3–4 fail, because the new point lies above the lines of all three earlier periods.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>For a pair of periods there are two inequalities, one at each period's prices: \(p^tq^t - w^tL^t \ge p^tq^s - w^tL^s\) and \(p^sq^s - w^sL^s \ge p^sq^t - w^sL^t\). The data are consistent only if both hold for every pair.</p><details class="sol"><summary>Solution</summary><p>First case, fourth period against period 1: at the fourth period's prices, its own choice earns \(100 \times 12 - 40 \times 36 = -240\) and period 1's choice would earn \(100 \times 10 - 40 \times 25 = 0\); period 2's would earn \(800 - 640 = 160\). The first inequality fails. The point (36, 12) is on the true frontier, since \(2\sqrt{36} = 12\); the firm was technically efficient and still not maximizing profit. Second case: at period 1's prices the choice (30, 14) would earn \(1{,}400 - 600 = 800\), more than the 500 that period 1's choice earned. If (30, 14) was feasible in period 1, the firm should have chosen it then. In fact \(2\sqrt{30} = 10.95\), so 14 units from 30 workers is not feasible with this technology: the test has caught a change of technology.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>When a pair fails, the test cannot say which of two things went wrong. What are they?</p><details class="sol"><summary>Solution</summary><p>Either the firm did not maximize profit in one of the two periods, or the technology was not the same in both. The axiom is built on both assumptions together, so a failure rejects them jointly. In the second case of this experiment the firm did nothing wrong: it found a better technology. An analyst who is sure the technology was constant reads a failure as a mistake by the firm; one who is sure the firm maximizes reads it as technical change.</p></details></div>
+</div>
+
+<div class="exp" id="exp3">
+  <h3>3. The test in differences <span class="badge">Core</span></h3>
+  <div class="settings"><span>fourth period: p = 152, w = 25</span><span>choice (52.25, 5)</span><span>against period 3</span><button class="b link" data-lab="a" data-load='{"on":1,"p":152,"w":25,"L":52.25,"q":5,"s":3}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Against period 3 the price is up by 2, the wage is up by 5 and the firm has 4 fewer workers: the numbers of the deck's example. Read the second row of readouts. Lower the output to 4, then raise it to 12, and read the test and the failing pairs each time.</p><details class="sol"><summary>Solution</summary><p>With an output of 5 the change in output is −10: \(\Delta p\,\Delta q\) is −20.00, \(\Delta w\,\Delta L\) is −20.00, and the test is 0.00, exactly on the boundary. The smallest change in output that passes is −10.00. With an output of 4 the test is −2.00 and fails. With an output of 12 it is 14.00 and passes. In all three cases the panel still reports failing pairs, 4–1, 4–2 and 4–3: passing the test in differences is not enough.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Adding the two inequalities of a pair gives \(\Delta p\,\Delta q - \Delta w\,\Delta L \ge 0\). With \(\Delta p = 2\), \(\Delta w = 5\) and \(\Delta L = -4\): \(2\,\Delta q \ge 5 \times (-4)\), so \(\Delta q \ge -10\).</p><details class="sol"><summary>Solution</summary><p>Move everything in the \((s, t)\) inequality to the other side, \(-p^sq^t + w^sL^t \ge -p^sq^s + w^sL^s\), and add it to the \((t, s)\) inequality: \((p^t - p^s)q^t - (w^t - w^s)L^t \ge (p^t - p^s)q^s - (w^t - w^s)L^s\), which is \(\Delta p\,(q^t - q^s) - \Delta w\,(L^t - L^s) \ge 0\). In the deck's example output may rise, or fall by up to 10 units; a fall of more than 10 means the firm was not maximizing in at least one of the two periods. The condition is necessary and not sufficient: it follows from the two inequalities, and the two do not follow from it. Here even 12 units fail the first inequality against period 3, whose choice would earn \(152 \times 15 - 25 \times 56.25 = 873.75\) at the fourth period's prices, more than the 517.75 that 12 units earn.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Suppose only the price of output changes between two periods. What does the inequality say? And if only the wage changes?</p><details class="sol"><summary>Solution</summary><p>If only the price changes, \(\Delta w = 0\) and the inequality is \(\Delta p\,\Delta q \ge 0\): output moves with the price, or not at all. The supply curve of a profit-maximizing firm cannot slope down. If only the wage changes, \(\Delta p = 0\) and it is \(\Delta w\,\Delta L \le 0\): labor moves against the wage. The demand for an input cannot slope up. Weeks 6 and 7 found both by differentiating first-order conditions; here they come from two observations and no calculus, for any technology at all.</p></details></div>
+</div>
+
+<!-- =================================================================== PART 2 -->
+<h2 id="part2"><span class="partno">Part 2</span>One market: equilibrium and adjustment</h2>
+<p>A market has two sides. The supply side is Week 7's: every firm maximizes profit, and the market supply is the sum of the firms' supply rules. The demand side comes from buyers who each choose how much to buy at the going price; adding them up gives the market demand. The deck's Example 1 builds both. Each of 2,000 consumers with income \(I\) demands \(I/(2p)\) units, and each of \(N\) firms with the technology \(K^{1/4}L^{1/4}\) supplies \(p/(4\sqrt{wr})\):</p>
+<div class="formula"><p>\[Q^D(p) = \frac{1{,}000\,I}{p}, \qquad Q^S(p) = \frac{N\,p}{4\sqrt{wr}}.\]</p></div>
+<p>The equilibrium price is the one at which the two quantities are equal. Looking at one market this way, with incomes, input prices and every other market held still, is partial equilibrium analysis. It follows the first effect of a change and not the ripples that spread to other markets; Part IV of the course takes those up.</p>
+<p>At any other price the market does not stay put. Above the equilibrium price sellers offer more than buyers want, the unsold goods cost them shelf and warehouse space, and they cut the price. Below it some buyers go without, and they bid the price up. No one has to direct this. Drag the price in the panel and watch which way it is pushed.</p>
+
+<section class="lab" id="lab-b" aria-label="Interactive: a market demand curve and a market supply curve built from consumers and firms, with a price to drag and the excess supply or demand at that price">
+  <div class="controls">
+    <div class="ctl">
+      <label class="t" for="b-I">Each consumer's income, I: <span id="b-I-v">10</span></label>
+      <input type="range" id="b-I" min="5" max="50" step="5" value="10">
+    </div>
+    <div class="ctl">
+      <label class="t" for="b-N">Firms, N: <span id="b-N-v">100</span></label>
+      <input type="range" id="b-N" min="50" max="400" step="50" value="100">
+    </div>
+    <div class="ctl">
+      <label class="t" for="b-w">Wage, w: <span id="b-w-v">1.0</span></label>
+      <input type="range" id="b-w" min="0.5" max="4" step="0.5" value="1">
+    </div>
+    <div class="ctl">
+      <label class="t" for="b-r">Price of capital, r: <span id="b-r-v">1.0</span></label>
+      <input type="range" id="b-r" min="0.5" max="4" step="0.5" value="1">
+    </div>
+    <div class="ctl">
+      <label class="t" for="b-p">Your price: <span id="b-p-v">20</span></label>
+      <input type="range" id="b-p" min="5" max="60" step="1" value="20">
+    </div>
+    <div class="resetrow"><button class="b link" type="button" id="b-reset">Restore defaults</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3>The market <span class="badge" id="b-badge"></span></h3>
+      <canvas id="b-plot" class="hero" role="img" aria-label="Price against market quantity: a downward-sloping demand curve, an upward-sloping supply line, the equilibrium where they cross, and the gap between the two quantities at the chosen price"></canvas>
+      <div class="legend toggles" data-for="b-plot"><label><input type="checkbox" data-layer="d" checked><i class="truth"></i><span>market demand</span></label><label><input type="checkbox" data-layer="s" checked><i class="fit"></i><span>market supply</span></label><label><input type="checkbox" data-layer="p" checked><i style="border-top:2px dashed var(--muted)"></i><span>your price</span></label><label><input type="checkbox" data-layer="ex" checked><i style="border-top:5px solid var(--mean)"></i><span>excess supply (purple: excess demand)</span></label></div>
+    </div>
+    <div class="panel">
+      <div class="status">
+        <div class="stat"><div class="k">Equilibrium price</div><div class="v" id="b-ps"></div></div>
+        <div class="stat"><div class="k">Equilibrium quantity</div><div class="v" id="b-qs"></div></div>
+        <div class="stat"><div class="k">Each firm's output there</div><div class="v fit" id="b-each"></div></div>
+        <div class="stat"><div class="k">Each firm's profit there</div><div class="v" id="b-pi"></div></div>
+      </div>
+      <div class="status">
+        <div class="stat"><div class="k">Demanded at your price</div><div class="v truth" id="b-qd"></div></div>
+        <div class="stat"><div class="k">Supplied at your price</div><div class="v fit" id="b-qsup"></div></div>
+        <div class="stat"><div class="k">Excess supply (negative: a shortage)</div><div class="v" id="b-ex"></div></div>
+        <div class="stat"><div class="k">Pressure on the price</div><div class="v" id="b-dir"></div></div>
+      </div>
+      <p class="cap" id="b-note"></p>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp4">
+  <h3>4. Where the curves cross <span class="badge">Core</span></h3>
+  <div class="settings"><span>I = 10, N = 100, w = r = 1</span><span>price 20</span><button class="b link" data-lab="b" data-load='{"I":10,"N":100,"w":1,"r":1,"p":20}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the equilibrium price and quantity, and what one firm makes and earns there.</p><details class="sol"><summary>Solution</summary><p>The price is 20.00 and 500.00 units are traded. Each of the 100 firms makes 5.00 units and earns a profit of 50.00. At a price of 20 the quantity demanded and the quantity supplied are both 500.0, the excess supply is 0.0 and there is no pressure on the price.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>With \(I = 10\) and \(w = r = 1\): \(Q^D = 10{,}000/p\) and \(Q^S = 25p\). Setting them equal, \(p^2 = 400\), so \(p^* = 20\) and \(Q^* = 500\).</p><details class="sol"><summary>Solution</summary><p>Demand: \(2{,}000 \times 10/(2p) = 10{,}000/p\). Supply: each firm supplies \(p/4\), the supply rule Week 7 took from the profit function \(p^2/8\) of this technology, so 100 firms supply \(25p\). Then \(25p = 10{,}000/p\) gives \(p^2 = 400\). At a price of 20 each firm makes \(20/4 = 5\) units and earns \(20^2/8 = 50\). In general \(p^* = \sqrt{4{,}000\,I\sqrt{wr}/N}\).</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Each firm here earns a profit of 50. What did Week 7 say happens next, and why does this week's analysis not follow it up?</p><details class="sol"><summary>Solution</summary><p>Firms outside the industry have the same technology and would earn the 50 too, so in the long run they enter, the supply curve turns down and the price falls. The number of firms, 100, is a fact of the short run. This week takes the supply curve as it stands and asks about the price and the gains from trade, so the count of firms is held fixed like the incomes and the input prices. Move the slider to 200 firms to see where entry leads: a price of 14.14 and a profit of 25.00 each, still positive, since this technology has no cost of being in the industry.</p></details></div>
+</div>
+
+<div class="exp" id="exp5">
+  <h3>5. Out of equilibrium <span class="badge">Core</span></h3>
+  <div class="settings"><span>I = 10, N = 100, w = r = 1</span><span>price 25</span><button class="b link" data-lab="b" data-load='{"I":10,"N":100,"w":1,"r":1,"p":25}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>At a price of 25, read the quantity demanded, the quantity supplied and the excess supply. Then set the price to 16.</p><details class="sol"><summary>Solution</summary><p>At 25 buyers want 400.0 units and sellers offer 625.0: an excess supply of 225.0, and the pressure on the price is down. At 16 buyers want 625.0 and sellers offer 400.0: the excess supply is −225.0, a shortage, and the pressure is up. In both cases the price is pushed toward 20.00.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Excess supply is \(Q^S(p) - Q^D(p) = 25p - 10{,}000/p\). It is positive above 20, negative below 20 and zero at 20.</p><details class="sol"><summary>Solution</summary><p>\(25 \times 25 - 10{,}000/25 = 625 - 400 = 225\), and \(25 \times 16 - 10{,}000/16 = 400 - 625 = -225\). As the price rises, supply rises and demand falls, so the excess supply rises with the price and crosses zero once. Above that price there are unsold goods and sellers undercut one another; below it there are unserved buyers and they outbid one another. The equilibrium is the one price at which neither group has a reason to change what it is doing.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>The market is at a price of 25. What does the government have to do to bring it to equilibrium?</p><details class="sol"><summary>Solution</summary><p>Nothing. The sellers' unsold goods and the buyers' unmet wants move the price on their own; that is what Adam Smith's invisible hand refers to. A price control, a tax or a subsidy would each hold the market away from equilibrium, as Parts 3 and 4 show. What a market does need from a government is the framework it trades in: property rights that are defined, enforced and interpreted, so that a sale is a sale. Within that framework the price needs no one to set it.</p></details></div>
+</div>
+
+<div class="exp" id="exp6">
+  <h3>6. What moves the equilibrium <span class="badge">Core</span></h3>
+  <div class="settings"><span>I = 50, N = 100, w = r = 1</span><button class="b link" data-lab="b" data-load='{"I":50,"N":100,"w":1,"r":1,"p":20}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Incomes are now 50. Read the new equilibrium. Then put the income back to 10 and set the number of firms to 200. Last, with 100 firms again, raise the wage to 4.</p><details class="sol"><summary>Solution</summary><p>With an income of 50 the price is 44.72 and the quantity 1,118.03; each firm makes 11.18 units and earns 250.00. With an income of 10 and 200 firms the price is 14.14 and the quantity 707.11; each firm makes 3.54 units and earns 25.00. With 100 firms and a wage of 4 the price is 28.28 and the quantity 353.55; each firm makes 3.54 units and earns 50.00.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>\(p^* = \sqrt{4{,}000\,I\sqrt{wr}/N}\). Income shifts demand; the number of firms and the input prices shift supply.</p><details class="sol"><summary>Solution</summary><p>\(I = 50\): \(\sqrt{4{,}000 \times 50/100} = \sqrt{2{,}000} = 44.72\). \(N = 200\): \(\sqrt{200} = 14.14\). \(w = 4\): \(\sqrt{wr} = 2\), so \(\sqrt{800} = 28.28\). More income moves the demand curve out, and both the price and the quantity rise. More firms turn the supply curve down: the price falls and the quantity rises. A higher wage raises every firm's marginal cost and turns the supply curve up: the price rises and the quantity falls. Each firm's profit at a wage of 4 is \(p^2/(8\sqrt{wr}) = 800/16 = 50\), the same as before: here the higher price exactly makes up for the higher cost, because demand is of the form constant over price.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>A rise in the wage changes this market's price. Name something else it would change that this diagram leaves out.</p><details class="sol"><summary>Solution</summary><p>The buyers' incomes, for one: the people who buy this good are also people who earn wages, so demand in this market would shift too. Other industries hire the same labor and their costs rise, so the prices of other goods change, and with them how much of this good people want. A partial equilibrium diagram holds all of that still and follows only the direct effect in one market. That is a limit worth knowing about, and the reason Weeks 9 and 10 build a model in which every market clears at once.</p></details></div>
+</div>
+
+<!-- =================================================================== PART 3 -->
+<h2 id="part3"><span class="partno">Part 3</span>Total surplus, and what price controls do to it</h2>
+<p>Read the demand curve by its height. At each quantity it gives the most that the buyer of that unit would pay for it: the unit's marginal benefit, \(MB(Q)\). Read the supply curve the same way and it gives the least that the seller of that unit would accept: its marginal cost, \(MC(Q)\). When \(Q\) units are traded at a price \(p\), buyers gain the benefit of the units less what they pay, and sellers gain what they are paid less the variable cost:</p>
+<div class="formula"><p>\[CS = \int_0^Q \bigl(MB(s) - p\bigr)\,ds, \qquad PS = \int_0^Q \bigl(p - MC(s)\bigr)\,ds.\]</p></div>
+<p>Consumer surplus is the area under the demand curve and above the price. Producer surplus is Week 7's, for the whole market: the area above the supply curve and under the price. Add them and the price drops out:</p>
+<div class="formula"><p>\[TS(Q) = CS + PS = \int_0^Q \bigl(MB(s) - MC(s)\bigr)\,ds.\]</p></div>
+<p>Total surplus is the gain from trade in the whole market, measured in dollars, and it depends only on how many units are traded. It is highest where one more unit would add nothing: \(MB(Q^*) = MC(Q^*)\). That is where the demand and supply curves cross. A competitive market, left alone, trades the quantity that makes the gains from trade as large as they can be.</p>
+<p>Any other quantity loses some of the surplus, and the loss is called deadweight loss. There are two ways to lose. Trade too little, and units worth more than they cost are missed. Trade too much, and units are made that cost more than they are worth.</p>
+<p>A <b>price floor</b> is a legal minimum price and a <b>price ceiling</b> is a legal maximum. Each binds only on the wrong side of the equilibrium price, and then the quantity is set by the short side of the market: no one can be made to buy at a high price, or to sell at a low one. The market is \(MB = 100 - Q\) and \(MC = Q\). The left panel shows the areas and the right panel plots total surplus against the quantity traded.</p>
+
+<section class="lab" id="lab-c" aria-label="Interactive: consumer surplus, producer surplus and deadweight loss as areas between demand and supply, and total surplus against the quantity traded">
+  <div class="controls">
+    <div class="ctl">
+      <span class="t">What is set</span>
+      <div class="seg" role="group" aria-label="Choose what is set" id="c-mode"><button type="button" data-m="q" aria-pressed="true" style="flex:1.5">The quantity</button><button type="button" data-m="floor">A floor</button><button type="button" data-m="ceil">A ceiling</button></div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="c-Q">Quantity traded, Q: <span id="c-Q-v">50</span></label>
+      <input type="range" id="c-Q" min="0" max="100" step="1" value="50">
+    </div>
+    <div class="ctl">
+      <label class="t" for="c-p"><span id="c-p-k">Price at which they trade</span>: <span id="c-p-v">50</span></label>
+      <input type="range" id="c-p" min="0" max="100" step="1" value="50">
+    </div>
+    <div class="resetrow"><button class="b link" type="button" id="c-reset">Restore defaults</button></div>
+  </div>
+  <div class="stage">
+    <div class="two">
+      <div class="panel">
+        <div class="phead"><h3>The market <span class="badge" id="c-badge"></span></h3><div class="seg paneseg" role="group" aria-label="Show or hide this panel"><button type="button" data-act="hide">Hide</button><button type="button" data-act="both" aria-pressed="true">Both</button></div></div>
+        <canvas id="c-left" role="img" aria-label="Marginal benefit and marginal cost against quantity, with consumer surplus, producer surplus and the deadweight loss shaded"></canvas>
+        <div class="legend toggles" data-for="c-left"><label><input type="checkbox" data-layer="mb" checked><i class="truth"></i><span>demand, MB = 100 − Q</span></label><label><input type="checkbox" data-layer="mc" checked><i class="fit"></i><span>supply, MC = Q</span></label><label><input type="checkbox" data-layer="cs" checked><i style="border-top:0;width:14px;height:10px;background:var(--fit);opacity:.35"></i><span>consumer surplus</span></label><label><input type="checkbox" data-layer="ps" checked><i style="border-top:0;width:14px;height:10px;background:var(--const);opacity:.35"></i><span>producer surplus</span></label><label><input type="checkbox" data-layer="dwl" checked><i style="border-top:0;width:14px;height:10px;background:var(--truth);opacity:.55"></i><span>deadweight loss</span></label></div>
+      </div>
+      <div class="panel">
+        <div class="phead"><h3>Total surplus against quantity</h3><div class="seg paneseg" role="group" aria-label="Show or hide this panel"><button type="button" data-act="hide">Hide</button><button type="button" data-act="both" aria-pressed="true">Both</button></div></div>
+        <canvas id="c-right" role="img" aria-label="Total surplus as a hill against the quantity traded, highest at 50 units"></canvas>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="status">
+        <div class="stat"><div class="k">Quantity traded</div><div class="v" id="c-q"></div></div>
+        <div class="stat"><div class="k">Price</div><div class="v" id="c-pr"></div></div>
+        <div class="stat"><div class="k">Consumer surplus</div><div class="v fit" id="c-cs"></div></div>
+        <div class="stat"><div class="k">Producer surplus</div><div class="v const" id="c-ps"></div></div>
+      </div>
+      <div class="status">
+        <div class="stat"><div class="k">Total surplus</div><div class="v" id="c-ts"></div></div>
+        <div class="stat"><div class="k">Deadweight loss</div><div class="v truth" id="c-dwl"></div></div>
+        <div class="stat"><div class="k">Marginal benefit of the last unit</div><div class="v" id="c-mb"></div></div>
+        <div class="stat"><div class="k">Marginal cost of the last unit</div><div class="v" id="c-mc"></div></div>
+      </div>
+      <p class="cap" id="c-note"></p>
+      <p class="cap" id="c-areas"></p>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp7">
+  <h3>7. The quantity that maximizes total surplus <span class="badge">Core</span></h3>
+  <div class="settings"><span>the quantity</span><span>40 units at a price of 50</span><button class="b link" data-lab="c" data-load='{"m":"q","Q":40,"p":50}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>With 40 units traded, read the total surplus, the deadweight loss, and the marginal benefit and marginal cost of the last unit. Move the quantity to 50, then to 60.</p><details class="sol"><summary>Solution</summary><p>At 40 units total surplus is 2,400.0 and the deadweight loss is 100.0; the last unit is worth 60 and costs 40. At 50 units total surplus is 2,500.0, the top of the hill, with no deadweight loss; the last unit is worth 50 and costs 50. At 60 units total surplus is 2,400.0 again and the deadweight loss is 100.0; the last unit is worth 40 and costs 60.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>\(TS(Q) = \int_0^Q (100 - s - s)\,ds = 100Q - Q^2\). Its derivative is \(MB(Q) - MC(Q) = 100 - 2Q\), which is zero at \(Q^* = 50\), where \(TS = 2{,}500\).</p><details class="sol"><summary>Solution</summary><p>The derivative of an integral with respect to its upper limit is the integrand at that limit, so \(TS'(Q) = MB(Q) - MC(Q)\): one more unit adds its benefit and takes away its cost. The first-order condition is \(MB = MC\), which is where the demand and supply curves cross: the equilibrium quantity. The second derivative is \(-2\), so it is a maximum. At 40 units, \(4{,}000 - 1{,}600 = 2{,}400\); at 60 units, \(6{,}000 - 3{,}600 = 2{,}400\). The loss in each case is a triangle of base 10 and height 20, \(\tfrac12 \times 10 \times 20 = 100\).</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>The deadweight loss is 100 at 40 units and at 60 units. Are the two losses the same thing?</p><details class="sol"><summary>Solution</summary><p>They are the same size here and opposite in kind. At 40 units the ten units from 40 to 50 are missing: each would have been worth more to a buyer than it cost to make, and that gain is given up. These are good trades not made. At 60 units the ten units from 50 to 60 are made though each costs more than it is worth: the extra cost over the benefit is thrown away. These are bad trades made. A price floor, a price ceiling and a tax cause the first kind; a subsidy causes the second.</p></details></div>
+</div>
+
+<div class="exp" id="exp8">
+  <h3>8. The price divides the surplus <span class="badge">Core</span></h3>
+  <div class="settings"><span>the quantity</span><span>50 units at a price of 40</span><button class="b link" data-lab="c" data-load='{"m":"q","Q":50,"p":40}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Keep the quantity at 50 and read consumer surplus, producer surplus and total surplus at a price of 40, then 50, then 60.</p><details class="sol"><summary>Solution</summary><p>At a price of 40 consumer surplus is 1,750.0 and producer surplus is 750.0. At 50 they are 1,250.0 each. At 60 they are 750.0 and 1,750.0. Total surplus is 2,500.0 every time: the dot in the right panel does not move.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>\(CS = TB(Q) - pQ\) and \(PS = pQ - TVC(Q)\), so \(CS + PS = TB(Q) - TVC(Q)\): the payment \(pQ\) cancels.</p><details class="sol"><summary>Solution</summary><p>What buyers pay is what sellers receive, so the payment is a transfer between them and nets out of the total. With 50 units the buyers' total benefit is \(\int_0^{50}(100 - s)\,ds = 3{,}750\) and the sellers' variable cost is \(\int_0^{50} s\,ds = 1{,}250\), which leaves 2,500 whatever the price. A price 10 lower moves \(10 \times 50 = 500\) from sellers to buyers and changes nothing else. The lecture calls total surplus the economic pie and the two surpluses the pieces: the price cuts the pie, the quantity decides how large it is.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>If the price does not affect total surplus, why does a price control lower it?</p><details class="sol"><summary>Solution</summary><p>Because in a market no one hands out quantities: buyers and sellers each decide how much to trade at the price they face. The slider here moves the price with the quantity held at 50, which nothing in a real market would do. Force the price to 60 and buyers want only 40 units; force it to 40 and sellers offer only 40. A price control changes the quantity traded, and it is the change in quantity that loses surplus. The next two experiments let the price do that.</p></details></div>
+</div>
+
+<div class="exp" id="exp9">
+  <h3>9. A price floor <span class="badge">Core</span></h3>
+  <div class="settings"><span>a floor of 60</span><button class="b link" data-lab="c" data-load='{"m":"floor","Q":50,"p":60}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>With a floor of 60, read the quantity, the two surpluses, the deadweight loss and the lettered areas. Raise the floor to 67, then to 90. Then lower it to 40.</p><details class="sol"><summary>Solution</summary><p>At a floor of 60, 40 units are traded: consumer surplus is 800.0, producer surplus 1,600.0, total surplus 2,400.0 and the deadweight loss 100.0. The areas are A = 800.0, B = 400.0, C = 50.0, D = 1,200.0 and E = 50.0. At 67, 33 units: producer surplus is 1,666.5 and the deadweight loss 289.0. At 90, 10 units: consumer surplus 50.0, producer surplus 850.0, a deadweight loss of 1,600.0. At a floor of 40 the panel says the floor changes nothing: it is below the market's own price of 50.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>With a binding floor \(\bar p\) the quantity is the quantity demanded, \(100 - \bar p\). Sellers go from \(D + E\) to \(B + D\): they gain if \(B \gt E\). The deadweight loss is \(C + E\).</p><details class="sol"><summary>Solution</summary><p>At the floor sellers would like to sell more, 60 units at a floor of 60, and buyers take only 40: the quantity traded is the smaller of the two. Without the floor buyers have \(A + B + C = 1{,}250\) and sellers \(D + E = 1{,}250\). With it buyers keep \(A = 800\) and sellers have \(B + D = 1{,}600\): they receive 10 more on each of 40 units, \(B = 400\), and lose the triangle \(E = 50\) on the units no longer sold. \(C + E = 100\) goes to no one. At a floor of 90 the rectangle is \(40 \times 10 = 400\) again, and the units lost are 40: producer surplus is \(90 \times 10 - \tfrac12 \times 10^2 = 850\), less than the 1,250 of the free market.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Would sellers ask for a price floor? Would they ask for the highest one they could get?</p><details class="sol"><summary>Solution</summary><p>They would ask for one: a floor of 60 raises their surplus from 1,250 to 1,600, at the buyers' expense and at a cost of 100 to the market as a whole. That is the lecture's point about lobbying: the group that gains from a floor gains less than the others lose. They would not ask for the highest. As the floor rises, the gain on each unit sold grows and the number of units sold shrinks, and past some point the second effect wins: at 67 producer surplus is at its highest, about 1,666, and at 90 it is 850, below where it started. A floor at the top of the demand curve would leave nothing traded at all.</p></details></div>
+</div>
+
+<div class="exp" id="exp10">
+  <h3>10. A price ceiling <span class="badge">Core</span></h3>
+  <div class="settings"><span>a ceiling of 40</span><button class="b link" data-lab="c" data-load='{"m":"ceil","Q":50,"p":40}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>With a ceiling of 40, read the quantity, the two surpluses and the lettered areas. Lower the ceiling to 10.</p><details class="sol"><summary>Solution</summary><p>At a ceiling of 40, 40 units are traded: consumer surplus is 1,600.0, producer surplus 800.0 and the deadweight loss 100.0. The areas are A = 1,200.0, B = 50.0, C = 400.0, D = 50.0 and E = 800.0. At a ceiling of 10, 10 units: consumer surplus is 850.0, producer surplus 50.0 and the deadweight loss 1,600.0.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>With a binding ceiling \(\bar p\) the quantity is the quantity supplied, here \(\bar p\). Buyers go from \(A + B\) to \(A + C\); sellers from \(C + D + E\) to \(E\); the deadweight loss is \(B + D\).</p><details class="sol"><summary>Solution</summary><p>At the ceiling buyers would like 60 units and sellers offer 40: again the short side decides. Buyers pay 10 less on each of the 40 units, \(C = 400\), which comes from the sellers, and lose the triangle \(B = 50\) on the units that are no longer there: \(1{,}250 - 50 + 400 = 1{,}600\). Sellers are left with \(E = 800\), having lost \(C\) to buyers and \(D = 50\) to no one. The letters are the deck's, and they sit in different places for a ceiling than for a floor: check each against the picture. This is the mirror image of experiment 9, with buyers and sellers changing places.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>A city caps rents below the market rent in order to help tenants, at a time when housing is already short. What does the model say will happen to the shortage, and can the cap hurt tenants?</p><details class="sol"><summary>Solution</summary><p>The shortage gets worse. At the lower rent more people want housing and fewer owners offer it, so the gap between the two widens, and the number of homes rented is the smaller number, the one owners supply. Tenants who find a home pay less; some who would have found one at the market rent find none. A mild cap can still leave tenants better off as a group, as at a ceiling of 40 here, where their surplus rises to 1,600. A severe one cannot: at a ceiling of 10 their surplus is 850, below the 1,250 they had, because so little is supplied.</p></details></div>
+</div>
+
+<!-- =================================================================== PART 4 -->
+<h2 id="part4"><span class="partno">Part 4</span>Taxes and subsidies</h2>
+<p>Governments tax to raise revenue, to discourage something, or to move income from some people to others. A per-unit tax of \(\tau\) means that for every unit traded the government takes \(\tau\). So buyers and sellers no longer face the same price. Buyers pay \(P_B\), sellers keep \(P_S\), and</p>
+<div class="formula"><p>\[P_B - P_S = \tau.\]</p></div>
+<p>The tax is a wedge between the two prices. The quantity traded is the one at which buyers are willing to pay exactly \(\tau\) more than sellers need to receive:</p>
+<div class="formula"><p>\[MB(Q) - MC(Q) = \tau.\]</p></div>
+<p>The lecture gives it as a procedure: take the tax, fit it snugly between the demand curve and the supply curve, look down for the quantity and across for the two prices. No curve has to be shifted. It does not matter which side hands the money over: a tax collected from buyers lowers what they will pay the seller by \(\tau\) at every quantity, a tax collected from sellers raises what they must be paid by \(\tau\), and both lead to the same quantity and the same two prices.</p>
+<p>A subsidy is a negative tax: the government adds \(s\) to every unit, sellers receive more than buyers pay, \(P_S - P_B = s\), and the quantity rises above the equilibrium one.</p>
+<p>How the burden of a tax is shared is its incidence, and it depends on the slopes of the two curves and not on who is charged. The side whose curve is steeper, the less elastic side, bears more: it is the side that finds it harder to leave the market.</p>
+<p>The panel opens on the deck's example with a tax of 10. In the slider, a negative tax is a subsidy.</p>
+
+<section class="lab" id="lab-d" aria-label="Interactive: a tax or a subsidy as a wedge between the price buyers pay and the price sellers receive, with revenue and deadweight loss as areas">
+  <div class="controls">
+    <div class="ctl">
+      <span class="t">Market</span>
+      <div class="seg" role="group" aria-label="Choose a market" id="d-market"><button type="button" data-m="deck" aria-pressed="true" style="flex:1.6">MB = 100 − Q, MC = Q</button><button type="button" data-m="pizza">Pizza</button></div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="d-tax">Per unit: <span id="d-tax-v">a tax of 10</span></label>
+      <input type="range" id="d-tax" min="-20" max="20" step="1" value="10">
+      <div class="hint">To the left of zero it is a subsidy.</div>
+    </div>
+    <div class="ctl">
+      <span class="t">Collected from, or paid to</span>
+      <div class="seg" role="group" aria-label="Choose who is charged" id="d-who"><button type="button" data-who="b" aria-pressed="true">Buyers</button><button type="button" data-who="s">Sellers</button></div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="d-bi">Slope of demand: <span id="d-bi-v">×1</span></label>
+      <input type="range" id="d-bi" min="0" max="4" step="1" value="2">
+    </div>
+    <div class="ctl">
+      <label class="t" for="d-di">Slope of supply: <span id="d-di-v">×1</span></label>
+      <input type="range" id="d-di" min="0" max="2" step="1" value="2">
+      <div class="hint">Each curve turns about the point the market reaches with no tax.</div>
+    </div>
+    <div class="resetrow"><button class="b link" type="button" id="d-reset">Restore defaults</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3>The wedge</h3>
+      <canvas id="d-plot" class="hero" role="img" aria-label="Demand and supply with a vertical wedge between them at the quantity traded, the revenue as a rectangle and the deadweight loss as a triangle"></canvas>
+      <div class="legend toggles" data-for="d-plot"><label><input type="checkbox" data-layer="mb" checked><i class="truth"></i><span>demand, MB</span></label><label><input type="checkbox" data-layer="mc" checked><i class="fit"></i><span>supply, MC</span></label><label><input type="checkbox" data-layer="shift" checked><i style="border-top:2px dashed var(--muted)"></i><span>the curve the tax or subsidy shifts</span></label><label><input type="checkbox" data-layer="rev" checked><i style="border-top:0;width:14px;height:10px;background:var(--fit);opacity:.4"></i><span>revenue (orange: the subsidy's cost)</span></label><label><input type="checkbox" data-layer="dwl" checked><i style="border-top:0;width:14px;height:10px;background:var(--truth);opacity:.55"></i><span>deadweight loss</span></label></div>
+    </div>
+    <div class="panel">
+      <div class="status">
+        <div class="stat"><div class="k">Quantity traded</div><div class="v" id="d-q"></div></div>
+        <div class="stat"><div class="k">Buyers pay, P<sub>B</sub></div><div class="v truth" id="d-pb"></div></div>
+        <div class="stat"><div class="k">Sellers receive, P<sub>S</sub></div><div class="v fit" id="d-ps"></div></div>
+        <div class="stat"><div class="k">Revenue (negative: a cost)</div><div class="v" id="d-rev"></div></div>
+      </div>
+      <div class="status">
+        <div class="stat"><div class="k">Consumer surplus</div><div class="v" id="d-cs"></div></div>
+        <div class="stat"><div class="k">Producer surplus</div><div class="v" id="d-prs"></div></div>
+        <div class="stat"><div class="k">Total surplus, with the revenue</div><div class="v" id="d-ts"></div></div>
+        <div class="stat"><div class="k">Deadweight loss</div><div class="v truth" id="d-dwl"></div></div>
+      </div>
+      <div class="status">
+        <div class="stat"><div class="k">Buyers pay more by</div><div class="v" id="d-bb"></div></div>
+        <div class="stat"><div class="k">Sellers receive less by</div><div class="v" id="d-sb"></div></div>
+        <div class="stat"><div class="k">Buyers' share of the wedge</div><div class="v" id="d-share"></div></div>
+        <div class="stat"><div class="k">With no tax: price, quantity</div><div class="v" id="d-none"></div></div>
+      </div>
+      <p class="cap" id="d-note"></p>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp11">
+  <h3>11. The wedge <span class="badge">Core</span></h3>
+  <div class="settings"><span>MB = 100 − Q, MC = Q</span><span>a tax of 10, on buyers</span><button class="b link" data-lab="d" data-load='{"m":"deck","tax":10,"who":"b","bi":2,"di":2}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the quantity, the two prices and the revenue. Switch the tax from buyers to sellers and read them again. Then set the tax to zero.</p><details class="sol"><summary>Solution</summary><p>With a tax of 10, 45.00 units are traded; buyers pay 55.00, sellers receive 45.00 and the revenue is 450.00. Collected from sellers, the dashed curve is the supply curve moved up by 10 in place of the demand curve moved down by 10, and every number is the same. With no tax, 50.00 units are traded at 50.00.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>\(MB(Q) - MC(Q) = \tau\) is \((100 - Q) - Q = 10\), so \(Q = 45\). Then \(P_B = 100 - 45 = 55\) and \(P_S = 45\).</p><details class="sol"><summary>Solution</summary><p>The wedge equation has one unknown, the quantity: \(100 - 2Q = 10\) gives 45. The price buyers pay is read off the demand curve at 45 units, 55, and the price sellers keep off the supply curve, 45; they differ by the tax. Revenue is the tax times the units still traded, \(10 \times 45 = 450\). With the tax on buyers, the most a buyer will pay the seller for a unit is its marginal benefit less the tax, so demand as sellers see it is \(90 - Q\), which meets supply at 45. With the tax on sellers, the least a seller will accept is marginal cost plus the tax, \(Q + 10\), which meets demand at 45. One equation, written two ways.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>A sales tax is added at the till and paid by the buyer. A tax on gasoline is paid by the seller and is already in the posted price. Does the buyer bear the first and the seller the second?</p><details class="sol"><summary>Solution</summary><p>No. Who hands the money to the government decides only which price is the one posted. With a tax on buyers the posted price is what sellers keep, and buyers pay the tax on top; with a tax on sellers the posted price is what buyers pay, and sellers pass the tax on. In both cases buyers end up paying more than before, sellers end up keeping less, and the two changes add up to the tax. How the tax is split between them is decided by the two curves, as experiment 14 shows.</p></details></div>
+</div>
+
+<div class="exp" id="exp12">
+  <h3>12. What a tax does to the surplus <span class="badge">Core</span></h3>
+  <div class="settings"><span>MB = 100 − Q, MC = Q</span><span>a tax of 10</span><button class="b link" data-lab="d" data-load='{"m":"deck","tax":10,"who":"b","bi":2,"di":2}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the consumer surplus, the producer surplus, the total surplus and the deadweight loss with a tax of 10. Then double the tax to 20.</p><details class="sol"><summary>Solution</summary><p>With a tax of 10 consumer and producer surplus are 1,012.5 each, the revenue is 450.00, total surplus is 2,475.0 and the deadweight loss is 25.00. With a tax of 20 the quantity is 40.00, the two surpluses are 800.0 each, the revenue is 800.00, total surplus is 2,400.0 and the deadweight loss is 100.00.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>With the tax, \(CS = \tfrac12 \times 45 \times 45 = 1{,}012.5\) and \(PS\) the same; revenue is 450; the total is 2,475, against 2,500 without the tax. The loss is the triangle \(\tfrac12 \times 10 \times 5 = 25\).</p><details class="sol"><summary>Solution</summary><p>The revenue is counted in total surplus because it is not lost: the government can spend it on something. Buyers lose \(1{,}250 - 1{,}012.5 = 237.5\) and sellers lose the same; together 475, of which 450 becomes revenue. The other 25 is the deadweight loss: the five units from 45 to 50, each worth more to a buyer than it cost to make, are no longer traded. It is the red triangle, whose base is the tax and whose height is the fall in quantity. In general \(DWL = \int_{Q_\tau}^{Q^*}\bigl(MB(s) - MC(s)\bigr)\,ds\), the same loss from missed trades as under a floor or a ceiling.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Doubling the tax from 10 to 20 does not double the revenue and does not double the deadweight loss. What does it do to each, and why?</p><details class="sol"><summary>Solution</summary><p>Revenue rises from 450 to 800, less than double, because the higher tax is collected on fewer units: 40 in place of 45. The deadweight loss rises from 25 to 100, four times as much, because the triangle's base and its height both double. With straight-line curves the loss grows with the square of the tax, \(\tau^2/4\) in this market. So a tax that is twice as high does four times the damage and brings in less than twice the money, and a very high tax can bring in less than a moderate one.</p></details></div>
+</div>
+
+<div class="exp" id="exp13">
+  <h3>13. A subsidy <span class="badge">Core</span></h3>
+  <div class="settings"><span>MB = 100 − Q, MC = Q</span><span>a subsidy of 10</span><button class="b link" data-lab="d" data-load='{"m":"deck","tax":-10,"who":"b","bi":2,"di":2}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>The government now pays 10 on every unit. Read the quantity, the two prices, what the subsidy costs, the two surpluses, the total surplus and the deadweight loss.</p><details class="sol"><summary>Solution</summary><p>55.00 units are traded. Buyers pay 45.00 and sellers receive 55.00. The revenue is −550.00: the subsidy costs the government 550. Consumer surplus is 1,512.5 and producer surplus is 1,512.5, both higher than the 1,250 of the free market. Total surplus, with the cost counted, is 2,475.0, and the deadweight loss is 25.00.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The wedge with \(\tau = -10\): \((100 - Q) - Q = -10\) gives \(Q = 55\), \(P_B = 45\) and \(P_S = 55\). Then \(CS + PS = 3{,}025\), the outlay is \(10 \times 55 = 550\), and \(3{,}025 - 550 = 2{,}475\).</p><details class="sol"><summary>Solution</summary><p>Buyers gain \(1{,}512.5 - 1{,}250 = 262.5\) and sellers gain 262.5: together 525. The government pays 550. The 25 that is missing is the deadweight loss. It comes from the five units between 50 and 55. Each of them costs more to make than it is worth to its buyer: the 55th costs 55 and is worth 45. They are traded only because the subsidy covers the gap. Adding the two surpluses and stopping there would count the subsidy as a pure gain; the outlay has to be taken off, since someone pays for it. Unlike a tax, a subsidy makes both sides of the market better off, and the loss falls on whoever funds it.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Of a price floor, a price ceiling, a tax and a subsidy, which lowers total surplus by preventing good trades and which by encouraging bad ones?</p><details class="sol"><summary>Solution</summary><p>The floor, the ceiling and the tax each leave the quantity below the equilibrium quantity: 40 in experiments 9 and 10, 45 in experiment 12. The trades they prevent are ones in which the buyer values the unit above its cost. The subsidy is the only one that pushes the quantity above equilibrium, to 55, and the trades it adds are ones in which the unit costs more than it is worth. Both kinds of loss are triangles between the two curves, on opposite sides of the equilibrium quantity: the two sources of deadweight loss of Part 3.</p></details></div>
+</div>
+
+<div class="exp" id="exp14">
+  <h3>14. Who bears the tax <span class="badge">Core</span></h3>
+  <div class="settings"><span>the pizza market</span><span>a tax of 1.50</span><button class="b link" data-lab="d" data-load='{"m":"pizza","tax":1.5,"who":"b","bi":2,"di":2}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>This is the lecture's market for pizza. Read the quantity, the two prices and the third row of readouts. Then choose the first market again, with a tax of 10, and set the slope of supply to ×0.25. Last, put supply back to ×1 and set the slope of demand to ×0.25.</p><details class="sol"><summary>Solution</summary><p>In the pizza market 450.00 pizzas are traded; buyers pay 11.00 and sellers receive 9.50. Buyers pay 1.00 more than before and sellers receive 0.50 less: buyers bear 67% of the tax. The revenue is 675.00 and the deadweight loss 37.50. In the first market with a flat supply curve (×0.25), 42.00 units are traded, buyers pay 58.00 and sellers receive 48.00: buyers bear 8.00 of the 10, or 80%. With a flat demand curve (×0.25) and supply at ×1, buyers pay 52.00 and sellers receive 42.00: buyers bear 2.00, or 20%.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>With slopes \(b\) for demand and \(d\) for supply, \(Q = Q^* - \tau/(b + d)\), \(P_B = P^* + \tfrac{b}{b + d}\tau\) and \(P_S = P^* - \tfrac{d}{b + d}\tau\). Buyers' share of the tax is \(b/(b + d)\).</p><details class="sol"><summary>Solution</summary><p>Along the demand curve the price rises by \(b\) for each unit the quantity falls, and along the supply curve it falls by \(d\). The quantity must fall until the two changes add up to the tax: \((b + d)\,\Delta Q = \tau\). For pizza \(b = 1/50\) and \(d = 1/100\), so the quantity falls by \(1.5/0.03 = 50\), buyers' price rises by \(50/50 = 1\) and sellers' falls by \(50/100 = 0.50\): shares of two thirds and one third. With equal slopes, as in the deck's example, the split is even. With the supply slope a quarter of the demand slope, buyers' share is \(1/1.25 = 80\%\); with the slopes the other way round it is 20%. The steeper curve is the less elastic one at the point where they cross.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>A new tax is announced as a tax on producers, so that consumers will not have to pay it. When is that promise kept?</p><details class="sol"><summary>Solution</summary><p>Only when demand is far more elastic than supply: when buyers can easily do without the good or switch to another, and sellers have nowhere else to go. Then sellers must absorb most of the wedge to keep their customers. If instead buyers have few alternatives and sellers can easily move to other lines of business, the price to buyers rises by nearly the whole tax, whatever the law says about who pays. The lecture's picture: the tax is a train, and the side that can step off the tracks more easily is the side that gets hurt less. A tax "on the rich" is borne by the rich only if they are the inelastic side of the market being taxed.</p></details></div>
+</div>
+
+<!-- =================================================================== PART 5 -->
+<h2 id="part5"><span class="partno">Part 5</span>A small open economy and a tariff <span class="badge">Extension</span></h2>
+<p>So far the market was closed: everything bought at home was made at home. Open it to trade with the rest of the world, and suppose the country is small, meaning that it can buy or sell any amount at the world price \(P_W\) without moving that price. Then the world price becomes the price at home. Buyers at home buy what they want at that price, sellers at home sell what they want at it, and the difference is traded with the world:</p>
+<div class="formula"><p>\[\text{imports} = Q^D(P_W) - Q^S(P_W).\]</p></div>
+<p>If the world price is below the price the closed market would reach, the country imports the good; if it is above, the country exports it. The price without trade measures what the good costs to make at home, so the comparison says who makes it more cheaply.</p>
+<p>A <b>tariff</b> is a tax of \(t\) per unit on imports. It raises the price at home to \(P_W + t\): sellers at home are protected, buyers pay more, and the government collects \(t\) on each unit still imported.</p>
+<p>The market is \(Q^D = 200 - 2P\) and \(Q^S = P/2\). Closed to trade, it clears at a price of 80 with 40 units. No lecture of this course covers this part; the experiments and their solutions carry it.</p>
+
+<section class="lab" id="lab-e" aria-label="Interactive: a home market's demand and supply with the world price, imports or exports, and a tariff with its revenue and its two triangles of deadweight loss">
+  <div class="controls">
+    <div class="ctl">
+      <span class="t">Trade</span>
+      <div class="seg" role="group" aria-label="Open or close the market to trade" id="e-open"><button type="button" data-open="0">Closed</button><button type="button" data-open="1" aria-pressed="true">Open</button></div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="e-pw">World price: <span id="e-pw-v">50</span></label>
+      <input type="range" id="e-pw" min="20" max="100" step="5" value="50">
+    </div>
+    <div class="ctl">
+      <label class="t" for="e-t">Tariff per unit imported: <span id="e-t-v">0</span></label>
+      <input type="range" id="e-t" min="0" max="30" step="5" value="0">
+    </div>
+    <div class="resetrow"><button class="b link" type="button" id="e-reset">Restore defaults</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3>The market at home <span class="badge" id="e-badge"></span></h3>
+      <canvas id="e-plot" class="hero" role="img" aria-label="Price against quantity: the home demand and supply curves, the world price as a flat line, the gap between quantity demanded and supplied, and with a tariff the revenue rectangle and two triangles of deadweight loss"></canvas>
+      <div class="legend toggles" data-for="e-plot"><label><input type="checkbox" data-layer="cs" checked><i style="border-top:0;width:14px;height:10px;background:var(--fit);opacity:.35"></i><span>consumer surplus</span></label><label><input type="checkbox" data-layer="ps" checked><i style="border-top:0;width:14px;height:10px;background:var(--const);opacity:.35"></i><span>producer surplus</span></label><label><input type="checkbox" data-layer="rev" checked><i style="border-top:0;width:14px;height:10px;background:var(--median);opacity:.5"></i><span>tariff revenue</span></label><label><input type="checkbox" data-layer="dwl" checked><i style="border-top:0;width:14px;height:10px;background:var(--truth);opacity:.55"></i><span>deadweight loss of the tariff</span></label></div>
+    </div>
+    <div class="panel">
+      <div class="status">
+        <div class="stat"><div class="k">Price at home</div><div class="v" id="e-p"></div></div>
+        <div class="stat"><div class="k">Quantity demanded</div><div class="v truth" id="e-qd"></div></div>
+        <div class="stat"><div class="k">Quantity supplied at home</div><div class="v fit" id="e-qs"></div></div>
+        <div class="stat"><div class="k">Imports (negative: exports)</div><div class="v" id="e-im"></div></div>
+      </div>
+      <div class="status">
+        <div class="stat"><div class="k">Consumer surplus</div><div class="v" id="e-cs"></div></div>
+        <div class="stat"><div class="k">Producer surplus</div><div class="v" id="e-ps"></div></div>
+        <div class="stat"><div class="k">Tariff revenue</div><div class="v" id="e-rev"></div></div>
+        <div class="stat"><div class="k">Total surplus</div><div class="v" id="e-ts"></div></div>
+      </div>
+      <div class="status">
+        <div class="stat"><div class="k">Gain over no trade</div><div class="v" id="e-gain"></div></div>
+        <div class="stat"><div class="k">Deadweight loss of the tariff</div><div class="v truth" id="e-dwl"></div></div>
+        <div class="stat"><div class="k">From making more at home</div><div class="v" id="e-d1"></div></div>
+        <div class="stat"><div class="k">From buying less</div><div class="v" id="e-d2"></div></div>
+      </div>
+      <p class="cap" id="e-note"></p>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp15">
+  <h3>15. Opening to trade <span class="badge">Extension</span></h3>
+  <div class="settings"><span>closed</span><button class="b link" data-lab="e" data-load='{"open":0,"pw":50,"t":0}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the price, the two surpluses and the total surplus with the market closed. Open it with a world price of 90 and read everything again. Then set the world price to 50.</p><details class="sol"><summary>Solution</summary><p>Closed: a price of 80 and 40.0 units; consumer surplus 400.0, producer surplus 1,600.0, total surplus 2,000.0. At a world price of 90: buyers take 20.0 units, sellers make 45.0 and 25.0 are exported; consumer surplus falls to 100.0, producer surplus rises to 2,025.0, and total surplus is 2,125.0, a gain of 125.0. At a world price of 50: buyers take 100.0, sellers make 25.0 and 75.0 are imported; consumer surplus rises to 2,500.0, producer surplus falls to 625.0, and total surplus is 3,125.0, a gain of 1,125.0.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Closed: \(200 - 2P = P/2\) gives \(P = 80\) and \(Q = 40\). With trade the price at home is the world price, and \(CS = \tfrac12 Q^D(100 - P)\), \(PS = \tfrac12 Q^S P\).</p><details class="sol"><summary>Solution</summary><p>The demand curve reaches the price axis at 100 and the supply curve starts at the origin, so both surpluses are triangles. Closed: \(\tfrac12 \times 40 \times 20 = 400\) and \(\tfrac12 \times 40 \times 80 = 1{,}600\). At 90: \(Q^D = 20\), \(Q^S = 45\); \(\tfrac12 \times 20 \times 10 = 100\) and \(\tfrac12 \times 45 \times 90 = 2{,}025\). Sellers gain 425, buyers lose 300, and the difference, 125, is the triangle between the two curves above the old price. At 50: \(Q^D = 100\), \(Q^S = 25\); \(\tfrac12 \times 100 \times 50 = 2{,}500\) and \(\tfrac12 \times 25 \times 50 = 625\). Buyers gain 2,100, sellers lose 975, and the country gains 1,125.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Does trade make everyone better off? Does it make the country better off?</p><details class="sol"><summary>Solution</summary><p>Not everyone. When the country exports, the price at home rises: sellers gain and buyers lose. When it imports, the price falls: buyers gain and sellers lose. In both cases the winners gain more than the losers lose, so total surplus rises, by 125 and by 1,125 here; the further the world price is from the price at home, the larger the gain. So the country as a whole is better off in the sense that the winners could compensate the losers and still be ahead. Whether they do is another matter, and it is why trade is opposed by those on the losing side of each market.</p></details></div>
+</div>
+
+<div class="exp" id="exp16">
+  <h3>16. A tariff <span class="badge">Extension</span></h3>
+  <div class="settings"><span>open, world price 50</span><span>a tariff of 10</span><button class="b link" data-lab="e" data-load='{"open":1,"pw":50,"t":10}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>With a tariff of 10 on imports, read the price at home, the quantities, the revenue, the surpluses and the deadweight loss with its two parts. Then raise the tariff to 30.</p><details class="sol"><summary>Solution</summary><p>With a tariff of 10 the price at home is 60. Buyers take 80.0 units, sellers make 30.0 and 50.0 are imported. The revenue is 500.0; consumer surplus is 1,600.0, producer surplus 900.0 and total surplus 3,000.0. The deadweight loss is 125.0: 25.0 from making more at home and 100.0 from buying less. With a tariff of 30 an imported unit would cost 80, the price of the closed market: nothing is imported, the revenue is 0.0, total surplus is back to 2,000.0, and the whole gain from trade, 1,125.0, is lost.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>At a price of 60: \(Q^D = 80\), \(Q^S = 30\), imports 50, revenue \(10 \times 50 = 500\). The loss is two triangles, \(\tfrac12 \times 10 \times 5 = 25\) and \(\tfrac12 \times 10 \times 20 = 100\).</p><details class="sol"><summary>Solution</summary><p>Against free trade at 50, buyers lose \(2{,}500 - 1{,}600 = 900\), sellers gain \(900 - 625 = 275\) and the government gains 500: a net loss of 125. The first triangle is over the 5 extra units made at home, from 25 to 30. Each costs more to make at home than the 50 it could be bought for abroad: resources are spent making something that could be had for less. The second is over the 20 units buyers give up, from 100 down to 80. Each was worth more than 50 to its buyer and is no longer bought. A tariff is a tax on one source of supply only, so it does two kinds of damage at once: it prevents good trades, as any tax does, and it moves production to a costlier place.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>A tariff is said to protect jobs at home. Who gains from this one, who loses, and what does the model leave out?</p><details class="sol"><summary>Solution</summary><p>Sellers at home gain 275 and make 5 more units, which does mean more work in that industry. The government gains 500. Buyers lose 900, more than the other two gain together. So the tariff transfers income to the protected industry at a cost to everyone who buys the good, with 125 lost outright. What the diagram leaves out is everything outside this one market: the buyers have 900 less to spend elsewhere, other countries may answer with tariffs of their own, and the workers and capital drawn into the protected industry come from somewhere. Those are general equilibrium effects, and a single supply and demand diagram cannot show them.</p></details></div>
+</div>
+
+<!-- =================================================================== WRITE-UP -->
+<h2 id="writeup">Write-up</h2>
+<ol class="q">
+  <li>From experiments 1 to 3, explain what the test of revealed profit maximization checks and what it assumes. Give the profit of the fourth choice (36, 12) at prices (100, 40) and of the best other choice at those prices, and state the test in differences for a price up by 2, a wage up by 5 and labor down by 4.<details class="sol"><summary>Solution</summary><p>It checks that each observed choice earns at least as much, at its own period's prices, as any other observed choice would; in the picture, that no choice lies above another period's isoprofit line. It assumes that the technology is the same in every period and that the firm maximizes profit. The choice (36, 12) loses 240 where the choice of period 2 would earn 160, so the pair fails. In differences, \(\Delta p\,\Delta q - \Delta w\,\Delta L \ge 0\) becomes \(2\,\Delta q \ge -20\): output may not fall by more than 10. Passing it is necessary and not sufficient.</p></details></li>
+  <li>From experiments 4 to 6, give the equilibrium price and quantity of the deck's market, the excess supply at a price of 25 and at 16, and the new equilibrium when incomes rise to 50.<details class="sol"><summary>Solution</summary><p>Demand \(10{,}000/p\) and supply \(25p\) cross at a price of 20 with 500 units. At 25 there is an excess supply of 225 and the price is pushed down; at 16 an excess demand of 225 and it is pushed up. With an income of 50 demand is \(50{,}000/p\), and the price is 44.72 with 1,118.03 units.</p></details></li>
+  <li>From experiments 7 and 8, give total surplus at 40, 50 and 60 units in the market \(MB = 100 - Q\), \(MC = Q\), and consumer and producer surplus when 50 units trade at 40, 50 and 60. Say what the price changes and what it does not.<details class="sol"><summary>Solution</summary><p>Total surplus is 2,400, 2,500 and 2,400: highest at 50 units, where \(MB = MC\), with a deadweight loss of 100 on either side. With 50 units traded, the surpluses are 1,750 and 750 at a price of 40, 1,250 each at 50, and 750 and 1,750 at 60. The price changes how the surplus is divided; the total, 2,500, depends only on the quantity.</p></details></li>
+  <li>From experiments 9 and 10, make a table with a row for a floor of 60, a floor of 90, a ceiling of 40 and a ceiling of 10, and columns for the quantity, consumer surplus, producer surplus and deadweight loss. Who gains from each, and when does the group a control is meant to help lose?<details class="sol"><summary>Solution</summary><p>Floor 60: 40 units, 800, 1,600, 100. Floor 90: 10 units, 50, 850, 1,600. Ceiling 40: 40 units, 1,600, 800, 100. Ceiling 10: 10 units, 850, 50, 1,600. A moderate floor helps sellers and a moderate ceiling helps buyers, each at the other side's expense and with a deadweight loss. Set too far from the market price, each hurts the group it favors: sellers have 850 under a floor of 90 and buyers 850 under a ceiling of 10, both below the 1,250 of the free market.</p></details></li>
+  <li>From experiments 11 to 13, give the quantity, the two prices, the revenue or cost, the two surpluses and the deadweight loss for a tax of 10 and for a subsidy of 10. Explain why the subsidy lowers total surplus though buyers and sellers both gain.<details class="sol"><summary>Solution</summary><p>Tax of 10: 45 units, buyers pay 55, sellers receive 45, revenue 450, surpluses of 1,012.5 each, a deadweight loss of 25. Subsidy of 10: 55 units, buyers pay 45, sellers receive 55, a cost of 550, surpluses of 1,512.5 each, a deadweight loss of 25. Under the subsidy buyers and sellers gain 262.5 each, 525 together, and the government pays 550. The 25 lost is on the units from 50 to 55, which cost more to make than they are worth to their buyers.</p></details></li>
+  <li>From experiment 14, give the buyers' and the sellers' share of the $1.50 tax in the pizza market and of the tax of 10 when the supply slope is a quarter of the demand slope. State the rule.<details class="sol"><summary>Solution</summary><p>Pizza: buyers pay 1.00 more and sellers receive 0.50 less, shares of two thirds and one third. With the flat supply curve buyers bear 8 of the 10, or 80%. The share of each side is its curve's slope over the sum of the two slopes: the steeper, less elastic side bears more. It does not depend on which side the tax is collected from.</p></details></li>
+</ol>
+
+<h2 id="checklist">Before you move on</h2>
+<p>You are ready for the Week 8 problem set and for Part IV if you can do each of these without the page open.</p>
+<ol class="q">
+  <li>State the weak axiom of revealed profit maximization, test a set of observations with it, and derive \(\Delta p\,\Delta q - \Delta w\,\Delta L \ge 0\).</li>
+  <li>Build a market's demand and supply from its buyers and sellers, find the equilibrium, and say what happens at a price above or below it.</li>
+  <li>Define consumer, producer and total surplus as areas and as integrals, and show that the equilibrium quantity maximizes total surplus.</li>
+  <li>Name the two sources of deadweight loss and say which policies cause each.</li>
+  <li>Find the quantity, the surpluses and the deadweight loss under a price floor and under a price ceiling.</li>
+  <li>Use the wedge equation to find the quantity and the two prices under a tax and under a subsidy, and work out the revenue or cost and the deadweight loss.</li>
+  <li>Explain what decides who bears a tax.</li>
+</ol>
+
+<h2 id="scripts">Check the algebra in R or Python</h2>
+<p>There is no data set this week, so the scripts do not replicate an analysis. They compute the page's numbers a second way, so that you can check your own algebra against a machine. Each one runs the test of Part 1 on the observed choices and on several fourth observations, and on the three periods of the problem set's first problem, clears the market of Part 2 for several incomes, numbers of firms and input prices, computes the surpluses of Part 3 at each quantity, floor and ceiling, solves the wedge equation of Part 4 for each tax, subsidy and pair of slopes, and works the open economy of Part 5 with and without a tariff. The Python script solves for the equilibrium price and integrates symbolically, with sympy; the R script finds each price with base R's root finder and each area with its numerical integrator. Run them a section at a time and change the numbers.</p>
+<div class="seg code-seg" role="group" aria-label="Choose a language">
+  <button type="button" data-lang="r" aria-pressed="true">R</button>
+  <button type="button" data-lang="py" aria-pressed="false">Python</button>
+</div>
+<div class="codewrap" id="code-r">
+  <div class="codebar"><span>week08_welfare.R <em>base R, no packages required</em></span><button class="b link copy" type="button" data-target="src-r">Copy script</button></div>
+  <pre><code id="src-r"><!-- script:week08_welfare.R --># Week 8, revealed profit maximization, total surplus and policy: the numbers of the lab page, computed a second way.
+#
+# There is no data set this week. Each PART below is one Part of the lab, and prints the numbers its panel shows:
+# the test of revealed profit maximization on observed choices, one market's equilibrium and its adjustment, total
+# surplus with a price floor and a price ceiling, a tax and a subsidy, and a small open economy with a tariff.
+# Base R, no packages. Run it a section at a time and change the numbers.
+
+# ---------------------------------------------------------------- PART 1: revealed profit maximization
+cat("PART 1. Observed choices (L, q) of one firm, with the prices (p, w) of each period\n")
+OBS &lt;- list(c(100, 20, 25, 10), c(100, 25, 16, 8), c(150, 20, 56.25, 15))      # Week 6's firm, q = 2 sqrt(L), at three sets of prices
+profit &lt;- function(prices, choice) prices[1] * choice[4] - prices[2] * choice[3]
+# the pairs (t, s) for which period t's own choice earns less at period t's prices than period s's choice would
+failures &lt;- function(obs) {
+  out &lt;- character(0)
+  for (t in seq_along(obs)) for (s in seq_along(obs))
+    if (t != s &amp;&amp; profit(obs[[t]], obs[[t]]) &lt; profit(obs[[t]], obs[[s]]) - 1e-9) out &lt;- c(out, sprintf("(%d, %d)", t, s))
+  if (length(out)) paste0("[", paste(out, collapse = ", "), "]") else "none"
+}
+for (t in seq_along(OBS)) {
+  o &lt;- OBS[[t]]
+  cat(sprintf("   period %d: p = %3d, w = %2d, L = %5.2f, q = %5.2f, profit %7.2f; isoprofit line q = %.4f L + %.4f\n",
+              t, o[1], o[2], o[3], o[4], profit(o, o), o[2] / o[1], profit(o, o) / o[1]))
+}
+cat("   pairs that fail among the three:", failures(OBS), "\n")
+cat(" a fourth observation\n")
+for (o4 in list(c(100, 40, 6.25, 5), c(100, 40, 36, 12), c(100, 20, 30, 14), c(152, 25, 52.25, 5), c(152, 25, 52.25, 4), c(152, 25, 52.25, 12))) {
+  best &lt;- max(sapply(OBS, function(o) profit(o4, o)))
+  cat(sprintf("   p = %3d, w = %2d, L = %5.2f, q = %5.2f: profit at its own prices %8.2f; the most another choice would earn there %8.2f; pairs that fail: %s\n",
+              o4[1], o4[2], o4[3], o4[4], profit(o4, o4), best, failures(c(OBS, list(o4)))))
+}
+cat(" the test in differences, against period 3 (p = 150, w = 20, L = 56.25, q = 15)\n")
+for (q4 in c(5, 4, 12)) {
+  dp &lt;- 152 - 150; dw &lt;- 25 - 20; dL &lt;- 52.25 - 56.25; dq &lt;- q4 - 15
+  cat(sprintf("   dp = %d, dw = %d, dL = %.2f, dq = %.2f: dp dq = %.2f, dw dL = %.2f, dp dq - dw dL = %.2f; the smallest dq that passes is dw dL / dp = %.2f\n",
+              dp, dw, dL, dq, dp * dq, dw * dL, dp * dq - dw * dL, dw * dL / dp))
+}
+
+cat(" the same test with two inputs: Problem 1 of the problem set, (p, w, r, q, L, K) in three periods\n")
+profit2 &lt;- function(pr, ch) pr[1] * ch[1] - pr[2] * ch[2] - pr[3] * ch[3]
+# TRUE if every period's own plan earns at least as much at its own prices as every other period's plan would
+consistent &lt;- function(prices, plans) {
+  for (t in seq_along(prices)) for (s in seq_along(prices))
+    if (profit2(prices[[t]], plans[[t]]) &lt; profit2(prices[[t]], plans[[s]]) - 1e-9) return(FALSE)
+  TRUE
+}
+grid &lt;- seq(0, 40, by = 0.125)
+P1 &lt;- c(50, 20, 30); A1 &lt;- c(100, 30, 20); P2 &lt;- c(40, 20, 25)
+ok &lt;- grid[sapply(grid, function(x) consistent(list(P1, P2), list(A1, c(96, x, 25))))]
+mid &lt;- (min(ok) + max(ok)) / 2
+cat(sprintf("   periods 1 and 2: L2 from %.3f to %.3f; the centre is %.3f\n", min(ok), max(ok), mid))
+cat(sprintf("   periods 2 and 3 with L2 = %.3f: K3 &gt;= %.2f, and %.3f w3 + 35 K3 &lt;= %.1f\n", mid, (40 * 110 - 20 * 25 - profit2(P2, c(96, mid, 25))) / 25, 25 - mid, 75 * 110 - (75 * 96 - 35 * 25)))
+ok3 &lt;- grid[sapply(grid, function(x) consistent(list(P1, P2, c(75, 50, 35)), list(A1, c(96, x, 25), c(110, 25, 40))))]
+cat(sprintf("   all three periods with w3 = 50 and K3 = 40: L2 from %.3f to %.3f\n", min(ok3), max(ok3)))
+
+# ---------------------------------------------------------------- PART 2: one market
+cat("\nPART 2. One market: 2,000 consumers who each demand I/(2p), and N firms that each supply p/(4 sqrt(wr))\n")
+cat(" demand 1000 I/p; supply N p/(4 sqrt(wr)); the price that clears the market: sqrt(4000 I sqrt(wr)/N)\n")
+for (v in list(c(10, 100, 1, 1), c(50, 100, 1, 1), c(10, 200, 1, 1), c(10, 100, 4, 1))) {
+  I &lt;- v[1]; N &lt;- v[2]; w &lt;- v[3]; r &lt;- v[4]
+  ps &lt;- uniroot(function(p) N * p / (4 * sqrt(w * r)) - 1000 * I / p, c(0.01, 10000), tol = 1e-12)$root     # the price where supply meets demand
+  cat(sprintf("   I = %2d, N = %3d, w = %g, r = %g: price %6.2f, quantity %8.2f, each firm %6.2f units and a profit of %7.2f\n",
+              I, N, w, r, ps, 1000 * I / ps, ps / (4 * sqrt(w * r)), ps^2 / (8 * sqrt(w * r))))
+}
+for (p in c(25, 20, 16))
+  cat(sprintf("   at a price of %d (I = 10, N = 100, w = r = 1): demanded %6.1f, supplied %6.1f, excess supply %7.1f\n", p, 10000 / p, 25 * p, 25 * p - 10000 / p))
+
+# ---------------------------------------------------------------- PART 3: total surplus and price controls
+cat("\nPART 3. Total surplus with MB = 100 - Q and MC = Q\n")
+TS &lt;- function(Q) integrate(function(s) (100 - s) - s, 0, Q)$value
+best &lt;- optimize(TS, c(0, 100), maximum = TRUE, tol = 1e-10)
+cat(sprintf(" TS(Q) = 100 Q - Q^2; highest where MB = MC, at Q = %.0f, where it is %.0f\n", best$maximum, best$objective))
+# Q units traded at one price: consumer surplus, producer surplus, total surplus, deadweight loss
+at &lt;- function(q, price) {
+  cs &lt;- integrate(function(s) 100 - s - price, 0, q)$value
+  ps &lt;- integrate(function(s) price - s, 0, q)$value
+  c(cs, ps, cs + ps, round(2500 - cs - ps, 6) + 0)
+}
+for (v in list(c(50, 50), c(40, 50), c(60, 50), c(50, 40), c(50, 60))) {
+  x &lt;- at(v[1], v[2])
+  cat(sprintf("   Q = %d at a price of %d: CS %7.1f, PS %7.1f, TS %7.1f, deadweight loss %6.1f\n", v[1], v[2], x[1], x[2], x[3], x[4]))
+}
+cat(" a price floor: the quantity is what buyers want at the floor, 100 - floor\n")
+for (fl in c(60, 67, 80, 90)) {
+  x &lt;- at(100 - fl, fl)
+  cat(sprintf("   floor %d: Q = %d, CS %7.1f, PS %7.1f, TS %7.1f, deadweight loss %7.1f\n", fl, 100 - fl, x[1], x[2], x[3], x[4]))
+}
+cat(sprintf("   the areas at a floor of 60: A = %.0f, B = %.0f, C = %.0f, D = %.0f, E = %.0f\n", 800, 10 * 40, 50, 50 * 40 - 800, 50))
+fbest &lt;- optimize(function(f) at(100 - f, f)[2], c(50, 100), maximum = TRUE, tol = 1e-10)$maximum
+cat(sprintf("   producer surplus under a floor f is 200 f - 3 f^2/2 - 5000, highest at f = %.2f (200/3)\n", fbest))
+cat(" a price ceiling: the quantity is what sellers offer at the ceiling\n")
+for (ce in c(40, 33, 20, 10)) {
+  x &lt;- at(ce, ce)
+  cat(sprintf("   ceiling %d: Q = %d, CS %7.1f, PS %7.1f, TS %7.1f, deadweight loss %7.1f\n", ce, ce, x[1], x[2], x[3], x[4]))
+}
+
+# ---------------------------------------------------------------- PART 4: taxes and subsidies
+cat("\nPART 4. A tax or a subsidy as a wedge: MB(Q) - MC(Q) = tax\n")
+# curves with slopes b and d through the no-tax point (q0, p0): Q, P_B, P_S, revenue, CS, PS, total surplus, deadweight loss
+wedge &lt;- function(p0, q0, b, d, tax) {
+  mb &lt;- function(Q) p0 + b * (q0 - Q); mc &lt;- function(Q) p0 - d * (q0 - Q)
+  q &lt;- uniroot(function(Q) mb(Q) - mc(Q) - tax, c(0, 10 * q0), tol = 1e-12)$root
+  cs &lt;- integrate(function(s) mb(s) - mb(q), 0, q)$value
+  ps &lt;- integrate(function(s) mc(q) - mc(s), 0, q)$value
+  none &lt;- integrate(function(s) mb(s) - mc(s), 0, q0)$value
+  c(q, mb(q), mc(q), tax * q, cs, ps, cs + ps + tax * q, none - (cs + ps + tax * q))
+}
+cat(" MB = 100 - Q and MC = Q\n")
+for (tax in c(0, 10, 20, -10, -20)) {
+  x &lt;- round(wedge(50, 50, 1, 1, tax), 6) + 0
+  cat(sprintf("   tax %4d: Q = %4.1f, buyers pay %5.2f, sellers receive %5.2f, revenue %7.1f, CS %7.1f, PS %7.1f, total surplus %7.1f, deadweight loss %6.1f\n",
+              tax, x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8]))
+}
+cat(" the pizza market, MB = 20 - Q/50 and MC = 5 + Q/100\n")
+for (tax in c(0, 1.5)) {
+  x &lt;- round(wedge(10, 500, 0.02, 0.01, tax), 6) + 0
+  cat(sprintf("   tax %4.2f: Q = %5.1f, buyers pay %5.2f, sellers receive %5.2f, revenue %7.2f, CS %7.1f, PS %7.1f, total surplus %7.1f, deadweight loss %6.2f\n",
+              tax, x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8]))
+}
+cat(" who bears a tax of 10 when the slopes differ (the first market, each curve turned about the no-tax point)\n")
+for (v in list(c(1, 1), c(1, 0.25), c(4, 1), c(0.25, 1))) {
+  x &lt;- wedge(50, 50, v[1], v[2], 10)
+  cat(sprintf("   demand slope %4.2f, supply slope %4.2f: Q = %5.2f, buyers pay %5.2f, sellers receive %5.2f; buyers bear %4.2f and sellers %4.2f of the 10, a share of %3.0f%% for buyers\n",
+              v[1], v[2], x[1], x[2], x[3], x[2] - 50, 50 - x[3], 100 * (x[2] - 50) / 10))
+}
+
+# ---------------------------------------------------------------- PART 5: a small open economy and a tariff
+cat("\nPART 5. A small open economy: demand 200 - 2P, supply P/2\n")
+# at a domestic price: demanded, supplied, imports, CS, PS, tariff revenue, total surplus
+economy &lt;- function(price, tariff = 0) {
+  qd &lt;- 200 - 2 * price; qs &lt;- price / 2
+  cs &lt;- integrate(function(s) (100 - s / 2) - price, 0, qd)$value
+  ps &lt;- integrate(function(s) price - 2 * s, 0, qs)$value
+  rev &lt;- tariff * max(0, qd - qs)                 # a tariff is collected on imports only
+  c(qd, qs, qd - qs, cs, ps, rev, cs + ps + rev)
+}
+home &lt;- uniroot(function(P) 200 - 2 * P - P / 2, c(0, 100), tol = 1e-12)$root
+x &lt;- economy(home)
+cat(sprintf("   no trade: price %.0f: demanded %.0f, supplied %.0f, imports %.0f, CS %.0f, PS %.0f, revenue %.0f, total surplus %.0f\n", home, x[1], x[2], x[3] + 0, x[4], x[5], x[6], x[7]))
+for (world in c(90, 50)) {
+  y &lt;- economy(world)
+  cat(sprintf("   world price %d: demanded %.0f, supplied %.0f, imports %.0f, CS %.0f, PS %.0f, revenue %.0f, total surplus %.0f; the gain from trade is %.0f\n",
+              world, y[1], y[2], y[3], y[4], y[5], y[6], y[7], y[7] - x[7]))
+}
+e &lt;- economy(60, 10)
+cat(sprintf("   world price 50 with a tariff of 10: price 60: demanded %.0f, supplied %.0f, imports %.0f, CS %.0f, PS %.0f, revenue %.0f, total surplus %.0f\n", e[1], e[2], e[3], e[4], e[5], e[6], e[7]))
+cat(sprintf("   deadweight loss of the tariff: %.0f, of which %.0f from producing 5 more units at home and %.0f from consuming 20 fewer\n",
+            economy(50)[7] - e[7], integrate(function(s) 2 * s - 50, 25, 30)$value, integrate(function(s) (100 - s / 2) - 50, 80, 100)$value))<!-- /script --></code></pre>
+</div>
+<div class="codewrap" id="code-py" hidden>
+  <div class="codebar"><span>week08_welfare.py <em>needs numpy and sympy</em></span><button class="b link copy" type="button" data-target="src-py">Copy script</button></div>
+  <pre><code id="src-py"><!-- script:week08_welfare.py -->"""Week 8, revealed profit maximization, total surplus and policy: the numbers of the lab page, computed a second way.
+
+There is no data set this week. Each PART below is one Part of the lab, and prints the numbers its panel shows:
+the test of revealed profit maximization on observed choices, one market's equilibrium and its adjustment, total
+surplus with a price floor and a price ceiling, a tax and a subsidy, and a small open economy with a tariff.
+Needs numpy and sympy. Run it a section at a time and change the numbers.
+"""
+import numpy as np
+import sympy as sp
+
+# ---------------------------------------------------------------- PART 1: revealed profit maximization
+print("PART 1. Observed choices (L, q) of one firm, with the prices (p, w) of each period")
+OBS = [(100, 20, 25.0, 10.0), (100, 25, 16.0, 8.0), (150, 20, 56.25, 15.0)]      # Week 6's firm, q = 2 sqrt(L), at three sets of prices
+
+
+def profit(prices, choice):
+    return prices[0] * choice[3] - prices[1] * choice[2]
+
+
+def failures(obs):
+    """The pairs (t, s) for which period t's own choice earns less at period t's prices than period s's choice would."""
+    return [(t + 1, s + 1) for t in range(len(obs)) for s in range(len(obs)) if t != s and profit(obs[t], obs[t]) &lt; profit(obs[t], obs[s]) - 1e-9]
+
+
+for t, o in enumerate(OBS):
+    print("   period %d: p = %3d, w = %2d, L = %5.2f, q = %5.2f, profit %7.2f; isoprofit line q = %.4f L + %.4f"
+          % (t + 1, o[0], o[1], o[2], o[3], profit(o, o), o[1] / o[0], profit(o, o) / o[0]))
+print("   pairs that fail among the three:", failures(OBS) or "none")
+print(" a fourth observation")
+for o4 in ((100, 40, 6.25, 5.0), (100, 40, 36.0, 12.0), (100, 20, 30.0, 14.0), (152, 25, 52.25, 5.0), (152, 25, 52.25, 4.0), (152, 25, 52.25, 12.0)):
+    obs = OBS + [o4]
+    best = max(profit(o4, o) for o in OBS)
+    print("   p = %3d, w = %2d, L = %5.2f, q = %5.2f: profit at its own prices %8.2f; the most another choice would earn there %8.2f; pairs that fail: %s"
+          % (o4 + (profit(o4, o4), best, failures(obs) or "none")))
+print(" the test in differences, against period 3 (p = 150, w = 20, L = 56.25, q = 15)")
+for o4 in ((152, 25, 52.25, 5.0), (152, 25, 52.25, 4.0), (152, 25, 52.25, 12.0)):
+    dp, dw, dL, dq = o4[0] - 150, o4[1] - 20, o4[2] - 56.25, o4[3] - 15
+    print("   dp = %d, dw = %d, dL = %.2f, dq = %.2f: dp dq = %.2f, dw dL = %.2f, dp dq - dw dL = %.2f; the smallest dq that passes is dw dL / dp = %.2f"
+          % (dp, dw, dL, dq, dp * dq, dw * dL, dp * dq - dw * dL, dw * dL / dp))
+
+print(" the same test with two inputs: Problem 1 of the problem set, (p, w, r, q, L, K) in three periods")
+
+
+def profit2(pr, ch):
+    return pr[0] * ch[0] - pr[1] * ch[1] - pr[2] * ch[2]
+
+
+def consistent(obs):
+    """True if every period's own plan earns at least as much at its own prices as every other period's plan would."""
+    return all(profit2(pt, at) &gt;= profit2(pt, as_) - 1e-9 for pt, at in obs for _, as_ in obs)
+
+
+grid = np.arange(0, 40.0001, 0.125)
+P1, A1, P2 = (50, 20, 30), (100, 30, 20), (40, 20, 25)
+ok = [x for x in grid if consistent([(P1, A1), (P2, (96, x, 25))])]
+print("   periods 1 and 2: L2 from %.3f to %.3f; the centre is %.3f" % (ok[0], ok[-1], (ok[0] + ok[-1]) / 2))
+mid = (ok[0] + ok[-1]) / 2
+print("   periods 2 and 3 with L2 = %.3f: K3 &gt;= %.2f, and %.3f w3 + 35 K3 &lt;= %.1f" % (mid, (40 * 110 - 20 * 25 - profit2(P2, (96, mid, 25))) / 25, 25 - mid, 75 * 110 - (75 * 96 - 35 * 25)))
+ok3 = [x for x in grid if consistent([(P1, A1), (P2, (96, x, 25)), ((75, 50, 35), (110, 25, 40))])]
+print("   all three periods with w3 = 50 and K3 = 40: L2 from %.3f to %.3f" % (ok3[0], ok3[-1]))
+
+# ---------------------------------------------------------------- PART 2: one market
+print("\nPART 2. One market: 2,000 consumers who each demand I/(2p), and N firms that each supply p/(4 sqrt(wr))")
+p, Q, I, N, w, r = sp.symbols("p Q I N w r", positive=True)
+demand = 2000 * I / (2 * p)
+supply = N * p / (4 * sp.sqrt(w * r))
+pstar = sp.solve(sp.Eq(demand, supply), p)[0]
+print(" demand", demand, "; supply", supply, "; the price that clears the market:", sp.simplify(pstar))
+for ii, nn, ww, rr in ((10, 100, 1, 1), (50, 100, 1, 1), (10, 200, 1, 1), (10, 100, 4, 1)):
+    ps = float(pstar.subs({I: ii, N: nn, w: ww, r: rr}))
+    print("   I = %2d, N = %3d, w = %g, r = %g: price %6.2f, quantity %8.2f, each firm %6.2f units and a profit of %7.2f"
+          % (ii, nn, ww, rr, ps, 1000 * ii / ps, ps / (4 * np.sqrt(ww * rr)), ps**2 / (8 * np.sqrt(ww * rr))))
+for pp in (25, 20, 16):
+    print("   at a price of %d (I = 10, N = 100, w = r = 1): demanded %6.1f, supplied %6.1f, excess supply %7.1f" % (pp, 10000 / pp, 25 * pp, 25 * pp - 10000 / pp))
+
+# ---------------------------------------------------------------- PART 3: total surplus and price controls
+print("\nPART 3. Total surplus with MB = 100 - Q and MC = Q")
+s = sp.symbols("s")
+TS = sp.integrate((100 - s) - s, (s, 0, Q))
+print(" TS(Q) =", sp.expand(TS), "; highest where MB = MC, at Q =", sp.solve(sp.diff(TS, Q), Q)[0], ", where it is", TS.subs(Q, 50))
+
+
+def at(q, price):
+    """Q units traded at one price: consumer surplus, producer surplus, total surplus, deadweight loss."""
+    cs = 100 * q - q * q / 2 - price * q
+    ps = price * q - q * q / 2
+    return cs, ps, cs + ps, 2500 - cs - ps
+
+
+for q, price in ((50, 50), (40, 50), (60, 50), (50, 40), (50, 60)):
+    print("   Q = %d at a price of %d: CS %7.1f, PS %7.1f, TS %7.1f, deadweight loss %6.1f" % ((q, price) + at(q, price)))
+print(" a price floor: the quantity is what buyers want at the floor, 100 - floor")
+for floor in (60, 67, 80, 90):
+    q = 100 - floor
+    print("   floor %d: Q = %d, CS %7.1f, PS %7.1f, TS %7.1f, deadweight loss %7.1f" % ((floor, q) + at(q, floor)))
+print("   the areas at a floor of 60: A = %.0f, B = %.0f, C = %.0f, D = %.0f, E = %.0f" % (800, 10 * 40, 50, 50 * 40 - 800, 50))
+f = sp.symbols("f")
+print("   producer surplus under a floor f is", sp.expand(f * (100 - f) - (100 - f)**2 / 2), ", highest at f =", sp.solve(sp.diff(f * (100 - f) - (100 - f)**2 / 2, f), f)[0])
+print(" a price ceiling: the quantity is what sellers offer at the ceiling")
+for ceil in (40, 33, 20, 10):
+    print("   ceiling %d: Q = %d, CS %7.1f, PS %7.1f, TS %7.1f, deadweight loss %7.1f" % ((ceil, ceil) + at(ceil, ceil)))
+
+# ---------------------------------------------------------------- PART 4: taxes and subsidies
+print("\nPART 4. A tax or a subsidy as a wedge: MB(Q) - MC(Q) = tax")
+
+
+def wedge(p0, q0, b, d, tax):
+    """Curves with slopes b and d through the no-tax point (q0, p0): Q, P_B, P_S, revenue, CS, PS, total surplus, deadweight loss."""
+    q = q0 - tax / (b + d)
+    pb, ps = p0 + b * (q0 - q), p0 - d * (q0 - q)
+    cs, prs = b * q * q / 2, d * q * q / 2
+    return q, pb, ps, tax * q, cs, prs, cs + prs + tax * q, tax * tax / (2 * (b + d))
+
+
+print(" MB = 100 - Q and MC = Q")
+for tax in (0, 10, 20, -10, -20):
+    print("   tax %4d: Q = %4.1f, buyers pay %5.2f, sellers receive %5.2f, revenue %7.1f, CS %7.1f, PS %7.1f, total surplus %7.1f, deadweight loss %6.1f" % ((tax,) + wedge(50, 50, 1, 1, tax)))
+print(" the pizza market, MB = 20 - Q/50 and MC = 5 + Q/100")
+for tax in (0, 1.5):
+    print("   tax %4.2f: Q = %5.1f, buyers pay %5.2f, sellers receive %5.2f, revenue %7.2f, CS %7.1f, PS %7.1f, total surplus %7.1f, deadweight loss %6.2f" % ((tax,) + wedge(10, 500, 0.02, 0.01, tax)))
+print(" who bears a tax of 10 when the slopes differ (the first market, each curve turned about the no-tax point)")
+for b, d in ((1, 1), (1, 0.25), (4, 1), (0.25, 1)):
+    q, pb, ps = wedge(50, 50, b, d, 10)[:3]
+    print("   demand slope %4.2f, supply slope %4.2f: Q = %5.2f, buyers pay %5.2f, sellers receive %5.2f; buyers bear %4.2f and sellers %4.2f of the 10, a share of %3.0f%% for buyers"
+          % (b, d, q, pb, ps, pb - 50, 50 - ps, 100 * b / (b + d)))
+
+# ---------------------------------------------------------------- PART 5: a small open economy and a tariff
+print("\nPART 5. A small open economy: demand 200 - 2P, supply P/2")
+
+
+def economy(price, tariff=0.0):
+    """At a domestic price: demanded, supplied, imports, CS, PS, tariff revenue, total surplus."""
+    qd, qs = 200 - 2 * price, price / 2
+    cs, ps = qd * (100 - price) / 2, qs * price / 2
+    rev = tariff * max(0.0, qd - qs)                 # a tariff is collected on imports only
+    return qd, qs, qd - qs, cs, ps, rev, cs + ps + rev
+
+
+print("   no trade: price 80: demanded %.0f, supplied %.0f, imports %.0f, CS %.0f, PS %.0f, revenue %.0f, total surplus %.0f" % economy(80))
+for world in (90, 50):
+    print("   world price %d: demanded %.0f, supplied %.0f, imports %.0f, CS %.0f, PS %.0f, revenue %.0f, total surplus %.0f; the gain from trade is %.0f"
+          % ((world,) + economy(world) + (economy(world)[6] - 2000,)))
+e = economy(60, 10)
+print("   world price 50 with a tariff of 10: price 60: demanded %.0f, supplied %.0f, imports %.0f, CS %.0f, PS %.0f, revenue %.0f, total surplus %.0f" % e)
+print("   deadweight loss of the tariff: %.0f, of which %.0f from producing 5 more units at home and %.0f from consuming 20 fewer" % (economy(50)[6] - e[6], 10 * 5 / 2, 10 * 20 / 2))<!-- /script --></code></pre>
+</div>
+</main>
+
+<script>
+(function(){
+'use strict';
+/* ============================================================ utilities */
+const $=id=>document.getElementById(id);
+const fmt=(v,d=2)=>Number.isFinite(v)?v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}):'–';
+const sig=v=>!Number.isFinite(v)?'–':(Math.abs(v)<1?v.toPrecision(3):fmt(v,2));
+const pair=(L,K)=>fmt(L,2)+', '+(K<1?K.toFixed(3):fmt(K,2));
+function theme(){const s=getComputedStyle(document.documentElement);const g=k=>s.getPropertyValue(k).trim();
+  return {ink:g('--ink'),muted:g('--muted'),rule:g('--rule'),ruleSoft:g('--rule-soft'),truth:g('--truth'),fit:g('--fit'),constc:g('--const'),dots:g('--dots'),mean:g('--mean'),median:g('--median'),panel:g('--panel')};}
+function alpha(hex,a){const h=hex.replace('#','');const n=parseInt(h.length===3?h.split('').map(c=>c+c).join(''):h,16);return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`;}
+function niceCeil(v){if(!(v>0))return 1;const mag=Math.pow(10,Math.floor(Math.log10(v)));const r=v/mag;const steps=[1,1.2,1.5,2,2.5,3,4,5,6,8,10];for(const s of steps)if(r<=s+1e-9)return s*mag;return 10*mag;}
+function niceTicks(lo,hi,count){const span=hi-lo;if(!(span>0))return[lo];const raw=span/count;const mag=Math.pow(10,Math.floor(Math.log10(raw)));const r=raw/mag;const step=(r<1.5?1:r<3?2:r<7?5:10)*mag;const t=[];for(let v=Math.ceil(lo/step-1e-9)*step;v<=hi+step*1e-9;v+=step)t.push(Math.abs(v)<step*1e-9?0:v);return t;}
+function tickFmt(v){const a=Math.abs(v);if(a>=1000)return Math.round(v).toLocaleString('en-US');if(Number.isInteger(v))return String(v);if(a>=10)return v.toFixed(1);return (+v.toFixed(3)).toString();}
+
+/* ============================================================ canvas frame */
+function setupCanvas(canvas){const dpr=window.devicePixelRatio||1;const r=canvas.getBoundingClientRect();const w=Math.max(40,Math.round(r.width)),h=Math.max(40,Math.round(r.height));
+  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}
+  const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);return{ctx,w,h};}
+function frame(canvas,o){
+  const {ctx,w,h}=setupCanvas(canvas);const th=theme();
+  const L=o.left??52,R=o.right??14,T=o.top??12,B=o.bottom??(o.xlabel?38:24);
+  const pw=w-L-R,ph=h-T-B;
+  const X=x=>L+(x-o.xmin)/(o.xmax-o.xmin)*pw;
+  const Y=y=>T+ph-(y-o.ymin)/(o.ymax-o.ymin)*ph;
+  const xInv=px=>o.xmin+(px-L)/pw*(o.xmax-o.xmin);
+  const yInv=py=>o.ymin+(T+ph-py)/ph*(o.ymax-o.ymin);
+  ctx.clearRect(0,0,w,h);
+  ctx.font='11px "IBM Plex Sans",sans-serif';ctx.lineWidth=1;
+  const xt=niceTicks(o.xmin,o.xmax,Math.max(3,Math.floor(pw/70)));
+  const yt=niceTicks(o.ymin,o.ymax,Math.max(3,Math.floor(ph/50)));
+  ctx.strokeStyle=th.ruleSoft;
+  for(const v of yt){ctx.beginPath();ctx.moveTo(L,Y(v));ctx.lineTo(L+pw,Y(v));ctx.stroke();}
+  for(const v of xt){ctx.beginPath();ctx.moveTo(X(v),T);ctx.lineTo(X(v),T+ph);ctx.stroke();}
+  ctx.strokeStyle=th.rule;ctx.beginPath();ctx.moveTo(L,T);ctx.lineTo(L,T+ph);ctx.lineTo(L+pw,T+ph);ctx.stroke();
+  ctx.fillStyle=th.muted;ctx.textAlign='center';ctx.textBaseline='top';
+  for(const v of xt)ctx.fillText(tickFmt(v),X(v),T+ph+4);
+  ctx.textAlign='right';ctx.textBaseline='middle';
+  for(const v of yt)ctx.fillText(tickFmt(v),L-5,Y(v));
+  if(o.xlabel){ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillText(o.xlabel,L+pw/2,h-2);}
+  if(o.ylabel){ctx.save();ctx.translate(11,T+ph/2);ctx.rotate(-Math.PI/2);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(o.ylabel,0,0);ctx.restore();}
+  const clip=()=>{ctx.save();ctx.beginPath();ctx.rect(L,T,pw,ph);ctx.clip();};
+  const unclip=()=>ctx.restore();
+  /* a curve y = f(x) between x0 and x1; values outside the frame are clipped, not drawn to */
+  const curve=(f,color,width,dash,x0,x1,n)=>{clip();ctx.strokeStyle=color;ctx.lineWidth=width||2;ctx.setLineDash(dash||[]);ctx.beginPath();const N=n||400;const a=x0??o.xmin,b=x1??o.xmax;let pen=false;
+    for(let i=0;i<=N;i++){const x=a+(b-a)*i/N;const y=f(x);if(!Number.isFinite(y)){pen=false;continue;}
+      const yy=Math.max(o.ymin-3*(o.ymax-o.ymin),Math.min(o.ymax+3*(o.ymax-o.ymin),y));if(!pen){ctx.moveTo(X(x),Y(yy));pen=true;}else ctx.lineTo(X(x),Y(yy));}
+    ctx.stroke();ctx.setLineDash([]);unclip();};
+  const poly=(pts,color,width,dash)=>{clip();ctx.strokeStyle=color;ctx.lineWidth=width||2;ctx.setLineDash(dash||[]);ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(X(p[0]),Y(p[1])):ctx.moveTo(X(p[0]),Y(p[1])));ctx.stroke();ctx.setLineDash([]);unclip();};
+  const seg=(x1,y1,x2,y2,color,width,dash)=>poly([[x1,y1],[x2,y2]],color,width,dash);
+  const dot=(x,y,color,r,ring)=>{ctx.save();ctx.fillStyle=color;ctx.beginPath();ctx.arc(X(x),Y(y),r||4.5,0,2*Math.PI);ctx.fill();if(ring){ctx.strokeStyle=th.panel;ctx.lineWidth=2;ctx.stroke();}ctx.restore();};
+  const label=(x,y,text,color,dx,dy,align)=>{ctx.save();ctx.fillStyle=color;ctx.font='600 11px "IBM Plex Sans",sans-serif';ctx.textAlign=align||'left';ctx.textBaseline='middle';ctx.fillText(text,X(x)+(dx??7),Y(y)+(dy??-9));ctx.restore();};
+  return{ctx,X,Y,xInv,yInv,L,T,pw,ph,w,h,th,curve,poly,seg,dot,label};
+}
+const redrawAll=[];
+function watch(canvases,fn){redrawAll.push(fn);const ro=new ResizeObserver(()=>fn());canvases.forEach(c=>ro.observe(c));}
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>redrawAll.forEach(f=>f()));
+new MutationObserver(()=>redrawAll.forEach(f=>f())).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+/* ============================================================ small interface helpers */
+function segSet(el,attr,value){el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[attr]===String(value))));}
+function segOn(el,attr,fn){el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!el.contains(b))return;segSet(el,attr,b.dataset[attr]);fn(b.dataset[attr]);});}
+function layer(canvasId,name){const box=document.querySelector(`.legend[data-for="${canvasId}"] input[data-layer="${name}"]`);return !box||box.checked;}
+function setLayer(canvasId,name,on){const box=document.querySelector(`.legend[data-for="${canvasId}"] input[data-layer="${name}"]`);if(box){box.checked=on;box.closest('label').classList.toggle('off',!on);}}
+function legends(canvasId,fn){document.querySelectorAll(`.legend[data-for="${canvasId}"] input[data-layer]`).forEach(box=>box.addEventListener('change',()=>{box.closest('label').classList.toggle('off',!box.checked);fn();}));}
+function num(id,fallback){const v=parseFloat($(id).value);return Number.isFinite(v)&&v>0?v:fallback;}
+/* drag on a canvas: fn gets the pointer position in canvas pixels */
+function draggable(canvas,fn){let down=false;const at=e=>{const r=canvas.getBoundingClientRect();fn(e.clientX-r.left,e.clientY-r.top);};
+  canvas.style.touchAction='none';canvas.style.cursor='grab';
+  canvas.addEventListener('pointerdown',e=>{down=true;canvas.setPointerCapture(e.pointerId);at(e);});
+  canvas.addEventListener('pointermove',e=>{if(down)at(e);});
+  const up=()=>{down=false;};canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);}
+const labs={};
+
+/* numbers as the page writes them: a true minus sign, and no minus on a zero */
+const fm=(v,d)=>{const s=fmt(v,d);return /^-0(\.0+)?$/.test(s)?s.slice(1):s.replace('-','−');};
+/* a filled shape with its corners given in the plot's own units */
+function fillPoly(F,pts,color){const c=F.ctx;c.save();c.beginPath();c.rect(F.L,F.T,F.pw,F.ph);c.clip();c.fillStyle=color;c.beginPath();
+  pts.forEach((p,i)=>i?c.lineTo(F.X(p[0]),F.Y(p[1])):c.moveTo(F.X(p[0]),F.Y(p[1])));c.closePath();c.fill();c.restore();}
+/* a letter or a number written inside the plot */
+function mark(F,x,y,text,color){const c=F.ctx;c.save();c.fillStyle=color;c.font='700 13px "IBM Plex Sans",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(text,F.X(x),F.Y(y));c.restore();}
+
+/* ============================================================ PART 1: revealed profit maximization */
+(function(){
+  /* three choices of Week 6's firm, q = 2 sqrt(L), each the best one at its own prices: p, w, L, q */
+  const OBS=[[100,20,25,10],[100,25,16,8],[150,20,56.25,15]];
+  const DEF={on:1,p:100,w:40,L:6.25,q:5,s:1};const S=Object.assign({},DEF);let F0=null;
+  const canvas=$('a-plot'),show=$('a-show'),cmp=$('a-cmp');
+  const profit=(pr,ch)=>pr[0]*ch[3]-pr[1]*ch[2];
+  function write(){segSet(show,'on',S.on);segSet(cmp,'s',S.s);['p','w','L','q'].forEach(k=>{const el=$('a-'+k);el.value=S[k];el.disabled=!S.on;});cmp.querySelectorAll('button').forEach(b=>{b.disabled=!S.on;});}
+  function badge(kind,text){const el=$('a-badge');el.textContent=text;el.className='badge '+kind;}
+  function draw(){
+    const mine=[S.p,S.w,S.L,S.q],obs=S.on?OBS.concat([mine]):OBS,cols=th=>[th.fit,th.median,th.mean,th.truth];
+    $('a-p-v').textContent=S.p;$('a-w-v').textContent=S.w;$('a-L-v').textContent=fm(S.L,2);$('a-q-v').textContent=fm(S.q,2);
+    const F=frame(canvas,{xmin:0,xmax:80,ymin:0,ymax:20,xlabel:'labor L',ylabel:'output q'});const th=F.th,col=cols(th);F0=F;
+    const line=o=>(x=>o[3]+(o[1]/o[0])*(x-o[2]));
+    if(layer('a-plot','set')){const pts=[[0,0]];for(let i=0;i<=160;i++){const x=80*i/160;pts.push([x,Math.max(0,Math.min.apply(null,obs.map(o=>line(o)(x))))]);}pts.push([80,0]);fillPoly(F,pts,alpha(th.constc,0.14));}
+    if(layer('a-plot','f'))F.curve(x=>2*Math.sqrt(x),th.constc,2.5,null,0,80,400);
+    if(layer('a-plot','lines'))obs.forEach((o,i)=>F.curve(line(o),col[i],1.8,null,0,80,2));
+    obs.forEach((o,i)=>{F.dot(o[2],o[3],col[i],i===3?7:5.5,true);F.label(o[2],o[3],String(i+1),col[i],8,-11);});
+    const fails=[];obs.forEach((a,t)=>obs.forEach((b,s)=>{if(t!==s&&profit(a,a)<profit(a,b)-1e-9)fails.push([t+1,s+1]);}));
+    $('a-fail').textContent=fails.length?fails.map(f=>f[0]+'–'+f[1]).join(', '):'none';
+    if(S.on){const best=Math.max.apply(null,OBS.map(o=>profit(mine,o))),o=OBS[S.s-1];
+      const dp=S.p-o[0],dw=S.w-o[1],dL=S.L-o[2],dq=S.q-o[3];
+      $('a-pt').textContent=`${fm(S.L,2)}, ${fm(S.q,2)}`;$('a-own').textContent=fm(profit(mine,mine),2);$('a-best').textContent=fm(best,2);
+      $('a-dpdq').textContent=fm(dp*dq,2);$('a-dwdl').textContent=fm(dw*dL,2);$('a-test').textContent=fm(dp*dq-dw*dL,2);$('a-min').textContent=dp>0?fm(dw*dL/dp,2):'–';
+    }else['pt','own','best','dpdq','dwdl','test','min'].forEach(k=>{$('a-'+k).textContent='–';});
+    if(!fails.length){badge('ok','Consistent with profit maximization');
+      $('a-note').textContent=`No observed choice lies above another period's isoprofit line, so each one earns at least as much at its own prices as any of the others would. The technology must lie in the shaded region, under every line.`;}
+    else{const f=fails[0],a=obs[f[0]-1],b=obs[f[1]-1];badge('bad','Not consistent');
+      $('a-note').textContent=`At the prices of period ${f[0]} the firm's own choice earns ${fm(profit(a,a),2)}, and the choice of period ${f[1]} would have earned ${fm(profit(a,b),2)}. If the technology was the same in both periods, the firm was not maximizing profit in period ${f[0]}: choice ${f[1]} lies above line ${f[0]}.`;}
+  }
+  ['p','w','L','q'].forEach(k=>$('a-'+k).addEventListener('input',()=>{S[k]=+$('a-'+k).value;draw();}));
+  segOn(show,'on',v=>{S.on=+v;write();draw();});
+  segOn(cmp,'s',v=>{S.s=+v;draw();});
+  draggable(canvas,(px,py)=>{if(!F0||!S.on)return;S.L=Math.max(1,Math.min(80,Math.round(F0.xInv(px)*4)/4));S.q=Math.max(0,Math.min(20,Math.round(F0.yInv(py)*4)/4));$('a-L').value=S.L;$('a-q').value=S.q;draw();});
+  legends('a-plot',draw);
+  function load(o){Object.assign(S,o);write();draw();}
+  $('a-reset').addEventListener('click',()=>load(DEF));
+  labs.a={load};watch([canvas],draw);write();draw();
+})();
+
+/* ============================================================ PART 2: one market */
+(function(){
+  /* 2,000 consumers who each demand I/(2p); N firms that each supply p/(4 sqrt(wr)) */
+  const DEF={I:10,N:100,w:1,r:1,p:20};const S=Object.assign({},DEF);
+  const canvas=$('b-plot');
+  function write(){['I','N','w','r','p'].forEach(k=>$('b-'+k).value=S[k]);}
+  function badge(kind,text){const el=$('b-badge');el.textContent=text;el.className='badge '+kind;}
+  function draw(){
+    const {I,N,w,r,p}=S;const k=4*Math.sqrt(w*r)/N,ps=Math.sqrt(1000*I*k),qs=1000*I/ps,qd=1000*I/p,qsup=p/k,ex=qsup-qd;
+    $('b-I-v').textContent=I;$('b-N-v').textContent=N;$('b-w-v').textContent=fm(w,1);$('b-r-v').textContent=fm(r,1);$('b-p-v').textContent=p;
+    const ymax=niceCeil(Math.max(60,1.2*ps)),xmax=niceCeil(Math.max(1500,1.3*qs));
+    const F=frame(canvas,{xmin:0,xmax,ymin:0,ymax,xlabel:'market quantity Q',ylabel:'price',left:48});const th=F.th;
+    if(layer('b-plot','d'))F.curve(x=>1000*I/x,th.truth,2.5,null,xmax/400,xmax,400);
+    if(layer('b-plot','s'))F.seg(0,0,xmax,k*xmax,th.fit,2.5);
+    if(layer('b-plot','p'))F.seg(0,p,xmax,p,th.muted,1.5,[5,4]);
+    if(layer('b-plot','ex')&&Math.abs(ex)>1e-9)F.seg(qd,p,qsup,p,ex>0?th.mean:th.median,6);
+    F.dot(qd,p,th.truth,4.5,true);F.dot(qsup,p,th.fit,4.5,true);F.dot(qs,ps,th.ink,6,true);
+    $('b-ps').textContent=fm(ps,2);$('b-qs').textContent=fm(qs,2);$('b-each').textContent=fm(qs/N,2);$('b-pi').textContent=fm(ps*ps/(8*Math.sqrt(w*r)),2);
+    $('b-qd').textContent=fm(qd,1);$('b-qsup').textContent=fm(qsup,1);$('b-ex').textContent=fm(ex,1);
+    if(Math.abs(ex)<1e-9){badge('ok','In equilibrium');$('b-dir').textContent='none';
+      $('b-note').textContent=`At this price buyers want exactly what sellers offer. No seller is left with unsold goods and no buyer is turned away, so no one has a reason to change the price.`;}
+    else if(ex>0){badge('warn','Excess supply');$('b-dir').textContent='down';
+      $('b-note').textContent=`At a price of ${p} sellers offer ${fm(qsup,1)} units and buyers want ${fm(qd,1)}: ${fm(ex,1)} units go unsold. Holding them costs shelf and warehouse space, so sellers cut the price, and it falls toward ${fm(ps,2)}.`;}
+    else{badge('warn','Excess demand');$('b-dir').textContent='up';
+      $('b-note').textContent=`At a price of ${p} buyers want ${fm(qd,1)} units and sellers offer ${fm(qsup,1)}: ${fm(-ex,1)} units are wanted and not there. Buyers who are left out offer more, and the price rises toward ${fm(ps,2)}.`;}
+  }
+  ['I','N','w','r','p'].forEach(k=>$('b-'+k).addEventListener('input',()=>{S[k]=+$('b-'+k).value;draw();}));
+  legends('b-plot',draw);
+  function load(o){Object.assign(S,o);write();draw();}
+  $('b-reset').addEventListener('click',()=>load(DEF));
+  labs.b={load};watch([canvas],draw);write();draw();
+})();
+
+/* ============================================================ PART 3: total surplus and price controls */
+(function(){
+  /* MB = 100 - Q and MC = Q. m: q, the quantity and the price are chosen; floor and ceil, the price is fixed by law */
+  const DEF={m:'q',Q:50,p:50};const S=Object.assign({},DEF);
+  const left=$('c-left'),right=$('c-right'),seg=$('c-mode');
+  function write(){segSet(seg,'m',S.m);$('c-Q').value=S.Q;$('c-Q').disabled=S.m!=='q';$('c-p').value=S.p;
+    $('c-p-k').textContent=S.m==='q'?'Price at which they trade':(S.m==='floor'?'The price floor':'The price ceiling');}
+  function badge(kind,text){const el=$('c-badge');el.textContent=text;el.className='badge '+kind;}
+  function draw(){
+    const m=S.m;let Q=S.Q,p=S.p,bind=false;
+    if(m==='floor'){bind=S.p>50;Q=bind?100-S.p:50;p=bind?S.p:50;}
+    if(m==='ceil'){bind=S.p<50;Q=bind?S.p:50;p=bind?S.p:50;}
+    const cs=100*Q-Q*Q/2-p*Q,ps=p*Q-Q*Q/2,ts=cs+ps,dwl=2500-ts;
+    $('c-Q-v').textContent=m==='q'?S.Q:'set by the short side';$('c-p-v').textContent=S.p;
+    let F=frame(left,{xmin:0,xmax:100,ymin:0,ymax:100,xlabel:'quantity Q',ylabel:'dollars per unit',left:48});let th=F.th;
+    if(layer('c-left','cs'))fillPoly(F,[[0,p],[0,100],[Q,100-Q],[Q,p]],alpha(th.fit,0.25));
+    if(layer('c-left','ps'))fillPoly(F,[[0,0],[Q,Q],[Q,p],[0,p]],alpha(th.constc,0.25));
+    if(layer('c-left','dwl')&&Q!==50)fillPoly(F,[[Q,100-Q],[50,50],[Q,Q]],alpha(th.truth,0.45));
+    if(layer('c-left','mb'))F.seg(0,100,100,0,th.truth,2.5);
+    if(layer('c-left','mc'))F.seg(0,0,100,100,th.fit,2.5);
+    F.seg(0,p,100,p,th.muted,1.5,[5,4]);F.seg(Q,0,Q,100,th.muted,1,[3,3]);F.dot(Q,p,th.ink,6,true);
+    let areas='';
+    if(bind&&m==='floor'){const A=Q*Q/2,B=(p-50)*Q,C=(50-Q)*(50-Q)/2,D=50*Q-Q*Q/2,E=C;
+      mark(F,Q/3,p+(100-p)/3,'A',th.ink);mark(F,Q/2,(p+50)/2,'B',th.ink);mark(F,Q+(50-Q)/3,50+(50-Q)/3,'C',th.ink);mark(F,Q/2.5,Math.max(8,(Q/2.5+50)/2),'D',th.ink);mark(F,Q+(50-Q)/3,50-(50-Q)/3,'E',th.ink);
+      areas=`The deck's letters: A = ${fm(A,1)}, B = ${fm(B,1)}, C = ${fm(C,1)}, D = ${fm(D,1)}, E = ${fm(E,1)}. Without the floor buyers have A + B + C and sellers D + E. With it buyers keep A, sellers have B + D, and C + E is lost.`;}
+    if(bind&&m==='ceil'){const B=(50-Q)*(50-Q)/2,A=50*Q-Q*Q/2,C=(50-p)*Q,D=B,E=Q*Q/2;
+      mark(F,Q/2.5,(100-Q/2.5+50)/2,'A',th.ink);mark(F,Q+(50-Q)/3,50+(50-Q)/3,'B',th.ink);mark(F,Q/2,(p+50)/2,'C',th.ink);mark(F,Q+(50-Q)/3,50-(50-Q)/3,'D',th.ink);mark(F,Q/3,p-(p)/3,'E',th.ink);
+      areas=`The deck's letters: A = ${fm(A,1)}, B = ${fm(B,1)}, C = ${fm(C,1)}, D = ${fm(D,1)}, E = ${fm(E,1)}. Without the ceiling buyers have A + B and sellers C + D + E. With it buyers have A + C, sellers keep E, and B + D is lost.`;}
+    F=frame(right,{xmin:0,xmax:100,ymin:0,ymax:2600,xlabel:'quantity traded Q',ylabel:'total surplus',left:56});th=F.th;
+    F.seg(0,2500,100,2500,th.muted,1,[3,3]);F.curve(x=>100*x-x*x,th.truth,2.5,null,0,100,300);F.dot(50,2500,th.fit,5,true);F.dot(Q,ts,th.ink,6,true);
+    $('c-q').textContent=fm(Q,0);$('c-pr').textContent=fm(p,0);$('c-cs').textContent=fm(cs,1);$('c-ps').textContent=fm(ps,1);
+    $('c-ts').textContent=fm(ts,1);$('c-dwl').textContent=fm(dwl,1);$('c-mb').textContent=fm(100-Q,0);$('c-mc').textContent=fm(Q,0);
+    $('c-areas').textContent=areas;
+    if(Q===50)badge('ok','Total surplus is at its highest');else badge(Q<50?'warn':'bad',Q<50?'Good trades are missed':'Bad trades are made');
+    $('c-note').textContent=m!=='q'&&!bind?`At this level the ${m==='floor'?'floor is below':'ceiling is above'} the price the market reaches by itself, 50, so it changes nothing.`
+      :(Q===50?`The last unit traded is worth 50 to its buyer and costs 50 to make: marginal benefit equals marginal cost. Every unit before it is worth more than it costs, and every unit after it would cost more than it is worth.`
+        :(Q<50?`The units from ${fm(Q,0)} to 50 are not traded. Each is worth more to a buyer than it costs to make, from ${fm(100-Q,0)} against ${fm(Q,0)} at the first of them, so ${fm(dwl,1)} of surplus is lost: the red triangle.${m==='floor'?' Buyers want only '+fm(Q,0)+' units at this price, and no one can be made to buy.':(m==='ceil'?' Sellers offer only '+fm(Q,0)+' units at this price, and no one can be made to sell.':'')}`
+               :`The units from 50 to ${fm(Q,0)} are traded though each costs more to make than it is worth to its buyer, ${fm(Q,0)} against ${fm(100-Q,0)} at the last of them. They take ${fm(dwl,1)} off the surplus: the red triangle.`));
+  }
+  ['Q','p'].forEach(k=>$('c-'+k).addEventListener('input',()=>{S[k]=+$('c-'+k).value;draw();}));
+  segOn(seg,'m',v=>{S.m=v;S.p=v==='floor'?60:(v==='ceil'?40:50);S.Q=50;write();draw();});
+  legends('c-left',draw);
+  function load(o){Object.assign(S,o);write();draw();}
+  $('c-reset').addEventListener('click',()=>load(DEF));
+  labs.c={load};watch([left,right],draw);write();draw();
+})();
+
+/* ============================================================ PART 4: taxes and subsidies */
+(function(){
+  /* each market is two straight lines through its no-tax point (q0, p0), with slopes b (demand) and d (supply) */
+  const M={deck:{p0:50,q0:50,b:1,d:1,tmax:20,tstep:1,xmax:100,ymax:100,td:0},pizza:{p0:10,q0:500,b:0.02,d:0.01,tmax:3,tstep:0.25,xmax:1000,ymax:20,td:2}};
+  const BM=[0.25,0.5,1,2,4],DM=[0.25,0.5,1];
+  const DEF={m:'deck',tax:10,who:'b',bi:2,di:2};const S=Object.assign({},DEF);
+  const canvas=$('d-plot'),mk=$('d-market'),who=$('d-who');
+  function write(){segSet(mk,'m',S.m);segSet(who,'who',S.who);const m=M[S.m],el=$('d-tax');el.min=-m.tmax;el.max=m.tmax;el.step=m.tstep;el.value=S.tax;$('d-bi').value=S.bi;$('d-di').value=S.di;}
+  function draw(){
+    const m=M[S.m],B=m.b*BM[S.bi],D=m.d*DM[S.di],tax=S.tax;
+    const Q=m.q0-tax/(B+D),pb=m.p0+B*(m.q0-Q),ps=m.p0-D*(m.q0-Q),cs=B*Q*Q/2,prs=D*Q*Q/2,rev=tax*Q,ts=cs+prs+rev,dwl=tax*tax/(2*(B+D));
+    const mb=x=>m.p0+B*(m.q0-x),mc=x=>m.p0-D*(m.q0-x);
+    $('d-tax-v').textContent=tax<0?`a subsidy of ${fm(-tax,m.td)}`:(tax>0?`a tax of ${fm(tax,m.td)}`:'none');$('d-bi-v').textContent='×'+BM[S.bi];$('d-di-v').textContent='×'+DM[S.di];
+    const F=frame(canvas,{xmin:0,xmax:m.xmax,ymin:0,ymax:m.ymax,xlabel:'quantity Q',ylabel:'dollars per unit',left:48});const th=F.th;
+    if(layer('d-plot','rev')&&tax!==0)fillPoly(F,[[0,ps],[Q,ps],[Q,pb],[0,pb]],alpha(tax>0?th.fit:th.mean,0.28));
+    if(layer('d-plot','dwl')&&tax!==0)fillPoly(F,[[Q,pb],[m.q0,m.p0],[Q,ps]],alpha(th.truth,0.5));
+    if(layer('d-plot','mb'))F.curve(mb,th.truth,2.5,null,0,m.xmax,2);
+    if(layer('d-plot','mc'))F.curve(mc,th.fit,2.5,null,0,m.xmax,2);
+    if(layer('d-plot','shift')&&tax!==0)F.curve(S.who==='b'?(x=>mb(x)-tax):(x=>mc(x)+tax),S.who==='b'?th.truth:th.fit,1.6,[6,4],0,m.xmax,2);
+    F.seg(0,pb,Q,pb,th.muted,1,[3,3]);F.seg(0,ps,Q,ps,th.muted,1,[3,3]);F.seg(Q,0,Q,Math.min(pb,ps),th.muted,1,[3,3]);
+    if(tax!==0)F.seg(Q,ps,Q,pb,th.mean,4);
+    F.dot(m.q0,m.p0,th.muted,4.5,true);F.dot(Q,pb,th.truth,5.5,true);F.dot(Q,ps,th.fit,5.5,true);
+    $('d-q').textContent=fm(Q,2);$('d-pb').textContent=fm(pb,2);$('d-ps').textContent=fm(ps,2);$('d-rev').textContent=fm(rev,2);
+    $('d-cs').textContent=fm(cs,1);$('d-prs').textContent=fm(prs,1);$('d-ts').textContent=fm(ts,1);$('d-dwl').textContent=fm(dwl,2);
+    $('d-bb').textContent=fm(pb-m.p0,2);$('d-sb').textContent=fm(m.p0-ps,2);$('d-share').textContent=tax!==0?fm(100*B/(B+D),0)+'%':'–';$('d-none').textContent=`${fm(m.p0,2)}, ${fm(m.q0,0)}`;
+    const side=S.who==='b'?'buyers':'sellers';
+    $('d-note').textContent=tax===0?`With no tax or subsidy the market trades ${fm(m.q0,0)} units at ${fm(m.p0,2)}, where marginal benefit equals marginal cost.`
+      :(tax>0?`The tax fits between the two curves at ${fm(Q,2)} units: buyers pay ${fm(pb,2)}, sellers receive ${fm(ps,2)}, and the difference, ${fm(tax,m.td)}, goes to the government on each unit. It is collected from ${side}, which moves the dashed curve and changes nothing else. The ${fm(m.q0-Q,2)} units no longer traded cost ${fm(dwl,2)} of surplus.`
+             :`The subsidy fits between the two curves at ${fm(Q,2)} units: sellers receive ${fm(ps,2)}, buyers pay ${fm(pb,2)}, and the government pays the difference, ${fm(-tax,m.td)}, on each unit, ${fm(-rev,2)} in all. It is paid to ${side}, which moves the dashed curve and changes nothing else. The ${fm(Q-m.q0,2)} extra units cost more to make than they are worth to buyers: ${fm(dwl,2)} of surplus is lost.`);
+  }
+  ['tax','bi','di'].forEach(k=>$('d-'+k).addEventListener('input',()=>{S[k]=+$('d-'+k).value;draw();}));
+  segOn(mk,'m',v=>{S.m=v;S.tax=v==='deck'?10:1.5;S.bi=2;S.di=2;write();draw();});
+  segOn(who,'who',v=>{S.who=v;draw();});
+  legends('d-plot',draw);
+  function load(o){Object.assign(S,o);write();draw();}
+  $('d-reset').addEventListener('click',()=>load(DEF));
+  labs.d={load};watch([canvas],draw);write();draw();
+})();
+
+/* ============================================================ PART 5: a small open economy and a tariff */
+(function(){
+  /* demand 200 - 2P and supply P/2: without trade the price is 80 and 40 units are traded */
+  const DEF={open:1,pw:50,t:0};const S=Object.assign({},DEF);const HOME=80;
+  const canvas=$('e-plot'),seg=$('e-open');
+  function write(){segSet(seg,'open',S.open);$('e-pw').value=S.pw;$('e-t').value=S.t;$('e-pw').disabled=!S.open;$('e-t').disabled=!S.open;}
+  function badge(kind,text){const el=$('e-badge');el.textContent=text;el.className='badge '+kind;}
+  const at=P=>{const qd=200-2*P,qs=P/2;return {qd,qs,cs:qd*(100-P)/2,ps:qs*P/2};};
+  function draw(){
+    const {open,pw,t}=S;const P=!open?HOME:(pw>=HOME?pw:Math.min(HOME,pw+t)),a=at(P),im=a.qd-a.qs,rev=open&&pw<HOME?(P-pw)*Math.max(0,im):0,ts=a.cs+a.ps+rev;
+    const free=open?at(pw):a,tsFree=open?free.cs+free.ps:ts,d1=open&&pw<HOME?(P-pw)*(a.qs-free.qs)/2:0,d2=open&&pw<HOME?(P-pw)*(free.qd-a.qd)/2:0;
+    $('e-pw-v').textContent=pw;$('e-t-v').textContent=t;
+    const F=frame(canvas,{xmin:0,xmax:200,ymin:0,ymax:100,xlabel:'quantity Q',ylabel:'price',left:48});const th=F.th;
+    if(layer('e-plot','cs'))fillPoly(F,[[0,P],[0,100],[a.qd,P]],alpha(th.fit,0.22));
+    if(layer('e-plot','ps'))fillPoly(F,[[0,0],[a.qs,P],[0,P]],alpha(th.constc,0.25));
+    if(layer('e-plot','rev')&&rev>0)fillPoly(F,[[a.qs,pw],[a.qd,pw],[a.qd,P],[a.qs,P]],alpha(th.median,0.4));
+    if(layer('e-plot','dwl')&&d1+d2>0){fillPoly(F,[[free.qs,pw],[a.qs,P],[a.qs,pw]],alpha(th.truth,0.5));fillPoly(F,[[a.qd,P],[free.qd,pw],[a.qd,pw]],alpha(th.truth,0.5));}
+    F.seg(0,100,200,0,th.truth,2.5);F.seg(0,0,50,100,th.fit,2.5);
+    if(open){F.seg(0,pw,200,pw,th.mean,2);if(P!==pw)F.seg(0,P,200,P,th.mean,2,[6,4]);}
+    F.dot(40,HOME,th.muted,4.5,true);F.dot(a.qd,P,th.truth,5.5,true);F.dot(a.qs,P,th.fit,5.5,true);
+    if(Math.abs(im)>1e-9)F.seg(Math.min(a.qd,a.qs),P,Math.max(a.qd,a.qs),P,th.ink,4);
+    $('e-p').textContent=fm(P,0);$('e-qd').textContent=fm(a.qd,1);$('e-qs').textContent=fm(a.qs,1);$('e-im').textContent=fm(im,1);
+    $('e-cs').textContent=fm(a.cs,1);$('e-ps').textContent=fm(a.ps,1);$('e-rev').textContent=fm(rev,1);$('e-ts').textContent=fm(ts,1);
+    $('e-gain').textContent=fm(ts-2000,1);$('e-dwl').textContent=fm(tsFree-ts,1);$('e-d1').textContent=fm(d1,1);$('e-d2').textContent=fm(d2,1);
+    if(!open){badge('','No trade');$('e-note').textContent=`Closed to trade, the market clears at home: a price of 80 and 40 units, with a total surplus of 2,000.`;}
+    else if(pw>HOME){badge('ok','An exporter');$('e-note').textContent=`The world pays ${pw}, more than the 80 the good fetches at home. Sellers make ${fm(a.qs,1)} units, buyers take ${fm(a.qd,1)} and ${fm(-im,1)} are exported. Sellers gain and buyers lose, and the country as a whole gains ${fm(ts-2000,1)}. A tariff on imports does nothing here: nothing is imported.`;}
+    else if(pw===HOME){badge('','No reason to trade');$('e-note').textContent=`The world price equals the price at home, so nothing is gained by trading.`;}
+    else if(P>=HOME){badge('warn','The tariff stops all trade');$('e-note').textContent=`With the tariff an imported unit would cost ${pw+t}, more than the 80 at which the home market clears, so nothing is imported and the country is back where it was without trade.`;}
+    else{badge('ok','An importer');$('e-note').textContent=t===0?`The world sells at ${pw}, less than the 80 the good costs at home. Buyers take ${fm(a.qd,1)} units, sellers make ${fm(a.qs,1)} and ${fm(im,1)} are imported. Buyers gain and sellers lose, and the country as a whole gains ${fm(ts-2000,1)}.`
+      :`The tariff raises the price at home from ${pw} to ${fm(P,0)}. Imports fall to ${fm(im,1)} and the government collects ${fm(rev,1)}. Sellers at home make ${fm(a.qs-free.qs,1)} more units at a cost above the world price, which wastes ${fm(d1,1)}, and buyers give up ${fm(free.qd-a.qd,1)} units worth more to them than the world price, which wastes ${fm(d2,1)}.`;}
+  }
+  ['pw','t'].forEach(k=>$('e-'+k).addEventListener('input',()=>{S[k]=+$('e-'+k).value;draw();}));
+  segOn(seg,'open',v=>{S.open=+v;write();draw();});
+  legends('e-plot',draw);
+  function load(o){Object.assign(S,o);write();draw();}
+  $('e-reset').addEventListener('click',()=>load(DEF));
+  labs.e={load};watch([canvas],draw);write();draw();
+})();
+
+/* show one of two side-by-side panels at full width, or both */
+document.querySelectorAll('.two').forEach(two=>{
+  const panes=[...two.querySelectorAll(':scope > .panel')];
+  two.addEventListener('click',e=>{const b=e.target.closest('.paneseg button');if(!b)return;const me=b.closest('.panel'),other=panes.find(p=>p!==me);
+    if(b.dataset.act==='hide'){me.hidden=true;other.hidden=false;other.classList.add('span2');}else{panes.forEach(p=>{p.hidden=false;p.classList.remove('span2');});}
+    const both=panes.every(p=>!p.hidden);
+    panes.forEach(p=>p.querySelectorAll('.paneseg button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.act==='both'&&both))));
+  });
+});
+
+/* ============================================================ settings buttons, the script tabs, the equations */
+document.querySelectorAll('button[data-lab][data-load]').forEach(b=>b.addEventListener('click',()=>{
+  labs[b.dataset.lab].load(JSON.parse(b.dataset.load));
+  $('lab-'+b.dataset.lab).scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+}));
+const codeSeg=document.querySelector('.code-seg');
+if(codeSeg)segOn(codeSeg,'lang',lang=>{$('code-r').hidden=lang!=='r';$('code-py').hidden=lang!=='py';});
+document.querySelectorAll('button.copy').forEach(b=>b.addEventListener('click',()=>{
+  navigator.clipboard.writeText($(b.dataset.target).textContent).then(()=>{const t=b.textContent;b.textContent='Copied';setTimeout(()=>{b.textContent=t;},1500);});
+}));
+window.addEventListener('DOMContentLoaded',()=>{
+  if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code'],throwOnError:false});
+});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Week 6: Profit Maximization and the Supply Curve</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../katex/katex.min.css">
+<script defer src="../katex/katex.min.js"></script>
+<script defer src="../katex/auto-render.min.js"></script>
+<style>
+/* Layout: one column of prose at 70ch with full-width lab sections (sticky controls left, canvases right); same token system as the class's gradient-descent lab. */
+:root{
+  --bg:#F3F6FA; --panel:#FFFFFF; --ink:#1B2733; --muted:#51606F; --rule:#D3DEE9; --rule-soft:#E6EDF4;
+  --truth:#C8372D; --fit:#003B70; --const:#2E7D32; --dots:#6B7C8D; --mean:#B45309; --median:#6D28D9; --bar:#C5D3E0; --noise:#6D28D9;
+  --accent:#0074C8; --accent-ink:#FFFFFF; --warn-bg:#FFF4E5; --warn-ink:#7A4B00; --ok-bg:#E6F4EA; --ok-ink:#1E6B3A; --bad-bg:#FBE9E7; --bad-ink:#8E2A22;
+  --focus:#0074C8;
+  --font:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  box-sizing:border-box;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#00182F; --panel:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --truth:#F0564A; --fit:#8CCBF0; --const:#7BD38F; --dots:#9DB0C3; --mean:#F2B46A; --median:#C4A6FF; --bar:#234A72; --noise:#C4A6FF;
+    --accent:#75BEE9; --accent-ink:#00182F; --warn-bg:#3A2A10; --warn-ink:#F2C37B; --ok-bg:#15301F; --ok-ink:#8FD3A4; --bad-bg:#3B1A17; --bad-ink:#F3A099;
+    --focus:#9FD2F1; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#00182F; --panel:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+  --truth:#F0564A; --fit:#8CCBF0; --const:#7BD38F; --dots:#9DB0C3; --mean:#F2B46A; --median:#C4A6FF; --bar:#234A72; --noise:#C4A6FF;
+  --accent:#75BEE9; --accent-ink:#00182F; --warn-bg:#3A2A10; --warn-ink:#F2C37B; --ok-bg:#15301F; --ok-ink:#8FD3A4; --bad-bg:#3B1A17; --bad-ink:#F3A099;
+  --focus:#9FD2F1; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit;}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+main{max-width:1180px;margin:0 auto;padding-block:28px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));}
+h1{font-size:clamp(1.7rem,3.4vw,2.5rem);line-height:1.15;font-weight:600;letter-spacing:-.01em;margin:0 0 10px;max-width:24ch;text-wrap:balance;}
+h2{font-size:1.4rem;font-weight:600;margin:56px 0 10px;letter-spacing:-.005em;text-wrap:balance;}
+h2 .partno{display:block;font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:4px;}
+h3{font-size:1.05rem;font-weight:600;margin:0 0 6px;}
+h2 + h3, .lab + h3{margin-top:28px;}
+p{margin:0 0 12px;max-width:70ch;}
+a{color:var(--accent);}
+.lede{font-size:1.08rem;color:var(--muted);max-width:66ch;}
+.toc{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.9rem;margin:6px 0 14px;padding:0;list-style:none;}
+.toc li a{text-decoration:none;border-bottom:1px solid var(--rule);}
+.math{font-family:"Times New Roman",Times,Georgia,serif;font-size:1.08em;font-style:italic;}
+.math b{font-style:normal;font-weight:600;}
+.math .r{font-style:normal;}
+.math .det,.det{color:var(--noise);} .math .sto,.sto{color:var(--truth);}
+.formula{margin:8px 0 14px;padding:12px 16px;background:var(--panel);border:1px solid var(--rule);border-radius:8px;overflow-x:auto;max-width:70ch;}
+.formula .math{font-size:1.15rem;}
+.formula p{margin:0;max-width:none;}
+.formula p + p{margin-top:8px;}
+
+/* ---------- the labs ---------- */
+.lab{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;align-items:start;margin-top:22px;}
+@media (max-width:860px){.lab{grid-template-columns:1fr;}}
+.controls{position:sticky;top:12px;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:16px 16px 14px;min-width:0;}
+@media (max-width:860px){.controls{position:static;}}
+.ctl{margin-bottom:14px;}
+.ctl:last-child{margin-bottom:0;}
+.ctl .t{display:block;font-weight:600;font-size:.92rem;margin-bottom:5px;}
+.ctl .hint{font-size:.8rem;color:var(--muted);margin-top:4px;line-height:1.35;}
+.row{display:flex;gap:8px;align-items:center;}
+.row > *{min-width:0;}
+input[type=number],input[type=text],select{font:inherit;font-size:.92rem;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:6px 8px;width:100%;}
+input[type=number]{font-variant-numeric:tabular-nums;}
+input[type=range]{width:100%;accent-color:var(--accent);margin:4px 0 0;}
+.seg{display:flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden;}
+.seg button{flex:1;font:inherit;font-size:.84rem;padding:6px 3px;background:var(--bg);color:var(--ink);border:0;border-right:1px solid var(--rule);cursor:pointer;white-space:nowrap;min-width:0;}
+.seg button:last-child{border-right:0;}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:600;}
+.seg.wrap{flex-wrap:wrap;}
+.seg.wrap button{flex:1 1 30%;border-bottom:1px solid var(--rule);}
+.seg.wrap button:nth-last-child(-n+3){border-bottom:0;}
+.seg.wrap button:nth-child(3n){border-right:0;}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:.92rem;cursor:pointer;}
+.check input{margin-top:5px;accent-color:var(--accent);}
+.params{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.params .g{display:flex;flex-direction:column;gap:2px;}
+.params .g span{font-size:.78rem;color:var(--muted);}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 16px;}
+.btns.one{grid-template-columns:1fr;}
+button.b{font:inherit;font-size:.95rem;font-weight:600;padding:9px 10px;border-radius:7px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer;}
+button.b.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);}
+.btns button.b.primary{grid-column:1 / -1;font-size:1.02rem;padding:11px;}
+button.b.secondary{border-color:var(--accent);color:var(--accent);background:var(--panel);font-size:.9rem;padding:7px 10px;}
+button.b:disabled{opacity:.45;cursor:default;}
+button.b.link{border:0;background:none;color:var(--accent);padding:2px 0;font-weight:500;font-size:.86rem;text-decoration:underline;text-underline-offset:3px;}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;}
+.resetrow{margin-top:10px;padding-top:10px;border-top:1px solid var(--rule-soft);}
+.seedbox{display:flex;gap:8px;align-items:center;}
+.seedbox input[type=number]{flex:1;}
+.seedbox .check{flex:none;white-space:nowrap;}
+
+.stage{display:flex;flex-direction:column;gap:16px;min-width:0;}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px 14px 10px;min-width:0;}
+.panel h3{font-size:.95rem;font-weight:600;margin:0 0 8px;color:var(--ink);}
+.panel .cap{font-size:.82rem;color:var(--muted);margin:6px 0 0;max-width:none;line-height:1.4;}
+canvas{display:block;width:100%;max-width:100%;}
+canvas.hero{height:400px;}
+@media (max-width:600px){canvas.hero{height:300px;}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media (max-width:700px){.two{grid-template-columns:1fr;}}
+.two canvas{height:280px;}
+canvas.mid{height:300px;}
+.legend{display:flex;gap:14px;font-size:.82rem;color:var(--muted);margin-top:8px;flex-wrap:wrap;}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px solid var(--fit);vertical-align:middle;margin-right:6px;}
+.legend i.truth{border-top-color:var(--truth);}
+.legend i.truth.dash{border-top-style:dashed;}
+.legend i.truth.dgp{border-top:5px dotted var(--truth);}
+.legend i.fit{border-top-color:var(--fit);}
+.legend i.fit.dash{border-top-style:dashed;}
+.legend i.const{border-top-color:var(--const);}
+.legend i.const.dash{border-top-style:dashed;}
+.legend i.mean{border-top:3px dotted var(--mean);}
+.legend i.median{border-top:3px dotted var(--median);}
+.legend i.bar{width:14px;height:12px;border:0;background:var(--bar);}
+.legend i.dot{width:8px;height:8px;border:0;border-radius:50%;background:var(--dots);}
+.legend i.faint{border-top:2px solid var(--fit);opacity:.35;}
+.legend.toggles label{display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--ink);}
+.legend.toggles label i{margin-right:0;}
+.legend.toggles input{margin:0;accent-color:var(--accent);}
+.legend.toggles label.off{color:var(--muted);text-decoration:line-through;}
+.legend i.band{width:14px;height:12px;border:0;background:var(--fit);opacity:.2;}
+.status{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px;margin-top:12px;padding-top:12px;border-top:1px solid var(--rule-soft);}
+.status.three{grid-template-columns:repeat(3,minmax(0,1fr));}
+@media (max-width:600px){.status,.status.three{grid-template-columns:repeat(2,minmax(0,1fr));}}
+.stat .k{font-size:.74rem;color:var(--muted);line-height:1.2;}
+.stat .v{font-size:1.15rem;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.stat .v.truth{color:var(--truth);} .stat .v.fit{color:var(--fit);} .stat .v.const{color:var(--const);}
+.statusline{margin-top:10px;font-size:.9rem;color:var(--muted);min-height:1.4em;}
+.draws{margin-top:8px;font-size:.86rem;color:var(--muted);font-variant-numeric:tabular-nums;font-family:var(--mono);word-break:break-word;}
+.draws b{color:var(--ink);font-family:var(--font);font-weight:600;}
+.badge{display:inline-block;font-size:.8rem;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--rule-soft);color:var(--muted);vertical-align:middle;}
+.badge.ok{background:var(--ok-bg);color:var(--ok-ink);}
+.badge.warn{background:var(--warn-bg);color:var(--warn-ink);}
+.badge.bad{background:var(--bad-bg);color:var(--bad-ink);}
+table.cmp{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.93rem;margin-top:4px;}
+table.cmp th,table.cmp td{text-align:right;padding:7px 10px;border-bottom:1px solid var(--rule-soft);}
+table.cmp th:first-child,table.cmp td:first-child{text-align:left;}
+table.cmp th{font-weight:600;font-size:.82rem;color:var(--muted);}
+table.cmp td.truth{color:var(--truth);font-weight:600;}
+table.cmp td.fit{color:var(--fit);font-weight:600;}
+table.cmp td.const{color:var(--const);font-weight:600;}
+table.cmp tr.sum td{border-top:2px solid var(--rule);}
+.cmp-wrap{overflow-x:auto;}
+.empty{color:var(--muted);font-size:.92rem;padding:10px 0 4px;}
+.popref{font-size:.86rem;color:var(--muted);margin-top:8px;line-height:1.5;}
+.popref b{color:var(--ink);font-weight:600;}
+
+/* ---------- prose blocks ---------- */
+.block{border-left:4px solid var(--rule);padding:10px 16px;margin:14px 0;background:var(--panel);border-radius:0 8px 8px 0;max-width:72ch;}
+.block p{max-width:none;}
+.block p:last-child{margin-bottom:0;}
+.block.try{border-color:var(--accent);}
+.block.think{border-color:var(--fit);}
+.block.gotcha{border-color:var(--truth);}
+.block.check{border-color:var(--const);}
+.block .tag{font-weight:600;font-size:.86rem;margin:0 0 4px;}
+.block.try .tag{color:var(--accent);}
+.block.think .tag{color:var(--fit);}
+.block.gotcha .tag{color:var(--truth);}
+.block.check .tag{color:var(--const);}
+.sol{margin-top:10px;border-top:1px dashed var(--rule);padding-top:6px;}
+.sol summary{cursor:pointer;font-weight:600;font-size:.86rem;color:var(--accent);list-style:none;display:inline-block;padding:3px 10px;border:1px solid var(--accent);border-radius:999px;user-select:none;}
+.sol summary::-webkit-details-marker{display:none;}
+.sol summary::before{content:'Show ';}
+.sol[open] summary::before{content:'Hide ';}
+.sol[open] summary{background:var(--accent);color:var(--accent-ink);}
+.sol p{margin:10px 0 2px;font-size:.95rem;max-width:none;}
+ol.q li .sol{margin-top:8px;}
+.exp{margin:26px 0;padding-top:4px;border-top:1px solid var(--rule);max-width:76ch;}
+.exp h3{margin-top:18px;}
+.settings{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.9rem;font-variant-numeric:tabular-nums;margin:6px 0 10px;align-items:center;}
+.settings span{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:3px 9px;}
+.elements{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0 6px;max-width:980px;}
+.elements div{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:12px 14px;font-size:.92rem;min-width:0;}
+.elements div > b{display:block;margin-bottom:4px;}
+.elements div > span{color:var(--muted);}
+ol.q{max-width:72ch;padding-left:22px;}
+ol.q li{margin-bottom:10px;}
+.code-seg{max-width:260px;margin:14px 0 10px;}
+.codewrap{max-width:980px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);overflow:hidden;margin-bottom:18px;}
+.codebar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 14px;border-bottom:1px solid var(--rule-soft);font-size:.88rem;font-weight:600;}
+.codebar em{font-style:normal;font-weight:400;color:var(--muted);margin-left:8px;}
+.codewrap pre{margin:0;padding:14px 16px;overflow:auto;max-height:72vh;font-family:var(--mono);font-size:12.5px;line-height:1.5;color:var(--ink);tab-size:4;}
+.codewrap code{font-family:inherit;}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;scroll-behavior:auto!important;}}
+/* ---------- show or hide one of two side-by-side panels ---------- */
+.phead{display:flex;align-items:center;justify-content:space-between;gap:6px 10px;flex-wrap:wrap;margin-bottom:6px;}
+.phead h3{margin:0;flex:1 1 150px;}
+.phead .paneseg{width:auto;flex:none;margin-left:auto;}
+.phead .paneseg button{flex:none;padding:3px 10px;font-size:.74rem;}
+.two > .panel[hidden]{display:none!important;}
+.two > .panel.span2{grid-column:1 / -1;}
+@media (max-width:700px){.phead .paneseg{display:none;}}
+
+
+/* a Checkpoint block is a block, not the flex row of a checkbox label */
+.block.check{display:block;cursor:default;font-size:inherit;gap:0;}
+/* ---------- this course: equations, and the Core or Extension mark on an experiment ---------- */
+.katex{font-size:1.06em;}
+.formula .katex-display{margin:.35em 0;}
+.formula{max-width:78ch;}
+.exp h3 .badge{margin-left:8px;font-size:.72rem;}
+.params label.g{cursor:default;}
+.params .g b{color:var(--ink);font-weight:600;}
+.legend .katex{font-size:1em;}
+.status{grid-template-columns:repeat(4,minmax(0,1fr));}
+@media (max-width:600px){.status,.status.three{grid-template-columns:repeat(2,minmax(0,1fr));}}
+.stat .v{font-size:1.05rem;}
+table.cmp td .math{font-size:1em;}
+</style>
+<style id="pa-uniform">
+/* pa-uniform: one style for every lab page. The same block is in every page, and it is the block the Predictive Analytics
+   course uses (copied from that course's Style/uniform.css on 15 December 2026), so the sites look alike.
+   Edit shared/uniform.css, then run   py shared/unify.py   from the course folder to write it into every lab page again.
+   Palette: University of San Diego. Founders Blue #003B70, Immaculata Blue #0074C8, Torero Blue #75BEE9, white and gray.
+   Blue carries the page itself (links, buttons, switches). Red, green, amber and purple are kept for data series and for right/wrong feedback. */
+:root{
+  --pa-font:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --pa-mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --pa-do:#0074C8; --pa-think:#003B70; --pa-gotcha:#C8372D; --pa-check:#2E7D32;
+  --bg:#F3F6FA; --panel:#FFFFFF; --surface:#FFFFFF; --ink:#1B2733; --muted:#51606F; --rule:#D3DEE9; --rule-soft:#E6EDF4;
+  --accent:#0074C8; --accent-ink:#FFFFFF; --focus:#0074C8;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --pa-do:#75BEE9; --pa-think:#A9D5F2; --pa-gotcha:#F0564A; --pa-check:#7BD38F;
+    --bg:#00182F; --panel:#06284A; --surface:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --accent:#75BEE9; --accent-ink:#00182F; --focus:#9FD2F1; }
+}
+:root[data-theme="dark"]{ --pa-do:#75BEE9; --pa-think:#A9D5F2; --pa-gotcha:#F0564A; --pa-check:#7BD38F;
+    --bg:#00182F; --panel:#06284A; --surface:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --accent:#75BEE9; --accent-ink:#00182F; --focus:#9FD2F1; }
+
+/* type: one family for text and headings; Times stays for mathematics where a page sets it */
+html body{font-family:var(--pa-font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+html h1,html h2,html h3,html h4{font-family:var(--pa-font);font-weight:600}
+html h1{font-size:clamp(1.7rem,3.4vw,2.5rem);line-height:1.15;letter-spacing:-.01em}
+html h2{font-size:1.4rem;line-height:1.2;letter-spacing:-.005em}
+html h3{font-size:1.05rem}
+html h2 .partno,html h2 .num{display:block;font-family:var(--pa-font);font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 4px}
+html code,html pre,html kbd,html samp{font-family:var(--pa-mono)}
+html a{color:var(--accent)}
+html button.primary,html button.b.primary,html .btn:not(.quiet){background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+
+/* Solution tabs: a pill that reads "Show Solution", then "Hide Solution" */
+html details.sol{margin:10px 0 2px;padding:0;border:0;border-radius:0;background:none}
+html details.sol summary,html details.sol[open] summary{cursor:pointer;font-family:var(--pa-font);font-weight:600;font-size:.86rem;line-height:1.5;color:var(--accent);list-style:none;display:inline-block;padding:3px 10px;margin:0;border:1px solid var(--accent);border-radius:999px;background:none;-webkit-user-select:none;user-select:none}
+html details.sol summary::-webkit-details-marker{display:none}
+html details.sol summary::before{content:'Show '}
+html details.sol[open] summary::before{content:'Hide '}
+html details.sol summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+html details.sol p,html details.sol .ans{font-size:.95rem}
+html ol.q details.sol{margin:8px 0 14px}
+
+/* Do this, Checkpoint, Think about it, Gotcha: white card, colored rule on the left, colored label */
+html .block{border-left:4px solid var(--rule);border-radius:0 8px 8px 0;padding:10px 16px;margin:14px 0}
+html .note.do,html .note.think,html .note.gotcha,html .note.check{border-left:4px solid var(--c);border-radius:0 8px 8px 0;padding:10px 16px;margin:14px 0}
+html .block{background:var(--panel)}
+html .block .tag,html .note .kind{display:block;font-family:var(--pa-font);font-weight:600;font-size:.86rem;margin:0 0 4px}
+html .block.try,html .block.dothis{border-left-color:var(--pa-do)}
+html .block.try .tag,html .block.dothis .tag{color:var(--pa-do)}
+html .block.think{border-left-color:var(--pa-think)}
+html .block.think .tag{color:var(--pa-think)}
+html .block.gotcha{border-left-color:var(--pa-gotcha)}
+html .block.gotcha .tag{color:var(--pa-gotcha)}
+html .block.check{border-left-color:var(--pa-check)}
+html .block.check .tag{color:var(--pa-check)}
+html .note.do,html .prompts .do{--c:var(--pa-do)}
+html .note.think,html .prompts .think{--c:var(--pa-think)}
+html .note.gotcha,html .prompts .gotcha{--c:var(--pa-gotcha)}
+html .note.check,html .prompts .check{--c:var(--pa-check)}
+
+/* legend entries that switch a plot element on and off: a checkbox, the key, the name; faded when off */
+html .legend{font-family:var(--pa-font);font-size:.82rem;color:var(--muted);gap:6px 14px}
+html label.lgck,html .legend.toggles label,html .legend label.tog,html .legend label.lgi{display:inline-flex!important;align-items:center;gap:6px!important;margin-left:0!important;cursor:pointer;-webkit-user-select:none;user-select:none;color:inherit!important;text-decoration:none!important}
+html label.lgck input,html .legend.toggles label input,html .legend label.tog input,html .legend label.lgi input{margin:0!important;width:14px;height:14px;accent-color:var(--accent);flex:none;order:-1}
+html label.lgck i,html .legend.toggles label i,html .legend label.tog i,html .legend label.lgi i{margin-right:0}
+html label.lgck:has(input:not(:checked)),html .legend.toggles label:has(input:not(:checked)),html .legend label.tog:has(input:not(:checked)),html .legend label.lgi:has(input:not(:checked)),html .legend label.off{opacity:.55!important}
+html .legend label[hidden]{display:none!important}
+
+/* the Hide / Both switch at the top of each plot window */
+html .paneseg,html .seg[data-pane-seg]{width:auto;flex:none;padding:0;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:none}
+html .paneseg button,html button[data-pane-mode]{flex:none;min-width:0;font:inherit;font-family:var(--pa-font);font-size:.74rem;font-weight:400;line-height:1.3;padding:3px 10px;margin:0;border:0;border-right:1px solid var(--rule);border-radius:0;background:var(--bg);color:var(--ink);cursor:pointer;white-space:nowrap}
+html .paneseg button+button,html button[data-pane-mode]+button[data-pane-mode]{border-left:0}
+html .paneseg button:last-child,html button[data-pane-mode]:last-child{border-right:0}
+html .paneseg button:hover,html button[data-pane-mode]:hover{background:var(--rule-soft,var(--bg))}
+html .seg button[aria-pressed="true"],html .paneseg button[aria-pressed="true"],html button[data-pane-mode][aria-pressed="true"]{background:var(--accent);color:var(--accent-ink,#fff);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<p class="slides-link" style="margin:0 0 0.6rem;font-size:0.95rem;"><a href="Week%206%20-%20Short-Run%20Profit%20Maximization%20and%20the%20Supply%20Curve.pptx" download style="color:var(--accent);">Download the Week 6 slides (PowerPoint)</a> · <a href="problem-set.html" style="color:var(--accent);">Week 6 problem set</a></p>
+<h1>Week 6: Profit maximization and the supply curve</h1>
+<p class="lede">The Theory of Production, Week 6. Five parts on the firm's choice of output in the short run. You find the best bundle as a tangency with an isoprofit line, find it again with output as the choice, meet a technology where the first-order condition picks out the worst point as well as the best, trace the supply curve with its shutdown price, and see why constant marginal cost gives no supply curve at all.</p>
+<ul class="toc">
+  <li><a href="#part1">Part 1. Isoprofit lines and the tangency</a></li>
+  <li><a href="#part2">Part 2. The same problem in output</a></li>
+  <li><a href="#part3">Part 3. The second-order condition</a></li>
+  <li><a href="#part4">Part 4. Profit, loss, shutdown and supply</a></li>
+  <li><a href="#part5">Part 5. Constant marginal cost</a></li>
+  <li><a href="#writeup">Write-up</a></li>
+  <li><a href="#scripts">R and Python scripts</a></li>
+</ul>
+<p>This lab follows the Week 6 deck and its two lectures. Parts I and II of the course told the firm how to make a given output at the lowest cost, and could not say what output to make. This week the firm chooses its output. It takes the price of its output, \(p\), as given, as it takes the prices of its inputs, and it looks for the most profit, revenue less cost:</p>
+<div class="formula"><p>\[\pi = pq - (wL + r\bar K).\]</p></div>
+<p>The week is about the short run: capital is fixed at \(\bar K\), its cost \(r\bar K\) is a fixed cost, and labor is the one input the firm chooses. The page uses two technologies:</p>
+<div class="elements">
+  <div><b>The deck's Example 1</b><span>\(q = K^{1/2}L^{1/2}\) with a plant of \(\bar K = 4\), so \(q = 2\sqrt{L}\), and prices \((p, w, r) = (100, 20, 1000)\). Its cost function is Week 3's \(C(q) = 5q^2 + 4{,}000\).</span></div>
+  <div><b>An S-shaped technology</b><span>\(q = 100e^{-20/L}\), from Week 1, with a wage of 20 and a fixed cost of 300. Its marginal product rises up to 10 workers and falls after, which is the shape the deck draws for the second-order condition and for the supply curve.</span></div>
+</div>
+<p>Two measures of the firm's gain appear throughout. Profit subtracts every cost. Producer surplus subtracts only the variable cost, here the wage bill: \(PS = pq - wL\). The two differ by the fixed cost, \(PS - \pi = r\bar K\), whatever the output.</p>
+<p>Every Do this, Checkpoint and Think about it prompt, and every write-up question, has a Solution tab underneath it. It stays closed until you open it; work the prompt first, then check. On each plot, the checkboxes in the legend hide or show each item. Where two panels sit side by side, the Hide and Both buttons above them let one panel take the full width. Experiments are marked Core or Extension; the Core ones cover what the lectures teach.</p>
+
+<!-- =================================================================== PART 1 -->
+<h2 id="part1"><span class="partno">Part 1</span>Isoprofit lines and the tangency</h2>
+<p>With capital fixed, the firm chooses a point \((L, q)\) of its short-run technology set. To see which point is best, fix a level of profit \(\pi\) and ask which points give it. Solving \(\pi = pq - wL - r\bar K\) for output,</p>
+<div class="formula"><p>\[q = \frac{w}{p}\,L + \frac{\pi + r\bar K}{p}.\]</p></div>
+<p>This is an isoprofit line. Its slope is \(w/p\), the real wage: the wage measured in units of output. Its intercept rises with profit, so a higher line is a higher profit. The firm wants the highest isoprofit line that still touches the technology set, and it finds it where the line is tangent to the frontier:</p>
+<div class="formula"><p>\[MP_L = \frac{w}{p}, \qquad\text{or}\qquad p \cdot MP_L = w.\]</p></div>
+<p>The second form is in dollars: the value of what one more worker makes, against what the worker costs. The panel shows the frontier \(q = 2\sqrt{L}\), the isoprofit line through the bundle you choose, and the highest line the technology reaches. Drag the bundle along the frontier, or use the slider.</p>
+
+<section class="lab" id="lab-a" aria-label="Interactive: the short-run production function, the isoprofit line through a chosen bundle and the highest isoprofit line">
+  <div class="controls">
+    <div class="ctl">
+      <label class="t" for="a-p">Price of output, p: <span id="a-p-v">100</span></label>
+      <input type="range" id="a-p" min="20" max="200" step="10" value="100">
+    </div>
+    <div class="ctl">
+      <label class="t" for="a-w">Wage, w: <span id="a-w-v">20</span></label>
+      <input type="range" id="a-w" min="5" max="60" step="5" value="20">
+    </div>
+    <div class="ctl">
+      <label class="t" for="a-r">Price of capital, r: <span id="a-r-v">1,000</span></label>
+      <input type="range" id="a-r" min="0" max="2000" step="100" value="1000">
+      <div class="hint">The plant is 4 units, so the fixed cost is 4r.</div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="a-L">Your labor, L: <span id="a-L-v">9</span></label>
+      <input type="range" id="a-L" min="1" max="60" step="1" value="9">
+    </div>
+    <div class="resetrow"><button class="b link" type="button" id="a-reset">Restore defaults</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3>The technology set and two isoprofit lines</h3>
+      <canvas id="a-plot" class="hero" role="img" aria-label="Output against labor: the short-run technology set, the isoprofit line through the chosen bundle and the highest isoprofit line, tangent to the frontier"></canvas>
+      <div class="legend toggles" data-for="a-plot"><label><input type="checkbox" data-layer="set" checked><i style="border-top:0;width:14px;height:10px;background:var(--const);opacity:.3"></i><span>the technology set</span></label><label><input type="checkbox" data-layer="f" checked><i class="const"></i><span>its frontier, q = 2√L</span></label><label><input type="checkbox" data-layer="mine" checked><i class="truth dash"></i><span>isoprofit line through your bundle</span></label><label><input type="checkbox" data-layer="best" checked><i class="fit"></i><span>the highest isoprofit line</span></label></div>
+    </div>
+    <div class="panel">
+      <div class="status">
+        <div class="stat"><div class="k">Your bundle (L, q)</div><div class="v" id="a-pt"></div></div>
+        <div class="stat"><div class="k">Marginal product of labor there</div><div class="v const" id="a-mp"></div></div>
+        <div class="stat"><div class="k">Real wage, w / p</div><div class="v" id="a-rw"></div></div>
+        <div class="stat"><div class="k">Profit at your bundle</div><div class="v truth" id="a-pi"></div></div>
+      </div>
+      <div class="status">
+        <div class="stat"><div class="k">The best bundle (L, q)</div><div class="v fit" id="a-best"></div></div>
+        <div class="stat"><div class="k">The highest profit</div><div class="v fit" id="a-bpi"></div></div>
+        <div class="stat"><div class="k">Producer surplus there</div><div class="v" id="a-ps"></div></div>
+        <div class="stat"><div class="k">Intercept of the highest line, (π + 4r) / p</div><div class="v" id="a-int"></div></div>
+      </div>
+      <p class="cap" id="a-note"></p>
+    </div>
+  </div>
+</section>
+
+<h3>Guided experiments</h3>
+<p>Each experiment loads settings into the panel above it. Press the button, follow the instructions, and record what you see; the write-up asks about it.</p>
+
+<div class="exp" id="exp1">
+  <h3>1. Slide to the tangency <span class="badge">Core</span></h3>
+  <div class="settings"><span>p = 100, w = 20, r = 1,000</span><span>9 workers</span><button class="b link" data-lab="a" data-load='{"p":100,"w":20,"r":1000,"L":9}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the marginal product, the real wage and the profit with 9 workers. Move to 16, 25 and 36 workers and read them again. Watch how the dashed line meets the frontier each time.</p><details class="sol"><summary>Solution</summary><p>With 9 workers the firm makes 6.00 units; the marginal product is 0.3333 against a real wage of 0.2000, and profit is −3,580.0. With 16 workers: 0.2500 and −3,520.0. With 25 workers: 0.2000, equal to the real wage, and −3,500.0. With 36 workers: 0.1667 and −3,520.0. Before 25 the dashed line cuts into the technology set, so there are points of the set above it. At 25 it lies on the blue line and only touches the frontier. The best bundle is (25.00, 10.00).</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>\(MP_L = 1/\sqrt{L}\), so the tangency \(1/\sqrt{L} = 20/100\) gives \(L^* = 25\) and \(q^* = 2\sqrt{25} = 10\). The highest profit is \(1{,}000 - 500 - 4{,}000 = -3{,}500\).</p><details class="sol"><summary>Solution</summary><p>With \(\bar K = 4\), \(MP_L = \tfrac12 \cdot 4^{1/2} \cdot L^{-1/2}\). The one half cancels against the square root of 4, leaving \(1/\sqrt{L}\). Setting it equal to \(0.2\) and inverting both sides, \(\sqrt{L} = 5\), so \(L = 25\). Revenue is \(100 \times 10 = 1{,}000\), the wage bill is \(20 \times 25 = 500\), and the fixed cost is \(1{,}000 \times 4 = 4{,}000\). The lecture works this example and stops at the bundle; the profit is a loss of 3,500. Producer surplus is \(1{,}000 - 500 = 500\), and the intercept of the highest line is \(500/100 = 5.00\).</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>The best the firm can do is lose 3,500. Should it produce at all?</p><details class="sol"><summary>Solution</summary><p>Yes, in the short run. If it hired no one it would make nothing and still owe the 4,000 for its plant, a loss of 4,000. By producing 10 units it takes in 1,000 and pays 500 in wages, which leaves 500 toward the fixed cost and cuts the loss to 3,500. The fixed cost is owed either way, so it has no part in the decision: what matters is whether revenue covers the cost that producing adds. That difference is the producer surplus, and here it is positive. Part 4 turns this into the shutdown rule.</p></details></div>
+</div>
+
+<div class="exp" id="exp2">
+  <h3>2. The real wage <span class="badge">Core</span></h3>
+  <div class="settings"><span>p = 100, w = 20, r = 1,000</span><span>25 workers</span><button class="b link" data-lab="a" data-load='{"p":100,"w":20,"r":1000,"L":25}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Double the price to 200 and the wage to 40, and read the best bundle and the highest profit. Then put the price back to 100 and set the wage to 25.</p><details class="sol"><summary>Solution</summary><p>With \(p = 200\) and \(w = 40\) the real wage is still 0.2000 and the best bundle is still (25.00, 10.00). The highest profit is −3,000.0 and the producer surplus is 1,000.0. With \(p = 100\) and \(w = 25\) the real wage is 0.2500, the isoprofit lines are steeper, and the best bundle moves down the frontier to (16.00, 8.00), with a profit of −3,600.0.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>\(L^* = (p/w)^2\) and \(q^* = 2p/w\). Both depend on the two prices only through their ratio.</p><details class="sol"><summary>Solution</summary><p>From \(1/\sqrt{L} = w/p\): \(\sqrt{L} = p/w\), so \(L^* = (p/w)^2\) and \(q^* = 2\sqrt{L^*} = 2p/w\). Doubling both prices leaves \(p/w\) at 5, so nothing real changes: 25 workers and 10 units. A rise in the wage alone lowers \(p/w\) to 4, and the firm hires \(4^2 = 16\) workers and makes 8 units. The dollar figures do change when both prices double: revenue and the wage bill double, and the fixed cost does not, so the loss shrinks from 3,500 to 3,000.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>A worker picking apples is paid 15 dollars an hour, and apples sell for 50 cents each. What is the real wage, and what does the tangency say about the last worker hired?</p><details class="sol"><summary>Solution</summary><p>The real wage is \(15/0.50 = 30\) apples an hour: what the worker costs, counted in the firm's own output. The tangency says the last worker hired picks 30 apples an hour. A worker who would pick 40 is worth hiring, since 40 apples bring in 20 dollars for a wage of 15; a worker who would pick 25 is not. The firm hires until the last worker just pays for themself. The 15 dollars is the nominal wage; the lecture's point is that the firm's choice turns on the real one.</p></details></div>
+</div>
+
+<div class="exp" id="exp3">
+  <h3>3. What the fixed cost does <span class="badge">Core</span></h3>
+  <div class="settings"><span>p = 100, w = 20, r = 1,000</span><span>25 workers</span><button class="b link" data-lab="a" data-load='{"p":100,"w":20,"r":1000,"L":25}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Move the price of capital to 0 and then to 2,000. Read the best bundle, the highest profit, the producer surplus and the intercept of the highest line each time.</p><details class="sol"><summary>Solution</summary><p>With \(r = 0\) the highest profit is 500.0; with \(r = 1{,}000\) it is −3,500.0; with \(r = 2{,}000\) it is −7,500.0. The best bundle is (25.00, 10.00) in all three cases, the producer surplus is 500.0, and the intercept of the highest line is 5.00. Nothing in the picture moves when \(r\) changes: only the number attached to each line.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The first-order condition, \(p \cdot MP_L = w\), does not contain \(r\). The intercept of an isoprofit line is \((\pi + r\bar K)/p\), which is the producer surplus divided by the price.</p><details class="sol"><summary>Solution</summary><p>Differentiating \(\pi(L) = pf(L) - wL - r\bar K\) with respect to labor, the last term is a constant and drops out: \(\pi'(L) = pf'(L) - w\). So the best amount of labor is the same for every \(r\). And \(\pi + r\bar K = pq - wL\), the producer surplus, so the intercept is \(PS/p = 500/100 = 5\): the highest line is the line of highest producer surplus, and the fixed cost only relabels it. Profit and producer surplus are the same curve, one shifted down by the fixed cost, so the same bundle maximizes both.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>When is producer surplus equal to profit? And why does the firm maximize profit and not producer surplus?</p><details class="sol"><summary>Solution</summary><p>They are equal when the fixed cost is zero, as with \(r = 0\) here. Otherwise producer surplus is the larger, by exactly the fixed cost. In the short run it makes no difference which one the firm maximizes: the same choice does both. Profit is the right objective because it counts every cost, and in the long run, when the plant can be changed or given up, the cost of capital is no longer fixed and no longer beside the point. Week 7 takes that up.</p></details></div>
+</div>
+
+<!-- =================================================================== PART 2 -->
+<h2 id="part2"><span class="partno">Part 2</span>The same problem in output</h2>
+<p>The firm can also be asked to choose its output and let the labor follow. To make \(q\) units with its plant it needs \(L(q) = f^{-1}(q)\) workers, and that costs \(C(q) = wL(q) + r\bar K\): the short-run cost function of Week 3. The problem becomes</p>
+<div class="formula"><p>\[\max_q \;\pi(q) = pq - C(q), \qquad \pi'(q) = p - MC(q) = 0 \;\Longrightarrow\; p = MC(q^*).\]</p></div>
+<p>For Example 1, \(L(q) = q^2/4\) and \(C(q) = 5q^2 + 4{,}000\), so \(MC(q) = 10q\). The rule \(p = MC(q)\), solved for output, says how much the firm sells at each price. That is its supply.</p>
+<p>The left panel plots profit and producer surplus against output. The right panel plots the price against marginal cost.</p>
+
+<section class="lab" id="lab-b" aria-label="Interactive: profit and producer surplus against output, and the price against marginal cost">
+  <div class="controls">
+    <div class="ctl">
+      <label class="t" for="b-p">Price of output, p: <span id="b-p-v">100</span></label>
+      <input type="range" id="b-p" min="20" max="320" step="10" value="100">
+    </div>
+    <div class="ctl">
+      <label class="t" for="b-q">Your output, q: <span id="b-q-v">4</span></label>
+      <input type="range" id="b-q" min="0" max="40" step="1" value="4">
+    </div>
+    <div class="resetrow"><button class="b link" type="button" id="b-reset">Restore defaults</button></div>
+  </div>
+  <div class="stage">
+    <div class="two">
+      <div class="panel">
+        <div class="phead"><h3>Profit and producer surplus</h3><div class="seg paneseg" role="group" aria-label="Show or hide this panel"><button type="button" data-act="hide">Hide</button><button type="button" data-act="both" aria-pressed="true">Both</button></div></div>
+        <canvas id="b-left" role="img" aria-label="Profit and producer surplus against output: two curves of the same shape, one above the other by the fixed cost"></canvas>
+        <div class="legend toggles" data-for="b-left"><label><input type="checkbox" data-layer="pi" checked><i class="truth"></i><span>profit, pq − C(q)</span></label><label><input type="checkbox" data-layer="ps" checked><i class="median" style="border-top-style:solid"></i><span>producer surplus, pq − 5q²</span></label><label><input type="checkbox" data-layer="gap" checked><i style="border-top:3px dashed var(--mean)"></i><span>the fixed cost, 4,000</span></label></div>
+      </div>
+      <div class="panel">
+        <div class="phead"><h3>Price and marginal cost</h3><div class="seg paneseg" role="group" aria-label="Show or hide this panel"><button type="button" data-act="hide">Hide</button><button type="button" data-act="both" aria-pressed="true">Both</button></div></div>
+        <canvas id="b-right" role="img" aria-label="The price as a flat line against the marginal cost and the average cost of the firm"></canvas>
+        <div class="legend toggles" data-for="b-right"><label><input type="checkbox" data-layer="p" checked><i class="fit"></i><span>the price</span></label><label><input type="checkbox" data-layer="mc" checked><i class="truth"></i><span>marginal cost, 10q</span></label><label><input type="checkbox" data-layer="ac" checked><i style="border-top:2px solid var(--dots)"></i><span>average cost</span></label></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="status">
+        <div class="stat"><div class="k">Your output</div><div class="v" id="b-q2"></div></div>
+        <div class="stat"><div class="k">Revenue</div><div class="v" id="b-rev"></div></div>
+        <div class="stat"><div class="k">Cost, 5q² + 4,000</div><div class="v" id="b-cost"></div></div>
+        <div class="stat"><div class="k">Profit</div><div class="v truth" id="b-pi"></div></div>
+      </div>
+      <div class="status">
+        <div class="stat"><div class="k">Producer surplus</div><div class="v" id="b-ps" style="color:var(--median)"></div></div>
+        <div class="stat"><div class="k">Marginal cost at your output</div><div class="v truth" id="b-mc"></div></div>
+        <div class="stat"><div class="k">The best output, p / 10</div><div class="v const" id="b-qs"></div></div>
+        <div class="stat"><div class="k">The highest profit</div><div class="v const" id="b-best"></div></div>
+      </div>
+      <div class="status three">
+        <div class="stat"><div class="k">Producer surplus at the best output</div><div class="v" id="b-bps"></div></div>
+        <div class="stat"><div class="k">Lowest average cost (at q = 28.28)</div><div class="v">282.84</div></div>
+      </div>
+      <p class="cap" id="b-note"></p>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp4">
+  <h3>4. The same answer <span class="badge">Core</span></h3>
+  <div class="settings"><span>p = 100</span><span>4 units</span><button class="b link" data-lab="b" data-load='{"p":100,"q":4}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the revenue, the cost, the profit and the marginal cost at 4 units. Move to 10 units and to 14 units and read them again.</p><details class="sol"><summary>Solution</summary><p>At 4 units: revenue 400, cost 4,080, profit −3,680, and marginal cost 40, well under the price. At 10 units: revenue 1,000, cost 4,500, profit −3,500, and marginal cost 100, equal to the price. At 14 units: revenue 1,400, cost 4,980, profit −3,580, and marginal cost 140, over the price. Profit is highest at 10 units, the output Part 1 found, where the price line crosses marginal cost.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>\(\pi(q) = 100q - 5q^2 - 4{,}000\), so \(\pi'(q) = 100 - 10q = 0\) at \(q^* = 10\), and \(L^* = q^2/4 = 25\). The two forms of the problem have one solution.</p><details class="sol"><summary>Solution</summary><p>Inverting \(q = 2\sqrt{L}\) gives \(L = q^2/4\), so the cost is \(20 \cdot q^2/4 + 4{,}000 = 5q^2 + 4{,}000\). Then \(p = MC\) is \(100 = 10q\), \(q^* = 10\), and the labor that makes 10 units is \(100/4 = 25\). They must agree, because they are one problem written two ways: substituting \(q = f(L)\) into \(pq - wL - r\bar K\) gives the problem in labor, and substituting \(L = f^{-1}(q)\) gives the problem in output. The second-order condition holds: \(\pi''(q) = -10 \lt 0\).</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>The two first-order conditions are \(p \cdot MP_L = w\) and \(p = MC\). Show that they say the same thing.</p><details class="sol"><summary>Solution</summary><p>One more unit of output takes \(1/MP_L\) more workers, each paid \(w\), so the marginal cost is \(MC = w/MP_L\). Then \(p = MC\) reads \(p = w/MP_L\), which rearranges to \(p \cdot MP_L = w\). In the example, \(MP_L = 1/\sqrt{L} = 2/q\), so \(w/MP_L = 20q/2 = 10q\), the marginal cost found by differentiating the cost function. The first form asks whether one more worker pays; the second asks whether one more unit pays.</p></details></div>
+</div>
+
+<div class="exp" id="exp5">
+  <h3>5. Two curves, one shape <span class="badge">Core</span></h3>
+  <div class="settings"><span>p = 100</span><span>10 units</span><button class="b link" data-lab="b" data-load='{"p":100,"q":10}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the profit and the producer surplus at 10 units, and at 4 and 14 units. Then raise the price to 300, set the output to 30, and read them again.</p><details class="sol"><summary>Solution</summary><p>At a price of 100: producer surplus is 500 at 10 units, 320 at 4 units and 420 at 14 units, against profits of −3,500, −3,680 and −3,580. Each pair is 4,000 apart. At a price of 300 the best output is 30.0: producer surplus is 4,500 and profit is 500, again 4,000 apart. The purple curve is the red curve lifted straight up by the fixed cost, so both peak at the same output.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>\(PS(q) = pq - 5q^2\) and \(\pi(q) = PS(q) - 4{,}000\). Their difference does not depend on \(q\), so they have the same derivative, \(p - 10q\), and the same maximizer.</p><details class="sol"><summary>Solution</summary><p>The variable cost is the wage bill, \(5q^2\), and the fixed cost is 4,000. Producer surplus leaves the fixed cost out; profit takes it off. Two functions that differ by a constant have the same slope at every point, so wherever one is flat the other is. In the lecture's words the two are parabolas of the same shape, one shifted straight up, and the gap between them should be the same at every output.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>At a price of 300 this profit is the hill of the Week 0 lab, \(300x - 5x^2 - 4{,}000\), and its producer surplus of 4,500 is a number Week 0 found as an area. Which area?</p><details class="sol"><summary>Solution</summary><p>The area under \(300 - 10x\) from 0 to 30: the gap between the price and marginal cost, added up over the units sold. Each unit adds \(p - MC\) to producer surplus, so producer surplus is the area between the price line and the marginal cost curve up to the output sold, \(\tfrac12 \times 30 \times 300 = 4{,}500\). In the right panel it is the triangle between the blue line and the red one. Marginal cost alone cannot give the profit, since the fixed cost leaves no trace in it; Part 4 brings in average cost for that.</p></details></div>
+</div>
+
+<div class="exp" id="exp6">
+  <h3>6. Best is not cheapest per unit <span class="badge">Core</span></h3>
+  <div class="settings"><span>p = 100</span><span>10 units</span><button class="b link" data-lab="b" data-load='{"p":100,"q":10}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>The readout gives the lowest average cost, 282.84, at 28.28 units. With the price at 100, set the output to 28 and compare its profit with the profit at 10. Then find the best output and the highest profit at prices of 280, 290 and 300.</p><details class="sol"><summary>Solution</summary><p>At a price of 100, 28 units give a profit of −5,120, against −3,500 at 10 units: producing where each unit is cheapest loses far more. At a price of 280 the best output is 28.0 and the highest profit is −80. At 290: 29.0 and 205. At 300: 30.0 and 500. The profit turns from a loss to a gain between 280 and 290, at the lowest average cost.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Profit is \((p - AC(q))\,q\). It is zero at the best output when \(p = MC = AC\), which happens only at the lowest point of the average cost curve: \(q = 20\sqrt{2} = 28.28\) and \(p = 282.84\).</p><details class="sol"><summary>Solution</summary><p>Dividing and multiplying by \(q\): \(\pi = pq - C(q) = (p - C(q)/q)\,q\). At the best output \(p = MC\). If profit there is zero then also \(p = AC\), so \(MC = AC\), and Week 3 showed that marginal cost cuts average cost at its lowest point, where \(10q = 5q + 4{,}000/q\): \(q^2 = 800\). The price there is \(10 \times 28.28 = 282.84\). At any higher price the firm makes a profit, and at any lower price a loss.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Which of these must be true of a firm that is maximizing profit: it makes its output at the lowest possible cost; it produces at its efficient scale, where average cost is lowest; it maximizes revenue?</p><details class="sol"><summary>Solution</summary><p>Only the first. Profit is revenue less cost, so whatever output the firm settles on, making it for more than the least cost would throw profit away: profit maximization implies cost minimization, which is why the problem can be written with the cost function at all. The efficient scale is not required: at a price of 100 the best output is 10, far below 28.28, and at a price of 300 it is 30, above it. Revenue is not maximized either: at a fixed price revenue rises with every unit sold, and the firm stops at 10 because the eleventh unit costs more than it brings in.</p></details></div>
+</div>
+
+<!-- =================================================================== PART 3 -->
+<h2 id="part3"><span class="partno">Part 3</span>The second-order condition</h2>
+<p>The first-order condition says the profit function is flat. It holds at the top of a hill, and it holds just as well at the bottom of a valley. If the firm is maximizing profit then the first-order condition holds; the reverse is not true. What rules out the valley is the second-order condition, that the profit function bends downward at the point:</p>
+<div class="formula"><p>\[\pi''(L) = p\,f''(L) \lt 0 \quad\Longleftrightarrow\quad f''(L) \lt 0.\]</p></div>
+<p>Since \(f''(L)\) is the slope of the marginal product of labor, the condition is diminishing marginal product. Together the two conditions pick out a local maximum; if there are several, the firm compares their profits, and compares the best of them with hiring no one.</p>
+<p>The panel uses the S-shaped technology, whose marginal product rises up to 10 workers and falls after. The left panel shows the frontier with the isoprofit lines tangent to it; the right panel shows profit against labor. Drag the bundle along the frontier, or use the slider.</p>
+
+<section class="lab" id="lab-c" aria-label="Interactive: an S-shaped production function with two tangent isoprofit lines, and profit against labor">
+  <div class="controls">
+    <div class="ctl">
+      <span class="t">Technology</span>
+      <div class="seg" role="group" aria-label="Choose a technology" id="c-tech"><button type="button" data-t="s" aria-pressed="true">S shape</button><button type="button" data-t="up" style="flex:1.6">Rising MP throughout</button></div>
+      <div class="hint">The wage is 20 and the fixed cost is 300.</div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="c-p">Price of output, p: <span id="c-p-v">20</span></label>
+      <input type="range" id="c-p" min="8" max="30" step="1" value="20">
+    </div>
+    <div class="ctl">
+      <label class="t" for="c-L">Your labor, L: <span id="c-L-v">4.25</span></label>
+      <input type="range" id="c-L" min="1" max="60" step="0.25" value="4.25">
+    </div>
+    <div class="resetrow"><button class="b link" type="button" id="c-reset">Restore defaults</button></div>
+  </div>
+  <div class="stage">
+    <div class="two">
+      <div class="panel">
+        <div class="phead"><h3>The frontier and its tangent isoprofit lines</h3><div class="seg paneseg" role="group" aria-label="Show or hide this panel"><button type="button" data-act="hide">Hide</button><button type="button" data-act="both" aria-pressed="true">Both</button></div></div>
+        <canvas id="c-left" role="img" aria-label="Output against labor for the chosen technology, with the isoprofit line through the chosen bundle and the isoprofit lines tangent to the frontier"></canvas>
+        <div class="legend toggles" data-for="c-left"><label><input type="checkbox" data-layer="f" checked><i class="const"></i><span>the frontier</span></label><label><input type="checkbox" data-layer="tan" checked><i style="border-top:3px solid var(--mean)"></i><span>first tangency</span><i class="fit" style="margin-left:8px"></i><span>second tangency</span></label><label><input type="checkbox" data-layer="mine" checked><i class="truth dash"></i><span>line through your bundle</span></label></div>
+      </div>
+      <div class="panel">
+        <div class="phead"><h3>Profit against labor</h3><div class="seg paneseg" role="group" aria-label="Show or hide this panel"><button type="button" data-act="hide">Hide</button><button type="button" data-act="both" aria-pressed="true">Both</button></div></div>
+        <canvas id="c-right" role="img" aria-label="Profit against labor, with the two points where the first-order condition holds and the profit from hiring no one"></canvas>
+        <div class="legend"><span><i class="truth"></i>profit</span><span><i style="border-top:2px dotted var(--dots)"></i>hiring no one: the fixed cost is lost</span></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="status">
+        <div class="stat"><div class="k">Your bundle (L, q)</div><div class="v" id="c-pt"></div></div>
+        <div class="stat"><div class="k">Marginal product of labor there</div><div class="v const" id="c-mp"></div></div>
+        <div class="stat"><div class="k">Real wage, w / p</div><div class="v" id="c-rw"></div></div>
+        <div class="stat"><div class="k">Profit at your bundle</div><div class="v truth" id="c-pi"></div></div>
+      </div>
+      <div class="status">
+        <div class="stat"><div class="k">p·f″(L) at your bundle</div><div class="v" id="c-soc"></div></div>
+        <div class="stat"><div class="k">First tangency: L, and its profit</div><div class="v" id="c-t1" style="color:var(--mean)"></div></div>
+        <div class="stat"><div class="k">Second tangency: L, and its profit</div><div class="v fit" id="c-t2"></div></div>
+        <div class="stat"><div class="k">Profit from hiring no one</div><div class="v" id="c-zero"></div></div>
+      </div>
+      <p class="cap" id="c-note"></p>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp7">
+  <h3>7. Two tangencies <span class="badge">Core</span></h3>
+  <div class="settings"><span>S shape</span><span>p = 20</span><span>4.25 workers</span><button class="b link" data-lab="c" data-load='{"t":"s","p":20,"L":4.25}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the marginal product, the real wage and the profit at 4.25 workers. Move to 10, 20, 33 and 45 workers and read them again. Read the two tangencies and the profit from hiring no one.</p><details class="sol"><summary>Solution</summary><p>The real wage is 1.0000. At 4.25 workers the marginal product is 1.0012 and profit is −366.92. At 10 workers: 2.7067 and −229.33. At 20: 1.8394 and 35.76. At 33: 1.0018 and 130.99. At 45: 0.6333 and 82.36. The marginal product equals the real wage twice: at \(L = 4.248\), where profit is −366.92, and at \(L = 33.043\), where it is 130.99. Hiring no one gives −300.00. In the right panel profit dips, climbs and falls again.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The first-order condition \(p \cdot MP_L = w\) has two solutions here. The first is the firm's worst choice and the second its best.</p><details class="sol"><summary>Solution</summary><p>The marginal product, \(\frac{2{,}000}{L^2}e^{-20/L}\), rises from zero to 2.7067 at 10 workers and falls back toward zero, so it passes the real wage of 1 once on the way up and once on the way down. Up to the first crossing each worker adds less than a worker costs, and profit falls, to −366.92. Between the crossings each worker adds more, and profit rises, to 130.99. Past the second it falls again. The first crossing is a profit minimum, 66.92 worse than hiring no one; the second is the maximum.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>A manager is told only that at the firm's current size "the value of the last worker's output equals the wage". Is the firm at its best size?</p><details class="sol"><summary>Solution</summary><p>Not necessarily. The statement is the first-order condition, and it is true at 4.248 workers, where the firm could not be doing worse. The manager needs to know which way profit bends there: whether the next worker would add more than the last one did, in which case the firm should grow, or less. In the lecture's words, a maximum implies a flat slope the way being in California implies being in the United States, and neither statement runs backward.</p></details></div>
+</div>
+
+<div class="exp" id="exp8">
+  <h3>8. Which way the profit bends <span class="badge">Core</span></h3>
+  <div class="settings"><span>S shape</span><span>p = 20</span><span>4.25 workers</span><button class="b link" data-lab="c" data-load='{"t":"s","p":20,"L":4.25}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read \(p \cdot f''(L)\) at 4.25, 10, 20 and 33 workers. Then lower the price to 13 and read the two tangencies again.</p><details class="sol"><summary>Solution</summary><p>\(p \cdot f''(L)\) is 12.7486 at 4.25 workers, 0.0000 at 10, −1.8394 at 20 and −0.8464 at 33. It is positive near the first tangency, where the profit curve is a valley, and negative near the second, where it is a hill. At a price of 13 the tangencies are at \(L = 5.127\), with a profit of −376.25, and at \(L = 23.603\), with a profit of −214.95: the firm's best choice is now a loss, though a smaller one than the 300 it would lose by hiring no one.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>\(\pi''(L) = p\,f''(L)\). The second-order condition holds wherever marginal product is falling, which for this technology is past 10 workers.</p><details class="sol"><summary>Solution</summary><p>\(\pi'(L) = pf'(L) - w\), and differentiating again the wage drops out: \(\pi''(L) = pf''(L)\). The price is positive, so the sign is that of \(f''(L)\), the slope of the marginal product. Here \(f''(L) = e^{-20/L}\left(\frac{40{,}000}{L^4} - \frac{4{,}000}{L^3}\right)\), positive below 10 workers and negative above. Any solution of the first-order condition beyond 10 workers is a local maximum, and any below 10 is a local minimum.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Early in the course, diminishing marginal product was an assumption about technologies. What has it turned into?</p><details class="sol"><summary>Solution</summary><p>The condition under which the firm's problem has an answer that calculus can find. Without it the first-order condition marks the wrong point or no point at all. So the technologies that can be used to study profit maximization are fewer than those usable for cost minimization: the cost-minimizing bundle exists for a linear technology or one with rising marginal product, and the profit-maximizing output may not. The next experiment and Part 5 show the two ways it fails.</p></details></div>
+</div>
+
+<div class="exp" id="exp9">
+  <h3>9. Always a higher line <span class="badge">Extension</span></h3>
+  <div class="settings"><span>rising MP throughout</span><span>p = 20</span><span>5 workers</span><button class="b link" data-lab="c" data-load='{"t":"up","p":20,"L":5}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>The technology is now \(q = L^2/10\). Read the marginal product, the profit and \(p \cdot f''(L)\) at 5 workers, then at 20, 40 and 60.</p><details class="sol"><summary>Solution</summary><p>At 5 workers the marginal product is 1.0000, equal to the real wage, and profit is −350.00. At 20 workers: 4.0000 and 100.00. At 40: 8.0000 and 2,100.00. At 60: 12.0000 and 5,700.00. \(p \cdot f''(L)\) is 4.0000 everywhere. The only tangency is at 5 workers, and it is the lowest point of the profit curve; past it, profit rises faster and faster.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>\(MP_L = L/5\) rises with every worker, so \(f''(L) = 1/5 \gt 0\) and the second-order condition fails everywhere. The firm wants an unbounded amount of labor and output.</p><details class="sol"><summary>Solution</summary><p>Profit is \(20 \cdot L^2/10 - 20L - 300 = 2L^2 - 20L - 300\), a parabola that opens upward, lowest at \(L = 5\). Beyond 5 workers each worker adds more than the last and more than the wage, so there is always a higher isoprofit line to reach and no best bundle. This is the deck's "another nonconvex case": the solution is not well defined.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>No real firm hires without limit. What in the model has to give?</p><details class="sol"><summary>Solution</summary><p>One of two things. Either the technology stops behaving this way at some scale, so that marginal product eventually falls, as it does for the S shape; or the firm stops being able to sell all it likes at the going price. A firm large enough to matter to its market pushes the price down as it sells more, and then the price is no longer a constant in its problem. The model of this week assumes the firm is small next to its market, and a technology with rising marginal product throughout is not consistent with staying small.</p></details></div>
+</div>
+
+<!-- =================================================================== PART 4 -->
+<h2 id="part4"><span class="partno">Part 4</span>Profit, loss, shutdown and supply</h2>
+<p>Marginal cost says how much to produce. It cannot say how much profit that makes, because the fixed cost leaves no mark on it. For that the cost curves of Week 3 are needed: with average cost \(AC(q)\) and average variable cost \(AVC(q)\),</p>
+<div class="formula"><p>\[\pi = \big(p - AC(q)\big)\,q, \qquad PS = \big(p - AVC(q)\big)\,q.\]</p></div>
+<p>Each is a rectangle: the output wide, and as tall as the gap between the price and an average. When the price is below average cost the firm makes a loss, and has a decision to take. Shutting down in the short run means sending the workers home. It saves the variable cost and gives up the revenue; the fixed cost is owed either way. So the firm shuts down when the variable cost is more than the revenue:</p>
+<div class="formula"><p>\[\text{shut down if}\quad p \lt AVC(q), \quad\text{that is, if } PS \lt 0.\]</p></div>
+<p>The firm's supply at each price is then the output where price equals marginal cost, if the price is at least the lowest average variable cost, and zero if it is not. The panel draws the three cost curves, the price, the two rectangles and the supply curve.</p>
+
+<section class="lab" id="lab-d" aria-label="Interactive: marginal cost, average variable cost and average cost with a price line, the profit and producer surplus rectangles and the supply curve">
+  <div class="controls">
+    <div class="ctl">
+      <span class="t">Technology</span>
+      <div class="seg" role="group" aria-label="Choose a technology" id="d-tech"><button type="button" data-t="ex" aria-pressed="true" style="flex:1.4">The deck's example</button><button type="button" data-t="s">S shape</button></div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="d-p">Price of output, p: <span id="d-p-v">100</span></label>
+      <input type="range" id="d-p" min="0" max="320" step="10" value="100">
+    </div>
+    <div class="resetrow"><button class="b link" type="button" id="d-reset">Restore defaults</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3>The cost curves and the price <span class="badge" id="d-badge"></span></h3>
+      <canvas id="d-plot" class="hero" role="img" aria-label="Marginal cost, average variable cost and average cost against output, with the price, the quantity supplied, the profit or loss rectangle, the producer surplus rectangle and the supply curve"></canvas>
+      <div class="legend toggles" data-for="d-plot"><label><input type="checkbox" data-layer="p" checked><i class="fit"></i><span>the price</span></label><label><input type="checkbox" data-layer="mc" checked><i class="truth"></i><span>MC</span></label><label><input type="checkbox" data-layer="avc" checked><i class="median" style="border-top-style:solid"></i><span>AVC</span></label><label><input type="checkbox" data-layer="ac" checked><i style="border-top:2px solid var(--dots)"></i><span>AC</span></label><label><input type="checkbox" data-layer="pi" checked><i style="border-top:0;width:14px;height:10px;background:var(--truth);opacity:.4"></i><span>profit (green) or loss (red)</span></label><label><input type="checkbox" data-layer="ps" checked><i style="border-top:0;width:14px;height:10px;background:var(--fit);opacity:.3"></i><span>producer surplus</span></label><label><input type="checkbox" data-layer="sup" checked><i style="border-top:5px solid var(--mean)"></i><span>the supply curve</span></label></div>
+    </div>
+    <div class="panel">
+      <div class="status">
+        <div class="stat"><div class="k">Price</div><div class="v fit" id="d-pr"></div></div>
+        <div class="stat"><div class="k">Quantity supplied</div><div class="v" id="d-q"></div></div>
+        <div class="stat"><div class="k">Average cost there</div><div class="v" id="d-ac"></div></div>
+        <div class="stat"><div class="k">Average variable cost there</div><div class="v" id="d-avc" style="color:var(--median)"></div></div>
+      </div>
+      <div class="status">
+        <div class="stat"><div class="k">Profit</div><div class="v truth" id="d-pi"></div></div>
+        <div class="stat"><div class="k">Producer surplus</div><div class="v fit" id="d-ps"></div></div>
+        <div class="stat"><div class="k">Shutdown price (lowest AVC)</div><div class="v" id="d-shut" style="color:var(--mean)"></div></div>
+        <div class="stat"><div class="k">Price of zero profit (lowest AC)</div><div class="v" id="d-brk"></div></div>
+      </div>
+      <p class="cap" id="d-note"></p>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp10">
+  <h3>10. A loss worth taking <span class="badge">Core</span></h3>
+  <div class="settings"><span>the deck's example</span><span>p = 100</span><button class="b link" data-lab="d" data-load='{"t":"ex","p":100}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the quantity supplied, the two averages, the profit and the producer surplus. Then raise the price to 300 and read them again. Lower the price toward zero and watch for the firm to shut down.</p><details class="sol"><summary>Solution</summary><p>At a price of 100 the firm supplies 10.0 units. Average cost there is 450.00 and average variable cost is 50.0, so profit is \((100 - 450) \times 10 = -3{,}500.0\) and producer surplus is \((100 - 50) \times 10 = 500.0\): the red rectangle and the blue one. At 300 it supplies 30.0 units at an average cost of 283.33, and profit is 500.0. As the price falls the output falls with it along the marginal cost line, and the firm never shuts down at a positive price: the shutdown price is 0. Profit is zero at a price of 282.84.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>For \(C(q) = 5q^2 + 4{,}000\), \(AVC = 5q\) is below \(MC = 10q\) at every positive output. Wherever \(p = MC\), the price is above average variable cost, so producer surplus is positive.</p><details class="sol"><summary>Solution</summary><p>\(AVC = 5q^2/q = 5q\), half of the marginal cost. At the output the firm chooses, \(p = 10q \gt 5q\), so \(PS = (p - AVC)q = 5q^2 \gt 0\) at any positive price. The lowest average variable cost is at \(q = 0\), where it is zero. This firm's supply curve is its whole marginal cost line, \(q = p/10\). The loss at a price of 100 is real, 3,500, and it is still better than the 4,000 lost by shutting down.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>A cookie factory sells cookies for less than it would need to cover all its costs. What does it compare in deciding whether to bake tomorrow?</p><details class="sol"><summary>Solution</summary><p>What baking brings in against what baking costs: the revenue from the cookies against the dough, the chocolate, the sugar and the wages. The rent is owed whether the ovens are lit or not, so it is not part of the comparison. If the ingredients and wages cost less than the cookies sell for, baking leaves something over toward the rent and the factory bakes at a loss. If they cost more, each batch deepens the loss and it shuts. In the lecture's words: if you are going to get a negative piece of pie, do not eat it.</p></details></div>
+</div>
+
+<div class="exp" id="exp11">
+  <h3>11. Three prices <span class="badge">Core</span></h3>
+  <div class="settings"><span>S shape</span><span>p = 20</span><button class="b link" data-lab="d" data-load='{"t":"s","p":20}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the readouts at a price of 20, then at 13, then at 10.</p><details class="sol"><summary>Solution</summary><p>The shutdown price is 10.87 and profit is zero at a price of 17.53. At 20: the firm supplies 54.593 units at an average cost of 17.601, for a profit of 130.99 and a producer surplus of 430.99. At 13: 42.856 units at an average cost of 18.016 and an average variable cost of 11.015, for a loss of 214.95 and a producer surplus of 85.05; it produces. At 10: it shuts down, supplies 0.000 and loses 300.00. Had it produced where price equals marginal cost it would have made 33.567 units and lost 330.76.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Above the lowest average cost the firm makes a profit. Between the lowest average variable cost and the lowest average cost it makes a loss and produces. Below the lowest average variable cost it shuts down.</p><details class="sol"><summary>Solution</summary><p>At 20, \(p \gt AC\): \((20 - 17.601) \times 54.593 = 130.99\). At 13, \(AVC \lt p \lt AC\): the loss is \((18.016 - 13) \times 42.856 = 214.95\), less than the fixed cost of 300, because \((13 - 11.015) \times 42.856 = 85.05\) is earned toward it. At 10 the price is below every point of the average variable cost curve, whose lowest value is 10.87, so any output would lose more than 300: at 33.567 units the wage bill exceeds the revenue by 30.76. The best the firm can do is zero output and a loss of 300.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Part 3 found two solutions to the first-order condition for this technology. Where are they in this picture?</p><details class="sol"><summary>Solution</summary><p>The marginal cost curve is U-shaped, so a price line above its lowest point crosses it twice: once on the falling part and once on the rising part. The first crossing is the profit minimum of Part 3. Every unit up to it costs more to make than it sells for, so profit falls all the way there; from there to the second crossing each unit sells for more than its marginal cost, and profit rises. The second-order condition in output is that marginal cost slopes upward: with a flat price line, \(\pi''(q) = -MC'(q) \lt 0\).</p></details></div>
+</div>
+
+<div class="exp" id="exp12">
+  <h3>12. The supply curve and its jump <span class="badge">Core</span></h3>
+  <div class="settings"><span>S shape</span><span>p = 11</span><button class="b link" data-lab="d" data-load='{"t":"s","p":11}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the quantity supplied, the profit and the producer surplus at a price of 11. Lower the price to 10.5 and read them again. Then sweep the price from 8 to 30 and follow the thick amber curve.</p><details class="sol"><summary>Solution</summary><p>At 11 the firm supplies 37.212 units, loses 295.31 and has a producer surplus of 4.69. At 10.5 it supplies nothing and loses 300.00: producing 35.480 units would have lost 313.49. Between those two prices the quantity supplied drops from about 37 units to zero in one step. The supply curve runs up the price axis from zero to 10.87, jumps across to 36.788 units, and from there follows the rising part of marginal cost.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The firm's short-run supply curve is the part of its marginal cost curve above the lowest point of average variable cost, and zero below that price. It is not the whole marginal cost curve.</p><details class="sol"><summary>Solution</summary><p>Average variable cost is \(wL/q\), the wage over the average product of labor, so it is lowest where the average product is highest: at 20 workers and 36.788 units, where it is \(400/36.788 = 10.87\). Marginal cost crosses it there. At any higher price the firm produces where price equals marginal cost, on the rising part of the curve. At any lower price it produces nothing. At exactly 10.87 it is indifferent between 0 and 36.788 units, which lose the same 300. The falling part of marginal cost and the stretch of the rising part below 10.87 are never chosen.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>The deck's example firm never shuts down, and this one does. What is the difference between their technologies?</p><details class="sol"><summary>Solution</summary><p>Whether the average product of labor ever rises. For \(q = 2\sqrt{L}\) it falls from the first worker, so average variable cost rises from zero and marginal cost is above it at every output: any positive price covers the variable cost. For the S shape the first workers make almost nothing, and the average product rises until 20 workers. Low outputs are expensive per unit, so the average variable cost curve has a lowest point well above zero, 10.87, and a price below it cannot cover the wages at any output.</p></details></div>
+</div>
+
+<!-- =================================================================== PART 5 -->
+<h2 id="part5"><span class="partno">Part 5</span>Constant marginal cost</h2>
+<p>The second-order condition in output is that marginal cost slopes upward. Suppose it does not slope at all: every unit costs the same \(c\) to make. A linear technology gives this. With \(q = 4L\) and a wage of 20, each unit takes a quarter of a worker and costs 5, so with a fixed cost of 100</p>
+<div class="formula"><p>\[C(q) = 5q + 100, \qquad \pi(q) = (p - 5)\,q - 100.\]</p></div>
+<p>Profit is a straight line in output, and its slope is the margin on each unit, \(p - c\). The left panel plots that line; the right panel plots the price and the marginal cost, both flat.</p>
+
+<section class="lab" id="lab-e" aria-label="Interactive: profit against output for a firm with constant marginal cost, and the price against marginal cost">
+  <div class="controls">
+    <div class="ctl">
+      <label class="t" for="e-p">Price of output, p: <span id="e-p-v">6.0</span></label>
+      <input type="range" id="e-p" min="2" max="8" step="0.5" value="6">
+    </div>
+    <div class="ctl">
+      <label class="t" for="e-q">Your output, q: <span id="e-q-v">50</span></label>
+      <input type="range" id="e-q" min="0" max="100" step="5" value="50">
+    </div>
+    <div class="resetrow"><button class="b link" type="button" id="e-reset">Restore defaults</button></div>
+  </div>
+  <div class="stage">
+    <div class="two">
+      <div class="panel">
+        <div class="phead"><h3>Profit against output</h3><div class="seg paneseg" role="group" aria-label="Show or hide this panel"><button type="button" data-act="hide">Hide</button><button type="button" data-act="both" aria-pressed="true">Both</button></div></div>
+        <canvas id="e-left" role="img" aria-label="Profit against output: a straight line whose slope is the price less the marginal cost"></canvas>
+        <div class="legend"><span><i class="truth"></i>profit, (p − 5)·q − 100</span></div>
+      </div>
+      <div class="panel">
+        <div class="phead"><h3>Price and marginal cost</h3><div class="seg paneseg" role="group" aria-label="Show or hide this panel"><button type="button" data-act="hide">Hide</button><button type="button" data-act="both" aria-pressed="true">Both</button></div></div>
+        <canvas id="e-right" role="img" aria-label="The price and the constant marginal cost as two flat lines, with the margin on the units sold shaded"></canvas>
+        <div class="legend"><span><i class="fit"></i>the price</span><span><i class="truth"></i>marginal cost, 5</span></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="status">
+        <div class="stat"><div class="k">Price</div><div class="v fit" id="e-pr"></div></div>
+        <div class="stat"><div class="k">Marginal cost</div><div class="v truth" id="e-c"></div></div>
+        <div class="stat"><div class="k">Margin on each unit, p − c</div><div class="v" id="e-m"></div></div>
+        <div class="stat"><div class="k">Your output</div><div class="v" id="e-qq"></div></div>
+      </div>
+      <div class="status three">
+        <div class="stat"><div class="k">Profit at your output</div><div class="v truth" id="e-pi"></div></div>
+        <div class="stat"><div class="k">The best output</div><div class="v const" id="e-best"></div></div>
+      </div>
+      <p class="cap" id="e-note"></p>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp13">
+  <h3>13. Zero, anything, or without limit <span class="badge">Core</span></h3>
+  <div class="settings"><span>p = 6</span><span>50 units</span><button class="b link" data-lab="e" data-load='{"p":6,"q":50}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>With the price at 6, read the profit at 0, 50 and 100 units. Do the same with the price at 5 and at 4.</p><details class="sol"><summary>Solution</summary><p>At a price of 6 the margin is 1.0 a unit, and profit is −100.0, −50.0 and 0.0: it rises with every unit and the panel reports no best output. At a price of 5 the margin is 0.0 and profit is −100.0 at every output: any output will do. At a price of 4 the margin is −1.0 and profit is −100.0, −150.0 and −200.0: the best output is 0.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>With constant marginal cost \(c\): if \(p \gt c\) the firm wants an unbounded output; if \(p \lt c\) it produces nothing; if \(p = c\) every output gives the same profit. There is no price at which one positive output is the best.</p><details class="sol"><summary>Solution</summary><p>\(\pi'(q) = p - c\), a constant. If it is positive, profit rises with every unit and the margin never shrinks, so more is always better: this is not the same as every output being equally good. If it is negative, each unit loses money and the firm stops at zero, losing the fixed cost. If it is zero, the first-order condition holds at every output and picks none of them. The second-order condition, \(MC'(q) \gt 0\), fails everywhere, since \(MC'(q) = 0\).</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>What would this firm's supply curve look like, and what kinds of technology give a constant marginal cost?</p><details class="sol"><summary>Solution</summary><p>Zero below a price of 5, anything at all at 5, and nothing well defined above it: a flat line at the height of the marginal cost, which says what price the firm needs and nothing about how much it sells. Constant marginal cost comes from constant returns to scale when every input can be varied: doubling the inputs doubles the output and the cost, so each unit costs the same. A linear technology has it even with one input, as here, and so does a fixed-proportions technology as long as the fixed input is not yet the scarce one. That answers the lecture's question about whether profit can be maximized with such technologies: the problem can be written, and it has no well-behaved solution. Week 7 meets this again in the long run.</p></details></div>
+</div>
+
+<div class="exp" id="exp14">
+  <h3>14. Why the price is flat <span class="badge">Core</span></h3>
+  <div class="settings"><span>p = 6</span><span>100 units</span><button class="b link" data-lab="e" data-load='{"p":6,"q":100}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>In the right panel the price is a flat line at every output. Move the output from 0 to 100 and confirm that the price does not respond. Then say what the line is, from the firm's side.</p><details class="sol"><summary>Solution</summary><p>The price stays at 6.0 whether the firm sells nothing or 100 units, and profit rises from −100.0 to 0.0. The flat line is the demand the firm sees for its own output: at the going price it can sell as much as it likes, above it nothing, and it has no reason to charge less. The deck calls it the firm's residual demand curve. It is also the firm's marginal revenue: each extra unit brings in exactly the price.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>For a price-taking firm \(TR(q) = pq\), so \(MR(q) = p\) and \(MR'(q) = 0\). The general second-order condition, \(MR'(q) \lt MC'(q)\), becomes \(MC'(q) \gt 0\).</p><details class="sol"><summary>Solution</summary><p>Write profit as \(TR(q) - C(q)\). The first-order condition is \(MR(q) = MC(q)\) and the second-order condition is \(MR'(q) - MC'(q) \lt 0\): marginal revenue must cut marginal cost from above. With a flat price, marginal revenue is the constant \(p\) and its slope is zero, which leaves \(0 \lt MC'(q)\). The flat line is not the market's demand curve, which slopes down; it is what is left for one firm that is too small to move the price.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>How large does a market have to be for a firm to treat the price as given?</p><details class="sol"><summary>Solution</summary><p>There is no number; it depends on how the firm behaves. A shopper in a grocery store pays the price on the shelf and does not haggle, because one shopper is tiny next to all the store's customers. The same person on a used car lot does bargain, because there the deal is between two parties who each matter to the other. Firms in a very large market behave like the shopper. When firms are few enough to watch one another, each one's choice changes what the others face, price taking fails, and the model of this week no longer describes them.</p></details></div>
+</div>
+
+<!-- =================================================================== WRITE-UP -->
+<h2 id="writeup">Write-up</h2>
+<ol class="q">
+  <li>From experiments 1 to 3, give the best bundle, the highest profit and the producer surplus for the deck's example at \((p, w, r) = (100, 20, 1000)\). Say what happens to each when the price and the wage both double, and when \(r\) rises to 2,000.<details class="sol"><summary>Solution</summary><p>The best bundle is 25 workers and 10 units, where \(MP_L = 0.2\) equals the real wage; profit is −3,500 and producer surplus is 500. With \(p = 200\) and \(w = 40\) the real wage and the bundle are unchanged, profit is −3,000 and producer surplus is 1,000. With \(r = 2{,}000\) the bundle and the producer surplus are unchanged and profit is −7,500. The choice depends on the two prices only through \(w/p\), and not at all on the fixed cost.</p></details></li>
+  <li>From experiments 4 to 6, show that the problem in output gives the same answer, and report the best output and the highest profit at prices of 100, 280, 290 and 300. At what price is the highest profit zero, and why that price?<details class="sol"><summary>Solution</summary><p>\(p = MC\) is \(100 = 10q\), so \(q^* = 10\) and \(L^* = q^2/4 = 25\), as in Part 1. At 100: 10 units and −3,500. At 280: 28 units and −80. At 290: 29 units and 205. At 300: 30 units and 500. The highest profit is zero at a price of 282.84, the lowest average cost, reached at 28.28 units: there \(p = MC = AC\), so each unit sells for exactly what it costs on average.</p></details></li>
+  <li>From experiments 7 and 8, report the two solutions of the first-order condition for the S-shaped technology at a price of 20, the profit at each and the sign of \(p \cdot f''(L)\) near each. Say which is the firm's choice and how you know.<details class="sol"><summary>Solution</summary><p>\(L = 4.248\), with a profit of −366.92, where \(p \cdot f''(L)\) is positive (12.7486 at 4.25 workers); and \(L = 33.043\), with a profit of 130.99, where it is negative (−0.8464 at 33 workers). The second is the choice: the second-order condition holds there, so it is a local maximum, and its profit is higher than the −300 from hiring no one. The first is a profit minimum.</p></details></li>
+  <li>From experiments 10 to 12, make a table for the S-shaped technology with a row for each of the prices 20, 13 and 10 and columns for the quantity supplied, the profit, the producer surplus and whether the firm produces. Then state the firm's supply curve in a sentence.<details class="sol"><summary>Solution</summary><p>At 20: 54.593 units, a profit of 130.99, a producer surplus of 430.99; it produces. At 13: 42.856 units, a loss of 214.95, a producer surplus of 85.05; it produces. At 10: 0 units, a loss of 300.00, a producer surplus of 0; it shuts down. The supply curve is the part of the marginal cost curve above the lowest average variable cost, 10.87, and zero output at any lower price.</p></details></li>
+  <li>From experiment 10, explain in two or three sentences why the deck's example firm produces at a price of 100 though it loses 3,500.<details class="sol"><summary>Solution</summary><p>Its fixed cost of 4,000 is owed whether it produces or not. Producing 10 units brings in 1,000 and adds 500 in wages, a producer surplus of 500, which reduces the loss from 4,000 to 3,500. Its average variable cost, \(5q\), is below its marginal cost at every output, so no positive price makes it shut down.</p></details></li>
+  <li>From experiments 13 and 14, give the best output of the firm with a constant marginal cost of 5 at prices of 4, 5 and 6, and say which condition of profit maximization fails.<details class="sol"><summary>Solution</summary><p>At 4 the best output is zero; at 5 every output gives the same profit, −100; at 6 there is no best output, since profit rises with every unit. The second-order condition fails: it needs marginal cost to slope upward, and here \(MC'(q) = 0\). A technology with constant marginal cost has no well-defined supply curve.</p></details></li>
+</ol>
+
+<h2 id="checklist">Before you move on</h2>
+<p>You are ready for the Week 6 problem set and for Week 7 if you can do each of these without the page open.</p>
+<ol class="q">
+  <li>Write the short-run profit maximization problem with labor as the choice, draw the isoprofit lines, and derive \(MP_L = w/p\).</li>
+  <li>Write the same problem with output as the choice, derive \(p = MC\), and show that the two give one answer.</li>
+  <li>State the second-order condition on each side, and explain why a solution of the first-order condition can be a profit minimum.</li>
+  <li>Find a firm's profit and its producer surplus on a diagram of MC, AVC and AC, and say how the two differ.</li>
+  <li>State the short-run shutdown rule and derive the firm's short-run supply curve from its cost curves.</li>
+  <li>Explain what happens to the firm's problem when marginal cost is constant.</li>
+</ol>
+
+<h2 id="scripts">Check the algebra in R or Python</h2>
+<p>There is no data set this week, so the scripts do not replicate an analysis. They compute the page's numbers a second way, so that you can check your own algebra against a machine. Each one finds the best bundle of Part 1 for several prices, solves the problem in output for Part 2, finds the two tangencies of Part 3 and the sign of the second derivative at each, locates the lowest points of the three cost curves and the quantity supplied at several prices for Part 4, and tabulates the three cases of Part 5. The Python script derives the first-order conditions symbolically, with sympy; the R script finds each maximum with base R's one-variable optimizer. Run them a section at a time and change the numbers.</p>
+<div class="seg code-seg" role="group" aria-label="Choose a language">
+  <button type="button" data-lang="r" aria-pressed="true">R</button>
+  <button type="button" data-lang="py" aria-pressed="false">Python</button>
+</div>
+<div class="codewrap" id="code-r">
+  <div class="codebar"><span>week06_profit.R <em>base R, no packages required</em></span><button class="b link copy" type="button" data-target="src-r">Copy script</button></div>
+  <pre><code id="src-r"><!-- script:week06_profit.R --># Week 6, short-run profit maximization and the supply curve: the numbers of the lab page, computed a second way.
+#
+# There is no data set this week. Each PART below is one Part of the lab, and prints the numbers its panel shows:
+# the tangency of an isoprofit line with the short-run production function, the same problem with output as the
+# choice, a technology with two solutions to the first-order condition, the cost curves with the shutdown price and
+# the supply curve, and constant marginal cost. Base R, no packages. Run it a section at a time and change the
+# numbers.
+
+# ---------------------------------------------------------------- PART 1: isoprofit lines and the tangency
+cat("PART 1. q = K^(1/2) L^(1/2) with a plant of 4, so q = 2 sqrt(L)\n")
+KBAR &lt;- 4
+f &lt;- function(L) sqrt(KBAR) * sqrt(L)
+choice &lt;- function(p, w, r) {                    # the labor that maximizes profit, found numerically
+  L &lt;- optimize(function(L) p * f(L) - w * L - r * KBAR, c(0, 10000), maximum = TRUE, tol = 1e-10)$maximum
+  c(L = L, q = f(L), profit = p * f(L) - w * L - r * KBAR, ps = p * f(L) - w * L)
+}
+cat(" the first-order condition p MP_L = w gives L* = (p/w)^2 and q* = 2p/w\n")
+for (v in list(c(100, 20, 1000), c(200, 40, 1000), c(100, 25, 1000), c(100, 20, 0), c(100, 20, 2000))) {
+  x &lt;- choice(v[1], v[2], v[3])
+  cat(sprintf("   p = %3d, w = %2d, r = %4d: real wage %.2f, L* = %5.2f, q* = %5.2f, profit %8.1f, producer surplus %6.1f, intercept of the best isoprofit line %.2f\n",
+              v[1], v[2], v[3], v[2] / v[1], x["L"], x["q"], x["profit"], x["ps"], (x["profit"] + v[3] * KBAR) / v[1]))
+}
+cat(" profit at other points of the frontier, with p = 100, w = 20, r = 1000\n")
+for (L in c(9, 16, 25, 36))
+  cat(sprintf("   L = %2d: q = %4.1f, MP_L = %.4f, profit %7.1f\n", L, f(L), 1 / sqrt(L), 100 * f(L) - 20 * L - 4000))
+
+# ---------------------------------------------------------------- PART 2: the same problem in output
+cat("\nPART 2. Output as the choice: C(q) = w q^2 / 4 + 4r = 5 q^2 + 4000\n")
+C &lt;- function(q) 5 * q^2 + 4000
+cat(" the first-order condition p = MC = 10q gives q* = p/10\n")
+for (p in c(100, 280, 290, 300)) {
+  q &lt;- optimize(function(q) p * q - C(q), c(0, 1000), maximum = TRUE, tol = 1e-10)$maximum
+  cat(sprintf("   p = %3d: q* = %4.1f, profit %7.1f, producer surplus %7.1f, AC %7.2f, AVC %6.1f\n", p, q, p * q - C(q), p * q - 5 * q^2, C(q) / q, 5 * q))
+}
+cat(" with p = 100: profit and producer surplus at other outputs\n")
+for (q in c(4, 10, 14, 28))
+  cat(sprintf("   q = %2d: revenue %5d, cost %5d, profit %6d, producer surplus %4d, MC %3d\n", q, 100 * q, C(q), 100 * q - C(q), 100 * q - 5 * q^2, 10 * q))
+qe &lt;- optimize(function(q) C(q) / q, c(1, 1000), tol = 1e-10)$minimum
+cat(sprintf(" lowest average cost: at q = %.2f, where AC = %.2f: the price at which profit is zero\n", qe, C(qe) / qe))
+
+# ---------------------------------------------------------------- PART 3: the second-order condition
+cat("\nPART 3. The S-shaped technology q = 100 exp(-20/L), with w = 20 and a fixed cost of 300\n")
+W &lt;- 20; FC &lt;- 300
+fs &lt;- function(L) 100 * exp(-20 / L)
+mp &lt;- function(L) 2000 / L^2 * exp(-20 / L)
+f2 &lt;- function(L) exp(-20 / L) * (40000 / L^4 - 4000 / L^3)
+# the two labor inputs with p MP_L = w: one on the rising part of MP_L, one on the falling part
+tangencies &lt;- function(p) {
+  g &lt;- function(L) p * mp(L) - W
+  c(uniroot(g, c(0.5, 10), tol = 1e-12)$root, uniroot(g, c(10, 2000), tol = 1e-12)$root)
+}
+t20 &lt;- tangencies(20)
+for (i in 1:2)
+  cat(sprintf("   p = 20, %-15s L = %6.3f, q = %6.3f, MP_L = %.4f, profit %8.2f, p f''(L) = %8.4f\n", c("first tangency", "second tangency")[i],
+              t20[i], fs(t20[i]), mp(t20[i]), 20 * fs(t20[i]) - W * t20[i] - FC, 20 * f2(t20[i])))
+cat(sprintf("   hiring no one loses the fixed cost: profit %.2f\n", -FC))
+t13 &lt;- tangencies(13)
+cat(sprintf("   p = 13: the tangencies are at L = %.3f, profit %.2f, and L = %.3f, profit %.2f\n", t13[1], 13 * fs(t13[1]) - W * t13[1] - FC, t13[2], 13 * fs(t13[2]) - W * t13[2] - FC))
+for (L in c(4.25, 10, 20, 33, 45))
+  cat(sprintf("   L = %5.2f: q = %6.3f, MP_L = %.4f, profit %8.2f, p f''(L) = %8.4f\n", L, fs(L), mp(L), 20 * fs(L) - W * L - FC, 20 * f2(L)))
+cat(" a technology whose marginal product rises throughout, q = L^2 / 10, at the same prices\n")
+for (L in c(5, 20, 40, 60))
+  cat(sprintf("   L = %2d: q = %5.1f, MP_L = %4.1f, profit %7.1f\n", L, L^2 / 10, L / 5, 20 * L^2 / 10 - W * L - FC))
+
+# ---------------------------------------------------------------- PART 4: profit, loss, shutdown and supply
+cat("\nPART 4. Cost curves, the shutdown price and the supply curve\n")
+cat(" the deck's example, C(q) = 5 q^2 + 4000: AVC = 5q is lowest at q = 0, so the shutdown price is 0\n")
+for (p in c(100, 300)) {
+  q &lt;- p / 10
+  cat(sprintf("   p = %3d: q = %4.1f, AC %6.2f, AVC %5.1f, profit %7.1f, producer surplus %6.1f\n", p, q, C(q) / q, 5 * q, p * q - C(q), p * q - 5 * q^2))
+}
+cat(" the S-shaped technology: MC = w / MP_L, AVC = w L / q, AC = (w L + 300) / q\n")
+Lmc  &lt;- optimize(function(L) W / mp(L), c(1, 100), tol = 1e-10)$minimum
+Lavc &lt;- optimize(function(L) W * L / fs(L), c(1, 100), tol = 1e-10)$minimum
+Lac  &lt;- optimize(function(L) (W * L + FC) / fs(L), c(1, 200), tol = 1e-10)$minimum
+cat(sprintf("   MC is lowest at L = %.0f: q = %.3f, MC = %.4f\n", Lmc, fs(Lmc), W / mp(Lmc)))
+cat(sprintf("   AVC is lowest at L = %.0f: q = %.3f, AVC = MC = %.4f  (the shutdown price)\n", Lavc, fs(Lavc), W * Lavc / fs(Lavc)))
+cat(sprintf("   AC is lowest at L = %.3f: q = %.3f, AC = MC = %.4f  (the price at which profit is zero)\n", Lac, fs(Lac), (W * Lac + FC) / fs(Lac)))
+shut &lt;- W * Lavc / fs(Lavc)
+for (p in c(20, 17.5, 13, 11, 10.5, 10)) {
+  L &lt;- tangencies(p)[2]
+  if (p &lt; shut) {
+    cat(sprintf("   p = %4.1f: producing would give L = %6.3f, q = %6.3f, profit %8.2f, producer surplus %7.2f: shut down, q = 0, profit %.2f\n",
+                p, L, fs(L), p * fs(L) - W * L - FC, p * fs(L) - W * L, -FC))
+  } else {
+    cat(sprintf("   p = %4.1f: L = %6.3f, q = %6.3f, AC %6.3f, AVC %6.3f, profit %8.2f, producer surplus %7.2f\n",
+                p, L, fs(L), (W * L + FC) / fs(L), W * L / fs(L), p * fs(L) - W * L - FC, p * fs(L) - W * L))
+  }
+}
+
+# ---------------------------------------------------------------- PART 5: constant marginal cost
+cat("\nPART 5. Constant marginal cost: C(q) = 5q + 100, from q = 4L at a wage of 20\n")
+for (p in c(4, 5, 6))
+  cat(sprintf("   p = %d: margin %+d a unit; profit at q = 0, 50, 100: %s\n", p, p - 5, paste(sprintf("%+d", (p - 5) * c(0, 50, 100) - 100), collapse = ", ")))
+cat("   below 5 the best output is 0; at 5 every output gives -100; above 5 more is always better\n")<!-- /script --></code></pre>
+</div>
+<div class="codewrap" id="code-py" hidden>
+  <div class="codebar"><span>week06_profit.py <em>needs numpy and sympy</em></span><button class="b link copy" type="button" data-target="src-py">Copy script</button></div>
+  <pre><code id="src-py"><!-- script:week06_profit.py -->"""Week 6, short-run profit maximization and the supply curve: the numbers of the lab page, computed a second way.
+
+There is no data set this week. Each PART below is one Part of the lab, and prints the numbers its panel shows:
+the tangency of an isoprofit line with the short-run production function, the same problem with output as the
+choice, a technology with two solutions to the first-order condition, the cost curves with the shutdown price and
+the supply curve, and constant marginal cost. Needs numpy and sympy. Run it a section at a time and change the
+numbers.
+"""
+import numpy as np
+import sympy as sp
+
+# ---------------------------------------------------------------- PART 1: isoprofit lines and the tangency
+print("PART 1. q = K^(1/2) L^(1/2) with a plant of 4, so q = 2 sqrt(L)")
+L, q, p, w, r = sp.symbols("L q p w r", positive=True)
+KBAR = 4
+f = sp.sqrt(KBAR) * sp.sqrt(L)
+profit = p * f - w * L - r * KBAR
+Lstar = sp.solve(sp.diff(profit, L), L)[0]
+print(" first-order condition p MP_L = w gives L* =", Lstar, " and q* =", sp.simplify(f.subs(L, Lstar)))
+print(" second derivative of profit:", sp.diff(profit, L, 2), "(negative: a maximum)")
+
+
+def choice(pp, ww, rr):
+    ls = float(Lstar.subs({p: pp, w: ww}))
+    qs = 2 * np.sqrt(ls)
+    return ls, qs, pp * qs - ww * ls - rr * KBAR, pp * qs - ww * ls
+
+
+for pp, ww, rr in ((100, 20, 1000), (200, 40, 1000), (100, 25, 1000), (100, 20, 0), (100, 20, 2000)):
+    ls, qs, pi, ps = choice(pp, ww, rr)
+    print("   p = %3d, w = %2d, r = %4d: real wage %.2f, L* = %5.2f, q* = %5.2f, profit %8.1f, producer surplus %6.1f, intercept of the best isoprofit line %.2f"
+          % (pp, ww, rr, ww / pp, ls, qs, pi, ps, (pi + rr * KBAR) / pp))
+print(" profit at other points of the frontier, with p = 100, w = 20, r = 1000")
+for ll in (9, 16, 25, 36):
+    print("   L = %2d: q = %4.1f, MP_L = %.4f, profit %7.1f" % (ll, 2 * np.sqrt(ll), 1 / np.sqrt(ll), 100 * 2 * np.sqrt(ll) - 20 * ll - 4000))
+
+# ---------------------------------------------------------------- PART 2: the same problem in output
+print("\nPART 2. Output as the choice: C(q) = w q^2 / 4 + 4r = 5 q^2 + 4000")
+C = 5 * q**2 + 4000
+pi_q = p * q - C
+qstar = sp.solve(sp.diff(pi_q, q), q)[0]
+print(" first-order condition p = MC = 10q gives q* =", qstar, "; second derivative", sp.diff(pi_q, q, 2))
+for pp in (100, 280, 290, 300):
+    qs = pp / 10
+    print("   p = %3d: q* = %4.1f, profit %7.1f, producer surplus %7.1f, AC %7.2f, AVC %6.1f" % (pp, qs, pp * qs - 5 * qs**2 - 4000, pp * qs - 5 * qs**2, 5 * qs + 4000 / qs, 5 * qs))
+print(" with p = 100: profit and producer surplus at other outputs")
+for qq in (4, 10, 14, 28):
+    print("   q = %2d: revenue %5d, cost %5d, profit %6d, producer surplus %4d, MC %3d" % (qq, 100 * qq, 5 * qq**2 + 4000, 100 * qq - 5 * qq**2 - 4000, 100 * qq - 5 * qq**2, 10 * qq))
+print(" lowest average cost: at q = %.2f, where AC = %.2f: the price at which profit is zero" % (20 * np.sqrt(2), 200 * np.sqrt(2)))
+
+# ---------------------------------------------------------------- PART 3: the second-order condition
+print("\nPART 3. The S-shaped technology q = 100 exp(-20/L), with w = 20 and a fixed cost of 300")
+W, F = 20.0, 300.0
+fs = lambda l: 100 * np.exp(-20 / l)
+mp = lambda l: 2000 / l**2 * np.exp(-20 / l)
+f2 = lambda l: np.exp(-20 / l) * (40000 / l**4 - 4000 / l**3)
+
+
+def root(g, a, b):
+    """The point between a and b where g changes sign, by halving the interval."""
+    for _ in range(200):
+        m = (a + b) / 2
+        a, b = (a, m) if g(a) * g(m) &lt;= 0 else (m, b)
+    return (a + b) / 2
+
+
+def tangencies(pp):
+    """The two labor inputs with p MP_L = w: one on the rising part of MP_L, one on the falling part."""
+    g = lambda l: pp * mp(l) - W
+    return (root(g, 0.5, 10), root(g, 10, 2000)) if pp * mp(10) &gt; W else (None, None)
+
+
+lhat, lstar = tangencies(20)
+for name, l in (("first tangency", lhat), ("second tangency", lstar)):
+    print("   p = 20, %-15s L = %6.3f, q = %6.3f, MP_L = %.4f, profit %8.2f, p f''(L) = %8.4f" % (name, l, fs(l), mp(l), 20 * fs(l) - W * l - F, 20 * f2(l)))
+print("   hiring no one loses the fixed cost: profit %.2f" % -F)
+l13 = tangencies(13)
+print("   p = 13: the tangencies are at L = %.3f, profit %.2f, and L = %.3f, profit %.2f" % (l13[0], 13 * fs(l13[0]) - W * l13[0] - F, l13[1], 13 * fs(l13[1]) - W * l13[1] - F))
+for l in (4.25, 10, 20, 33, 45):
+    print("   L = %5.2f: q = %6.3f, MP_L = %.4f, profit %8.2f, p f''(L) = %8.4f" % (l, fs(l), mp(l), 20 * fs(l) - W * l - F, 20 * f2(l)))
+print(" a technology whose marginal product rises throughout, q = L^2 / 10, at the same prices")
+for l in (5, 20, 40, 60):
+    print("   L = %2d: q = %5.1f, MP_L = %4.1f, profit %7.1f" % (l, l * l / 10, l / 5, 20 * l * l / 10 - W * l - F))
+
+# ---------------------------------------------------------------- PART 4: profit, loss, shutdown and supply
+print("\nPART 4. Cost curves, the shutdown price and the supply curve")
+print(" the deck's example, C(q) = 5 q^2 + 4000: AVC = 5q is lowest at q = 0, so the shutdown price is 0")
+for pp in (100, 300):
+    qs = pp / 10
+    print("   p = %3d: q = %4.1f, AC %6.2f, AVC %5.1f, profit %7.1f, producer surplus %6.1f" % (pp, qs, 5 * qs + 4000 / qs, 5 * qs, pp * qs - 5 * qs**2 - 4000, pp * qs - 5 * qs**2))
+print(" the S-shaped technology: MC = w / MP_L, AVC = w L / q, AC = (w L + 300) / q")
+lmc, lavc = 10.0, 20.0
+lac = root(lambda l: W / mp(l) - (W * l + F) / fs(l), 20, 200)
+print("   MC is lowest at L = %.0f: q = %.3f, MC = %.4f" % (lmc, fs(lmc), W / mp(lmc)))
+print("   AVC is lowest at L = %.0f: q = %.3f, AVC = MC = %.4f  (the shutdown price)" % (lavc, fs(lavc), W * lavc / fs(lavc)))
+print("   AC is lowest at L = %.3f: q = %.3f, AC = MC = %.4f  (the price at which profit is zero)" % (lac, fs(lac), (W * lac + F) / fs(lac)))
+shut = W * lavc / fs(lavc)
+for pp in (20, 17.5, 13, 11, 10.5, 10):
+    l = tangencies(pp)[1]
+    if pp &lt; shut:
+        print("   p = %4.1f: producing would give L = %6.3f, q = %6.3f, profit %8.2f, producer surplus %7.2f: shut down, q = 0, profit %.2f"
+              % (pp, l, fs(l), pp * fs(l) - W * l - F, pp * fs(l) - W * l, -F))
+    else:
+        print("   p = %4.1f: L = %6.3f, q = %6.3f, AC %6.3f, AVC %6.3f, profit %8.2f, producer surplus %7.2f"
+              % (pp, l, fs(l), (W * l + F) / fs(l), W * l / fs(l), pp * fs(l) - W * l - F, pp * fs(l) - W * l))
+
+# ---------------------------------------------------------------- PART 5: constant marginal cost
+print("\nPART 5. Constant marginal cost: C(q) = 5q + 100, from q = 4L at a wage of 20")
+for pp in (4, 5, 6):
+    print("   p = %d: margin %+d a unit; profit at q = 0, 50, 100: %s" % (pp, pp - 5, ", ".join("%+d" % ((pp - 5) * qq - 100) for qq in (0, 50, 100))))
+print("   below 5 the best output is 0; at 5 every output gives -100; above 5 more is always better")<!-- /script --></code></pre>
+</div>
+</main>
+
+<script>
+(function(){
+'use strict';
+/* ============================================================ utilities */
+const $=id=>document.getElementById(id);
+const fmt=(v,d=2)=>Number.isFinite(v)?v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}):'–';
+const sig=v=>!Number.isFinite(v)?'–':(Math.abs(v)<1?v.toPrecision(3):fmt(v,2));
+const pair=(L,K)=>fmt(L,2)+', '+(K<1?K.toFixed(3):fmt(K,2));
+function theme(){const s=getComputedStyle(document.documentElement);const g=k=>s.getPropertyValue(k).trim();
+  return {ink:g('--ink'),muted:g('--muted'),rule:g('--rule'),ruleSoft:g('--rule-soft'),truth:g('--truth'),fit:g('--fit'),constc:g('--const'),dots:g('--dots'),mean:g('--mean'),median:g('--median'),panel:g('--panel')};}
+function alpha(hex,a){const h=hex.replace('#','');const n=parseInt(h.length===3?h.split('').map(c=>c+c).join(''):h,16);return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`;}
+function niceCeil(v){if(!(v>0))return 1;const mag=Math.pow(10,Math.floor(Math.log10(v)));const r=v/mag;const steps=[1,1.2,1.5,2,2.5,3,4,5,6,8,10];for(const s of steps)if(r<=s+1e-9)return s*mag;return 10*mag;}
+function niceTicks(lo,hi,count){const span=hi-lo;if(!(span>0))return[lo];const raw=span/count;const mag=Math.pow(10,Math.floor(Math.log10(raw)));const r=raw/mag;const step=(r<1.5?1:r<3?2:r<7?5:10)*mag;const t=[];for(let v=Math.ceil(lo/step-1e-9)*step;v<=hi+step*1e-9;v+=step)t.push(Math.abs(v)<step*1e-9?0:v);return t;}
+function tickFmt(v){const a=Math.abs(v);if(a>=1000)return Math.round(v).toLocaleString('en-US');if(Number.isInteger(v))return String(v);if(a>=10)return v.toFixed(1);return (+v.toFixed(3)).toString();}
+
+/* ============================================================ canvas frame */
+function setupCanvas(canvas){const dpr=window.devicePixelRatio||1;const r=canvas.getBoundingClientRect();const w=Math.max(40,Math.round(r.width)),h=Math.max(40,Math.round(r.height));
+  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}
+  const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);return{ctx,w,h};}
+function frame(canvas,o){
+  const {ctx,w,h}=setupCanvas(canvas);const th=theme();
+  const L=o.left??52,R=o.right??14,T=o.top??12,B=o.bottom??(o.xlabel?38:24);
+  const pw=w-L-R,ph=h-T-B;
+  const X=x=>L+(x-o.xmin)/(o.xmax-o.xmin)*pw;
+  const Y=y=>T+ph-(y-o.ymin)/(o.ymax-o.ymin)*ph;
+  const xInv=px=>o.xmin+(px-L)/pw*(o.xmax-o.xmin);
+  const yInv=py=>o.ymin+(T+ph-py)/ph*(o.ymax-o.ymin);
+  ctx.clearRect(0,0,w,h);
+  ctx.font='11px "IBM Plex Sans",sans-serif';ctx.lineWidth=1;
+  const xt=niceTicks(o.xmin,o.xmax,Math.max(3,Math.floor(pw/70)));
+  const yt=niceTicks(o.ymin,o.ymax,Math.max(3,Math.floor(ph/50)));
+  ctx.strokeStyle=th.ruleSoft;
+  for(const v of yt){ctx.beginPath();ctx.moveTo(L,Y(v));ctx.lineTo(L+pw,Y(v));ctx.stroke();}
+  for(const v of xt){ctx.beginPath();ctx.moveTo(X(v),T);ctx.lineTo(X(v),T+ph);ctx.stroke();}
+  ctx.strokeStyle=th.rule;ctx.beginPath();ctx.moveTo(L,T);ctx.lineTo(L,T+ph);ctx.lineTo(L+pw,T+ph);ctx.stroke();
+  ctx.fillStyle=th.muted;ctx.textAlign='center';ctx.textBaseline='top';
+  for(const v of xt)ctx.fillText(tickFmt(v),X(v),T+ph+4);
+  ctx.textAlign='right';ctx.textBaseline='middle';
+  for(const v of yt)ctx.fillText(tickFmt(v),L-5,Y(v));
+  if(o.xlabel){ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillText(o.xlabel,L+pw/2,h-2);}
+  if(o.ylabel){ctx.save();ctx.translate(11,T+ph/2);ctx.rotate(-Math.PI/2);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(o.ylabel,0,0);ctx.restore();}
+  const clip=()=>{ctx.save();ctx.beginPath();ctx.rect(L,T,pw,ph);ctx.clip();};
+  const unclip=()=>ctx.restore();
+  /* a curve y = f(x) between x0 and x1; values outside the frame are clipped, not drawn to */
+  const curve=(f,color,width,dash,x0,x1,n)=>{clip();ctx.strokeStyle=color;ctx.lineWidth=width||2;ctx.setLineDash(dash||[]);ctx.beginPath();const N=n||400;const a=x0??o.xmin,b=x1??o.xmax;let pen=false;
+    for(let i=0;i<=N;i++){const x=a+(b-a)*i/N;const y=f(x);if(!Number.isFinite(y)){pen=false;continue;}
+      const yy=Math.max(o.ymin-3*(o.ymax-o.ymin),Math.min(o.ymax+3*(o.ymax-o.ymin),y));if(!pen){ctx.moveTo(X(x),Y(yy));pen=true;}else ctx.lineTo(X(x),Y(yy));}
+    ctx.stroke();ctx.setLineDash([]);unclip();};
+  const poly=(pts,color,width,dash)=>{clip();ctx.strokeStyle=color;ctx.lineWidth=width||2;ctx.setLineDash(dash||[]);ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(X(p[0]),Y(p[1])):ctx.moveTo(X(p[0]),Y(p[1])));ctx.stroke();ctx.setLineDash([]);unclip();};
+  const seg=(x1,y1,x2,y2,color,width,dash)=>poly([[x1,y1],[x2,y2]],color,width,dash);
+  const dot=(x,y,color,r,ring)=>{ctx.save();ctx.fillStyle=color;ctx.beginPath();ctx.arc(X(x),Y(y),r||4.5,0,2*Math.PI);ctx.fill();if(ring){ctx.strokeStyle=th.panel;ctx.lineWidth=2;ctx.stroke();}ctx.restore();};
+  const label=(x,y,text,color,dx,dy,align)=>{ctx.save();ctx.fillStyle=color;ctx.font='600 11px "IBM Plex Sans",sans-serif';ctx.textAlign=align||'left';ctx.textBaseline='middle';ctx.fillText(text,X(x)+(dx??7),Y(y)+(dy??-9));ctx.restore();};
+  return{ctx,X,Y,xInv,yInv,L,T,pw,ph,w,h,th,curve,poly,seg,dot,label};
+}
+const redrawAll=[];
+function watch(canvases,fn){redrawAll.push(fn);const ro=new ResizeObserver(()=>fn());canvases.forEach(c=>ro.observe(c));}
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>redrawAll.forEach(f=>f()));
+new MutationObserver(()=>redrawAll.forEach(f=>f())).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+/* ============================================================ small interface helpers */
+function segSet(el,attr,value){el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[attr]===String(value))));}
+function segOn(el,attr,fn){el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!el.contains(b))return;segSet(el,attr,b.dataset[attr]);fn(b.dataset[attr]);});}
+function layer(canvasId,name){const box=document.querySelector(`.legend[data-for="${canvasId}"] input[data-layer="${name}"]`);return !box||box.checked;}
+function setLayer(canvasId,name,on){const box=document.querySelector(`.legend[data-for="${canvasId}"] input[data-layer="${name}"]`);if(box){box.checked=on;box.closest('label').classList.toggle('off',!on);}}
+function legends(canvasId,fn){document.querySelectorAll(`.legend[data-for="${canvasId}"] input[data-layer]`).forEach(box=>box.addEventListener('change',()=>{box.closest('label').classList.toggle('off',!box.checked);fn();}));}
+function num(id,fallback){const v=parseFloat($(id).value);return Number.isFinite(v)&&v>0?v:fallback;}
+/* drag on a canvas: fn gets the pointer position in canvas pixels */
+function draggable(canvas,fn){let down=false;const at=e=>{const r=canvas.getBoundingClientRect();fn(e.clientX-r.left,e.clientY-r.top);};
+  canvas.style.touchAction='none';canvas.style.cursor='grab';
+  canvas.addEventListener('pointerdown',e=>{down=true;canvas.setPointerCapture(e.pointerId);at(e);});
+  canvas.addEventListener('pointermove',e=>{if(down)at(e);});
+  const up=()=>{down=false;};canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);}
+const labs={};
+
+/* numbers as the page writes them: a true minus sign, and no minus on a zero */
+const fm=(v,d)=>{const s=fmt(v,d);return /^-0(\.0+)?$/.test(s)?s.slice(1):s.replace('-','−');};
+/* the point between a and b where g changes sign, by halving the interval */
+function rootOf(g,a,b){for(let i=0;i<200;i++){const m=(a+b)/2;if(g(a)*g(m)<=0)b=m;else a=m;}return (a+b)/2;}
+/* the area between two heights over a stretch of the horizontal axis */
+function box(F,x0,x1,y0,y1,color){const c=F.ctx;c.save();c.beginPath();c.rect(F.L,F.T,F.pw,F.ph);c.clip();c.fillStyle=color;
+  c.fillRect(F.X(Math.min(x0,x1)),F.Y(Math.max(y0,y1)),Math.abs(F.X(x1)-F.X(x0)),Math.abs(F.Y(y0)-F.Y(y1)));c.restore();}
+/* the deck's Example 1: q = K^1/2 L^1/2 with a plant of 4, so q = 2 sqrt(L) and C(q) = w q^2 / 4 + 4r */
+const KBAR=4;
+/* Week 1's S-shaped technology, with a wage of 20 and a fixed cost of 300 */
+const SW=20,SF=300;
+const sq=L=>100*Math.exp(-20/L),smp=L=>2000/(L*L)*Math.exp(-20/L),sf2=L=>Math.exp(-20/L)*(40000/Math.pow(L,4)-4000/Math.pow(L,3));
+const SHUT=SW*20/sq(20);                                   /* the lowest average variable cost, at 20 workers */
+const LBREAK=rootOf(L=>SW/smp(L)-(SW*L+SF)/sq(L),20,200),BREAK=(SW*LBREAK+SF)/sq(LBREAK);   /* the lowest average cost */
+
+/* ============================================================ PART 1: isoprofit lines and the tangency */
+(function(){
+  const DEF={p:100,w:20,r:1000,L:9};const S=Object.assign({},DEF);let F=null;
+  const canvas=$('a-plot');const f=L=>2*Math.sqrt(Math.max(0,L));
+  function range(){const Ls=(S.p/S.w)*(S.p/S.w);return niceCeil(Math.max(60,1.6*Ls));}
+  function write(){['p','w','r'].forEach(k=>$('a-'+k).value=S[k]);const el=$('a-L');el.max=range();S.L=Math.max(1,Math.min(+el.max,S.L));el.value=S.L;}
+  function draw(){
+    const {p,w,r,L}=S;const q=f(L),Ls=(p/w)*(p/w),qs=f(Ls),pi=p*q-w*L-r*KBAR,best=p*qs-w*Ls-r*KBAR,xmax=range(),ymax=niceCeil(1.25*f(xmax));
+    $('a-p-v').textContent=p;$('a-w-v').textContent=w;$('a-r-v').textContent=fm(r,0);$('a-L-v').textContent=L;
+    F=frame(canvas,{xmin:0,xmax,ymin:0,ymax,xlabel:'labor L',ylabel:'output q'});const th=F.th,c=F.ctx;
+    if(layer('a-plot','set')){c.save();c.beginPath();c.rect(F.L,F.T,F.pw,F.ph);c.clip();c.fillStyle=alpha(th.constc,0.14);c.beginPath();c.moveTo(F.X(0),F.Y(0));
+      for(let i=0;i<=300;i++){const x=xmax*i/300;c.lineTo(F.X(x),F.Y(f(x)));}c.lineTo(F.X(xmax),F.Y(0));c.closePath();c.fill();c.restore();}
+    if(layer('a-plot','f'))F.curve(f,th.constc,2.5,null,0,xmax,600);
+    const line=(profit)=>(x=>(w/p)*x+(profit+r*KBAR)/p);
+    if(layer('a-plot','best')){F.curve(line(best),th.fit,2,null,0,xmax,2);F.dot(Ls,qs,th.fit,5.5,true);}
+    if(layer('a-plot','mine'))F.curve(line(pi),th.truth,2,[5,4],0,xmax,2);
+    F.dot(L,q,th.ink,6,true);
+    $('a-pt').textContent=`${fm(L,0)}, ${fm(q,2)}`;$('a-mp').textContent=fm(1/Math.sqrt(L),4);$('a-rw').textContent=fm(w/p,4);$('a-pi').textContent=fm(pi,1);
+    $('a-best').textContent=`${fm(Ls,2)}, ${fm(qs,2)}`;$('a-bpi').textContent=fm(best,1);$('a-ps').textContent=fm(best+r*KBAR,1);$('a-int').textContent=fm((best+r*KBAR)/p,2);
+    const d=1/Math.sqrt(L)-w/p;
+    $('a-note').textContent=Math.abs(L-Ls)<1e-9?`At your bundle the frontier and the isoprofit line have the same slope, ${fm(w/p,4)}: the line touches the technology set and no higher line reaches it. This is the best the firm can do.`
+      :(d>0?`At your bundle one more worker adds ${fm(1/Math.sqrt(L),4)} units and costs ${fm(w/p,4)} units of output, the real wage. The worker adds more than the worker costs: hiring raises profit, and the dashed line cuts into the technology set.`
+           :`At your bundle one more worker adds ${fm(1/Math.sqrt(L),4)} units and costs ${fm(w/p,4)} units of output, the real wage. The worker costs more than the worker adds: hiring less raises profit.`);
+  }
+  ['p','w','r','L'].forEach(k=>$('a-'+k).addEventListener('input',()=>{S[k]=+$('a-'+k).value;if(k!=='L')write();draw();}));
+  draggable(canvas,px=>{if(!F)return;S.L=Math.max(1,Math.min(+$('a-L').max,Math.round(F.xInv(px))));$('a-L').value=S.L;draw();});
+  legends('a-plot',draw);
+  function load(o){Object.assign(S,o);write();draw();}
+  $('a-reset').addEventListener('click',()=>load(DEF));
+  labs.a={load};watch([canvas],draw);write();draw();
+})();
+
+/* ============================================================ PART 2: the same problem in output */
+(function(){
+  const DEF={p:100,q:4};const S=Object.assign({},DEF);const QM=40;
+  const left=$('b-left'),right=$('b-right');const C=q=>5*q*q+4000;
+  function write(){$('b-p').value=S.p;$('b-q').value=S.q;}
+  function draw(){
+    const {p,q}=S;const qs=p/10,pi=p*q-C(q),ps=p*q-5*q*q,best=p*qs-C(qs);
+    $('b-p-v').textContent=p;$('b-q-v').textContent=q;
+    let F=frame(left,{xmin:0,xmax:QM,ymin:-5000,ymax:5000,xlabel:'output q',ylabel:'dollars',left:62});let th=F.th;
+    F.seg(0,0,QM,0,th.muted,1,[3,3]);
+    if(layer('b-left','ps'))F.curve(x=>p*x-5*x*x,th.median,2.5,null,0,QM,400);
+    if(layer('b-left','pi'))F.curve(x=>p*x-C(x),th.truth,2.5,null,0,QM,400);
+    if(layer('b-left','gap')&&q>0)F.seg(q,pi,q,ps,th.mean,2,[4,3]);
+    if(qs<=QM){F.seg(qs,-5000,qs,5000,th.constc,1,[3,3]);if(layer('b-left','pi'))F.dot(qs,best,th.constc,5,true);}
+    if(layer('b-left','ps'))F.dot(q,ps,th.median,4.5,true);
+    if(layer('b-left','pi'))F.dot(q,pi,th.ink,5.5,true);
+    F=frame(right,{xmin:0,xmax:QM,ymin:0,ymax:600,xlabel:'output q',ylabel:'dollars per unit',left:56});th=F.th;
+    if(layer('b-right','ac'))F.curve(x=>C(x)/x,th.dots,1.8,null,2,QM,400);
+    if(layer('b-right','mc'))F.curve(x=>10*x,th.truth,2.5,null,0,QM,2);
+    if(layer('b-right','p'))F.seg(0,p,QM,p,th.fit,2.5);
+    if(qs<=QM)F.dot(qs,p,th.constc,5,true);
+    F.seg(q,0,q,600,th.muted,1,[3,3]);F.dot(q,10*q,th.ink,5.5,true);
+    $('b-q2').textContent=fm(q,0);$('b-rev').textContent=fm(p*q,0);$('b-cost').textContent=fm(C(q),0);$('b-pi').textContent=fm(pi,0);$('b-ps').textContent=fm(ps,0);$('b-mc').textContent=fm(10*q,0);
+    $('b-qs').textContent=fm(qs,1);$('b-best').textContent=fm(best,0);$('b-bps').textContent=fm(best+4000,0);
+    $('b-note').textContent=q===qs?`Price equals marginal cost at this output: the last unit adds as much to revenue as to cost, and no other output gives a higher profit. The two curves on the left are 4,000 apart, the fixed cost, at every output.`
+      :(10*q<p?`One more unit would add ${fm(p,0)} to revenue and about ${fm(10*q,0)} to cost: producing more raises profit. The two curves on the left are 4,000 apart, the fixed cost, at every output.`
+              :`The last unit added ${fm(p,0)} to revenue and about ${fm(10*q,0)} to cost: producing less raises profit. The two curves on the left are 4,000 apart, the fixed cost, at every output.`);
+  }
+  ['p','q'].forEach(k=>$('b-'+k).addEventListener('input',()=>{S[k]=+$('b-'+k).value;draw();}));
+  legends('b-left',draw);legends('b-right',draw);
+  function load(o){Object.assign(S,o);write();draw();}
+  $('b-reset').addEventListener('click',()=>load(DEF));
+  labs.b={load};watch([left,right],draw);write();draw();
+})();
+
+/* ============================================================ PART 3: the second-order condition */
+(function(){
+  /* s: the S shape. up: q = L^2 / 10, whose marginal product rises throughout */
+  const TECH={s:{f:sq,mp:smp,f2:sf2,ymax:80,pmin:-450,pmax:250},up:{f:L=>L*L/10,mp:L=>L/5,f2:()=>0.2,ymax:360,pmin:-600,pmax:6000}};
+  const DEF={t:'s',p:20,L:4.25};const S=Object.assign({},DEF);const LM=60;let F1=null;
+  const left=$('c-left'),right=$('c-right'),seg=$('c-tech');
+  function write(){segSet(seg,'t',S.t);$('c-p').value=S.p;$('c-L').value=S.L;}
+  function tangencies(){const g=L=>S.p*TECH[S.t].mp(L)-SW;if(S.t==='up')return [5*SW/S.p,null];return [rootOf(g,0.5,10),rootOf(g,10,2000)];}
+  function draw(){
+    const T=TECH[S.t],{p,L}=S;const q=T.f(L),pi=p*q-SW*L-SF,tg=tangencies(),prof=x=>p*T.f(x)-SW*x-SF;
+    $('c-p-v').textContent=p;$('c-L-v').textContent=fm(L,2);
+    let F=frame(left,{xmin:0,xmax:LM,ymin:0,ymax:T.ymax,xlabel:'labor L',ylabel:'output q'});let th=F.th;F1=F;
+    const line=v=>(x=>(SW/p)*x+(v+SF)/p);
+    if(layer('c-left','f'))F.curve(T.f,th.constc,2.5,null,0.3,LM,600);
+    if(layer('c-left','tan'))tg.forEach((t,i)=>{if(t===null||t>LM)return;F.curve(line(prof(t)),i?th.fit:th.mean,1.8,null,0,LM,2);F.dot(t,T.f(t),i?th.fit:th.mean,5,true);});
+    if(layer('c-left','mine'))F.curve(line(pi),th.truth,2,[5,4],0,LM,2);
+    F.dot(L,q,th.ink,6,true);
+    F=frame(right,{xmin:0,xmax:LM,ymin:T.pmin,ymax:T.pmax,xlabel:'labor L',ylabel:'profit',left:60});th=F.th;
+    F.seg(0,0,LM,0,th.muted,1,[3,3]);F.seg(0,-SF,LM,-SF,th.dots,1,[2,3]);
+    F.curve(prof,th.truth,2.5,null,0.3,LM,600);
+    tg.forEach((t,i)=>{if(t!==null&&t<=LM)F.dot(t,prof(t),i?th.fit:th.mean,5,true);});
+    F.dot(L,pi,th.ink,5.5,true);
+    $('c-pt').textContent=`${fm(L,2)}, ${fm(q,3)}`;$('c-mp').textContent=fm(T.mp(L),4);$('c-rw').textContent=fm(SW/p,4);$('c-pi').textContent=fm(pi,2);
+    $('c-soc').textContent=fm(p*T.f2(L),4);$('c-t1').textContent=`${fm(tg[0],3)}: ${fm(prof(tg[0]),2)}`;$('c-t2').textContent=tg[1]===null?'none':`${fm(tg[1],3)}: ${fm(prof(tg[1]),2)}`;
+    $('c-zero').textContent=fm(-SF,2);
+    $('c-note').textContent=S.t==='up'?`The marginal product of this technology rises with every worker, so p·f″(L) is positive everywhere. The one point where MP_L equals the real wage, L = ${fm(tg[0],3)}, is where profit is lowest, and beyond it profit rises without limit: there is always a higher isoprofit line.`
+      :`Two points of the frontier have a marginal product equal to the real wage, ${fm(SW/p,4)}: L = ${fm(tg[0],3)}, where p·f″(L) is positive and profit is at its lowest, and L = ${fm(tg[1],3)}, where p·f″(L) is negative and profit is at its highest. Hiring no one gives ${fm(-SF,2)}.`;
+  }
+  ['p','L'].forEach(k=>$('c-'+k).addEventListener('input',()=>{S[k]=+$('c-'+k).value;draw();}));
+  segOn(seg,'t',v=>{S.t=v;S.L=v==='s'?4.25:5;write();draw();});
+  draggable(left,px=>{if(!F1)return;S.L=Math.max(1,Math.min(LM,Math.round(F1.xInv(px)*4)/4));$('c-L').value=S.L;draw();});
+  legends('c-left',draw);
+  function load(o){Object.assign(S,o);write();draw();}
+  $('c-reset').addEventListener('click',()=>load(DEF));
+  labs.c={load};watch([left,right],draw);write();draw();
+})();
+
+/* ============================================================ PART 4: profit, loss, shutdown and supply */
+(function(){
+  /* ex: the deck's example, C(q) = 5q^2 + 4,000. s: the S-shaped technology, with its curves traced by labor */
+  const DEF={t:'ex',p:100};const S=Object.assign({},DEF);
+  const canvas=$('d-plot'),seg=$('d-tech');
+  const R={ex:{min:0,max:320,step:10,qmax:40,ymax:400,def:100},s:{min:8,max:30,step:0.5,qmax:80,ymax:40,def:20}};
+  function write(){segSet(seg,'t',S.t);const r=R[S.t],el=$('d-p');el.min=r.min;el.max=r.max;el.step=r.step;el.value=S.p;}
+  function badge(kind,text){const el=$('d-badge');el.textContent=text;el.className='badge '+kind;}
+  function draw(){
+    const {t,p}=S;const r=R[t];let q,ac,avc,fc,shut,brk,would=null;
+    if(t==='ex'){q=p/10;ac=q>0?5*q+4000/q:NaN;avc=5*q;fc=4000;shut=0;brk=200*Math.SQRT2;}
+    else{fc=SF;shut=SHUT;brk=BREAK;const L=rootOf(x=>p*smp(x)-SW,10,2000);would={L,q:sq(L),ps:p*sq(L)-SW*L};
+      if(p>=SHUT){q=sq(L);ac=(SW*L+SF)/q;avc=SW*L/q;}else{q=0;ac=NaN;avc=NaN;}}
+    const ps=q>0?(p-avc)*q:0,pi=ps-fc;
+    $('d-p-v').textContent=fm(p,t==='ex'?0:1);
+    const F=frame(canvas,{xmin:0,xmax:r.qmax,ymin:0,ymax:r.ymax,xlabel:'output q',ylabel:'dollars per unit',left:56});const th=F.th;
+    if(q>0&&layer('d-plot','ps'))box(F,0,q,avc,p,alpha(th.fit,0.16));
+    if(q>0&&layer('d-plot','pi'))box(F,0,q,ac,p,alpha(pi>=0?th.constc:th.truth,0.28));
+    if(t==='ex'){
+      if(layer('d-plot','ac'))F.curve(x=>5*x+4000/x,th.dots,2,null,2,r.qmax,400);
+      if(layer('d-plot','avc'))F.curve(x=>5*x,th.median,2,null,0,r.qmax,2);
+      if(layer('d-plot','mc'))F.curve(x=>10*x,th.truth,2,null,0,r.qmax,2);
+      if(layer('d-plot','sup'))F.seg(0,0,r.qmax,10*r.qmax,th.mean,4.5);
+    }else{
+      const Ls=Array.from({length:600},(_,i)=>1.5+i*0.25);
+      if(layer('d-plot','ac'))F.poly(Ls.map(L=>[sq(L),(SW*L+SF)/sq(L)]),th.dots,2);
+      if(layer('d-plot','avc'))F.poly(Ls.map(L=>[sq(L),SW*L/sq(L)]),th.median,2);
+      if(layer('d-plot','mc'))F.poly(Ls.map(L=>[sq(L),SW/smp(L)]),th.truth,2);
+      if(layer('d-plot','sup')){F.seg(0,0,0,SHUT,th.mean,6);F.seg(0,SHUT,sq(20),SHUT,th.mean,1.5,[4,4]);F.poly(Ls.filter(L=>L>=20).map(L=>[sq(L),SW/smp(L)]),th.mean,4.5);}
+    }
+    if(layer('d-plot','p'))F.seg(0,p,r.qmax,p,th.fit,2.5);
+    F.dot(q,p,th.ink,6,true);
+    $('d-pr').textContent=fm(p,t==='ex'?0:1);$('d-q').textContent=fm(q,t==='ex'?1:3);$('d-ac').textContent=q>0?fm(ac,t==='ex'?2:3):'–';$('d-avc').textContent=q>0?fm(avc,t==='ex'?1:3):'–';
+    $('d-pi').textContent=fm(pi,t==='ex'?1:2);$('d-ps').textContent=fm(ps,t==='ex'?1:2);$('d-shut').textContent=fm(shut,t==='ex'?0:2);$('d-brk').textContent=fm(brk,2);
+    if(q===0){badge('bad','Shut down');
+      $('d-note').textContent=t==='ex'?`At a price of zero the firm sells nothing and loses its fixed cost, 4,000.`
+        :`The price is below the lowest average variable cost, ${fm(SHUT,2)}. Producing where price equals marginal cost, ${fm(would.q,3)} units, would bring in ${fm(-would.ps,2)} less than the labor costs, for a loss of ${fm(SF-would.ps,2)}. Shutting down loses only the fixed cost, ${fm(SF,2)}.`;}
+    else if(pi>=0){badge('ok','Profit');$('d-note').textContent=`The price is above the average cost at this output, ${fm(ac,t==='ex'?2:3)}, so every unit earns ${fm(p-ac,t==='ex'?2:3)} on average: the green rectangle is the profit.`;}
+    else{badge('warn','A loss, and it produces');
+      $('d-note').textContent=`The price is below the average cost, ${fm(ac,t==='ex'?2:3)}, so the firm loses ${fm(-pi,t==='ex'?1:2)}: the red rectangle. It is above the average variable cost, ${fm(avc,t==='ex'?1:3)}, so producing earns a producer surplus of ${fm(ps,t==='ex'?1:2)} toward the fixed cost of ${fm(fc,0)}. Shutting down would lose all ${fm(fc,0)}.`;}
+  }
+  $('d-p').addEventListener('input',()=>{S.p=+$('d-p').value;draw();});
+  segOn(seg,'t',v=>{S.t=v;S.p=R[v].def;write();draw();});
+  legends('d-plot',draw);
+  function load(o){Object.assign(S,o);write();draw();}
+  $('d-reset').addEventListener('click',()=>load(DEF));
+  labs.d={load};watch([canvas],draw);write();draw();
+})();
+
+/* ============================================================ PART 5: constant marginal cost */
+(function(){
+  const DEF={p:6,q:50};const S=Object.assign({},DEF);const c=5,FC=100,QM=100;
+  const left=$('e-left'),right=$('e-right');
+  function write(){$('e-p').value=S.p;$('e-q').value=S.q;}
+  function draw(){
+    const {p,q}=S;const pi=(p-c)*q-FC;
+    $('e-p-v').textContent=fm(p,1);$('e-q-v').textContent=q;
+    let F=frame(left,{xmin:0,xmax:QM,ymin:-400,ymax:200,xlabel:'output q',ylabel:'profit',left:56});let th=F.th;
+    F.seg(0,0,QM,0,th.muted,1,[3,3]);
+    F.seg(0,-FC,QM,(p-c)*QM-FC,th.truth,2.5);F.dot(q,pi,th.ink,5.5,true);
+    F=frame(right,{xmin:0,xmax:QM,ymin:0,ymax:10,xlabel:'output q',ylabel:'dollars per unit'});th=F.th;
+    if(p!==c)box(F,0,q,c,p,alpha(p>c?th.constc:th.truth,0.25));
+    F.seg(0,c,QM,c,th.truth,2.5);F.seg(0,p,QM,p,th.fit,2.5);F.dot(q,p,th.ink,5.5,true);
+    $('e-pr').textContent=fm(p,1);$('e-c').textContent=fm(c,1);$('e-m').textContent=fm(p-c,1);$('e-qq').textContent=q;$('e-pi').textContent=fm(pi,1);
+    $('e-best').textContent=p<c?'0':(p===c?'any output':'none');
+    $('e-note').textContent=p<c?`Every unit sells for ${fm(c-p,1)} less than it costs to make. Profit falls with each unit, so the best output is zero, where the firm loses only its fixed cost, 100.`
+      :(p===c?`Every unit sells for exactly what it costs to make. Profit is −100 at every output: any output is as good as any other.`
+             :`Every unit sells for ${fm(p-c,1)} more than it costs to make, and that margin never shrinks. Profit rises with each unit without limit, so no output is the best one.`);
+  }
+  ['p','q'].forEach(k=>$('e-'+k).addEventListener('input',()=>{S[k]=+$('e-'+k).value;draw();}));
+  function load(o){Object.assign(S,o);write();draw();}
+  $('e-reset').addEventListener('click',()=>load(DEF));
+  labs.e={load};watch([left,right],draw);write();draw();
+})();
+
+/* show one of two side-by-side panels at full width, or both */
+document.querySelectorAll('.two').forEach(two=>{
+  const panes=[...two.querySelectorAll(':scope > .panel')];
+  two.addEventListener('click',e=>{const b=e.target.closest('.paneseg button');if(!b)return;const me=b.closest('.panel'),other=panes.find(p=>p!==me);
+    if(b.dataset.act==='hide'){me.hidden=true;other.hidden=false;other.classList.add('span2');}else{panes.forEach(p=>{p.hidden=false;p.classList.remove('span2');});}
+    const both=panes.every(p=>!p.hidden);
+    panes.forEach(p=>p.querySelectorAll('.paneseg button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.act==='both'&&both))));
+  });
+});
+
+/* ============================================================ settings buttons, the script tabs, the equations */
+document.querySelectorAll('button[data-lab][data-load]').forEach(b=>b.addEventListener('click',()=>{
+  labs[b.dataset.lab].load(JSON.parse(b.dataset.load));
+  $('lab-'+b.dataset.lab).scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+}));
+const codeSeg=document.querySelector('.code-seg');
+if(codeSeg)segOn(codeSeg,'lang',lang=>{$('code-r').hidden=lang!=='r';$('code-py').hidden=lang!=='py';});
+document.querySelectorAll('button.copy').forEach(b=>b.addEventListener('click',()=>{
+  navigator.clipboard.writeText($(b.dataset.target).textContent).then(()=>{const t=b.textContent;b.textContent='Copied';setTimeout(()=>{b.textContent=t;},1500);});
+}));
+window.addEventListener('DOMContentLoaded',()=>{
+  if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code'],throwOnError:false});
+});
+})();
+</script>
+</body>
+</html>

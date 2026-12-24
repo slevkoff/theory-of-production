@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Practice Midterm 1 (A and B)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../katex/katex.min.css">
+<script defer src="../katex/katex.min.js"></script>
+<script defer src="../katex/auto-render.min.js"></script>
+<style>
+/* The problem-set page: one column of prose in the lab pages' type and colors, with a Solution under every part.
+   Printed, it is the questions alone. */
+:root{
+  --bg:#F3F6FA; --panel:#FFFFFF; --ink:#1B2733; --muted:#51606F; --rule:#D3DEE9; --rule-soft:#E6EDF4;
+  --accent:#0074C8; --accent-ink:#FFFFFF; --fit:#003B70; --truth:#C8372D; --const:#2E7D32; --mean:#B45309; --focus:#0074C8;
+  --font:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  box-sizing:border-box;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#00182F; --panel:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --accent:#75BEE9; --accent-ink:#00182F; --fit:#8CCBF0; --truth:#F0564A; --const:#7BD38F; --mean:#F2B46A; --focus:#9FD2F1; color-scheme:dark;
+  }
+}
+*,*::before,*::after{box-sizing:inherit;}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;}
+main{max-width:820px;margin:0 auto;padding:28px 18px 80px;}
+h1{font-size:clamp(1.6rem,3.2vw,2.2rem);line-height:1.15;font-weight:600;letter-spacing:-.01em;margin:0 0 10px;text-wrap:balance;}
+h2{font-size:1.3rem;font-weight:600;margin:44px 0 8px;}
+h2 .partno{display:block;font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:4px;}
+h3{font-size:1.05rem;font-weight:600;margin:30px 0 6px;}
+h3 .tag{font-size:.72rem;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--rule-soft);color:var(--muted);margin-left:8px;vertical-align:middle;}
+p{margin:0 0 12px;}
+a{color:var(--accent);}
+.links{font-size:.95rem;margin:0 0 .6rem;}
+.lede{font-size:1.06rem;color:var(--muted);}
+.katex{font-size:1.06em;}
+.katex-display{margin:.6em 0;overflow-x:auto;overflow-y:hidden;}
+.problem{border-top:1px solid var(--rule);margin-top:26px;}
+ol.parts{list-style:lower-alpha;padding-left:26px;margin:10px 0 0;}
+ol.parts > li{margin:0 0 14px;padding:10px 14px;background:var(--panel);border:1px solid var(--rule);border-radius:8px;}
+ol.parts > li::marker{font-weight:600;color:var(--accent);}
+ol.parts > li > p:last-of-type{margin-bottom:0;}
+.sol{margin-top:10px;border-top:1px dashed var(--rule);padding-top:6px;}
+.sol summary{cursor:pointer;font-weight:600;font-size:.86rem;color:var(--accent);list-style:none;display:inline-block;padding:3px 10px;border:1px solid var(--accent);border-radius:999px;user-select:none;}
+.sol summary::-webkit-details-marker{display:none;}
+.sol summary::before{content:'Show ';}
+.sol[open] summary::before{content:'Hide ';}
+.sol[open] summary{background:var(--accent);color:var(--accent-ink);}
+.sol p{margin:10px 0 2px;font-size:.96rem;}
+.sol table{display:block;max-width:100%;overflow-x:auto;border-collapse:collapse;font-size:.94rem;margin:8px 0 4px;font-variant-numeric:tabular-nums;}
+.sol th,.sol td{padding:5px 12px;border-bottom:1px solid var(--rule-soft);text-align:left;}
+.sol th{font-weight:600;color:var(--muted);font-size:.84rem;}
+figure{margin:10px 0 4px;}
+figure svg{display:block;max-width:420px;width:100%;height:auto;}
+figcaption{font-size:.84rem;color:var(--muted);margin-top:4px;}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 4px;}
+.tools button{font:inherit;font-size:.88rem;font-weight:600;padding:6px 12px;border-radius:7px;border:1px solid var(--accent);background:var(--panel);color:var(--accent);cursor:pointer;}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;}
+@media print{
+  :root{--bg:#fff;--panel:#fff;--ink:#000;--muted:#333;--rule:#bbb;--accent:#000;}
+  body{font-size:11.5pt;}
+  main{max-width:none;padding:0;}
+  .sol,.tools,.links,.screen-only{display:none!important;}
+  ol.parts > li{border:0;padding:2px 0;break-inside:avoid;}
+  .problem{break-inside:auto;}
+  h2,h3{break-after:avoid;break-inside:avoid;}
+  h2{margin-top:22pt;}
+  a{color:inherit;text-decoration:none;}
+}
+/* The review pages: a page holds one exam or two, and each exam starts on a new sheet when printed. */
+h2.exam{font-size:1.5rem;margin:56px 0 0;padding-top:22px;border-top:2px solid var(--ink);}
+h2.exam .partno{display:block;font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:4px;}
+h3.part{font-size:1.2rem;margin:34px 0 8px;}
+h3.part .partno{display:block;font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:4px;}
+h4{font-size:1.05rem;font-weight:600;margin:30px 0 6px;}
+.where{margin-top:40px;}
+.where table{display:block;max-width:100%;overflow-x:auto;border-collapse:collapse;font-size:.94rem;margin:8px 0 4px;}
+.where th,.where td{padding:5px 12px;border-bottom:1px solid var(--rule-soft);text-align:left;vertical-align:top;}
+.where th{font-weight:600;color:var(--muted);font-size:.84rem;}
+.where td:last-child{white-space:nowrap;}
+@media print{
+  section.exam + section.exam{break-before:page;}
+  h2.exam{border-top:0;padding-top:0;margin-top:14pt;}
+  section.exam + section.exam h2.exam{margin-top:0;}
+  h2{margin-top:16pt;}
+  h3.part{margin:14pt 0 4pt;}
+  h3,h4{break-after:avoid;break-inside:avoid;margin-top:10pt;}
+  .problem{break-inside:avoid;margin-top:10pt;}
+  ol.parts{margin-top:4pt;}
+  ol.parts > li{margin-bottom:4pt;}
+}
+</style>
+</head>
+<body>
+<main>
+<p class="links"><a href="../">The Theory of Production</a> · <a href="practice-midterm-1.pdf">Questions only (PDF)</a></p>
+<h1>Practice Midterm 1: technology and cost</h1>
+<p class="lede">The Theory of Production, a review of Weeks 1 to 5. Two practice exams, A and B, on technology and cost. Each has three statements to evaluate and two problems.</p>
+<p>Throughout, a firm produces output \(q\) from capital \(K\) and labor \(L\), whose prices are the rental rate \(r\) and the wage \(w\). \(MP\) and \(AP\) are the marginal and the average product of an input. The MRTS is the slope of an isoquant drawn with labor on the horizontal axis; it is negative, and \(|MRTS|\) is its magnitude. \(C\), \(AC\) and \(MC\) are total, average and marginal cost.</p>
+<p class="screen-only">Work an exam whole, in one sitting, with the solutions closed; then open them and check. Exam B is a second try at the same material, and between them the two exams draw on every week from 1 to 5. Every question here is also in a weekly problem set, and each exam ends with a list of the week that teaches each question.</p>
+<div class="tools"><button type="button" id="open-all">Show all solutions</button><button type="button" id="close-all">Hide all solutions</button></div>
+
+<section class="exam" id="exam-a">
+<h2 class="exam"><span class="partno">Practice Midterm 1</span>Exam A</h2>
+<h3 class="part"><span class="partno">Part I</span>Evaluate each statement</h3>
+<p>Say whether each statement is true, false or true only under a condition, and explain. Use a diagram or an equation where it helps.</p>
+<ol class="parts">
+<!-- also in the Week 1 problem set, Part I. Source: Practice Midterm 1A, Part I, statement a -->
+<li class="ps-part"><p>Isoquants of a technology cannot cross if the technology is well behaved.</p>
+<details class="sol"><summary>Solution</summary>
+<p>True. Suppose the isoquants for two outputs \(q_1\) and \(q_2\), with \(q_2 \gt q_1\), crossed at a bundle A. Because they cross, on one side of A the isoquant for the higher output \(q_2\) lies below and to the left of the isoquant for \(q_1\). Pick a bundle B on the \(q_2\) isoquant there and a bundle C on the \(q_1\) isoquant, up and to the right of B.</p>
+<p>C has more of both inputs than B, yet C makes \(q_1\) and B makes the larger \(q_2\). Moving from B to C adds to both inputs and lowers output, which monotonicity rules out. There is a second problem at A itself: it would be on two isoquants, and a bundle has one most output, \(f(K, L)\), not two. So for a well-behaved technology the isoquants never cross.</p>
+</details></li>
+<!-- also in the Week 2 problem set, Part I. Source: Practice Midterm 1A, Part I, statement b (also in the Question Pool) -->
+<li class="ps-part"><p>The set of positive integers is a convex set.</p>
+<details class="sol"><summary>Solution</summary>
+<p>False. A set is convex if the whole segment between any two of its points lies in the set. Take the integers 1 and 2. Their average, \(1\tfrac12\), lies on the segment between them and is not a positive integer. One pair of points whose segment leaves the set is enough, and here every pair of different integers is such a pair. The positive real numbers, by contrast, are a convex set.</p>
+</details></li>
+<!-- also in the Week 2 problem set, Part I. Source: Practice Midterm 1A, Part I, statement c -->
+<li class="ps-part"><p>The magnitude of the slope of an isoquant is equal to the ratio of the average products of the inputs.</p>
+<details class="sol"><summary>Solution</summary>
+<p>False in general. The magnitude of the slope of an isoquant is the ratio of the marginal products, \(|MRTS| = MP_L/MP_K\), not of the average products.</p>
+<p>The ratio of the average products is the same for every technology:</p>
+<p>\[\frac{AP_L}{AP_K} = \frac{q/L}{q/K} = \frac{K}{L}.\]</p>
+<p>So the statement claims that \(|MRTS| = K/L\) always. For the linear technology \(q = 2K + 4L\) the magnitude of the slope is 2 at every bundle, whatever \(K/L\) is. The two ratios agree only for special technologies. One is \(q = K^{1/2}L^{1/2}\), where \(MP_L/MP_K = K/L\); for \(q = K^{a}L^{b}\) in general, \(|MRTS| = (b/a)(K/L)\), which equals \(K/L\) only when the two exponents are equal.</p>
+</details></li>
+</ol>
+<h3 class="part"><span class="partno">Part II</span>Problems</h3>
+<section class="problem">
+<h4>Problem 1. A worried manager</h4>
+<p>A friend manages a firm whose inputs are, by all accounts, perfect substitutes for one another. He is worried: the average product of his labor only ever falls as he hires more workers. He remembers from a first course in economics that the average product of labor should rise to a maximum and then fall, in an inverted U.</p>
+<ol class="parts">
+<!-- also in the Week 1 problem set, Problem 3. Source: Practice Midterm 1A, Part II, #1 -->
+<li class="ps-part"><p>Should your friend be worried that his firm does not show that pattern? Explain.</p>
+<details class="sol"><summary>Solution</summary>
+<p>No. The inverted U belongs to one kind of technology, the S-shaped one, where the marginal product rises at low levels of an input and falls later. Nothing says his firm's technology is of that kind. If his inputs are perfect substitutes, his production function is linear, for instance</p>
+<p>\[q = aL + bK, \qquad AP_L = \frac{q}{L} = a + \frac{bK}{L}.\]</p>
+<p>With capital fixed, the average product of labor falls as labor rises, at every level of labor, and approaches \(a\) from above as the workforce grows. A falling average product is exactly what his technology predicts. Nothing is wrong with the firm.</p>
+</details></li>
+<!-- also in the Week 1 problem set, Problem 3. Source: Practice Midterm 1A, Part II, #1 -->
+<li class="ps-part"><p>How else could he raise the average product of his labor, without letting anyone go?</p>
+<details class="sol"><summary>Solution</summary>
+<p>Hiring more workers lowers the average product, and he does not want to hire fewer. The other way is in the formula: \(AP_L = a + bK/L\) rises with capital. Equipping the same workers with more capital raises output per worker,</p>
+<p>\[\frac{\partial AP_L}{\partial K} = \frac{b}{L} \gt 0.\]</p>
+<p>Whether that is worth doing is another matter: output per worker is not profit, and the extra capital has to be paid for. That question cannot be answered without the prices of the inputs.</p>
+</details></li>
+</ol>
+</section>
+<section class="problem">
+<h4>Problem 2. The CES technology</h4>
+<p>A two-input CES technology is written</p>
+<p>\[q = f(K, L) = A\Bigl[\alpha L^{\frac{\sigma-1}{\sigma}} + \beta K^{\frac{\sigma-1}{\sigma}}\Bigr]^{\frac{\gamma\sigma}{\sigma-1}},\]</p>
+<p>where \(A\), \(\alpha\), \(\beta\), \(\gamma\) and \(\sigma\) are positive constants and \(\sigma\) is not 1.</p>
+<ol class="parts">
+<!-- also in the Week 2 problem set, Problem 3. Source: Practice Midterm 1A, Part II, #2, parts a to c (also in the Question Pool). Part d is in the Week 4 set. -->
+<li class="ps-part"><p>What role does the parameter \(A\) play in the technology? Explain.</p>
+<details class="sol"><summary>Solution</summary>
+<p>\(A\) is the total factor productivity of the technology. It multiplies the output of every bundle by the same factor: with a higher \(A\) the same inputs make more. It measures the part of output that the amounts of the inputs do not account for, and is used as a measure of how efficient a technology is.</p>
+<p>It does not change the shape of the isoquants. Both marginal products are proportional to \(A\), so it cancels in their ratio, as part c shows. A higher \(A\) leaves the isoquant map where it is and attaches a larger output to each curve.</p>
+</details></li>
+<!-- also in the Week 2 problem set, Problem 3. Source: Practice Midterm 1A, Part II, #2, parts a to c (also in the Question Pool). Part d is in the Week 4 set. -->
+<li class="ps-part"><p>What property of the technology does the parameter \(\gamma\) control? Explain.</p>
+<details class="sol"><summary>Solution</summary>
+<p>Its returns to scale. Write \(p = (\sigma - 1)/\sigma\), so that the outer exponent is \(\gamma/p\), and scale both inputs by \(\lambda\):</p>
+<p>\[f(\lambda K, \lambda L) = A\bigl[\alpha\lambda^{p}L^{p} + \beta\lambda^{p}K^{p}\bigr]^{\gamma/p} = \bigl(\lambda^{p}\bigr)^{\gamma/p}A\bigl[\alpha L^{p} + \beta K^{p}\bigr]^{\gamma/p} = \lambda^{\gamma}f(K, L).\]</p>
+<p>The technology is homogeneous of degree \(\gamma\). For \(\lambda \gt 1\), it has decreasing returns to scale if \(\gamma \lt 1\), constant returns if \(\gamma = 1\) and increasing returns if \(\gamma \gt 1\).</p>
+</details></li>
+<!-- also in the Week 2 problem set, Problem 3. Source: Practice Midterm 1A, Part II, #2, parts a to c (also in the Question Pool). Part d is in the Week 4 set. -->
+<li class="ps-part"><p>What property of the technology does the parameter \(\sigma\) control? Explain.</p>
+<details class="sol"><summary>Solution</summary>
+<p>The elasticity of substitution between the inputs, which measures how sharply the isoquants bend. By the chain rule, with \(p = (\sigma-1)/\sigma\) and \(B\) for the bracket,</p>
+<p>\[MP_L = \frac{\gamma}{p}\,A\,B^{\frac{\gamma}{p}-1}\cdot \alpha p\,L^{p-1}, \qquad MP_K = \frac{\gamma}{p}\,A\,B^{\frac{\gamma}{p}-1}\cdot \beta p\,K^{p-1},\]</p>
+<p>and everything but the last factor cancels in the ratio. Since \(p - 1 = -1/\sigma\),</p>
+<p>\[|MRTS| = \frac{MP_L}{MP_K} = \frac{\alpha}{\beta}\left(\frac{K}{L}\right)^{1/\sigma} \quad\Longrightarrow\quad \ln\frac{K}{L} = \sigma\ln|MRTS| - \sigma\ln\frac{\alpha}{\beta}, \qquad \frac{d\ln (K/L)}{d\ln |MRTS|} = \sigma.\]</p>
+<p>Neither \(A\) nor \(\gamma\) appears: they do not affect the shape of an isoquant. As \(\sigma\) falls toward zero the isoquants approach the right angles of a fixed-proportions technology, along which the input ratio does not change however the slope changes. As \(\sigma\) grows without limit they approach the parallel straight lines of a linear technology, the case of perfect substitutes. As \(\sigma\) approaches 1 the technology approaches the Cobb-Douglas form.</p>
+</details></li>
+<!-- also in the Week 4 problem set, Problem 3, where alpha multiplies capital and beta labor, so that its answer has alpha/beta where this one has beta/alpha. Source: Practice Midterm 1A, Part II, #2 d -->
+<li class="ps-part"><p>Find the output expansion path: the equation that gives the cost-minimizing balance of the two inputs at any output, when the input prices \((w, r)\) are constant.</p>
+<details class="sol"><summary>Solution</summary>
+<p>The expansion path is the tangency condition, \(|MRTS| = w/r\). Part c found the slope of the isoquant, so</p>
+<p>\[\frac{\alpha}{\beta}\Bigl(\frac{K}{L}\Bigr)^{\frac{1}{\sigma}} = \frac{w}{r} \quad\Longrightarrow\quad K = \Bigl(\frac{\beta}{\alpha}\,\frac{w}{r}\Bigr)^{\sigma} L.\]</p>
+<p>The path is a ray from the origin. Its slope, the capital-labor ratio, is \(\bigl(\tfrac{\beta}{\alpha}\tfrac{w}{r}\bigr)^{\sigma}\): a rise of 1 percent in the wage relative to the rental rate raises the ratio by \(\sigma\) percent. The larger \(\sigma\) is, the more the ratio moves when relative prices change. Neither \(A\) nor \(\gamma\) appears, so scaling the technology up or changing its returns to scale leaves the path where it is.</p>
+</details></li>
+</ol>
+</section>
+<div class="where screen-only">
+<h3 class="part">Where each question is taught</h3>
+<table>
+<tr><th>Question</th><th>Week</th><th>Open</th></tr>
+<tr><td>Part I, a</td><td>Week 1: Technology sets and production functions</td><td><a href="../w01/problem-set.html">problem set</a> · <a href="../w01/">lab</a></td></tr>
+<tr><td>Part I, b and c</td><td>Week 2: Isoquants, substitution and returns to scale</td><td><a href="../w02/problem-set.html">problem set</a> · <a href="../w02/">lab</a></td></tr>
+<tr><td>Problem 1</td><td>Week 1: Technology sets and production functions</td><td><a href="../w01/problem-set.html">problem set</a> · <a href="../w01/">lab</a></td></tr>
+<tr><td>Problem 2, a to c</td><td>Week 2: Isoquants, substitution and returns to scale</td><td><a href="../w02/problem-set.html">problem set</a> · <a href="../w02/">lab</a></td></tr>
+<tr><td>Problem 2, d</td><td>Week 4: The Lagrangian and the long-run cost function</td><td><a href="../w04/problem-set.html">problem set</a> · <a href="../w04/">lab</a></td></tr>
+</table>
+</div>
+</section>
+
+<section class="exam" id="exam-b">
+<h2 class="exam"><span class="partno">Practice Midterm 1</span>Exam B</h2>
+<h3 class="part"><span class="partno">Part I</span>Evaluate each statement</h3>
+<p>Say whether each statement is true, false or true only under a condition, and explain. Use a diagram or an equation where it helps.</p>
+<ol class="parts">
+<!-- also in the Week 4 problem set, Part I. Source: Practice Midterm 1B, Part I, statement a -->
+<li class="ps-part"><p>If the technology is not convex, a bundle at which the ratio of input prices equals the magnitude of the MRTS may fail to minimize the firm's long-run cost of producing a given output.</p>
+<details class="sol"><summary>Solution</summary>
+<p>True. The tangency condition \(MP_L/MP_K = w/r\) comes from the first-order conditions, and those hold wherever the cost stops changing as the firm moves along the isoquant. With an isoquant that is not bowed toward the origin everywhere, that can happen at more than one bundle.</p>
+<figure>
+<svg viewBox="0 0 420 300" role="img" aria-label="A nonconvex isoquant with two bundles, A and B, where an isocost line is tangent to it; the line through A is lower">
+<line x1="46" y1="262" x2="404" y2="262" stroke="var(--rule)" stroke-width="1.5"/><line x1="46" y1="262" x2="46" y2="22" stroke="var(--rule)" stroke-width="1.5"/>
+<text x="404" y="284" font-size="12" fill="var(--muted)" text-anchor="end">labor L</text><text x="52" y="24" font-size="12" fill="var(--muted)">capital K</text>
+<line x1="46.0" y1="146.3" x2="328.5" y2="262.0" stroke="var(--const)" stroke-width="2" stroke-dasharray="6 4"/>
+<line x1="46.0" y1="116.7" x2="400.8" y2="262.0" stroke="var(--mean)" stroke-width="2"/>
+<polyline points="78.2,25.0 80.0,37.4 81.8,48.7 83.6,58.8 85.4,68.1 87.2,76.5 89.0,84.2 90.8,91.3 92.5,97.9 94.3,104.0 96.1,109.6 97.9,114.9 99.7,119.8 101.5,124.4 103.3,128.7 105.1,132.7 106.9,136.5 108.7,140.1 110.4,143.5 112.2,146.7 114.0,149.7 115.8,152.6 117.6,155.3 119.4,157.9 121.2,160.4 123.0,162.7 124.8,165.0 126.5,167.1 128.3,169.1 130.1,171.1 131.9,173.0 133.7,174.7 135.5,176.4 137.3,178.1 139.1,179.6 140.9,181.1 142.7,182.5 144.4,183.9 146.2,185.2 148.0,186.4 149.8,187.6 151.6,188.7 153.4,189.7 155.2,190.7 157.0,191.6 158.8,192.4 160.6,193.2 162.3,193.9 164.1,194.6 165.9,195.1 167.7,195.6 169.5,196.0 171.3,196.3 173.1,196.6 174.9,196.7 176.7,196.8 178.5,196.8 180.2,196.7 182.0,196.5 183.8,196.1 185.6,195.7 187.4,195.2 189.2,194.6 191.0,193.9 192.8,193.1 194.6,192.1 196.4,191.1 198.2,190.0 199.9,188.8 201.7,187.6 203.5,186.2 205.3,184.8 207.1,183.3 208.9,181.8 210.7,180.2 212.5,178.6 214.3,177.0 216.1,175.4 217.8,173.7 219.6,172.1 221.4,170.6 223.2,169.1 225.0,167.6 226.8,166.2 228.6,165.0 230.4,163.8 232.2,162.8 234.0,161.8 235.7,161.1 237.5,160.4 239.3,160.0 241.1,159.7 242.9,159.6 244.7,159.7 246.5,159.9 248.3,160.3 250.1,161.0 251.9,161.7 253.6,162.7 255.4,163.9 257.2,165.2 259.0,166.6 260.8,168.2 262.6,170.0 264.4,171.8 266.2,173.8 268.0,175.9 269.8,178.0 271.5,180.2 273.3,182.5 275.1,184.8 276.9,187.2 278.7,189.5 280.5,191.9 282.3,194.3 284.1,196.6 285.9,198.9 287.7,201.1 289.4,203.3 291.2,205.5 293.0,207.5 294.8,209.5 296.6,211.5 298.4,213.3 300.2,215.0 302.0,216.7 303.8,218.3 305.6,219.8 307.3,221.2 309.1,222.5 310.9,223.8 312.7,224.9 314.5,226.0 316.3,227.0 318.1,227.9 319.9,228.8 321.7,229.6 323.5,230.3 325.2,231.0 327.0,231.6 328.8,232.2 330.6,232.7 332.4,233.2 334.2,233.7 336.0,234.1 337.8,234.5 339.6,234.8 341.4,235.1 343.1,235.4 344.9,235.7 346.7,236.0 348.5,236.2 350.3,236.5 352.1,236.7 353.9,236.9 355.7,237.1 357.5,237.3 359.2,237.4 361.0,237.6 362.8,237.8 364.6,237.9 366.4,238.1 368.2,238.2 370.0,238.4 371.8,238.5 373.6,238.6 375.4,238.8 377.1,238.9 378.9,239.0 380.7,239.2 382.5,239.3 384.3,239.4 386.1,239.5 387.9,239.7 389.7,239.8 391.5,239.9 393.3,240.0 395.1,240.1 396.8,240.2 398.6,240.3 400.4,240.5 402.2,240.6 404.0,240.7" fill="none" stroke="var(--fit)" stroke-width="2.5"/>
+<circle cx="160.7" cy="193.3" r="5" fill="var(--const)"/><text x="142.7" y="209.3" font-size="13" font-weight="600" fill="var(--const)">A</text>
+<circle cx="322.6" cy="230.0" r="5" fill="var(--mean)"/><text x="331.6" y="221.0" font-size="13" font-weight="600" fill="var(--mean)">B</text>
+<text x="350.4" y="230.5" font-size="12" fill="var(--fit)">isoquant</text>
+</svg>
+<figcaption>Bundles A and B both satisfy the tangency condition. Only A is on the lowest isocost line that reaches the isoquant.</figcaption></figure>
+<p>In the figure the isocost lines through A and B are parallel, so both bundles satisfy the condition, but the line through B is farther from the origin: B costs more than A for the same output. A bundle between them where the slopes are also equal would be a local maximum of cost. Tangency is necessary for an interior minimum and is not sufficient unless the isoquant is convex.</p>
+</details></li>
+<!-- also in the Week 2 problem set, Part I. Source: Practice Midterm 1B, Part I, statement b -->
+<li class="ps-part"><p>A firm can always double all of its inputs by building a second plant identical to its first and running the two side by side. This replication argument is consistent with decreasing returns to scale.</p>
+<details class="sol"><summary>Solution</summary>
+<p>False. Two identical plants use twice the inputs of one and make twice its output. So a firm that doubles every input can always at least double its output: \(f(2K, 2L) \ge 2 f(K, L)\). Decreasing returns to scale says \(f(2K, 2L) \lt 2 f(K, L)\), which the argument rules out. The replication argument is consistent with constant returns to scale and with increasing returns, where one large plant does better than two small ones.</p>
+<p>When a technology does seem to have decreasing returns, the usual explanation is that some input was not doubled: the owner's attention, a site, a licence. Then the experiment was not a doubling of all inputs.</p>
+</details></li>
+<!-- also in the Week 5 problem set, Part I. Source: Practice Midterm 1B, Part I, statement c -->
+<li class="ps-part"><p>The elasticity of substitution measures the response of output to changes in the input bundle, holding prices constant.</p>
+<details class="sol"><summary>Solution</summary>
+<p>False. What the statement describes is an elasticity of output: the percentage change in output for a 1 percent change in an input (for \(q = K^{\alpha}L^{\beta}\), the exponents \(\alpha\) and \(\beta\)), or in all inputs together, which is returns to scale.</p>
+<p>The elasticity of substitution holds output fixed. It is measured along one isoquant, and it compares two ratios:</p>
+<p>\[\sigma = \frac{\%\Delta (K/L)}{\%\Delta |MRTS|} = \frac{\partial \ln (K/L)}{\partial \ln |MRTS|}.\]</p>
+<p>It says how far the input ratio moves when the slope of the isoquant changes by 1 percent, and so how sharply the isoquant bends: near zero for fixed proportions, 1 for Cobb-Douglas, without limit for perfect substitutes. Nor are prices held constant when it is put to use. At a cost minimum the slope of the isoquant equals the price ratio, so the elasticity of substitution is exactly a response to a change in relative prices.</p>
+</details></li>
+</ol>
+<h3 class="part"><span class="partno">Part II</span>Problems</h3>
+<section class="problem">
+<h4>Problem 1. Perfect substitutes</h4>
+<p>A technology is given by</p>
+<p>\[q = 3L + 4K,\]</p>
+<p>and the input prices are \(w\) and \(r\).</p>
+<ol class="parts">
+<!-- also in the Week 3 problem set, Problem 4. Source: Practice Midterm 1B, Part II, #1 a. Parts b and c are in the Week 4 set. -->
+<li class="ps-part"><p>Capital is fixed at 10 units. Find the short-run total cost as a function of output and the input prices.</p>
+<details class="sol"><summary>Solution</summary>
+<p>The short-run production function is \(q = 3L + 40\). Its inverse is the labor requirement, \(L(q) = (q - 40)/3\), and</p>
+<p>\[C(q) = \frac{w}{3}\,(q - 40) + 10r \qquad\text{for } q \ge 40.\]</p>
+<p>The plant alone produces 40 units, so for any output up to 40 the firm hires no labor and its cost is the rent, \(10r\). Above 40 each further unit takes a third of a worker, and marginal cost is the constant \(w/3\).</p>
+</details></li>
+<!-- also in the Week 4 problem set, Problem 4. Source: Practice Midterm 1B, Part II, #1 b and c. Part a is in the Week 3 set. -->
+<li class="ps-part"><p>Both inputs are variable. Find the cost-minimizing input bundle, \(L^*(q, w, r)\) and \(K^*(q, w, r)\). A picture helps, and there is more than one case.</p>
+<details class="sol"><summary>Solution</summary>
+<p>Solve the technology for capital to get an isoquant: \(K = \tfrac{q}{4} - \tfrac{3}{4}L\). The isoquants are parallel straight lines with slope \(-3/4\). The isocost lines are straight lines with slope \(-w/r\). Two straight lines are tangent only if they coincide, so the answer depends on which is steeper.</p>
+<table>
+<tr><th>Case</th><th>Isocost against isoquant</th><th>\(L^*\)</th><th>\(K^*\)</th></tr>
+<tr><td>\(w/r > 3/4\)</td><td>isocost steeper</td><td>\(0\)</td><td>\(q/4\)</td></tr>
+<tr><td>\(w/r = 3/4\)</td><td>the same slope</td><td colspan="2">any bundle with \(3L + 4K = q\)</td></tr>
+<tr><td>\(w/r < 3/4\)</td><td>isocost flatter</td><td>\(q/3\)</td><td>\(0\)</td></tr>
+</table>
+<p>In the first and third cases the minimum is a corner, not a bundle where the MRTS equals the price ratio. The reading in output per dollar is the same: labor gives \(3/w\) units per dollar and capital \(4/r\), at every bundle, so the firm buys only the input with the larger number. \(3/w < 4/r\) is \(w/r > 3/4\).</p>
+</details></li>
+<!-- also in the Week 4 problem set, Problem 4. Source: Practice Midterm 1B, Part II, #1 b and c. Part a is in the Week 3 set. -->
+<li class="ps-part"><p>Find the long-run total cost as a function of output and the input prices.</p>
+<details class="sol"><summary>Solution</summary>
+<p>In the first case the cost is \(r\,q/4\) and in the third it is \(w\,q/3\). In the middle case every bundle on the isoquant costs the same, and \(r/4 = w/3\). All three are covered by</p>
+<p>\[C(q, w, r) = q\,\min\Bigl\{\frac{w}{3},\; \frac{r}{4}\Bigr\}.\]</p>
+<p>The firm pays for each unit of output the lower of the two costs of making it: \(w/3\) with labor alone or \(r/4\) with capital alone.</p>
+</details></li>
+<!-- also in the Week 5 problem set, Problem 3, part c. Source: Practice Midterm 1B, Part II, #1 d -->
+<li class="ps-part"><p>Does Shephard's lemma hold for this technology? Explain.</p>
+<details class="sol"><summary>Solution</summary>
+<p>Shephard's lemma says that the derivative of the cost function with respect to the price of an input is the conditional demand for that input. Take the cost function of part c one case at a time. If \(w/r \lt 3/4\), then \(w/3 \lt r/4\) and \(C = wq/3\). The derivatives are \(\partial C/\partial w = q/3\) and \(\partial C/\partial r = 0\), which are the demands: the firm uses labor alone, \(q/3\) of it. If \(w/r \gt 3/4\), \(C = rq/4\), and the derivatives are \(0\) and \(q/4\): capital alone. In both cases the lemma holds.</p>
+<p>At \(w/r = 3/4\) the two pieces of the cost function meet in a kink. The derivative with respect to the wage is \(q/3\) from one side and \(0\) from the other, so it does not exist, and the lemma has nothing to say. That matches the technology: at this price ratio the isocost line lies along the isoquant, every bundle with \(3L + 4K = q\) costs the same, and the cost-minimizing bundle is not unique. So the lemma returns the two ends of each isoquant and is silent about the bundles between them.</p>
+</details></li>
+</ol>
+</section>
+<section class="problem">
+<h4>Problem 2. Two plants</h4>
+<p>A firm operates two plants. The average cost of production at each is</p>
+<p>\[AC_1(q_1) = \frac{5}{2}q_1 + \frac{10}{q_1} \qquad\text{and}\qquad AC_2(q_2) = \frac{2}{3}q_2^{1/2}.\]</p>
+<ol class="parts">
+<!-- also in the Week 3 problem set, Problem 6. Source: Practice Midterm 1B, Part II, #2 -->
+<li class="ps-part"><p>Find the marginal cost of production at each plant.</p>
+<details class="sol"><summary>Solution</summary>
+<p>Multiply each average cost by its output to get the total cost, then differentiate:</p>
+<p>\[C_1(q_1) = \frac{5}{2}q_1^2 + 10 \;\Longrightarrow\; MC_1(q_1) = 5q_1, \qquad C_2(q_2) = \frac{2}{3}q_2^{3/2} \;\Longrightarrow\; MC_2(q_2) = q_2^{1/2}.\]</p>
+</details></li>
+<!-- also in the Week 3 problem set, Problem 6. Source: Practice Midterm 1B, Part II, #2 -->
+<li class="ps-part"><p>The firm must produce \(q\) units in total. Find the cheapest way to divide production between the plants, as \(q_1^*(q)\) and \(q_2^*(q)\). The result is not tidy.</p>
+<details class="sol"><summary>Solution</summary>
+<p>The firm solves \(\min_{q_1, q_2}\; C_1(q_1) + C_2(q_2)\) subject to \(q_1 + q_2 = q\). At the cheapest division the marginal costs are equal. If they were not, making one unit fewer at the plant with the higher marginal cost and one more at the other would lower the total. So</p>
+<p>\[5q_1 = (q - q_1)^{1/2} \;\Longrightarrow\; 25q_1^2 = q - q_1 \;\Longrightarrow\; 25q_1^2 + q_1 - q = 0.\]</p>
+<p>The quadratic formula, taking the positive root, gives</p>
+<p>\[q_1^*(q) = \frac{-1 + \sqrt{1 + 100q}}{50}, \qquad q_2^*(q) = q - q_1^*(q).\]</p>
+<p>For \(q = 10\): \(q_1^* = 0.613\) and \(q_2^* = 9.387\), with a marginal cost of 3.06 at both plants and a total cost of 30.11. Making all 10 units at plant 2 would cost 31.08. The fixed cost of 10 at plant 1 is paid whichever division is chosen, so it plays no part in the answer.</p>
+</details></li>
+</ol>
+</section>
+<div class="where screen-only">
+<h3 class="part">Where each question is taught</h3>
+<table>
+<tr><th>Question</th><th>Week</th><th>Open</th></tr>
+<tr><td>Part I, a</td><td>Week 4: The Lagrangian and the long-run cost function</td><td><a href="../w04/problem-set.html">problem set</a> · <a href="../w04/">lab</a></td></tr>
+<tr><td>Part I, b</td><td>Week 2: Isoquants, substitution and returns to scale</td><td><a href="../w02/problem-set.html">problem set</a> · <a href="../w02/">lab</a></td></tr>
+<tr><td>Part I, c</td><td>Week 5: Duality: Shephard's lemma, recovering the technology, elasticities</td><td><a href="../w05/problem-set.html">problem set</a> · <a href="../w05/">lab</a></td></tr>
+<tr><td>Problem 1, a</td><td>Week 3: Short-run cost, economies of scale and the cost-minimizing input mix</td><td><a href="../w03/problem-set.html">problem set</a> · <a href="../w03/">lab</a></td></tr>
+<tr><td>Problem 1, b and c</td><td>Week 4: The Lagrangian and the long-run cost function. An Extension in that week's set: the lectures work no case like it</td><td><a href="../w04/problem-set.html">problem set</a> · <a href="../w04/">lab</a></td></tr>
+<tr><td>Problem 1, d</td><td>Week 5: Duality: Shephard's lemma, recovering the technology, elasticities</td><td><a href="../w05/problem-set.html">problem set</a> · <a href="../w05/">lab</a></td></tr>
+<tr><td>Problem 2</td><td>Week 3: Short-run cost, economies of scale and the cost-minimizing input mix. An Extension in that week's set: the lectures work no case like it</td><td><a href="../w03/problem-set.html">problem set</a> · <a href="../w03/">lab</a></td></tr>
+</table>
+</div>
+</section>
+
+</main>
+<script>
+document.getElementById('open-all').addEventListener('click',()=>document.querySelectorAll('details.sol').forEach(d=>{d.open=true;}));
+document.getElementById('close-all').addEventListener('click',()=>document.querySelectorAll('details.sol').forEach(d=>{d.open=false;}));
+window.addEventListener('DOMContentLoaded',()=>{
+  if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false});
+});
+</script>
+</body>
+</html>

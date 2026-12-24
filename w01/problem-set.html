@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Week 1 Problem Set: Technology Sets and Production Functions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../katex/katex.min.css">
+<script defer src="../katex/katex.min.js"></script>
+<script defer src="../katex/auto-render.min.js"></script>
+<style>
+/* The problem-set page: one column of prose in the lab pages' type and colors, with a Solution under every part.
+   Printed, it is the questions alone. */
+:root{
+  --bg:#F3F6FA; --panel:#FFFFFF; --ink:#1B2733; --muted:#51606F; --rule:#D3DEE9; --rule-soft:#E6EDF4;
+  --accent:#0074C8; --accent-ink:#FFFFFF; --fit:#003B70; --truth:#C8372D; --const:#2E7D32; --mean:#B45309; --focus:#0074C8;
+  --font:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  box-sizing:border-box;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#00182F; --panel:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --accent:#75BEE9; --accent-ink:#00182F; --fit:#8CCBF0; --truth:#F0564A; --const:#7BD38F; --mean:#F2B46A; --focus:#9FD2F1; color-scheme:dark;
+  }
+}
+*,*::before,*::after{box-sizing:inherit;}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;}
+main{max-width:820px;margin:0 auto;padding:28px 18px 80px;}
+h1{font-size:clamp(1.6rem,3.2vw,2.2rem);line-height:1.15;font-weight:600;letter-spacing:-.01em;margin:0 0 10px;text-wrap:balance;}
+h2{font-size:1.3rem;font-weight:600;margin:44px 0 8px;}
+h2 .partno{display:block;font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:4px;}
+h3{font-size:1.05rem;font-weight:600;margin:30px 0 6px;}
+h3 .tag{font-size:.72rem;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--rule-soft);color:var(--muted);margin-left:8px;vertical-align:middle;}
+p{margin:0 0 12px;}
+a{color:var(--accent);}
+.links{font-size:.95rem;margin:0 0 .6rem;}
+.lede{font-size:1.06rem;color:var(--muted);}
+.katex{font-size:1.06em;}
+.katex-display{margin:.6em 0;overflow-x:auto;overflow-y:hidden;}
+.problem{border-top:1px solid var(--rule);margin-top:26px;}
+ol.parts{list-style:lower-alpha;padding-left:26px;margin:10px 0 0;}
+ol.parts > li{margin:0 0 14px;padding:10px 14px;background:var(--panel);border:1px solid var(--rule);border-radius:8px;}
+ol.parts > li::marker{font-weight:600;color:var(--accent);}
+ol.parts > li > p:last-of-type{margin-bottom:0;}
+.sol{margin-top:10px;border-top:1px dashed var(--rule);padding-top:6px;}
+.sol summary{cursor:pointer;font-weight:600;font-size:.86rem;color:var(--accent);list-style:none;display:inline-block;padding:3px 10px;border:1px solid var(--accent);border-radius:999px;user-select:none;}
+.sol summary::-webkit-details-marker{display:none;}
+.sol summary::before{content:'Show ';}
+.sol[open] summary::before{content:'Hide ';}
+.sol[open] summary{background:var(--accent);color:var(--accent-ink);}
+.sol p{margin:10px 0 2px;font-size:.96rem;}
+.sol table{display:block;max-width:100%;overflow-x:auto;border-collapse:collapse;font-size:.94rem;margin:8px 0 4px;font-variant-numeric:tabular-nums;}
+.sol th,.sol td{padding:5px 12px;border-bottom:1px solid var(--rule-soft);text-align:left;}
+.sol th{font-weight:600;color:var(--muted);font-size:.84rem;}
+figure{margin:10px 0 4px;}
+figure svg{display:block;max-width:420px;width:100%;height:auto;}
+figcaption{font-size:.84rem;color:var(--muted);margin-top:4px;}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 4px;}
+.tools button{font:inherit;font-size:.88rem;font-weight:600;padding:6px 12px;border-radius:7px;border:1px solid var(--accent);background:var(--panel);color:var(--accent);cursor:pointer;}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;}
+@media print{
+  :root{--bg:#fff;--panel:#fff;--ink:#000;--muted:#333;--rule:#bbb;--accent:#000;}
+  body{font-size:11.5pt;}
+  main{max-width:none;padding:0;}
+  .sol,.tools,.links,.screen-only{display:none!important;}
+  ol.parts > li{border:0;padding:2px 0;break-inside:avoid;}
+  .problem{break-inside:auto;}
+  h2,h3{break-after:avoid;break-inside:avoid;}
+  h2{margin-top:22pt;}
+  a{color:inherit;text-decoration:none;}
+}
+</style>
+</head>
+<body>
+<main>
+<p class="links"><a href="./">Week 1 lab</a> · <a href="Week%201%20-%20Technology%20Sets%20and%20Production%20Functions.pptx" download>Week 1 slides (PowerPoint)</a> · <a href="problem-set.pdf">Questions only (PDF)</a></p>
+<h1>Week 1 problem set: Technology sets and production functions</h1>
+<p class="lede">The Theory of Production, Week 1. Six statements to evaluate and five problems on marginal and average products, on the shape of a production function, and on the technology set and its isoquants.</p>
+<p>Throughout, a firm produces output \(q\) from inputs, most often capital \(K\) and labor \(L\), with the production function \(q = f(K, L)\). The marginal product of labor is \(MP_L = \partial f/\partial L\) and the average product of labor is \(AP_L = q/L\); the same for any other input. Here a technology is called well behaved when it is monotonic: more of an input, with the others held fixed, gives more output. Labor is on the horizontal axis of every diagram.</p>
+<p class="screen-only">Every part has a Solution underneath it. It stays closed until you open it: work the part first, then check.</p>
+<div class="tools"><button type="button" id="open-all">Show all solutions</button><button type="button" id="close-all">Hide all solutions</button></div>
+
+<h2 id="part1"><span class="partno">Part I</span>Evaluate each statement</h2>
+<p>Say whether each statement is true, false or true only under a condition, and explain. Use a diagram or an equation where it helps.</p>
+<ol class="parts">
+  <!-- source: Problem Set 1, Part I, statement a. Practice Final, Part I, statement d says the same and is not repeated. -->
+  <li class="ps-part"><p>For a Cobb-Douglas technology, the average product of an input is proportional to its marginal product.</p>
+  <details class="sol"><summary>Solution</summary>
+  <p>True. Take \(q = A K^{\alpha}L^{\beta}\). The marginal product of labor is</p>
+  <p>\[MP_L = \frac{\partial q}{\partial L} = \beta A K^{\alpha}L^{\beta - 1} = \beta\,\frac{A K^{\alpha}L^{\beta}}{L} = \beta\,AP_L.\]</p>
+  <p>So the marginal product is the average product times the exponent on that input, at every bundle. The same steps give \(MP_K = \alpha\,AP_K\), and the argument carries over to a Cobb-Douglas technology with any number of inputs. For \(q = K^{1/2}L^{1/2}\) the marginal product of labor is always half its average product.</p>
+  </details></li>
+
+  <!-- source: Problem Set 2, Part I, statement e (also in the Question Pool) -->
+  <li class="ps-part"><p>The marginal product curve reaches its maximum where it crosses the average product curve.</p>
+  <details class="sol"><summary>Solution</summary>
+  <p>False. The statement has the two names the wrong way round: it is the average product that reaches its maximum where the two curves cross. Differentiate the average product of labor with the quotient rule, holding capital fixed and writing \(f(L)\) for output:</p>
+  <p>\[\frac{d}{dL}AP_L = \frac{d}{dL}\frac{f(L)}{L} = \frac{f'(L)\,L - f(L)}{L^2} = \frac{1}{L}\Bigl(f'(L) - \frac{f(L)}{L}\Bigr) = \frac{MP_L - AP_L}{L}.\]</p>
+  <p>The average product is flat, at its highest, exactly where \(MP_L = AP_L\). The marginal product reaches its own maximum somewhere else: at an inflection point of the production function, where the second derivative is zero, if there is one. On an S-shaped production function that comes first, at less labor, and by the time the marginal product crosses the average product it is already falling.</p>
+  </details></li>
+
+  <!-- source: Question Pool, Part I, the statement on the linear technology -->
+  <li class="ps-part"><p>For a linear technology, the marginal product of an input is no greater than the average product of that input.</p>
+  <details class="sol"><summary>Solution</summary>
+  <p>True. Take \(q = aK + bL\) with \(a\) and \(b\) positive. Then</p>
+  <p>\[MP_L = b, \qquad AP_L = \frac{aK + bL}{L} = b + \frac{aK}{L}.\]</p>
+  <p>The average product is the marginal product plus \(aK/L\), which is positive whenever the firm uses any capital. So \(MP_L \lt AP_L\), with equality only when \(K = 0\). The same holds with more inputs: the average product of one input counts the output made by all the others, and the marginal product does not. As labor grows with capital fixed, \(aK/L\) shrinks and the average product falls toward the marginal product from above. This fits the rule of the previous statement: the marginal product is below the average, so the average is falling.</p>
+  </details></li>
+
+  <!-- source: Question Pool, Part I, the statement on the CES technology -->
+  <li class="ps-part"><p>For the CES technology \(q = \bigl[\alpha L^{\rho} + (1-\alpha)K^{\rho}\bigr]^{1/\rho}\), the marginal product of an input is a constant times its average product.</p>
+  <details class="sol"><summary>Solution</summary>
+  <p>False in general. Raise both sides to the power \(\rho\) and differentiate with respect to labor:</p>
+  <p>\[q^{\rho} = \alpha L^{\rho} + (1-\alpha)K^{\rho} \;\Longrightarrow\; \rho\,q^{\rho - 1}\,\frac{\partial q}{\partial L} = \alpha\rho L^{\rho - 1} \;\Longrightarrow\; MP_L = \alpha\Bigl(\frac{q}{L}\Bigr)^{1-\rho} = \alpha\,(AP_L)^{1-\rho}.\]</p>
+  <p>The marginal product is a constant times a power of the average product, not times the average product itself. The two are proportional only when \(1 - \rho = 1\), that is as \(\rho\) goes to zero, which is the Cobb-Douglas case of the first statement. At \(\rho = 1\) the technology is linear and the marginal product is the constant \(\alpha\), whatever the average product is.</p>
+  </details></li>
+
+  <!-- source: Problem Set 2, Part I, statement a -->
+  <li class="ps-part"><p>Isoquants should not slope upward for a well-behaved technology.</p>
+  <details class="sol"><summary>Solution</summary>
+  <p>True. Suppose an isoquant sloped upward over some stretch. Then there would be two bundles on it, A and B, with B having more capital and more labor than A, and both making the same output \(q\).</p>
+  <p>Go from A to B in two steps: add the extra labor with capital held fixed, then the extra capital with labor held fixed. Monotonicity says output rises at each step, so B makes more than A. That contradicts their being on one isoquant. So an isoquant of a monotonic technology cannot have a stretch that slopes upward: to keep output the same with more of one input, the firm must use less of the other. An upward-sloping isoquant would mean that one of the inputs lowered output, a "bad".</p>
+  </details></li>
+
+  <!-- source: Practice Midterm 1A, Part I, statement a -->
+  <li class="ps-part"><p>Isoquants of a technology cannot cross if the technology is well behaved.</p>
+  <details class="sol"><summary>Solution</summary>
+  <p>True. Suppose the isoquants for two outputs \(q_1\) and \(q_2\), with \(q_2 \gt q_1\), crossed at a bundle A. Because they cross, on one side of A the isoquant for the higher output \(q_2\) lies below and to the left of the isoquant for \(q_1\). Pick a bundle B on the \(q_2\) isoquant there and a bundle C on the \(q_1\) isoquant, up and to the right of B.</p>
+  <p>C has more of both inputs than B, yet C makes \(q_1\) and B makes the larger \(q_2\). Moving from B to C adds to both inputs and lowers output, which monotonicity rules out. There is a second problem at A itself: it would be on two isoquants, and a bundle has one most output, \(f(K, L)\), not two. So for a well-behaved technology the isoquants never cross.</p>
+  </details></li>
+</ol>
+
+<h2 id="part2"><span class="partno">Part II</span>Problems</h2>
+
+<section class="problem" id="p1">
+  <!-- source: Problem Set 1, Part II, #1, parts a and c. Parts b and d are in the Week 2 set. -->
+  <h3>Problem 1. Three inputs and a parameter</h3>
+  <p>A technology makes output from capital \(K\), energy \(E\) and labor \(L\):</p>
+  <p>\[q = f(K, E, L) = K^{1/3}E^{1/2}L^{\gamma} + L,\]</p>
+  <p>where \(\gamma \gt 0\) is a constant.</p>
+  <ol class="parts">
+    <li class="ps-part"><p>Compute the marginal product and the average product of capital, of energy and of labor.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>The marginal product of an input is the partial derivative of the production function with respect to it; the average product is output divided by the input.</p>
+    <table>
+      <thead><tr><th>Input</th><th>Marginal product</th><th>Average product</th></tr></thead>
+      <tbody>
+        <tr><td>Capital</td><td>\(\tfrac13 K^{-2/3}E^{1/2}L^{\gamma}\)</td><td>\(K^{-2/3}E^{1/2}L^{\gamma} + L/K\)</td></tr>
+        <tr><td>Energy</td><td>\(\tfrac12 K^{1/3}E^{-1/2}L^{\gamma}\)</td><td>\(K^{1/3}E^{-1/2}L^{\gamma} + L/E\)</td></tr>
+        <tr><td>Labor</td><td>\(\gamma K^{1/3}E^{1/2}L^{\gamma - 1} + 1\)</td><td>\(K^{1/3}E^{1/2}L^{\gamma - 1} + 1\)</td></tr>
+      </tbody>
+    </table>
+    <p>All three marginal products are positive, so the technology is monotonic in every input.</p>
+    </details></li>
+    <li class="ps-part"><p>Capital and energy are fixed in the short run at \(K = 8\) and \(E = 100\). Plot the short-run production function \(q = f(L)\). How does its shape depend on \(\gamma\), and how does that show in your answer to part a?</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>\(8^{1/3} = 2\) and \(100^{1/2} = 10\), so the short-run production function is</p>
+    <p>\[q = 20L^{\gamma} + L, \qquad MP_L = 20\gamma L^{\gamma - 1} + 1, \qquad \frac{\partial MP_L}{\partial L} = 20\gamma(\gamma - 1)L^{\gamma - 2}.\]</p>
+    <p>It starts at zero and slopes up for every \(\gamma\). Its curvature has the sign of \(\gamma - 1\). If \(\gamma \lt 1\) the exponent on labor in the marginal product is negative, the marginal product falls as labor is added, and the curve is concave: diminishing marginal product. If \(\gamma = 1\) the function is the straight line \(q = 21L\) and the marginal product is the constant 21. If \(\gamma \gt 1\) the marginal product rises with labor and the curve is convex.</p>
+    <p>At 25 workers, for example: with \(\gamma = 0.5\) output is 125 and the marginal product is 3; with \(\gamma = 1\) they are 525 and 21; with \(\gamma = 1.5\) they are 2,525 and 151. The lab's Part 4 draws all three.</p>
+    </details></li>
+  </ol>
+</section>
+
+<section class="problem" id="p2">
+  <!-- source: Problem Set 1, Part II, #2, part a. Parts b to f are in the Week 2 set. -->
+  <h3>Problem 2. The CES technology</h3>
+  <p>The constant elasticity of substitution (CES) technology is</p>
+  <p>\[q = f(K, L) = \bigl[\alpha L^{\rho} + (1-\alpha)K^{\rho}\bigr]^{1/\rho},\]</p>
+  <p>where \(\alpha\) is between 0 and 1 and \(\rho\) is a constant. Week 2 returns to it.</p>
+  <ol class="parts">
+    <li class="ps-part"><p>Compute the marginal product and the average product of each input.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>The average products are output over each input:</p>
+    <p>\[AP_L = \frac{\bigl[\alpha L^{\rho} + (1-\alpha)K^{\rho}\bigr]^{1/\rho}}{L}, \qquad AP_K = \frac{\bigl[\alpha L^{\rho} + (1-\alpha)K^{\rho}\bigr]^{1/\rho}}{K}.\]</p>
+    <p>The marginal products come from the chain rule: the outside power first, then the inside.</p>
+    <p>\[MP_L = \frac{1}{\rho}\bigl[\alpha L^{\rho} + (1-\alpha)K^{\rho}\bigr]^{\frac{1}{\rho} - 1}\cdot \alpha\rho L^{\rho - 1} = \alpha\,L^{\rho - 1}\bigl[\alpha L^{\rho} + (1-\alpha)K^{\rho}\bigr]^{\frac{1-\rho}{\rho}},\]</p>
+    <p>\[MP_K = (1-\alpha)\,K^{\rho - 1}\bigl[\alpha L^{\rho} + (1-\alpha)K^{\rho}\bigr]^{\frac{1-\rho}{\rho}}.\]</p>
+    <p>The bracket to the power \((1-\rho)/\rho\) is \(q^{1-\rho}\), so these tidy up to \(MP_L = \alpha\,(q/L)^{1-\rho}\) and \(MP_K = (1-\alpha)\,(q/K)^{1-\rho}\), the form used in the fourth statement of Part I.</p>
+    </details></li>
+  </ol>
+</section>
+
+<section class="problem" id="p3">
+  <!-- source: Practice Midterm 1A, Part II, #1 -->
+  <h3>Problem 3. A worried manager</h3>
+  <p>A friend manages a firm whose inputs are, by all accounts, perfect substitutes for one another. He is worried: the average product of his labor only ever falls as he hires more workers. He remembers from a first course in economics that the average product of labor should rise to a maximum and then fall, in an inverted U.</p>
+  <ol class="parts">
+    <li class="ps-part"><p>Should your friend be worried that his firm does not show that pattern? Explain.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>No. The inverted U belongs to one kind of technology, the S-shaped one, where the marginal product rises at low levels of an input and falls later. Nothing says his firm's technology is of that kind. If his inputs are perfect substitutes, his production function is linear, for instance</p>
+    <p>\[q = aL + bK, \qquad AP_L = \frac{q}{L} = a + \frac{bK}{L}.\]</p>
+    <p>With capital fixed, the average product of labor falls as labor rises, at every level of labor, and approaches \(a\) from above as the workforce grows. A falling average product is exactly what his technology predicts. Nothing is wrong with the firm.</p>
+    </details></li>
+    <li class="ps-part"><p>How else could he raise the average product of his labor, without letting anyone go?</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>Hiring more workers lowers the average product, and he does not want to hire fewer. The other way is in the formula: \(AP_L = a + bK/L\) rises with capital. Equipping the same workers with more capital raises output per worker,</p>
+    <p>\[\frac{\partial AP_L}{\partial K} = \frac{b}{L} \gt 0.\]</p>
+    <p>Whether that is worth doing is another matter: output per worker is not profit, and the extra capital has to be paid for. That question waits for prices, in Week 3.</p>
+    </details></li>
+  </ol>
+</section>
+
+<section class="problem" id="p4">
+  <!-- source: Practice Final, Part II, #1 -->
+  <h3>Problem 4. An S-shaped technology</h3>
+  <p>A firm has the technology</p>
+  <p>\[q = f(K, L) = K\,e^{\,100 - 200/L},\]</p>
+  <p>and its capital is fixed in the short run at 10 units.</p>
+  <ol class="parts">
+    <li class="ps-part"><p>Over what range of labor is the technology monotonic in labor?</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>With \(K = 10\), \(q = 10\,e^{100 - 200/L}\). By the chain rule, the derivative of the exponent \(100 - 200/L\) is \(200/L^2\), so</p>
+    <p>\[MP_L = \frac{2000}{L^2}\,e^{\,100 - 200/L} \gt 0 \quad\text{for every } L \gt 0.\]</p>
+    <p>The technology is monotonic in labor at every positive level of labor.</p>
+    </details></li>
+    <li class="ps-part"><p>Over what range of labor does it have diminishing marginal product of labor?</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>Differentiate the marginal product, with the product rule and the chain rule:</p>
+    <p>\[\frac{\partial MP_L}{\partial L} = \Bigl(-\frac{4000}{L^3} + \frac{400000}{L^4}\Bigr)e^{\,100 - 200/L} = \frac{4000\,(100 - L)}{L^4}\,e^{\,100 - 200/L}.\]</p>
+    <p>Its sign is the sign of \(100 - L\). Below 100 workers the marginal product is rising; above 100 it is falling. So the technology has diminishing marginal product for \(L \gt 100\), and \(L = 100\) is the inflection point of the production function, where the marginal product is highest.</p>
+    </details></li>
+    <li class="ps-part"><p>At what level of labor is the average product of labor highest? Use the relationship between the average and the marginal product.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>The average product is highest where it equals the marginal product.</p>
+    <p>\[AP_L = \frac{10}{L}\,e^{\,100 - 200/L}, \qquad MP_L = AP_L \;\Longrightarrow\; \frac{2000}{L^2} = \frac{10}{L} \;\Longrightarrow\; L = 200.\]</p>
+    <p>The marginal product peaks at 100 workers and the average product at 200, twice as many. It is the pattern of the lab's Part 3, whose technology \(q = 100\,e^{-20/L}\) has the same form with smaller numbers: there the two peaks are at 10 and 20 workers.</p>
+    </details></li>
+  </ol>
+</section>
+
+<section class="problem" id="p5">
+  <!-- source: new. No question in the source files asks about the technology set, the efficient frontier or an isoquant with numbers. -->
+  <h3>Problem 5. A technology set, with numbers</h3>
+  <p>A firm has the technology \(q = K^{1/2}L^{1/2}\). Its plant has 4 units of capital.</p>
+  <ol class="parts">
+    <li class="ps-part"><p>The technology set is \(T = \{(q, K, L) : q \le f(K, L)\}\). For each of these points \((q, K, L)\), say whether it is in the set, and whether it is on the efficient frontier: \((10, 4, 25)\), \((6, 4, 25)\), \((12, 4, 25)\) and \((8, 4, 16)\).</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>With 25 workers the plant makes at most \(f(4, 25) = \sqrt{100} = 10\); with 16 workers, \(\sqrt{64} = 8\).</p>
+    <table>
+      <thead><tr><th>Point</th><th>In the set?</th><th>On the frontier?</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>\((10, 4, 25)\)</td><td>yes</td><td>yes</td><td>\(10 = f(4, 25)\)</td></tr>
+        <tr><td>\((6, 4, 25)\)</td><td>yes</td><td>no</td><td>\(6 \lt 10\): the same inputs could make 10, or 6 units could be made by \(6^2/4 = 9\) workers</td></tr>
+        <tr><td>\((12, 4, 25)\)</td><td>no</td><td>no</td><td>\(12 \gt 10\): 12 units would take \(12^2/4 = 36\) workers</td></tr>
+        <tr><td>\((8, 4, 16)\)</td><td>yes</td><td>yes</td><td>\(8 = f(4, 16)\)</td></tr>
+      </tbody>
+    </table>
+    </details></li>
+    <li class="ps-part"><p>Write the equation of the isoquant for 10 units, and give three bundles \((L, K)\) on it.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>The isoquant holds the bundles that make exactly 10 units: \(\sqrt{KL} = 10\), so \(KL = 100\), or</p>
+    <p>\[K = \frac{100}{L}.\]</p>
+    <p>Any bundle whose two numbers multiply to 100 will do: \((10, 10)\), \((25, 4)\) and \((50, 2)\), for example. The curve slopes down and never touches either axis.</p>
+    </details></li>
+    <li class="ps-part"><p>Consider the bundle \((L, K) = (50, 8)\). Show that it lies on the ray from the origin through \((25, 4)\), that it can make 10 units, and that it is not on the isoquant for 10 units. What fraction of it would be enough?</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>Both bundles have \(K/L = 0.16\), so they lie on one ray from the origin: \((50, 8)\) is twice \((25, 4)\).</p>
+    <p>The bundle \((50, 8)\) makes at most \(\sqrt{8 \times 50} = \sqrt{400} = 20\) units. Since \(10 \le 20\), it can make 10 units: the point \((10, 8, 50)\) is in the technology set. It is not on the isoquant for 10 units, because \(8 \times 50 = 400\), not 100. For 10 units it is in the interior of the set, an inefficient way to make them.</p>
+    <p>Scaling the bundle by \(t\) scales its output to \(\sqrt{(8t)(50t)} = 20t\). For 10 units \(t = \tfrac12\): half of it, which is \((25, 4)\), is enough. Whatever the inputs cost, the bundle \((50, 8)\) costs twice as much as it needs to for those 10 units.</p>
+    </details></li>
+    <li class="ps-part"><p>With the plant at 4, find the marginal product and the average product of labor at 25 workers. Is the average product rising or falling there?</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>With \(K = 4\) the short-run production function is \(q = 2\sqrt L\).</p>
+    <p>\[MP_L = \frac{1}{\sqrt L} = \frac{1}{5} = 0.2, \qquad AP_L = \frac{q}{L} = \frac{10}{25} = 0.4.\]</p>
+    <p>The marginal product is below the average product, so the average product is falling: its slope is \((MP_L - AP_L)/L = (0.2 - 0.4)/25 = -0.008\). For this technology that is true at every level of labor, since \(MP_L\) is always half of \(AP_L\) (the first statement of Part I, with an exponent of one half). The average product \(2/\sqrt L\) falls from the first worker on and has no interior maximum.</p>
+    </details></li>
+  </ol>
+</section>
+</main>
+<script>
+document.getElementById('open-all').addEventListener('click',()=>document.querySelectorAll('details.sol').forEach(d=>{d.open=true;}));
+document.getElementById('close-all').addEventListener('click',()=>document.querySelectorAll('details.sol').forEach(d=>{d.open=false;}));
+window.addEventListener('DOMContentLoaded',()=>{
+  if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false});
+});
+</script>
+</body>
+</html>

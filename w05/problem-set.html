@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Week 5 Problem Set: Duality</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../katex/katex.min.css">
+<script defer src="../katex/katex.min.js"></script>
+<script defer src="../katex/auto-render.min.js"></script>
+<style>
+/* The problem-set page: one column of prose in the lab pages' type and colors, with a Solution under every part.
+   Printed, it is the questions alone. */
+:root{
+  --bg:#F3F6FA; --panel:#FFFFFF; --ink:#1B2733; --muted:#51606F; --rule:#D3DEE9; --rule-soft:#E6EDF4;
+  --accent:#0074C8; --accent-ink:#FFFFFF; --fit:#003B70; --truth:#C8372D; --const:#2E7D32; --mean:#B45309; --focus:#0074C8;
+  --font:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  box-sizing:border-box;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#00182F; --panel:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --accent:#75BEE9; --accent-ink:#00182F; --fit:#8CCBF0; --truth:#F0564A; --const:#7BD38F; --mean:#F2B46A; --focus:#9FD2F1; color-scheme:dark;
+  }
+}
+*,*::before,*::after{box-sizing:inherit;}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;}
+main{max-width:820px;margin:0 auto;padding:28px 18px 80px;}
+h1{font-size:clamp(1.6rem,3.2vw,2.2rem);line-height:1.15;font-weight:600;letter-spacing:-.01em;margin:0 0 10px;text-wrap:balance;}
+h2{font-size:1.3rem;font-weight:600;margin:44px 0 8px;}
+h2 .partno{display:block;font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:4px;}
+h3{font-size:1.05rem;font-weight:600;margin:30px 0 6px;}
+h3 .tag{font-size:.72rem;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--rule-soft);color:var(--muted);margin-left:8px;vertical-align:middle;}
+p{margin:0 0 12px;}
+a{color:var(--accent);}
+.links{font-size:.95rem;margin:0 0 .6rem;}
+.lede{font-size:1.06rem;color:var(--muted);}
+.katex{font-size:1.06em;}
+.katex-display{margin:.6em 0;overflow-x:auto;overflow-y:hidden;}
+.problem{border-top:1px solid var(--rule);margin-top:26px;}
+ol.parts{list-style:lower-alpha;padding-left:26px;margin:10px 0 0;}
+ol.parts > li{margin:0 0 14px;padding:10px 14px;background:var(--panel);border:1px solid var(--rule);border-radius:8px;}
+ol.parts > li::marker{font-weight:600;color:var(--accent);}
+ol.parts > li > p:last-of-type{margin-bottom:0;}
+.sol{margin-top:10px;border-top:1px dashed var(--rule);padding-top:6px;}
+.sol summary{cursor:pointer;font-weight:600;font-size:.86rem;color:var(--accent);list-style:none;display:inline-block;padding:3px 10px;border:1px solid var(--accent);border-radius:999px;user-select:none;}
+.sol summary::-webkit-details-marker{display:none;}
+.sol summary::before{content:'Show ';}
+.sol[open] summary::before{content:'Hide ';}
+.sol[open] summary{background:var(--accent);color:var(--accent-ink);}
+.sol p{margin:10px 0 2px;font-size:.96rem;}
+.sol table{border-collapse:collapse;font-size:.94rem;margin:8px 0 4px;font-variant-numeric:tabular-nums;}
+.sol th,.sol td{padding:5px 12px;border-bottom:1px solid var(--rule-soft);text-align:left;}
+.sol th{font-weight:600;color:var(--muted);font-size:.84rem;}
+figure{margin:10px 0 4px;}
+figure svg{display:block;max-width:420px;width:100%;height:auto;}
+figcaption{font-size:.84rem;color:var(--muted);margin-top:4px;}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 4px;}
+.tools button{font:inherit;font-size:.88rem;font-weight:600;padding:6px 12px;border-radius:7px;border:1px solid var(--accent);background:var(--panel);color:var(--accent);cursor:pointer;}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;}
+@media print{
+  :root{--bg:#fff;--panel:#fff;--ink:#000;--muted:#333;--rule:#bbb;--accent:#000;}
+  body{font-size:11.5pt;}
+  main{max-width:none;padding:0;}
+  .sol,.tools,.links,.screen-only{display:none!important;}
+  ol.parts > li{border:0;padding:2px 0;break-inside:avoid;}
+  .problem{break-inside:auto;}
+  h2,h3{break-after:avoid;break-inside:avoid;}
+  h2{margin-top:22pt;}
+  a{color:inherit;text-decoration:none;}
+}
+</style>
+</head>
+<body>
+<main>
+<p class="links"><a href="./">Week 5 lab</a> · <a href="Week%205%20-%20Duality%20and%20Elasticities.pptx" download>Week 5 slides (PowerPoint)</a> · <a href="problem-set.pdf">Questions only (PDF)</a></p>
+<h1>Week 5 problem set: Duality</h1>
+<p class="lede">The Theory of Production, Week 5. Four statements to evaluate and four problems on Shephard's lemma, on recovering a technology from its cost function, and on elasticities.</p>
+<p>Throughout, a firm produces output \(q\) from capital \(K\) and labor \(L\), pays the rental rate \(r\) for capital and the wage \(w\) for labor, and takes both prices as given. \(C(q, w, r)\) is the long-run cost function: the least cost of producing \(q\) at those prices. The MRTS is negative, and \(|MRTS| = MP_L/MP_K\) is its magnitude.</p>
+<p class="screen-only">Every part has a Solution underneath it. It stays closed until you open it: work the part first, then check.</p>
+<div class="tools"><button type="button" id="open-all">Show all solutions</button><button type="button" id="close-all">Hide all solutions</button></div>
+
+<h2 id="part1"><span class="partno">Part I</span>Evaluate each statement</h2>
+<p>Say whether each statement is true, false or true only under a condition, and explain. Use a diagram or an equation where it helps.</p>
+<ol class="parts">
+  <!-- source: Problem Set 2, Part I, statement c -->
+  <li class="ps-part"><p>For a Cobb-Douglas technology, the elasticity of output with respect to an input is equal to the exponent on that input in the production function.</p>
+  <details class="sol"><summary>Solution</summary>
+  <p>True. The elasticity of \(y\) with respect to \(x\) is</p>
+  <p>\[\varepsilon_{y,x} = \frac{\%\Delta y}{\%\Delta x} = \frac{x}{y}\frac{dy}{dx} = \frac{\partial \ln y}{\partial \ln x}.\]</p>
+  <p>Take \(q = A K^{\alpha}L^{\beta}\). With the first form, \(\partial q/\partial L = \beta A K^{\alpha}L^{\beta-1} = \beta q/L\), so \(\varepsilon_{q,L} = (L/q)(\beta q/L) = \beta\). With the second, \(\ln q = \ln A + \alpha\ln K + \beta\ln L\), which is linear in \(\ln L\) with slope \(\beta\). The same steps give \(\varepsilon_{q,K} = \alpha\). A 1 percent increase in labor raises output by about \(\beta\) percent, at every bundle.</p>
+  </details></li>
+
+  <!-- source: Practice Midterm 1B, Part I, statement c -->
+  <li class="ps-part"><p>The elasticity of substitution measures the response of output to changes in the input bundle, holding prices constant.</p>
+  <details class="sol"><summary>Solution</summary>
+  <p>False. What the statement describes is an elasticity of output: the percentage change in output for a 1 percent change in an input (the exponents \(\alpha\) and \(\beta\) of the previous statement), or in all inputs together, which is returns to scale.</p>
+  <p>The elasticity of substitution holds output fixed. It is measured along one isoquant, and it compares two ratios:</p>
+  <p>\[\sigma = \frac{\%\Delta (K/L)}{\%\Delta |MRTS|} = \frac{\partial \ln (K/L)}{\partial \ln |MRTS|}.\]</p>
+  <p>It says how far the input ratio moves when the slope of the isoquant changes by 1 percent, and so how sharply the isoquant bends: near zero for fixed proportions, 1 for Cobb-Douglas, without limit for perfect substitutes. Nor are prices held constant when it is put to use. At a cost minimum the slope of the isoquant equals the price ratio, so the elasticity of substitution is exactly a response to a change in relative prices, which is the next statement.</p>
+  </details></li>
+
+  <!-- source: Practice Final, Part I, statement e -->
+  <li class="ps-part"><p>If a firm is minimizing cost at an interior solution, then the elasticity of substitution measures the percentage change in the ratio of the two inputs for a 1 percent change in the ratio of their prices.</p>
+  <details class="sol"><summary>Solution</summary>
+  <p>True. At an interior cost minimum the isoquant is tangent to the isocost line, \(|MRTS| = w/r\). Put that into the definition:</p>
+  <p>\[\sigma = \frac{\%\Delta (K/L)}{\%\Delta |MRTS|} = \frac{\%\Delta (K/L)}{\%\Delta (w/r)}.\]</p>
+  <p>When the wage rises relative to the rental rate, the firm moves along its isoquant toward capital, and \(\sigma\) says by how much: a 1 percent rise in \(w/r\) raises \(K/L\) by \(\sigma\) percent. For the CES technology \(|MRTS| = (K/L)^{1/\sigma}\), so the cost-minimizing ratio is \(K/L = (w/r)^{\sigma}\).</p>
+  <p>The condition matters. At a corner, or at a kink in the isoquant, the slope of the isoquant need not equal the price ratio, and a small change in prices may not move the bundle at all.</p>
+  </details></li>
+
+  <!-- source: new. No statement in the source files tests the properties of the cost function (Deck 2, slide 87). -->
+  <li class="ps-part"><p>The function \(C(q, w, r) = q\,w\,r\) could be the long-run cost function of some technology.</p>
+  <details class="sol"><summary>Solution</summary>
+  <p>False. A cost function is homogeneous of degree one in the input prices: scaling both prices by \(t\) leaves every isocost slope, and so the cheapest bundle, unchanged, and makes that bundle cost \(t\) times as much. Here</p>
+  <p>\[C(q, tw, tr) = q\,(tw)(tr) = t^2\,q\,w\,r,\]</p>
+  <p>so doubling both prices would quadruple the cost. No technology does that.</p>
+  <p>A second way to see it: apply Shephard's lemma as if it were a cost function. The demands would be \(L = \partial C/\partial w = qr\) and \(K = \partial C/\partial r = qw\), and spending on them would be \(wL + rK = 2qwr\), twice what the function says the cost is. The function also fails concavity: along the line \(w = r\) it is \(q\,w^2\), which is convex. It does pass the other two tests, being non-negative and nondecreasing in output and in each price, which is why all four have to be checked.</p>
+  </details></li>
+</ol>
+
+<h2 id="part2"><span class="partno">Part II</span>Problems</h2>
+
+<section class="problem" id="p1">
+  <!-- source: Problem Set 3, Part II, #2, parts c and d and the first step of part e; part d of this problem is new -->
+  <h3>Problem 1. A cost function with one technology parameter</h3>
+  <p>A firm's long-run cost function is</p>
+  <p>\[C(q, w, r) = q^{\theta}\sqrt{w\,r},\]</p>
+  <p>where \(\theta > 0\) is a constant.</p>
+  <ol class="parts">
+    <li class="ps-part"><p>Use Shephard's lemma to find the conditional input demands, \(L^*(q, w, r)\) and \(K^*(q, w, r)\). Check that spending on the two inputs adds up to the cost.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>Shephard's lemma says the conditional demand for an input is the derivative of the cost function with respect to that input's price.</p>
+    <p>\[L^* = \frac{\partial C}{\partial w} = \frac12\,q^{\theta}\,w^{-1/2}r^{1/2} = \frac12\,q^{\theta}\sqrt{\frac{r}{w}}, \qquad K^* = \frac{\partial C}{\partial r} = \frac12\,q^{\theta}\sqrt{\frac{w}{r}}.\]</p>
+    <p>Spending: \(wL^* + rK^* = \tfrac12 q^{\theta}\sqrt{wr} + \tfrac12 q^{\theta}\sqrt{wr} = q^{\theta}\sqrt{wr} = C\). Each input takes half of the cost, at every price.</p>
+    </details></li>
+    <li class="ps-part"><p>What does the parameter \(\theta\) control? Find the marginal cost, the average cost and the elasticity of cost with respect to output, and say what each of \(\theta \lt 1\), \(\theta = 1\) and \(\theta \gt 1\) means for the firm.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>\[MC = \theta\,q^{\theta - 1}\sqrt{wr}, \qquad AC = q^{\theta - 1}\sqrt{wr}, \qquad \varepsilon_{C,q} = \frac{MC}{AC} = \theta.\]</p>
+    <p>\(\theta\) is the elasticity of cost with respect to output: 1 percent more output raises cost by \(\theta\) percent, at every output and every price.</p>
+    <p>If \(\theta \gt 1\), marginal cost is above average cost and both rise with output: the cost function is convex in \(q\), and the firm has diseconomies of scale at every output. If \(\theta = 1\), the cost function is a straight line through the origin, marginal cost is constant and equal to average cost, and every output is an efficient scale. If \(\theta \lt 1\), marginal cost is below average cost and both fall: the cost function is concave in \(q\), and the firm has economies of scale at every output.</p>
+    </details></li>
+    <li class="ps-part"><p>Recover the production function \(q = f(K, L)\) that this cost function comes from.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>Solve each demand from part a for the price ratio.</p>
+    <p>\[L = \frac12\,q^{\theta}\sqrt{\frac{r}{w}} \;\Longrightarrow\; \frac{w}{r} = \frac{q^{2\theta}}{4L^2}, \qquad\qquad K = \frac12\,q^{\theta}\sqrt{\frac{w}{r}} \;\Longrightarrow\; \frac{w}{r} = \frac{4K^2}{q^{2\theta}}.\]</p>
+    <p>At a cost minimum the price ratio equals \(|MRTS|\), so each of these is \(|MRTS|\), once in terms of \(L\) and once in terms of \(K\). Set them equal and solve for \(q\):</p>
+    <p>\[\frac{q^{2\theta}}{4L^2} = \frac{4K^2}{q^{2\theta}} \;\Longrightarrow\; q^{4\theta} = 16\,K^2L^2 \;\Longrightarrow\; q = 2^{1/\theta}\,K^{\frac{1}{2\theta}}L^{\frac{1}{2\theta}}.\]</p>
+    <p>It is a Cobb-Douglas technology with the same exponent on each input. This is the deck's Example 1 with \(z = 1\), \(a = \tfrac12\) and \(b = \theta\).</p>
+    </details></li>
+    <li class="ps-part"><p>What returns to scale does the recovered technology have? Connect your answer to part b.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>The exponents add to \(\frac{1}{2\theta} + \frac{1}{2\theta} = \frac{1}{\theta}\). Scaling both inputs by \(t\) scales output by \(t^{1/\theta}\).</p>
+    <p>So \(\theta \gt 1\) is decreasing returns to scale, \(\theta = 1\) is constant returns and \(\theta \lt 1\) is increasing returns. These are the three cases of part b seen from the technology: decreasing returns to scale is diseconomies of scale, with marginal cost rising; increasing returns is economies of scale, with marginal cost falling. The elasticity of cost with respect to output is one over the sum of the exponents.</p>
+    </details></li>
+  </ol>
+</section>
+
+<section class="problem" id="p2">
+  <!-- source: Practice Midterm 2A, Part II, #2, parts a and b -->
+  <h3>Problem 2. Recovering a technology that is not Cobb-Douglas</h3>
+  <p>A firm's long-run cost function is</p>
+  <p>\[C(q, w, r) = \beta\,r\,q - \frac{\beta^2}{4}\,\frac{r^2}{w},\]</p>
+  <p>where \(\beta\) is a constant between 0 and 1.</p>
+  <ol class="parts">
+    <li class="ps-part"><p>Recover the conditional input demand functions.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>By Shephard's lemma,</p>
+    <p>\[L^* = \frac{\partial C}{\partial w} = \frac{\beta^2}{4}\left(\frac{r}{w}\right)^{2}, \qquad K^* = \frac{\partial C}{\partial r} = \beta\,q - \frac{\beta^2}{2}\,\frac{r}{w}.\]</p>
+    <p>The labor demand does not depend on output. Whatever the firm produces, it hires the same labor, and every extra unit of output comes from \(\beta\) more units of capital.</p>
+    </details></li>
+    <li class="ps-part"><p>Recover the production function.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>Solve each demand for the price ratio, here \(r/w\):</p>
+    <p>\[L = \frac{\beta^2}{4}\left(\frac{r}{w}\right)^{2} \;\Longrightarrow\; \frac{r}{w} = \frac{2\sqrt L}{\beta}, \qquad\qquad K = \beta\,q - \frac{\beta^2}{2}\,\frac{r}{w} \;\Longrightarrow\; \frac{r}{w} = \frac{2(\beta q - K)}{\beta^2}.\]</p>
+    <p>Set them equal and solve for \(q\):</p>
+    <p>\[\frac{2\sqrt L}{\beta} = \frac{2(\beta q - K)}{\beta^2} \;\Longrightarrow\; \beta\sqrt L = \beta q - K \;\Longrightarrow\; q = L^{1/2} + \frac{K}{\beta}.\]</p>
+    <p>Check it against the tangency condition: \(MP_L = \tfrac{1}{2}L^{-1/2}\) and \(MP_K = 1/\beta\), so \(|MRTS| = \beta/(2\sqrt L)\), and setting that equal to \(w/r\) gives \(\sqrt L = (\beta/2)(r/w)\), the labor demand of part a.</p>
+    <p>One caution. The capital demand of part a is negative when \(q \lt (\beta/2)(r/w)\). The cost function given is the right one only for outputs at or above that level, where the tangency is at a bundle with \(K \ge 0\). Below it the firm uses labor alone, \(q = L^{1/2}\), and its cost is \(wq^2\).</p>
+    </details></li>
+  </ol>
+</section>
+
+<section class="problem" id="p3">
+  <!-- source: Problem Set 2, Part II, #3 part h (fixed proportions) and Practice Midterm 1B, Part II, #1 part d (perfect substitutes); parts b and d of this problem are new -->
+  <h3>Problem 3. When the street does not run both ways</h3>
+  <p>The Week 4 problem set found the long-run cost functions of two technologies:</p>
+  <p>\[q = \min\{\alpha L,\; \beta K\} \quad\text{has}\quad C(q, w, r) = \Bigl(\frac{w}{\alpha} + \frac{r}{\beta}\Bigr)q,\]</p>
+  <p>\[q = 3L + 4K \quad\text{has}\quad C(q, w, r) = \min\Bigl\{\frac{w}{3},\; \frac{r}{4}\Bigr\}\,q.\]</p>
+  <p>Here \(\alpha\) and \(\beta\) are positive constants.</p>
+  <ol class="parts">
+    <li class="ps-part"><p>For the fixed-proportions technology, differentiate the cost function with respect to each input price. Does Shephard's lemma hold?</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>\[\frac{\partial C}{\partial w} = \frac{q}{\alpha}, \qquad \frac{\partial C}{\partial r} = \frac{q}{\beta}.\]</p>
+    <p>The cost-minimizing bundle for this technology is the corner of the isoquant, \(L^* = q/\alpha\) and \(K^* = q/\beta\), at every pair of positive prices. So the derivatives are the conditional demands, and the lemma holds. It holds in a plain way, though: the demands do not depend on the prices, so the cost function is linear in each price and its derivatives are constants.</p>
+    </details></li>
+    <li class="ps-part"><p>Now try to recover the fixed-proportions technology from its cost function by the three steps of the lecture. Where does the method stop, and what can still be learned?</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>Step 1 works, as in part a. Step 2 asks for the price ratio to be isolated in each demand, and there is no price ratio in either: \(L = q/\alpha\) and \(K = q/\beta\) say the same thing at every \(w/r\). There is nothing to set equal in step 3.</p>
+    <p>What the demands do say is that the firm buys the bundle \((q/\alpha,\ q/\beta)\) whatever the prices. As \(w/r\) changes, a firm with a smooth isoquant moves along it, and the path traces the isoquant out. Here the path is a single point. The corner of each isoquant is recovered, and the rest of its shape is not. One more step is available. No bundle that costs less than \(C\) at some pair of prices can produce \(q\), and the bundles left over, those that cost at least \(C\) at every pair of prices, are exactly those with \(L \ge q/\alpha\) and \(K \ge q/\beta\). That is the right-angled input requirement set of \(\min\{\alpha L, \beta K\}\).</p>
+    </details></li>
+    <li class="ps-part"><p>Does Shephard's lemma hold for the linear technology \(q = 3L + 4K\)? Consider the cases \(w/r \lt 3/4\), \(w/r \gt 3/4\) and \(w/r = 3/4\).</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>If \(w/r \lt 3/4\), then \(w/3 \lt r/4\) and \(C = wq/3\). The derivatives are \(\partial C/\partial w = q/3\) and \(\partial C/\partial r = 0\), which are the demands: the firm uses labor alone, \(q/3\) of it. If \(w/r \gt 3/4\), \(C = rq/4\), and the derivatives are \(0\) and \(q/4\): capital alone. In both cases the lemma holds.</p>
+    <p>At \(w/r = 3/4\) the two pieces of the cost function meet in a kink. The derivative with respect to the wage is \(q/3\) from one side and \(0\) from the other, so it does not exist, and the lemma has nothing to say. That matches the technology: at this price ratio the isocost line lies along the isoquant, every bundle with \(3L + 4K = q\) costs the same, and the cost-minimizing bundle is not unique. So the lemma returns the two ends of each isoquant and is silent about the bundles between them.</p>
+    </details></li>
+    <li class="ps-part"><p>What do these two technologies have in common that \(q = K^{1/2}L^{1/2}\) does not, and why does it matter for recovering a technology from a cost function?</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>Their input requirement sets are convex but not strictly convex. The isoquant of the linear technology is a straight line; the isoquant of the fixed-proportions technology is two straight pieces meeting at a corner. The isoquant of \(K^{1/2}L^{1/2}\) curves everywhere.</p>
+    <p>On a strictly convex isoquant each price ratio picks out one bundle, and each bundle is picked out by one price ratio. The demands then carry the price ratio in them, and it can be isolated and eliminated: that is the method. On a straight stretch one price ratio is matched by many bundles, so the demand is not unique and the cost function has a kink. At a corner many price ratios are matched by one bundle, so the demands do not move with prices. In both cases the tangency condition, which the method runs in reverse, is not what determines the bundle. Strict convexity is sufficient for the method to work, which is the condition the deck gives.</p>
+    </details></li>
+  </ol>
+</section>
+
+<section class="problem" id="p4">
+  <!-- source: new. The lecture sets part a aloud and says more examples of elasticities that are not constant are needed. -->
+  <h3>Problem 4. Three elasticities, with the numbers of Weeks 3 and 4</h3>
+  <p>A firm has the technology \(q = K^{1/2}L^{1/2}\) and faces the prices \((w, r) = (20, 1000)\). Week 3 found its short-run cost function with a plant of \(\bar K = 4\), \(C(q) = 5q^2 + 4000\). Week 4 found its long-run cost function, \(C(q, w, r) = 2\sqrt{wr}\,q\).</p>
+  <ol class="parts">
+    <li class="ps-part"><p>Compute the elasticity of output with respect to labor, and with respect to capital, using the formula \(\varepsilon_{y,x} = (x/y)\,dy/dx\). Then compute them again using logs.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>With the first formula: \(\partial q/\partial L = \tfrac12 K^{1/2}L^{-1/2} = q/(2L)\), so \(\varepsilon_{q,L} = (L/q)\cdot q/(2L) = \tfrac12\). By the same steps \(\varepsilon_{q,K} = \tfrac12\).</p>
+    <p>With logs: \(\ln q = \tfrac12\ln K + \tfrac12\ln L\), so \(\partial\ln q/\partial\ln L = \tfrac12\) and \(\partial\ln q/\partial\ln K = \tfrac12\).</p>
+    <p>Both methods give the exponents. A 1 percent increase in either input alone raises output by about half of one percent, and a 1 percent increase in both raises it by 1 percent, which is constant returns to scale.</p>
+    </details></li>
+    <li class="ps-part"><p>Find the elasticity of the long-run cost function with respect to output. What does it say about economies of scale in the long run?</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>\(MC = 2\sqrt{wr}\) and \(AC = 2\sqrt{wr}\), so \(\varepsilon_{C,q} = MC/AC = 1\) at every output. In logs, \(\ln C = \ln 2 + \tfrac12\ln w + \tfrac12\ln r + \ln q\), whose slope in \(\ln q\) is 1.</p>
+    <p>One percent more output costs exactly 1 percent more. The firm has neither economies nor diseconomies of scale in the long run: average cost is flat at \(2\sqrt{20 \times 1000} = 282.84\), and every output is an efficient scale. That is what constant returns to scale in the technology does to cost.</p>
+    </details></li>
+    <li class="ps-part"><p>Find the elasticity of the short-run cost function with respect to output as a function of \(q\). Evaluate it at 10 and at 40 units, and find the output at which it equals 1.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>\[\varepsilon_{C,q} = \frac{q}{C}\frac{dC}{dq} = \frac{q \cdot 10q}{5q^2 + 4000} = \frac{10q^2}{5q^2 + 4000}.\]</p>
+    <p>At 10 units it is \(1000/4500 = 0.222\): marginal cost, 100, is far below average cost, 450, and the firm has economies of scale. At 40 units it is \(16000/12000 = 1.333\): marginal cost, 400, is above average cost, 300, and the firm has diseconomies of scale.</p>
+    <p>It equals 1 where \(10q^2 = 5q^2 + 4000\), at \(q = \sqrt{800} = 20\sqrt2 = 28.28\). That is the efficient scale found in Week 3, where marginal cost and average cost are both 282.84. Unlike the long-run elasticity, this one changes with output: a constant elasticity of cost is a property of particular cost functions, not a rule.</p>
+    </details></li>
+    <li class="ps-part"><p>Find the elasticity of the long-run cost function with respect to the wage. What share of the firm's cost is spent on labor? If the wage rises by 10 percent, by about how much does the cost of a given output rise, and by exactly how much?</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>\[\varepsilon_{C,w} = \frac{w}{C}\frac{\partial C}{\partial w} = \frac{w}{2\sqrt{wr}\,q}\cdot\sqrt{\frac{r}{w}}\,q = \frac12.\]</p>
+    <p>By Shephard's lemma \(\partial C/\partial w\) is the labor demand, so this elasticity is \(wL^*/C\), labor's share of cost: one half. At the prices given, 10 units cost 2,828.43, of which 1,414.21 is paid to 70.71 workers.</p>
+    <p>A 10 percent rise in the wage raises cost by about \(\tfrac12 \times 10 = 5\) percent. Exactly, cost is multiplied by \(\sqrt{1.1} = 1.0488\), a rise of 4.88 percent. The exact figure is a little below 5 because the firm substitutes toward capital as the wage rises; 5 percent is what the old bundle would cost.</p>
+    </details></li>
+  </ol>
+</section>
+</main>
+<script>
+document.getElementById('open-all').addEventListener('click',()=>document.querySelectorAll('details.sol').forEach(d=>{d.open=true;}));
+document.getElementById('close-all').addEventListener('click',()=>document.querySelectorAll('details.sol').forEach(d=>{d.open=false;}));
+window.addEventListener('DOMContentLoaded',()=>{
+  if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false});
+});
+</script>
+</body>
+</html>

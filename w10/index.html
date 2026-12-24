@@ -1,0 +1,1827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Week 10: Equilibrium, the Welfare Theorems and Production</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../katex/katex.min.css">
+<script defer src="../katex/katex.min.js"></script>
+<script defer src="../katex/auto-render.min.js"></script>
+<style>
+/* Layout: one column of prose at 70ch with full-width lab sections (sticky controls left, canvases right); same token system as the class's gradient-descent lab. */
+:root{
+  --bg:#F3F6FA; --panel:#FFFFFF; --ink:#1B2733; --muted:#51606F; --rule:#D3DEE9; --rule-soft:#E6EDF4;
+  --truth:#C8372D; --fit:#003B70; --const:#2E7D32; --dots:#6B7C8D; --mean:#B45309; --median:#6D28D9; --bar:#C5D3E0; --noise:#6D28D9;
+  --accent:#0074C8; --accent-ink:#FFFFFF; --warn-bg:#FFF4E5; --warn-ink:#7A4B00; --ok-bg:#E6F4EA; --ok-ink:#1E6B3A; --bad-bg:#FBE9E7; --bad-ink:#8E2A22;
+  --focus:#0074C8;
+  --font:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  box-sizing:border-box;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#00182F; --panel:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --truth:#F0564A; --fit:#8CCBF0; --const:#7BD38F; --dots:#9DB0C3; --mean:#F2B46A; --median:#C4A6FF; --bar:#234A72; --noise:#C4A6FF;
+    --accent:#75BEE9; --accent-ink:#00182F; --warn-bg:#3A2A10; --warn-ink:#F2C37B; --ok-bg:#15301F; --ok-ink:#8FD3A4; --bad-bg:#3B1A17; --bad-ink:#F3A099;
+    --focus:#9FD2F1; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#00182F; --panel:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+  --truth:#F0564A; --fit:#8CCBF0; --const:#7BD38F; --dots:#9DB0C3; --mean:#F2B46A; --median:#C4A6FF; --bar:#234A72; --noise:#C4A6FF;
+  --accent:#75BEE9; --accent-ink:#00182F; --warn-bg:#3A2A10; --warn-ink:#F2C37B; --ok-bg:#15301F; --ok-ink:#8FD3A4; --bad-bg:#3B1A17; --bad-ink:#F3A099;
+  --focus:#9FD2F1; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit;}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+main{max-width:1180px;margin:0 auto;padding-block:28px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));}
+h1{font-size:clamp(1.7rem,3.4vw,2.5rem);line-height:1.15;font-weight:600;letter-spacing:-.01em;margin:0 0 10px;max-width:24ch;text-wrap:balance;}
+h2{font-size:1.4rem;font-weight:600;margin:56px 0 10px;letter-spacing:-.005em;text-wrap:balance;}
+h2 .partno{display:block;font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:4px;}
+h3{font-size:1.05rem;font-weight:600;margin:0 0 6px;}
+h2 + h3, .lab + h3{margin-top:28px;}
+p{margin:0 0 12px;max-width:70ch;}
+a{color:var(--accent);}
+.lede{font-size:1.08rem;color:var(--muted);max-width:66ch;}
+.toc{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.9rem;margin:6px 0 14px;padding:0;list-style:none;}
+.toc li a{text-decoration:none;border-bottom:1px solid var(--rule);}
+.math{font-family:"Times New Roman",Times,Georgia,serif;font-size:1.08em;font-style:italic;}
+.math b{font-style:normal;font-weight:600;}
+.math .r{font-style:normal;}
+.math .det,.det{color:var(--noise);} .math .sto,.sto{color:var(--truth);}
+.formula{margin:8px 0 14px;padding:12px 16px;background:var(--panel);border:1px solid var(--rule);border-radius:8px;overflow-x:auto;max-width:70ch;}
+.formula .math{font-size:1.15rem;}
+.formula p{margin:0;max-width:none;}
+.formula p + p{margin-top:8px;}
+
+/* ---------- the labs ---------- */
+.lab{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;align-items:start;margin-top:22px;}
+@media (max-width:860px){.lab{grid-template-columns:1fr;}}
+.controls{position:sticky;top:12px;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:16px 16px 14px;min-width:0;}
+@media (max-width:860px){.controls{position:static;}}
+.ctl{margin-bottom:14px;}
+.ctl:last-child{margin-bottom:0;}
+.ctl .t{display:block;font-weight:600;font-size:.92rem;margin-bottom:5px;}
+.ctl .hint{font-size:.8rem;color:var(--muted);margin-top:4px;line-height:1.35;}
+.row{display:flex;gap:8px;align-items:center;}
+.row > *{min-width:0;}
+input[type=number],input[type=text],select{font:inherit;font-size:.92rem;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:6px 8px;width:100%;}
+input[type=number]{font-variant-numeric:tabular-nums;}
+input[type=range]{width:100%;accent-color:var(--accent);margin:4px 0 0;}
+.seg{display:flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden;}
+.seg button{flex:1;font:inherit;font-size:.84rem;padding:6px 3px;background:var(--bg);color:var(--ink);border:0;border-right:1px solid var(--rule);cursor:pointer;white-space:nowrap;min-width:0;}
+.seg button:last-child{border-right:0;}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:600;}
+.seg.wrap{flex-wrap:wrap;}
+.seg.wrap button{flex:1 1 30%;border-bottom:1px solid var(--rule);}
+.seg.wrap button:nth-last-child(-n+3){border-bottom:0;}
+.seg.wrap button:nth-child(3n){border-right:0;}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:.92rem;cursor:pointer;}
+.check input{margin-top:5px;accent-color:var(--accent);}
+.params{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.params .g{display:flex;flex-direction:column;gap:2px;}
+.params .g span{font-size:.78rem;color:var(--muted);}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 16px;}
+.btns.one{grid-template-columns:1fr;}
+button.b{font:inherit;font-size:.95rem;font-weight:600;padding:9px 10px;border-radius:7px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer;}
+button.b.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);}
+.btns button.b.primary{grid-column:1 / -1;font-size:1.02rem;padding:11px;}
+button.b.secondary{border-color:var(--accent);color:var(--accent);background:var(--panel);font-size:.9rem;padding:7px 10px;}
+button.b:disabled{opacity:.45;cursor:default;}
+button.b.link{border:0;background:none;color:var(--accent);padding:2px 0;font-weight:500;font-size:.86rem;text-decoration:underline;text-underline-offset:3px;}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;}
+.resetrow{margin-top:10px;padding-top:10px;border-top:1px solid var(--rule-soft);}
+.seedbox{display:flex;gap:8px;align-items:center;}
+.seedbox input[type=number]{flex:1;}
+.seedbox .check{flex:none;white-space:nowrap;}
+
+.stage{display:flex;flex-direction:column;gap:16px;min-width:0;}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px 14px 10px;min-width:0;}
+.panel h3{font-size:.95rem;font-weight:600;margin:0 0 8px;color:var(--ink);}
+.panel .cap{font-size:.82rem;color:var(--muted);margin:6px 0 0;max-width:none;line-height:1.4;}
+canvas{display:block;width:100%;max-width:100%;}
+canvas.hero{height:400px;}
+@media (max-width:600px){canvas.hero{height:300px;}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media (max-width:700px){.two{grid-template-columns:1fr;}}
+.two canvas{height:280px;}
+canvas.mid{height:300px;}
+.legend{display:flex;gap:14px;font-size:.82rem;color:var(--muted);margin-top:8px;flex-wrap:wrap;}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px solid var(--fit);vertical-align:middle;margin-right:6px;}
+.legend i.truth{border-top-color:var(--truth);}
+.legend i.truth.dash{border-top-style:dashed;}
+.legend i.truth.dgp{border-top:5px dotted var(--truth);}
+.legend i.fit{border-top-color:var(--fit);}
+.legend i.fit.dash{border-top-style:dashed;}
+.legend i.const{border-top-color:var(--const);}
+.legend i.const.dash{border-top-style:dashed;}
+.legend i.mean{border-top:3px dotted var(--mean);}
+.legend i.median{border-top:3px dotted var(--median);}
+.legend i.bar{width:14px;height:12px;border:0;background:var(--bar);}
+.legend i.dot{width:8px;height:8px;border:0;border-radius:50%;background:var(--dots);}
+.legend i.faint{border-top:2px solid var(--fit);opacity:.35;}
+.legend.toggles label{display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--ink);}
+.legend.toggles label i{margin-right:0;}
+.legend.toggles input{margin:0;accent-color:var(--accent);}
+.legend.toggles label.off{color:var(--muted);text-decoration:line-through;}
+.legend i.band{width:14px;height:12px;border:0;background:var(--fit);opacity:.2;}
+.status{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px;margin-top:12px;padding-top:12px;border-top:1px solid var(--rule-soft);}
+.status.three{grid-template-columns:repeat(3,minmax(0,1fr));}
+@media (max-width:600px){.status,.status.three{grid-template-columns:repeat(2,minmax(0,1fr));}}
+.stat .k{font-size:.74rem;color:var(--muted);line-height:1.2;}
+.stat .v{font-size:1.15rem;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.stat .v.truth{color:var(--truth);} .stat .v.fit{color:var(--fit);} .stat .v.const{color:var(--const);}
+.statusline{margin-top:10px;font-size:.9rem;color:var(--muted);min-height:1.4em;}
+.draws{margin-top:8px;font-size:.86rem;color:var(--muted);font-variant-numeric:tabular-nums;font-family:var(--mono);word-break:break-word;}
+.draws b{color:var(--ink);font-family:var(--font);font-weight:600;}
+.badge{display:inline-block;font-size:.8rem;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--rule-soft);color:var(--muted);vertical-align:middle;}
+.badge.ok{background:var(--ok-bg);color:var(--ok-ink);}
+.badge.warn{background:var(--warn-bg);color:var(--warn-ink);}
+.badge.bad{background:var(--bad-bg);color:var(--bad-ink);}
+table.cmp{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.93rem;margin-top:4px;}
+table.cmp th,table.cmp td{text-align:right;padding:7px 10px;border-bottom:1px solid var(--rule-soft);}
+table.cmp th:first-child,table.cmp td:first-child{text-align:left;}
+table.cmp th{font-weight:600;font-size:.82rem;color:var(--muted);}
+table.cmp td.truth{color:var(--truth);font-weight:600;}
+table.cmp td.fit{color:var(--fit);font-weight:600;}
+table.cmp td.const{color:var(--const);font-weight:600;}
+table.cmp tr.sum td{border-top:2px solid var(--rule);}
+.cmp-wrap{overflow-x:auto;}
+.empty{color:var(--muted);font-size:.92rem;padding:10px 0 4px;}
+.popref{font-size:.86rem;color:var(--muted);margin-top:8px;line-height:1.5;}
+.popref b{color:var(--ink);font-weight:600;}
+
+/* ---------- prose blocks ---------- */
+.block{border-left:4px solid var(--rule);padding:10px 16px;margin:14px 0;background:var(--panel);border-radius:0 8px 8px 0;max-width:72ch;}
+.block p{max-width:none;}
+.block p:last-child{margin-bottom:0;}
+.block.try{border-color:var(--accent);}
+.block.think{border-color:var(--fit);}
+.block.gotcha{border-color:var(--truth);}
+.block.check{border-color:var(--const);}
+.block .tag{font-weight:600;font-size:.86rem;margin:0 0 4px;}
+.block.try .tag{color:var(--accent);}
+.block.think .tag{color:var(--fit);}
+.block.gotcha .tag{color:var(--truth);}
+.block.check .tag{color:var(--const);}
+.sol{margin-top:10px;border-top:1px dashed var(--rule);padding-top:6px;}
+.sol summary{cursor:pointer;font-weight:600;font-size:.86rem;color:var(--accent);list-style:none;display:inline-block;padding:3px 10px;border:1px solid var(--accent);border-radius:999px;user-select:none;}
+.sol summary::-webkit-details-marker{display:none;}
+.sol summary::before{content:'Show ';}
+.sol[open] summary::before{content:'Hide ';}
+.sol[open] summary{background:var(--accent);color:var(--accent-ink);}
+.sol p{margin:10px 0 2px;font-size:.95rem;max-width:none;}
+ol.q li .sol{margin-top:8px;}
+.exp{margin:26px 0;padding-top:4px;border-top:1px solid var(--rule);max-width:76ch;}
+.exp h3{margin-top:18px;}
+.settings{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.9rem;font-variant-numeric:tabular-nums;margin:6px 0 10px;align-items:center;}
+.settings span{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:3px 9px;}
+.elements{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0 6px;max-width:980px;}
+.elements div{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:12px 14px;font-size:.92rem;min-width:0;}
+.elements div > b{display:block;margin-bottom:4px;}
+.elements div > span{color:var(--muted);}
+ol.q{max-width:72ch;padding-left:22px;}
+ol.q li{margin-bottom:10px;}
+.code-seg{max-width:260px;margin:14px 0 10px;}
+.codewrap{max-width:980px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);overflow:hidden;margin-bottom:18px;}
+.codebar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 14px;border-bottom:1px solid var(--rule-soft);font-size:.88rem;font-weight:600;}
+.codebar em{font-style:normal;font-weight:400;color:var(--muted);margin-left:8px;}
+.codewrap pre{margin:0;padding:14px 16px;overflow:auto;max-height:72vh;font-family:var(--mono);font-size:12.5px;line-height:1.5;color:var(--ink);tab-size:4;}
+.codewrap code{font-family:inherit;}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;scroll-behavior:auto!important;}}
+/* ---------- show or hide one of two side-by-side panels ---------- */
+.phead{display:flex;align-items:center;justify-content:space-between;gap:6px 10px;flex-wrap:wrap;margin-bottom:6px;}
+.phead h3{margin:0;flex:1 1 150px;}
+.phead .paneseg{width:auto;flex:none;margin-left:auto;}
+.phead .paneseg button{flex:none;padding:3px 10px;font-size:.74rem;}
+.two > .panel[hidden]{display:none!important;}
+.two > .panel.span2{grid-column:1 / -1;}
+@media (max-width:700px){.phead .paneseg{display:none;}}
+
+
+/* a Checkpoint block is a block, not the flex row of a checkbox label */
+.block.check{display:block;cursor:default;font-size:inherit;gap:0;}
+/* ---------- this course: equations, and the Core or Extension mark on an experiment ---------- */
+.katex{font-size:1.06em;}
+.formula .katex-display{margin:.35em 0;}
+.formula{max-width:78ch;}
+.exp h3 .badge{margin-left:8px;font-size:.72rem;}
+.params label.g{cursor:default;}
+.params .g b{color:var(--ink);font-weight:600;}
+.legend .katex{font-size:1em;}
+.status{grid-template-columns:repeat(4,minmax(0,1fr));}
+@media (max-width:600px){.status,.status.three{grid-template-columns:repeat(2,minmax(0,1fr));}}
+.stat .v{font-size:1.05rem;}
+table.cmp td .math{font-size:1em;}
+</style>
+<style id="pa-uniform">
+/* pa-uniform: one style for every lab page. The same block is in every page, and it is the block the Predictive Analytics
+   course uses (copied from that course's Style/uniform.css on 15 December 2026), so the sites look alike.
+   Edit shared/uniform.css, then run   py shared/unify.py   from the course folder to write it into every lab page again.
+   Palette: University of San Diego. Founders Blue #003B70, Immaculata Blue #0074C8, Torero Blue #75BEE9, white and gray.
+   Blue carries the page itself (links, buttons, switches). Red, green, amber and purple are kept for data series and for right/wrong feedback. */
+:root{
+  --pa-font:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --pa-mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --pa-do:#0074C8; --pa-think:#003B70; --pa-gotcha:#C8372D; --pa-check:#2E7D32;
+  --bg:#F3F6FA; --panel:#FFFFFF; --surface:#FFFFFF; --ink:#1B2733; --muted:#51606F; --rule:#D3DEE9; --rule-soft:#E6EDF4;
+  --accent:#0074C8; --accent-ink:#FFFFFF; --focus:#0074C8;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --pa-do:#75BEE9; --pa-think:#A9D5F2; --pa-gotcha:#F0564A; --pa-check:#7BD38F;
+    --bg:#00182F; --panel:#06284A; --surface:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --accent:#75BEE9; --accent-ink:#00182F; --focus:#9FD2F1; }
+}
+:root[data-theme="dark"]{ --pa-do:#75BEE9; --pa-think:#A9D5F2; --pa-gotcha:#F0564A; --pa-check:#7BD38F;
+    --bg:#00182F; --panel:#06284A; --surface:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --accent:#75BEE9; --accent-ink:#00182F; --focus:#9FD2F1; }
+
+/* type: one family for text and headings; Times stays for mathematics where a page sets it */
+html body{font-family:var(--pa-font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+html h1,html h2,html h3,html h4{font-family:var(--pa-font);font-weight:600}
+html h1{font-size:clamp(1.7rem,3.4vw,2.5rem);line-height:1.15;letter-spacing:-.01em}
+html h2{font-size:1.4rem;line-height:1.2;letter-spacing:-.005em}
+html h3{font-size:1.05rem}
+html h2 .partno,html h2 .num{display:block;font-family:var(--pa-font);font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 4px}
+html code,html pre,html kbd,html samp{font-family:var(--pa-mono)}
+html a{color:var(--accent)}
+html button.primary,html button.b.primary,html .btn:not(.quiet){background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+
+/* Solution tabs: a pill that reads "Show Solution", then "Hide Solution" */
+html details.sol{margin:10px 0 2px;padding:0;border:0;border-radius:0;background:none}
+html details.sol summary,html details.sol[open] summary{cursor:pointer;font-family:var(--pa-font);font-weight:600;font-size:.86rem;line-height:1.5;color:var(--accent);list-style:none;display:inline-block;padding:3px 10px;margin:0;border:1px solid var(--accent);border-radius:999px;background:none;-webkit-user-select:none;user-select:none}
+html details.sol summary::-webkit-details-marker{display:none}
+html details.sol summary::before{content:'Show '}
+html details.sol[open] summary::before{content:'Hide '}
+html details.sol summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+html details.sol p,html details.sol .ans{font-size:.95rem}
+html ol.q details.sol{margin:8px 0 14px}
+
+/* Do this, Checkpoint, Think about it, Gotcha: white card, colored rule on the left, colored label */
+html .block{border-left:4px solid var(--rule);border-radius:0 8px 8px 0;padding:10px 16px;margin:14px 0}
+html .note.do,html .note.think,html .note.gotcha,html .note.check{border-left:4px solid var(--c);border-radius:0 8px 8px 0;padding:10px 16px;margin:14px 0}
+html .block{background:var(--panel)}
+html .block .tag,html .note .kind{display:block;font-family:var(--pa-font);font-weight:600;font-size:.86rem;margin:0 0 4px}
+html .block.try,html .block.dothis{border-left-color:var(--pa-do)}
+html .block.try .tag,html .block.dothis .tag{color:var(--pa-do)}
+html .block.think{border-left-color:var(--pa-think)}
+html .block.think .tag{color:var(--pa-think)}
+html .block.gotcha{border-left-color:var(--pa-gotcha)}
+html .block.gotcha .tag{color:var(--pa-gotcha)}
+html .block.check{border-left-color:var(--pa-check)}
+html .block.check .tag{color:var(--pa-check)}
+html .note.do,html .prompts .do{--c:var(--pa-do)}
+html .note.think,html .prompts .think{--c:var(--pa-think)}
+html .note.gotcha,html .prompts .gotcha{--c:var(--pa-gotcha)}
+html .note.check,html .prompts .check{--c:var(--pa-check)}
+
+/* legend entries that switch a plot element on and off: a checkbox, the key, the name; faded when off */
+html .legend{font-family:var(--pa-font);font-size:.82rem;color:var(--muted);gap:6px 14px}
+html label.lgck,html .legend.toggles label,html .legend label.tog,html .legend label.lgi{display:inline-flex!important;align-items:center;gap:6px!important;margin-left:0!important;cursor:pointer;-webkit-user-select:none;user-select:none;color:inherit!important;text-decoration:none!important}
+html label.lgck input,html .legend.toggles label input,html .legend label.tog input,html .legend label.lgi input{margin:0!important;width:14px;height:14px;accent-color:var(--accent);flex:none;order:-1}
+html label.lgck i,html .legend.toggles label i,html .legend label.tog i,html .legend label.lgi i{margin-right:0}
+html label.lgck:has(input:not(:checked)),html .legend.toggles label:has(input:not(:checked)),html .legend label.tog:has(input:not(:checked)),html .legend label.lgi:has(input:not(:checked)),html .legend label.off{opacity:.55!important}
+html .legend label[hidden]{display:none!important}
+
+/* the Hide / Both switch at the top of each plot window */
+html .paneseg,html .seg[data-pane-seg]{width:auto;flex:none;padding:0;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:none}
+html .paneseg button,html button[data-pane-mode]{flex:none;min-width:0;font:inherit;font-family:var(--pa-font);font-size:.74rem;font-weight:400;line-height:1.3;padding:3px 10px;margin:0;border:0;border-right:1px solid var(--rule);border-radius:0;background:var(--bg);color:var(--ink);cursor:pointer;white-space:nowrap}
+html .paneseg button+button,html button[data-pane-mode]+button[data-pane-mode]{border-left:0}
+html .paneseg button:last-child,html button[data-pane-mode]:last-child{border-right:0}
+html .paneseg button:hover,html button[data-pane-mode]:hover{background:var(--rule-soft,var(--bg))}
+html .seg button[aria-pressed="true"],html .paneseg button[aria-pressed="true"],html button[data-pane-mode][aria-pressed="true"]{background:var(--accent);color:var(--accent-ink,#fff);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<p class="slides-link" style="margin:0 0 0.6rem;font-size:0.95rem;"><a href="Week%2010%20-%20Competitive%20Equilibrium,%20the%20Welfare%20Theorems%20and%20Production.pptx" download style="color:var(--accent);">Download the Week 10 slides (PowerPoint)</a> · <a href="problem-set.html" style="color:var(--accent);">Week 10 problem set</a></p>
+<h1>Week 10: Equilibrium, the welfare theorems and production</h1>
+<p class="lede">The Theory of Production, Week 10. Five parts that finish general equilibrium. You find the allocation that prices lead two traders to, see why it wastes nothing and how a transfer of income reaches any other allocation that wastes nothing, and then put the firms of Weeks 1 to 8 back: two sectors that share one stock of capital and labor, the frontier of what they can make, the point of it that prices pick, and the consumers' box drawn inside it.</p>
+<ul class="toc">
+  <li><a href="#part1">Part 1. The equilibrium allocation</a></li>
+  <li><a href="#part2">Part 2. The two welfare theorems</a></li>
+  <li><a href="#part3">Part 3. The Edgeworth box in input space</a></li>
+  <li><a href="#part4">Part 4. The frontier, the MRT and the firms' choice</a></li>
+  <li><a href="#part5">Part 5. The whole economy</a></li>
+  <li><a href="#writeup">Write-up</a></li>
+  <li><a href="#scripts">R and Python scripts</a></li>
+</ul>
+<p>This lab follows the Week 10 deck. Week 9 ended one step short of an answer: it found the ratio of prices at which both markets of the exchange economy clear, and stopped. Parts 1 and 2 take that step and ask what is good about where the markets end up. Parts 3 to 5 bring production back. The goods no longer fall from a tree: households own capital and labor, firms hire them, and what there is to trade is what the firms choose to make.</p>
+<p>As in Week 9, the consumer's side is taken as given. Utility functions, the marginal rate of substitution and the demand that comes from maximizing utility on a budget line are used, and not derived.</p>
+<p>The page uses two examples of the deck, one for each half of the week:</p>
+<div class="elements">
+  <div><b>The deck's Example 1</b><span>Both consumers have \(u(x, y) = x^{1/2}y^{1/2}\). A is endowed with \((1, 2)\) and B with \((3, 1)\): 4 units of x and 3 of y in all. Parts 1 and 2 use this economy.</span></div>
+  <div><b>What the example gives</b><span>\(p_x/p_y = 3/4\) clears both markets; A ends with \((11/6,\, 11/8)\) and B with \((13/6,\, 13/8)\). A transfer worth a quarter of a unit of y from B to A makes the equal division, \((2, 1.5)\) each, the equilibrium.</span></div>
+  <div><b>The deck's frontier example, with numbers</b><span>Both sectors have \(q = K^{1/4}L^{1/4}\), and the economy has 4 units of capital and 16 of labor. The efficient set is \(K_x = L_x/4\) and the frontier is \(x^2 + y^2 = 8\). The deck works this example with letters; Parts 3 to 5 give it numbers.</span></div>
+  <div><b>The whole economy</b><span>With consumers who have \(u = x^{1/2}y^{1/2}\), the firms make \((2, 2)\) at a price ratio of 1, the wage is 1/16 and the rental rate 1/4 in units of y. Part 5 finds this.</span></div>
+</div>
+<p>Every Do this, Checkpoint and Think about it prompt, and every write-up question, has a Solution tab underneath it. It stays closed until you open it; work the prompt first, then check. On each plot, the checkboxes in the legend hide or show each item. Where two panels sit side by side, the Hide and Both buttons above them let one panel take the full width. Experiments are marked Core or Extension; the Core ones cover what the lectures teach.</p>
+
+<!-- =================================================================== PART 1 -->
+<h2 id="part1"><span class="partno">Part 1</span>The equilibrium allocation</h2>
+<p>A competitive equilibrium of the exchange economy is an allocation and a pair of prices such that each consumer's bundle is the best one it can afford, given what its endowment is worth at those prices, and each market clears: the two demands for x add to the 4 units there are, and the two demands for y add to the 3. Week 9 wrote each consumer's demand with \(\rho = p_x/p_y\),</p>
+<div class="formula"><p>\[x_A = \frac{\rho + 2}{2\rho},\quad y_A = \frac{\rho + 2}{2}; \qquad x_B = \frac{3\rho + 1}{2\rho},\quad y_B = \frac{3\rho + 1}{2},\]</p></div>
+<p>and found the ratio at which the market for x clears:</p>
+<div class="formula"><p>\[Z_x(\rho) = \frac{3}{2\rho} - 2 = 0 \quad\Longrightarrow\quad \rho^* = \frac{p_x}{p_y} = \frac34 .\]</p></div>
+<p>The ratio is half of the answer. The other half is the allocation: put \(\rho = 3/4\) back into the four demands. In the box the two demands are two points of the budget line through the endowment, A's read from A's corner and B's from B's. At the equilibrium ratio they are the same point. The panel has a slider for each price, so that you can see what depends on the two prices and what depends only on their ratio.</p>
+
+<section class="lab" id="lab-a" aria-label="Interactive: the Edgeworth box of Example 1 with a slider for each price, the budget line through the endowment, the two demands, the efficient set and the core">
+  <div class="controls">
+    <div class="ctl">
+      <label class="t" for="a-px">Price of x, p<sub>x</sub>: <span id="a-px-v"></span></label>
+      <input type="range" id="a-px" min="0.25" max="8" step="0.25" value="3">
+    </div>
+    <div class="ctl">
+      <label class="t" for="a-py">Price of y, p<sub>y</sub>: <span id="a-py-v"></span></label>
+      <input type="range" id="a-py" min="0.25" max="8" step="0.25" value="4">
+      <div class="hint">The budget line has the slope −p<sub>x</sub>/p<sub>y</sub> and passes through the endowment, A (1, 2) and B (3, 1).</div>
+    </div>
+    <div class="resetrow"><button class="b link" type="button" id="a-reset">Restore defaults</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3>Demands at a pair of prices <span class="badge" id="a-badge"></span></h3>
+      <canvas id="a-plot" class="hero" role="img" aria-label="The Edgeworth box of Example 1 with the budget line through the endowment, A's demand and B's demand on it with their indifference curves, the efficient set and the core"></canvas>
+      <div class="legend toggles" data-for="a-plot"><label><input type="checkbox" data-layer="line" checked><i style="border-top-color:var(--ink)"></i><span>the budget line</span></label><label><input type="checkbox" data-layer="icd" checked><i class="truth"></i><span>each consumer's indifference curve at its demand (A blue, B red)</span></label><label><input type="checkbox" data-layer="gap" checked><i style="border-top:6px solid var(--mean)"></i><span>the gap between the two demands</span></label><label><input type="checkbox" data-layer="set" checked><i class="const"></i><span>the efficient set</span></label><label><input type="checkbox" data-layer="core" checked><i class="const" style="border-top-width:6px"></i><span>the core</span></label><label class="off"><input type="checkbox" data-layer="icw"><i class="fit dash"></i><span>the indifference curves through the endowment</span></label></div>
+    </div>
+    <div class="panel">
+      <div class="status">
+        <div class="stat"><div class="k">Price ratio, p<sub>x</sub>/p<sub>y</sub></div><div class="v" id="a-r"></div></div>
+        <div class="stat"><div class="k">A demands (x, y)</div><div class="v fit" id="a-A"></div></div>
+        <div class="stat"><div class="k">B demands (x, y)</div><div class="v truth" id="a-B"></div></div>
+        <div class="stat"><div class="k">Excess demand (x, y)</div><div class="v" id="a-z"></div></div>
+      </div>
+      <div class="status">
+        <div class="stat"><div class="k">A's utility at its demand</div><div class="v fit" id="a-uA"></div></div>
+        <div class="stat"><div class="k">B's utility at its demand</div><div class="v truth" id="a-uB"></div></div>
+        <div class="stat"><div class="k">A's utility at the endowment</div><div class="v" id="a-uA0"></div></div>
+        <div class="stat"><div class="k">B's utility at the endowment</div><div class="v" id="a-uB0"></div></div>
+      </div>
+      <div class="status">
+        <div class="stat"><div class="k">A's rate of substitution</div><div class="v fit" id="a-mA"></div></div>
+        <div class="stat"><div class="k">B's rate of substitution</div><div class="v truth" id="a-mB"></div></div>
+        <div class="stat"><div class="k">An allocation on the efficient set?</div><div class="v" id="a-eff"></div></div>
+        <div class="stat"><div class="k">In the core?</div><div class="v" id="a-in"></div></div>
+      </div>
+      <p class="cap" id="a-note"></p>
+    </div>
+  </div>
+</section>
+
+<h3>Guided experiments</h3>
+<p>Each experiment loads settings into the panel above it. Press the button, follow the instructions, and record what you see; the write-up asks about it.</p>
+
+<div class="exp" id="exp1">
+  <h3>1. From the ratio to the allocation <span class="badge">Core</span></h3>
+  <div class="settings"><span>prices (1, 1)</span><span>endowment: A (1, 2), B (3, 1)</span><button class="b link" data-lab="a" data-load='{"px":1,"py":1}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the two demands and the two excess demands at prices (1, 1). Then lower the price of x to 0.75 and read them again.</p><details class="sol"><summary>Solution</summary><p>At prices (1, 1) A demands (1.5, 1.5) and B demands (2, 2): the excess demands are −0.5 for x and 0.5 for y, and the two demands are different points of the box. At prices (0.75, 1) the ratio is 0.75. A demands (1.833, 1.375) and B demands (2.167, 1.625); both excess demands are 0 and the two points are one.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Find the equilibrium allocation by hand from the four demand functions, as fractions, and check that it is feasible.</p><details class="sol"><summary>Solution</summary><p>At \(\rho = 3/4\): \(x_A = \dfrac{3/4 + 2}{2 \cdot 3/4} = \dfrac{11/4}{3/2} = \dfrac{11}{6}\) and \(y_A = \dfrac{11/4}{2} = \dfrac{11}{8}\). For B, \(x_B = \dfrac{9/4 + 1}{3/2} = \dfrac{13}{6}\) and \(y_B = \dfrac{13/4}{2} = \dfrac{13}{8}\). Then \(x_A + x_B = 24/6 = 4\) and \(y_A + y_B = 24/8 = 3\): the allocation hands out what there is and no more. In decimals it is (1.833, 1.375) and (2.167, 1.625).</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>What trade takes the two consumers from the endowment to the equilibrium allocation, and what does each side of it cost?</p><details class="sol"><summary>Solution</summary><p>A starts with (1, 2) and ends with (1.833, 1.375): A buys 0.833 of x and sells 0.625 of y. B does the reverse. At a ratio of 3/4 the 0.833 units of x are worth \(0.833 \times 0.75 = 0.625\) units of y, exactly what A gives up. Each consumer's purchases are paid for by its sales, which is what it means for the bundle to lie on the budget line through the endowment.</p></details></div>
+</div>
+
+<div class="exp" id="exp2">
+  <h3>2. The allocation is efficient, and in the core <span class="badge">Core</span></h3>
+  <div class="settings"><span>prices (3, 4)</span><span>the indifference curves through the endowment shown</span><button class="b link" data-lab="a" data-load='{"px":3,"py":4,"layers":{"icw":1,"set":1,"core":1}}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the two rates of substitution and the two utilities, and compare the utilities with their values at the endowment. Where does the allocation lie against the efficient set, the thin green line, and the core, the thick stretch of it?</p><details class="sol"><summary>Solution</summary><p>Both rates of substitution are 0.75, the price ratio. The utilities are 1.588 for A and 1.876 for B, against 1.414 and 1.732 at the endowment: both consumers gain from the trade. The allocation is on the efficient set, since \(1.375 / 1.833 = 0.75\) and the set is \(y_A = \tfrac34 x_A\). It is inside the core, which runs from \(x_A = 1.633\) to \(x_A = 2\): A's x is 1.833.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Without using the numbers of this example, explain why the two rates of substitution are equal at a competitive equilibrium.</p><details class="sol"><summary>Solution</summary><p>Each consumer chooses the bundle on its budget line where its indifference curve is tangent to the line, so \(MRS_A = p_x/p_y\) and \(MRS_B = p_x/p_y\). Both face the same two prices. Hence \(MRS_A = MRS_B\), which is the condition Week 9 found for an allocation inside the box to be Pareto efficient. Market clearing is what makes the two tangency points one allocation.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Week 9 found that voluntary trade ends somewhere in the core and could not say where. What is it about markets that picks one point?</p><details class="sol"><summary>Solution</summary><p>Both consumers take the prices as given and trade along one budget line through the endowment. A line of slope −3/4 through (1, 2) meets the efficient set at exactly one point, and that is the allocation. Two people who bargain face to face could end anywhere on the core, depending on who bargains better. Price-taking removes the bargaining: the endowment and the requirement that both markets clear settle the allocation. A different endowment would settle a different one, which is where Part 2 starts.</p></details></div>
+</div>
+
+<div class="exp" id="exp3">
+  <h3>3. Only the ratio is found <span class="badge">Core</span></h3>
+  <div class="settings"><span>prices (6, 8)</span><button class="b link" data-lab="a" data-load='{"px":6,"py":8}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the allocation at prices (6, 8). Then set the prices to (1.5, 2), and after that to (2, 1), and read the demands each time.</p><details class="sol"><summary>Solution</summary><p>At (6, 8) and at (1.5, 2) the ratio is 0.75 and the allocation is the same as at (3, 4): A holds (1.833, 1.375) and B holds (2.167, 1.625). At (2, 1) the ratio is 2: A demands (1, 2), its endowment, B demands (1.75, 3.5), and the excess demands are −1.25 for x and 2.5 for y. The demands change when the ratio changes and at no other time.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Write A's demand for x with the two prices in it and show that doubling both prices leaves it where it was.</p><details class="sol"><summary>Solution</summary><p>A's income is the value of the endowment, \(p_x + 2p_y\), and half of it is spent on x: \(x_A = \dfrac{p_x + 2p_y}{2p_x}\). With prices \(2p_x\) and \(2p_y\) this is \(\dfrac{2p_x + 4p_y}{4p_x}\), the same number. Doubling the prices doubles what A's endowment is worth and doubles what everything costs. Demands are homogeneous of degree zero in prices, so the excess demands are too, and any multiple of an equilibrium pair of prices is an equilibrium pair.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>There are two markets and two prices. Why do the two market-clearing conditions not give both prices?</p><details class="sol"><summary>Solution</summary><p>Because the two conditions are one. By Walras's law, \(p_xZ_x + p_yZ_y = 0\) at all prices, so when the market for x clears the market for y clears as well. One independent equation finds one unknown, and that unknown is the ratio \(p_x/p_y\). To write prices down, one good is made the numeraire: with \(p_y = 1\), \(p_x = 3/4\). The model says how many units of y trade for a unit of x. It has no money in it and says nothing about the level of prices.</p></details></div>
+</div>
+
+<!-- =================================================================== PART 2 -->
+<h2 id="part2"><span class="partno">Part 2</span>The two welfare theorems</h2>
+<p>Experiment 2 was not an accident of the example. The first welfare theorem says that every competitive equilibrium allocation is Pareto efficient. The argument is the Checkpoint of experiment 2: each consumer sets its rate of substitution equal to the same price ratio, so the two rates are equal to each other, and no trade is left that would help one without hurting the other. People who look only to their own bundle, and prices that clear the markets, end at an allocation on the efficient set. The theorem needs consumers who take prices as given and who always want more; it does not need the indifference curves to be convex.</p>
+<p>The theorem does not say that the allocation is fair. The efficient set of Example 1 runs from the corner where B holds everything to the corner where A does, and the market picks the point of it that the endowment leads to. The second welfare theorem is the answer to someone who wants a different point: with convex preferences, every Pareto efficient allocation is a competitive equilibrium for some prices, once income has been moved between the consumers by a lump-sum transfer. A lump sum is an amount that does not depend on what its payer or receiver buys or sells. With a transfer worth \(T\) units of y from B to A, the two budget constraints become</p>
+<div class="formula"><p>\[p_x x_A + p_y y_A = p_x \cdot 1 + p_y \cdot 2 + T, \qquad p_x x_B + p_y y_B = p_x \cdot 3 + p_y \cdot 1 - T .\]</p></div>
+<p>The budget line no longer passes through the endowment. It lies above it by \(T\) units of y, with the same slope. The panel finds the equilibrium for any endowment and any transfer: the ratio that clears the markets and the allocation that results, drawn as a green dot. The cross is the endowment; drag it.</p>
+
+<section class="lab" id="lab-b" aria-label="Interactive: the Edgeworth box with an endowment to drag and a lump-sum transfer, the equilibrium allocation it leads to, the efficient set and the core">
+  <div class="controls">
+    <div class="ctl">
+      <span class="t">Preferences of A and of B</span>
+      <div class="seg" role="group" aria-label="Choose the pair of preferences" id="b-pair"><button type="button" data-pair="cd" aria-pressed="true">Example 1</button><button type="button" data-pair="curve">ln x + ln y, xy²</button></div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="b-T">Transfer from B to A, in units of y: <span id="b-T-v"></span></label>
+      <input type="range" id="b-T" min="-2.5" max="3" step="0.05" value="0">
+      <div class="hint">A lump sum. A negative number is a transfer from A to B.</div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="b-wx">The endowment: A's x: <span id="b-wx-v"></span></label>
+      <input type="range" id="b-wx" min="0.25" max="3.75" step="0.05" value="1">
+    </div>
+    <div class="ctl">
+      <label class="t" for="b-wy">The endowment: A's y: <span id="b-wy-v"></span></label>
+      <input type="range" id="b-wy" min="0.25" max="2.75" step="0.05" value="2">
+      <div class="hint">Slide, or drag the cross on the plot.</div>
+    </div>
+    <div class="resetrow"><button class="b link" type="button" id="b-reset">Restore defaults</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3>The equilibrium of an endowment and a transfer <span class="badge" id="b-badge"></span></h3>
+      <canvas id="b-plot" class="hero" role="img" aria-label="An Edgeworth box with the endowment as a cross, the equilibrium allocation as a dot, the budget line before and after a transfer, the efficient set and the core"></canvas>
+      <div class="legend toggles" data-for="b-plot"><label><input type="checkbox" data-layer="line" checked><i style="border-top-color:var(--ink)"></i><span>the budget line at the equilibrium</span></label><label><input type="checkbox" data-layer="line0" checked><i style="border-top:2px dashed var(--muted)"></i><span>the budget line with no transfer</span></label><label><input type="checkbox" data-layer="move" checked><i style="border-top:5px solid var(--mean)"></i><span>the transfer, in units of y</span></label><label><input type="checkbox" data-layer="icd" checked><i class="truth"></i><span>the indifference curves at the equilibrium (A blue, B red)</span></label><label><input type="checkbox" data-layer="set" checked><i class="const"></i><span>the efficient set</span></label><label><input type="checkbox" data-layer="core" checked><i class="const" style="border-top-width:6px"></i><span>the core of the endowment</span></label><label class="off"><input type="checkbox" data-layer="icw"><i class="fit dash"></i><span>the indifference curves through the endowment</span></label></div>
+    </div>
+    <div class="panel">
+      <div class="status">
+        <div class="stat"><div class="k">Price ratio that clears the markets</div><div class="v" id="b-r"></div></div>
+        <div class="stat"><div class="k">A ends with (x, y)</div><div class="v fit" id="b-A"></div></div>
+        <div class="stat"><div class="k">B ends with (x, y)</div><div class="v truth" id="b-B"></div></div>
+        <div class="stat"><div class="k">The ratio with no transfer</div><div class="v" id="b-r0"></div></div>
+      </div>
+      <div class="status">
+        <div class="stat"><div class="k">A's income, in units of y</div><div class="v fit" id="b-iA"></div></div>
+        <div class="stat"><div class="k">B's income, in units of y</div><div class="v truth" id="b-iB"></div></div>
+        <div class="stat"><div class="k">A's rate of substitution</div><div class="v fit" id="b-mA"></div></div>
+        <div class="stat"><div class="k">B's rate of substitution</div><div class="v truth" id="b-mB"></div></div>
+      </div>
+      <div class="status">
+        <div class="stat"><div class="k">A's utility</div><div class="v fit" id="b-uA"></div></div>
+        <div class="stat"><div class="k">B's utility</div><div class="v truth" id="b-uB"></div></div>
+        <div class="stat"><div class="k">Against the endowment, A is</div><div class="v" id="b-wA"></div></div>
+        <div class="stat"><div class="k">Against the endowment, B is</div><div class="v" id="b-wB"></div></div>
+      </div>
+      <p class="cap" id="b-note"></p>
+    </div>
+  </div>
+</section>
+
+<h3>Guided experiments</h3>
+
+<div class="exp" id="exp4">
+  <h3>4. The first theorem: any endowment <span class="badge">Core</span></h3>
+  <div class="settings"><span>Example 1</span><span>endowment: A (1, 2), B (3, 1)</span><span>no transfer</span><button class="b link" data-lab="b" data-load='{"pair":"cd","wx":1,"wy":2,"T":0}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the price ratio, the allocation and the two rates of substitution. Then set A's endowment to (3, 1), and after that to (2, 0.5), and read them again. Then drag the cross wherever you like and watch the green dot.</p><details class="sol"><summary>Solution</summary><p>From the endowment (1, 2) the ratio is 0.75 and A ends with (1.833, 1.375). From (3, 1) A ends with (2.167, 1.625), and from (2, 0.5) with (1.333, 1). Each time the ratio is 0.75, both rates of substitution are 0.75, and the dot is on the green line \(y_A = \tfrac34 x_A\). Wherever the cross goes, the dot stays on the efficient set, inside the core of that endowment.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>State the first welfare theorem. Then say why the equilibrium allocation is also in the core.</p><details class="sol"><summary>Solution</summary><p>Every competitive equilibrium allocation is Pareto efficient. It is also in the core because each consumer can always afford its own endowment: the budget line passes through it. The bundle a consumer chooses is the best on the line, so it is at least as good as the endowment. An allocation that is efficient and leaves each consumer at least as well off as at the endowment is a point of the core.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>From the endowment (2, 0.5), A ends with (1.333, 1) and B with (2.667, 2): B consumes twice what A does of each good. Does the first theorem say that this is a good outcome?</p><details class="sol"><summary>Solution</summary><p>It says one thing about it: nothing is wasted. No other allocation of the 4 units of x and 3 of y would make A better off without making B worse off. It says nothing about whether the split is fair. The allocation in which one consumer holds everything is Pareto efficient too. Efficiency is a statement about what is left on the table, and who ends with how much depends on who started with what. The first theorem is the general-equilibrium form of the invisible hand, and it is silent on distribution.</p></details></div>
+</div>
+
+<div class="exp" id="exp5">
+  <h3>5. The second theorem: reaching the equal division <span class="badge">Core</span></h3>
+  <div class="settings"><span>Example 1</span><span>endowment: A (1, 2), B (3, 1)</span><span>a transfer of 0.25 from B to A</span><button class="b link" data-lab="b" data-load='{"pair":"cd","wx":1,"wy":2,"T":0.25}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Suppose the allocation wanted is the equal division, (2, 1.5) for each consumer. Read the two incomes, the price ratio and the allocation with the transfer of 0.25. Then set the transfer back to 0 and move A's endowment to (1, 2.25) with the slider, and read the allocation again.</p><details class="sol"><summary>Solution</summary><p>With the transfer both incomes are 3, the ratio is still 0.75, and each consumer ends with (2, 1.5): the equal division is the equilibrium. The solid budget line lies a quarter of a unit of y above the dashed one and is parallel to it. With no transfer and the endowment (1, 2.25) for A, the allocation is (2, 1.5) again: handing A a quarter of a unit of y before trade begins is the same transfer, paid in goods.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Work out the transfer that makes \((2, 1.5)\) the equilibrium, and then the transfer for any target \((x, \tfrac34 x)\) on the efficient set.</p><details class="sol"><summary>Solution</summary><p>On the efficient set both rates of substitution are 3/4, so the supporting ratio is 3/4. At that ratio the target costs \(\tfrac34 \cdot 2 + 1.5 = 3\) units of y, and A's endowment is worth \(\tfrac34 \cdot 1 + 2 = 2.75\). A needs 0.25 more. In general the target costs \(\tfrac34 x + \tfrac34 x = \tfrac32 x\), so \(T = \tfrac32 x - \tfrac{11}{4}\): zero at \(x = 11/6\), the equilibrium with no transfer, and positive for any target that gives A more than that.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>The transfer has to be a lump sum. Why would a tax on good x, paid over to A, not do the same job?</p><details class="sol"><summary>Solution</summary><p>A tax on a good puts a wedge between the price its buyer pays and the price its seller keeps, as in Week 8. The two consumers would then face different price ratios, each would set its rate of substitution equal to its own, and the two rates would differ: the allocation would be off the efficient set, with a lens of unmade trades left. A lump sum changes how much each consumer can spend and leaves the ratio at which they trade alone, so both still line up their rates of substitution with the same number. The second theorem moves income. It does not touch prices.</p></details></div>
+</div>
+
+<div class="exp" id="exp6">
+  <h3>6. An allocation outside the core <span class="badge">Core</span></h3>
+  <div class="settings"><span>Example 1</span><span>endowment: A (1, 2), B (3, 1)</span><span>a transfer of 1.75 from B to A</span><button class="b link" data-lab="b" data-load='{"pair":"cd","wx":1,"wy":2,"T":1.75}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the allocation and the two utilities, and compare them with the utilities at the endowment, 1.414 and 1.732. Then set the transfer to −1.25 and read them again.</p><details class="sol"><summary>Solution</summary><p>With 1.75 moved from B to A, A ends with (3, 2.25) and B with (1, 0.75): three quarters of each good for A. The utilities are 2.598 and 0.866. B is worse off than at the endowment, so the allocation is outside the core, on the efficient set beyond its upper end. With 1.25 moved from A to B the allocation is (1, 0.75) for A and (3, 2.25) for B, the utilities are 0.866 and 2.598, and it is A who is worse off.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Show that no price ratio, without a transfer, makes (3, 2.25) the equilibrium from the endowment (1, 2).</p><details class="sol"><summary>Solution</summary><p>Without a transfer the budget line passes through the endowment, so it would have to pass through both (1, 2) and (3, 2.25). That line slopes upward: \((2.25 - 2)/(3 - 1) = +0.125\). A budget line has the slope \(-p_x/p_y\), so one of the prices would have to be negative. There is a second reason: B would be worse off than at the endowment and can always refuse to trade. Voluntary trade from an endowment ends in its core, and this allocation is not in it.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>With the right transfer the market reaches any point of the efficient set. Which point should a society choose? Would it help to pick the one where the two utilities add to the most?</p><details class="sol"><summary>Solution</summary><p>Economics cannot choose. Every point of the efficient set wastes nothing, and moving along it makes one consumer better off and the other worse off, so the choice depends on how much weight is put on each person: a normative question. Adding utilities does not settle it, because the numbers have no meaning of their own. The function \(xy\) describes the same preferences as \(x^{1/2}y^{1/2}\) and gives different sums. Equal weights point to the middle of the set, and more weight on A points up and to the right. What the two theorems do is separate the questions: markets take care of efficiency, and the distribution is chosen by the transfer.</p></details></div>
+</div>
+
+<div class="exp" id="exp7">
+  <h3>7. When the transfer moves the price ratio <span class="badge">Extension</span></h3>
+  <div class="settings"><span>A has ln x + ln y, B has xy²</span><span>endowment: (10, 10) each</span><span>no transfer</span><button class="b link" data-lab="b" data-load='{"pair":"curve","wx":10,"wy":10,"T":0}' type="button">Load these settings</button></div>
+  <div class="settings"><span>the same economy</span><span>a transfer of 3.333 from A to B</span><button class="b link" data-lab="b" data-load='{"pair":"curve","wx":10,"wy":10,"T":-3.3333333333}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>This is the pair of preferences of the problem set's Problem 2. Load the first settings and read the ratio and the allocation. Then load the second and read them again. Compare the solid budget line with the dashed one.</p><details class="sol"><summary>Solution</summary><p>With no transfer the ratio is 0.714 and A ends with (12, 8.571), B with (8, 11.429); both rates of substitution are 0.714. With 3.333 moved from A to B the ratio is 0.667: A ends with (10, 6.667) and B with (10, 13.333), and both rates are 0.667. The solid line is lower than the dashed one and it is also flatter. The transfer has moved the budget line and turned it.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>A spends half of its income on x and B spends a third. Derive the ratio that clears the market for x after a transfer of \(T\) units of y from B to A.</p><details class="sol"><summary>Solution</summary><p>The incomes are \(10\rho + 10 + T\) and \(10\rho + 10 - T\). The demands for x are \(\dfrac{10\rho + 10 + T}{2\rho}\) and \(\dfrac{10\rho + 10 - T}{3\rho}\), and they have to add to 20. Multiply by \(6\rho\): \(3(10\rho + 10 + T) + 2(10\rho + 10 - T) = 120\rho\), so \(50 + T = 70\rho\) and \(\rho = \dfrac{50 + T}{70}\). With no transfer it is 5/7 = 0.714. With \(T = -10/3\) it is \(\dfrac{140/3}{70} = \dfrac23\).</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>In Example 1 the ratio stayed at 3/4 whatever the transfer. Why does it move here, and how would you find the transfer for a target allocation when it does?</p><details class="sol"><summary>Solution</summary><p>In Example 1 both consumers spend half of every unit of income on x, so moving income from one to the other leaves the total demand for x where it was, and the same ratio clears the market. Here A spends a half on x and B a third. Moving income from A to B lowers the demand for x, and the relative price of x falls. A picture with a parallel shift of the budget line is the special case. In general: find the common rate of substitution at the target, which is the supporting ratio; then the transfer is what the target costs at that ratio less what the endowment is worth. For A's target (10, 6.667) the rate is \(6.667/10 = 2/3\); the target costs \(\tfrac23 \cdot 10 + 6.667 = 13.33\), the endowment is worth \(\tfrac23 \cdot 10 + 10 = 16.67\), and the transfer is 3.33 from A to B.</p></details></div>
+</div>
+
+<!-- =================================================================== PART 3 -->
+<h2 id="part3"><span class="partno">Part 3</span>The Edgeworth box in input space</h2>
+<p>In the exchange economy the goods were simply there. Now they are made. Households own the economy's capital and labor, \(\bar K = 4\) and \(\bar L = 16\), and sell their services to firms. There are two sectors, each a price-taking firm: one makes good x and the other makes good y,</p>
+<div class="formula"><p>\[x = f_x(K_x, L_x) = K_x^{1/4}L_x^{1/4}, \qquad y = f_y(K_y, L_y) = K_y^{1/4}L_y^{1/4}, \qquad K_x + K_y = 4, \quad L_x + L_y = 16 .\]</p></div>
+<p>The subscripts x and y name the sector. They are not partial derivatives. A division of the capital and the labor between the two sectors is a point of a box, built as the consumers' box was: 16 units of labor wide and 4 units of capital tall, with sector x's inputs read from the bottom left corner and sector y's from the top right. The point is not an endowment, since a firm is endowed with nothing. It is one way of sharing out what the households own.</p>
+<p>Isoquants take the place of indifference curves. Through any division pass one isoquant of each sector, and if they cross they enclose a lens: every division inside it gives more of both goods. A division is efficient in production when no other division gives more of one good without less of the other. With smooth isoquants and a division inside the box that means equal slopes, \(MRTS_x = MRTS_y\). With \(K^{1/4}L^{1/4}\) the rate is \(MRTS = -MP_L/MP_K = -K/L\), so the efficient divisions satisfy</p>
+<div class="formula"><p>\[\frac{K_x}{L_x} = \frac{K_y}{L_y} = \frac{4 - K_x}{16 - L_x} \quad\Longrightarrow\quad K_x = \frac{L_x}{4},\]</p></div>
+<p>the diagonal of the box. The second panel shows what each division makes, as a point in output space. Both panels move together.</p>
+
+<section class="lab" id="lab-c" aria-label="Interactive: the Edgeworth box in input space with a division of labor and capital to drag, each sector's isoquant and the lens, beside the outputs of that division against the production possibility frontier">
+  <div class="controls">
+    <div class="ctl">
+      <label class="t" for="c-Lx">Labor in sector x: <span id="c-Lx-v"></span></label>
+      <input type="range" id="c-Lx" min="0" max="16" step="0.25" value="12">
+    </div>
+    <div class="ctl">
+      <label class="t" for="c-Kx">Capital in sector x: <span id="c-Kx-v"></span></label>
+      <input type="range" id="c-Kx" min="0" max="4" step="0.0625" value="1">
+      <div class="hint">Slide, or drag the amber dot in the input box. Sector y has what sector x does not.</div>
+    </div>
+    <div class="ctl">
+      <span class="t">Move the division to the efficient set</span>
+      <div class="btns">
+        <button class="b secondary" type="button" data-c-go="x">More x, the same y</button>
+        <button class="b secondary" type="button" data-c-go="y">More y, the same x</button>
+        <button class="b secondary" type="button" data-c-go="clear" style="grid-column:1 / -1">Clear the trail of outputs</button>
+      </div>
+    </div>
+    <div class="resetrow"><button class="b link" type="button" id="c-reset">Restore defaults</button></div>
+  </div>
+  <div class="stage">
+    <div class="two">
+      <div class="panel">
+        <div class="phead"><h3>The input box <span class="badge" id="c-badge"></span></h3><div class="seg paneseg" role="group" aria-label="Show or hide this panel"><button type="button" data-act="hide">Hide</button><button type="button" data-act="both" aria-pressed="true">Both</button></div></div>
+        <canvas id="c-left" role="img" aria-label="The Edgeworth box in input space, 16 units of labor wide and 4 of capital tall, with a division of the inputs, the isoquant of each sector through it, the lens between them and the efficient set"></canvas>
+        <div class="legend toggles" data-for="c-left"><label><input type="checkbox" data-layer="iso" checked><i class="truth"></i><span>each sector's isoquant through the division (x blue, y red)</span></label><label><input type="checkbox" data-layer="lens" checked><i style="border-top:0;width:14px;height:10px;background:var(--median);opacity:.35"></i><span>the lens: more of both goods</span></label><label><input type="checkbox" data-layer="set" checked><i class="const"></i><span>the efficient set</span></label></div>
+      </div>
+      <div class="panel">
+        <div class="phead"><h3>What the division makes</h3><div class="seg paneseg" role="group" aria-label="Show or hide this panel"><button type="button" data-act="hide">Hide</button><button type="button" data-act="both" aria-pressed="true">Both</button></div></div>
+        <canvas id="c-right" role="img" aria-label="Output space: units of x across and units of y up, with the outputs of the division as a dot, the outputs of earlier divisions as a trail, and the production possibility frontier"></canvas>
+        <div class="legend toggles" data-for="c-right"><label><input type="checkbox" data-layer="ppf" checked><i class="const"></i><span>the frontier, x² + y² = 8</span></label><label><input type="checkbox" data-layer="pps" checked><i style="border-top:0;width:14px;height:10px;background:var(--const);opacity:.25"></i><span>the production possibility set</span></label><label><input type="checkbox" data-layer="trail" checked><i style="border-top:3px dotted var(--dots)"></i><span>the outputs of every division tried</span></label></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="status">
+        <div class="stat"><div class="k">Sector x has (L, K)</div><div class="v fit" id="c-X"></div></div>
+        <div class="stat"><div class="k">Sector y has (L, K)</div><div class="v truth" id="c-Y"></div></div>
+        <div class="stat"><div class="k">Units of x made</div><div class="v fit" id="c-x"></div></div>
+        <div class="stat"><div class="k">Units of y made</div><div class="v truth" id="c-y"></div></div>
+      </div>
+      <div class="status">
+        <div class="stat"><div class="k">MRTS in sector x</div><div class="v fit" id="c-mx"></div></div>
+        <div class="stat"><div class="k">MRTS in sector y</div><div class="v truth" id="c-my"></div></div>
+        <div class="stat"><div class="k">x² + y², which is 8 on the frontier</div><div class="v" id="c-sum"></div></div>
+        <div class="stat"><div class="k">Efficient in production?</div><div class="v" id="c-eff"></div></div>
+      </div>
+      <p class="cap" id="c-note"></p>
+    </div>
+  </div>
+</section>
+
+<h3>Guided experiments</h3>
+
+<div class="exp" id="exp8">
+  <h3>8. Reading the input box <span class="badge">Core</span></h3>
+  <div class="settings"><span>sector x has 12 of labor and 1 of capital</span><button class="b link" data-lab="c" data-load='{"Lx":12,"Kx":1}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read what each sector has and what it makes. Then move the division to the middle of the box, 8 of labor and 2 of capital for sector x, and read the outputs again.</p><details class="sol"><summary>Solution</summary><p>At the loaded division sector x has (12, 1) and sector y has (4, 3): the labor adds to 16 and the capital to 4. Each sector makes 1.861. In the middle of the box each sector has (8, 2) and makes 2. The same 16 units of labor and 4 of capital now give more of both goods.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Check the two outputs at the loaded division by hand.</p><details class="sol"><summary>Solution</summary><p>Sector x: \(1^{1/4} \times 12^{1/4} = 12^{1/4} = 1.861\). Sector y: \(3^{1/4} \times 4^{1/4} = 12^{1/4} = 1.861\). The two sectors make the same amount because the product of capital and labor is 12 in each. In the middle of the box the product is \(2 \times 8 = 16\) in each, and \(16^{1/4} = 2\).</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>In Week 9 the cross in the box was an endowment: what each consumer owned before trade. What is a point of this box, and who owns the capital and the labor?</p><details class="sol"><summary>Solution</summary><p>The households own them. Each household is endowed with some labor, its hours, and some capital, and its income is what it is paid for their use. A firm owns nothing: it hires labor and rents capital. A point of the input box is one division of the households' inputs between the two sectors, and any division is feasible. Which one comes about is settled by the markets for labor and capital, where each firm hires what maximizes its profit at the wage and the rental rate. Part 5 gets there.</p></details></div>
+</div>
+
+<div class="exp" id="exp9">
+  <h3>9. Efficiency in production <span class="badge">Core</span></h3>
+  <div class="settings"><span>sector x has 12 of labor and 1 of capital</span><button class="b link" data-lab="c" data-load='{"Lx":12,"Kx":1,"layers":{"lens":1,"iso":1,"set":1}}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the two rates of technical substitution. Press "More x, the same y" and read the division, the outputs and the two rates. Load the settings again, press "More y, the same x", and read them again.</p><details class="sol"><summary>Solution</summary><p>At the loaded division the rates are −0.083 in sector x and −0.75 in sector y: the isoquants cross and there is a lens. "More x, the same y" moves sector x to 9.072 of labor and 2.268 of capital: it makes 2.13 and sector y still makes 1.861. "More y, the same x" moves sector x to 6.928 of labor and 1.732 of capital: sector y makes 2.13 and sector x still makes 1.861. At both, each rate is −0.25, the isoquants touch, no lens is left, and \(x^2 + y^2 = 8\).</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Derive the efficient set of this economy from \(MRTS_x = MRTS_y\).</p><details class="sol"><summary>Solution</summary><p>For \(q = K^{1/4}L^{1/4}\), \(MP_L = \tfrac14 K^{1/4}L^{-3/4}\) and \(MP_K = \tfrac14 K^{-3/4}L^{1/4}\), so \(MRTS = -MP_L/MP_K = -K/L\). Equal rates: \(\dfrac{K_x}{L_x} = \dfrac{4 - K_x}{16 - L_x}\). Cross-multiply: \(16K_x - K_xL_x = 4L_x - K_xL_x\), so \(K_x = L_x/4\). Both sectors use capital and labor in the proportion of the whole economy, 4 to 16. In the box that is the diagonal from one origin to the other.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>At the loaded division the rates are −1/12 in sector x and −3/4 in sector y. Which way should labor and capital move, and where does the extra output come from?</p><details class="sol"><summary>Solution</summary><p>In sector x one unit of labor can be replaced by 1/12 of a unit of capital with x unchanged. In sector y one more unit of labor frees 3/4 of a unit of capital with y unchanged. So move a unit of labor from x to y. Sector x needs 1/12 of a unit of capital to make up for it, and sector y can give up 3/4. That leaves 2/3 of a unit of capital over, with both outputs where they were, and it can be used to raise either. Labor goes to the sector where it replaces more capital, and capital the other way, until the two rates are equal. It is the lens argument of Week 9 with isoquants in place of indifference curves.</p></details></div>
+</div>
+
+<div class="exp" id="exp10">
+  <h3>10. Tracing the frontier <span class="badge">Core</span></h3>
+  <div class="settings"><span>sector x has 2 of labor and 0.5 of capital</span><span>the frontier hidden, the trail cleared</span><button class="b link" data-lab="c" data-load='{"Lx":2,"Kx":0.5,"clear":true,"layers":{"ppf":0,"pps":0,"trail":1,"set":1}}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>The division is on the efficient set. Read the outputs. Move sector x to (8, 2) and then to (12.5, 3.125) with the sliders, reading the outputs each time; then drag the dot up and down the green diagonal and watch the trail in the right-hand panel. Tick the frontier's box. Last, drag the division off the diagonal.</p><details class="sol"><summary>Solution</summary><p>With (2, 0.5) the outputs are (1, 2.646); with (8, 2) they are (2, 2); with (12.5, 3.125) they are (2.5, 1.323). Each time \(x^2 + y^2 = 8\). Moving up the diagonal gives sector x more of both inputs: more x and less y. The trail is a quarter of a circle, and the frontier, once shown, lies exactly on it. Divisions off the diagonal leave their dots inside the frontier.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Derive the frontier \(x^2 + y^2 = 8\) from the efficient set and the labor constraint. Then check that the capital constraint gives the same curve.</p><details class="sol"><summary>Solution</summary><p>On the efficient set \(K_x = L_x/4\), so \(x = (L_x/4)^{1/4}L_x^{1/4}\), which is \(x^4 = L_x^2/4\), or \(L_x = 2x^2\): the labor that x units need when inputs are used efficiently. In the same way \(L_y = 2y^2\). The labor constraint \(L_x + L_y = 16\) gives \(2x^2 + 2y^2 = 16\), or \(x^2 + y^2 = 8\). With capital: \(K_x = L_x/4 = x^2/2\) and \(K_y = y^2/2\), and \(K_x + K_y = 4\) gives \(x^2/2 + y^2/2 = 4\), the same curve.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>At the division of experiment 8 the economy makes (1.861, 1.861), a point inside the frontier. Is anyone out of work there?</p><details class="sol"><summary>Solution</summary><p>No. All 16 units of labor and all 4 of capital are in use: 12 and 1 in sector x, 4 and 3 in sector y. What is wrong is where they are. Sector x has too much labor for its capital and sector y too little, and moving inputs between them would raise both outputs. An economy can be inside its frontier with every resource employed, when resources are in the wrong sectors. Only divisions on the efficient set reach the frontier.</p></details></div>
+</div>
+
+<!-- =================================================================== PART 4 -->
+<h2 id="part4"><span class="partno">Part 4</span>The frontier, the MRT and the firms' choice</h2>
+<p>The production possibility set is every pair of outputs that the economy's capital and labor can make. The frontier is its edge: the outputs of the efficient divisions. For two sectors with the same technology \(K^{\alpha}L^{\beta}\) the deck derives it with letters,</p>
+<div class="formula"><p>\[x^{\frac{1}{\alpha+\beta}} + y^{\frac{1}{\alpha+\beta}} = \bar K^{\frac{\alpha}{\alpha+\beta}}\,\bar L^{\frac{\beta}{\alpha+\beta}},\]</p></div>
+<p>so that its shape can be read from the returns to scale, \(\alpha + \beta\). With \(\alpha = \beta\), 4 units of capital and 16 of labor, the right-hand side is \(4^{1/2} \times 16^{1/2} = 8\) whatever the returns to scale. Decreasing returns, \(\alpha + \beta = \tfrac12\): \(x^2 + y^2 = 8\), a quarter of a circle that bows outward. Constant returns, \(\alpha + \beta = 1\): \(x + y = 8\), a straight line. Increasing returns, \(\alpha + \beta = 2\): \(\sqrt{x} + \sqrt{y} = 8\), which bows inward.</p>
+<p>The slope of the frontier is the marginal rate of transformation, \(MRT = dy/dx\): the y that has to be given up for one more unit of x, the opportunity cost of x. It equals the ratio of the two marginal costs with a minus sign. Along the frontier all the capital and labor are in use, so the two sectors' costs add to the same total, \(w\bar L + r\bar K\). A little more x adds \(MC_x\,dx\) to sector x's cost and the same amount has to come off sector y's:</p>
+<div class="formula"><p>\[MC_x\,dx + MC_y\,dy = 0 \quad\Longrightarrow\quad MRT = \frac{dy}{dx} = -\frac{MC_x}{MC_y}.\]</p></div>
+<p>Which point of the frontier is made? Each firm takes prices as given and maximizes its own profit, so \(p_x = MC_x\) and \(p_y = MC_y\). Dividing one by the other, \(MC_x/MC_y = p_x/p_y\): the firms end where the magnitude of the MRT is the price ratio. In the picture, the revenue \(p_x x + p_y y\) is the same along any line of slope \(-p_x/p_y\), an isorevenue line. The firms' choice is the point where the highest isorevenue line touches the frontier. The panel has the frontier, a point on it that you move, and the isorevenue line through that point.</p>
+
+<section class="lab" id="lab-d" aria-label="Interactive: the production possibility frontier for a choice of technologies, a point on it with its marginal rate of transformation, and the isorevenue line through it">
+  <div class="controls">
+    <div class="ctl">
+      <span class="t">The two technologies</span>
+      <div class="seg wrap" role="group" aria-label="Choose the technologies of the two sectors" id="d-tech"><button type="button" data-tech="same" aria-pressed="true">The same</button><button type="button" data-tech="mixed">x increasing</button><button type="button" data-tech="intens">Intensities</button></div>
+      <div class="hint">The same: both sectors have (KL)<sup>s/2</sup>. x increasing: x = KL and y = K<sup>1/4</sup>L<sup>1/4</sup>. Intensities: x = K<sup>3/4</sup>L<sup>1/4</sup> and y = K<sup>1/4</sup>L<sup>3/4</sup>.</div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="d-s">Returns to scale, α + β: <span id="d-s-v"></span></label>
+      <input type="range" id="d-s" min="0.5" max="2" step="0.25" value="0.5">
+      <div class="hint">Used when the two technologies are the same.</div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="d-t">Sector x's share of the labor: <span id="d-t-v"></span></label>
+      <input type="range" id="d-t" min="0" max="1" step="0.005" value="0.5">
+      <div class="hint">Moves the point along the frontier. The division stays efficient.</div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="d-rho">Price ratio, p<sub>x</sub>/p<sub>y</sub>: <span id="d-rho-v"></span></label>
+      <input type="range" id="d-rho" min="0.25" max="4" step="0.05" value="1">
+    </div>
+    <div class="btns one"><button class="b primary" type="button" id="d-go">Move to the largest revenue</button></div>
+    <div class="resetrow"><button class="b link" type="button" id="d-reset">Restore defaults</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3>The frontier and an isorevenue line <span class="badge" id="d-badge"></span></h3>
+      <canvas id="d-plot" class="hero" role="img" aria-label="The production possibility frontier with units of x across and units of y up, a point on it, the isorevenue line through the point and the tangent to the frontier there"></canvas>
+      <div class="legend toggles" data-for="d-plot"><label><input type="checkbox" data-layer="ppf" checked><i class="const"></i><span>the frontier</span></label><label><input type="checkbox" data-layer="set" checked><i style="border-top:0;width:14px;height:10px;background:var(--const);opacity:.25"></i><span>the production possibility set</span></label><label><input type="checkbox" data-layer="rev" checked><i style="border-top-color:var(--mean)"></i><span>the isorevenue line through the point</span></label><label class="off"><input type="checkbox" data-layer="tan"><i style="border-top:2px dotted var(--muted)"></i><span>the tangent to the frontier at the point</span></label><label class="off"><input type="checkbox" data-layer="best"><i style="border-top:2px dashed var(--mean)"></i><span>the highest isorevenue line the economy can reach</span></label></div>
+    </div>
+    <div class="panel">
+      <div class="status">
+        <div class="stat"><div class="k">Output (x, y)</div><div class="v" id="d-q"></div></div>
+        <div class="stat"><div class="k">MRT, the slope of the frontier</div><div class="v const" id="d-m"></div></div>
+        <div class="stat"><div class="k">MC<sub>x</sub>/MC<sub>y</sub></div><div class="v const" id="d-mc"></div></div>
+        <div class="stat"><div class="k">Sector x has (L, K)</div><div class="v" id="d-in"></div></div>
+      </div>
+      <div class="status">
+        <div class="stat"><div class="k">Revenue here, in units of y</div><div class="v" id="d-rev" style="color:var(--mean)"></div></div>
+        <div class="stat"><div class="k">The largest revenue on the frontier</div><div class="v" id="d-best"></div></div>
+        <div class="stat"><div class="k">The output that earns it (x, y)</div><div class="v" id="d-bq"></div></div>
+        <div class="stat"><div class="k">Is revenue at its largest here?</div><div class="v" id="d-ok"></div></div>
+      </div>
+      <p class="cap" id="d-note"></p>
+    </div>
+  </div>
+</section>
+
+<h3>Guided experiments</h3>
+
+<div class="exp" id="exp11">
+  <h3>11. Three shapes <span class="badge">Core</span></h3>
+  <div class="settings"><span>the same technology in both sectors</span><span>α + β = 0.5</span><span>half of the labor in each sector</span><button class="b link" data-lab="d" data-load='{"tech":"same","s":0.5,"t":0.5,"rho":1}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the output when each sector has half of the inputs, and look at the shape of the frontier and where it meets the axes. Set α + β to 1 and then to 2, and do the same.</p><details class="sol"><summary>Solution</summary><p>With α + β = 0.5 the output is (2, 2); the frontier is a quarter of a circle that bows outward and meets each axis at 2.828. With α + β = 1 the output is (4, 4) and the frontier is a straight line from 8 on one axis to 8 on the other. With α + β = 2 the output is (16, 16); the frontier bows inward, towards the origin, and meets each axis at 64.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Write the equation of each of the three frontiers and check the half-and-half output against it.</p><details class="sol"><summary>Solution</summary><p>From \(x^{1/(\alpha+\beta)} + y^{1/(\alpha+\beta)} = 8\). Decreasing returns: \(x^2 + y^2 = 8\), and \(2^2 + 2^2 = 8\). Constant returns: \(x + y = 8\), and \(4 + 4 = 8\). Increasing returns: \(\sqrt{x} + \sqrt{y} = 8\), and \(\sqrt{16} + \sqrt{16} = 8\). The largest amount of x is where \(y = 0\): \(\sqrt 8 = 2.828\), 8 and \(8^2 = 64\).</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Why do decreasing returns to scale make the frontier bow outward, so that each further unit of x costs more y than the last?</p><details class="sol"><summary>Solution</summary><p>Move inputs from sector y to sector x a little at a time. With decreasing returns, the more inputs sector x already has, the less each further batch adds to x. And the fewer inputs sector y has left, the more each batch taken away costs in y. So each unit of x is dearer than the one before: the opportunity cost rises, the frontier gets steeper as x grows, and the set is convex. With constant returns and the same technology in both sectors a batch of inputs is worth the same wherever it goes, and the cost is constant. With increasing returns the cost of x falls as more is made, which is why the frontier bows inward.</p></details></div>
+</div>
+
+<div class="exp" id="exp12">
+  <h3>12. The MRT and the two marginal costs <span class="badge">Core</span></h3>
+  <div class="settings"><span>α + β = 0.5</span><span>12.5% of the labor in sector x</span><span>the tangent shown</span><button class="b link" data-lab="d" data-load='{"tech":"same","s":0.5,"t":0.125,"rho":1,"layers":{"tan":1,"rev":0,"best":0}}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the output, the MRT and the ratio of the marginal costs. Move sector x's share of the labor to 50% and then to 80%, and read them again.</p><details class="sol"><summary>Solution</summary><p>At 12.5% the output is (1, 2.646), the MRT is −0.378 and \(MC_x/MC_y\) is 0.378. At 50% the output is (2, 2), the MRT is −1 and the ratio is 1. At 80% the output is (2.53, 1.265), the MRT is −2 and the ratio is 2. The two numbers are always the same apart from the sign, and the magnitude rises as more x is made: this is what "increasing MRT" means.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Derive \(MRT = -x/y\) for this economy in two ways: from the equation of the frontier, and from the two cost functions.</p><details class="sol"><summary>Solution</summary><p>From the frontier: differentiate \(x^2 + y^2 = 8\) to get \(2x + 2y\,dy/dx = 0\), so \(dy/dx = -x/y\). From costs: to make q units at least cost a sector solves \(\min wL + rK\) subject to \(K^{1/4}L^{1/4} = q\), which gives \(C(q) = 2\sqrt{wr}\,q^2\) and \(MC = 4\sqrt{wr}\,q\). Both sectors face the same w and r, so \(MC_x/MC_y = x/y\) and \(MRT = -MC_x/MC_y = -x/y\). At (1, 2.646) that is \(-1/2.646 = -0.378\).</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Compare what the inputs cost at three outputs: (1, 2.646) and (2, 2), which are on the frontier, and (1.861, 1.861), which is inside it.</p><details class="sol"><summary>Solution</summary><p>The same at all three: \(w\bar L + r\bar K = 16w + 4r\). At every point of the production possibility set, inside it as well as on its edge, all the capital and all the labor are employed; the points differ in how well the inputs are divided, not in how many are paid. That is why the slope of the frontier is a ratio of marginal costs: moving along it, what is added to the cost of x is taken off the cost of y. At the inside point the same bill buys less of both goods.</p></details></div>
+</div>
+
+<div class="exp" id="exp13">
+  <h3>13. The firms' choice <span class="badge">Core</span></h3>
+  <div class="settings"><span>α + β = 0.5</span><span>output (2, 2)</span><span>price ratio 2</span><button class="b link" data-lab="d" data-load='{"tech":"same","s":0.5,"t":0.5,"rho":2,"layers":{"tan":0,"rev":1,"best":0}}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the revenue at (2, 2) and the largest revenue on the frontier. Move sector x's share of the labor until the revenue is as large as it can be, or press the button, and read the output and the MRT. Then set the price ratio to 0.5 and press the button again.</p><details class="sol"><summary>Solution</summary><p>At a ratio of 2 the output (2, 2) earns 6, in units of y, and the isorevenue line cuts through the set: the MRT is −1, so a unit of x costs one unit of y to make and sells for two. The largest revenue is 6.325, at the output (2.53, 1.265), where sector x has 80% of the inputs, the MRT is −2 and the line touches the frontier. At a ratio of 0.5 the largest revenue is 3.162, at (1.265, 2.53), where the MRT is −0.5.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Find the firms' output as a function of the price ratio \(\rho\), and check it at 1 and at 2.</p><details class="sol"><summary>Solution</summary><p>The tangency is \(x/y = \rho\), so \(x = \rho y\). On the frontier, \(\rho^2y^2 + y^2 = 8\), so \(y = \sqrt{8/(1 + \rho^2)}\) and \(x = \rho y\). At \(\rho = 1\): \(y = \sqrt 4 = 2\) and \(x = 2\). At \(\rho = 2\): \(y = \sqrt{1.6} = 1.265\) and \(x = 2.53\). A higher relative price of x moves the economy along the frontier towards x: the supply of x rises with its relative price, and the supply of y falls.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>No one in this economy maximizes the value of total output. There are two firms, each looking only at its own profit. Why do they end at the point where the isorevenue line touches the frontier?</p><details class="sol"><summary>Solution</summary><p>Each firm's own first-order condition is price equals marginal cost: \(p_x = MC_x\) in sector x and \(p_y = MC_y\) in sector y. Divide one by the other: \(p_x/p_y = MC_x/MC_y\), which is the magnitude of the MRT. That is the tangency. The firms do not need to know about each other or about the frontier; the prices of the goods, and the wage and the rental rate they both pay, carry the information. The isorevenue line looks like a budget line and plays the part an isocost or isoprofit line did in earlier weeks: a family of parallel lines, and the best one that the set allows.</p></details></div>
+</div>
+
+<div class="exp" id="exp14">
+  <h3>14. Increasing returns: a tangency that is the worst point <span class="badge">Extension</span></h3>
+  <div class="settings"><span>the same technology, α + β = 2</span><span>one third of the labor in sector x</span><span>price ratio 2</span><button class="b link" data-lab="d" data-load='{"tech":"same","s":2,"t":0.3333333333,"rho":2,"layers":{"tan":0,"rev":1,"best":1}}' type="button">Load these settings</button></div>
+  <div class="settings"><span>x = KL, y = K<sup>1/4</sup>L<sup>1/4</sup></span><span>the tangent shown</span><button class="b link" data-lab="d" data-load='{"tech":"mixed","t":0.125,"rho":0.25,"layers":{"tan":1,"rev":0,"best":0}}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Load the first settings. Read the MRT, the revenue at the point and the largest revenue on the frontier, then press the button. Load the second settings, where sector x has increasing returns and sector y decreasing, and read the MRT as you move sector x's share of the labor through 12.5%, 25%, 50%, 75% and 90%.</p><details class="sol"><summary>Solution</summary><p>First settings: the output is (7.111, 28.444), the MRT is −2, equal in magnitude to the price ratio, and the revenue is 42.667. The line touches the frontier, but it is the lowest isorevenue line that does: the ends earn 128 at (64, 0) and 64 at (0, 64). The largest revenue is 128, with only x made. Second settings: the MRT is −0.094, −0.051, −0.031, −0.029 and −0.039. Its magnitude falls until about two thirds of the labor is in sector x and rises after that: the frontier bows inward on the left and outward on the right.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>With \(\sqrt x + \sqrt y = 8\) and a price ratio of 2, find the tangency and compare its revenue with the two ends.</p><details class="sol"><summary>Solution</summary><p>The slope is \(dy/dx = -\sqrt{y/x}\), so the tangency has \(\sqrt{y/x} = 2\), or \(y = 4x\). Then \(\sqrt x + 2\sqrt x = 8\), so \(x = 64/9 = 7.111\) and \(y = 28.444\), where revenue is \(2 \times 7.111 + 28.444 = 42.667\). At (64, 0) it is 128 and at (0, 64) it is 64. The first-order condition has found the least revenue on the frontier. The set is not convex, and the second-order condition fails, as it did in Week 6 for a firm on the falling part of its marginal cost curve.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>What do the two cases say about using "the MRT equals the price ratio" to find what an economy makes?</p><details class="sol"><summary>Solution</summary><p>It is a condition for an interior maximum, and it is the answer only when the production possibility set is convex, which is what decreasing returns in both sectors gives. With increasing returns the economy specializes: it makes one good only, and the tangency is the point to avoid. With increasing returns in one sector and decreasing in the other the frontier has both shapes, and a tangency may be a maximum on one stretch and a minimum on another. Increasing returns also sit badly with price-taking firms, since a firm whose average cost falls with output wants to grow without limit. The welfare theorems are stated for convex technologies for this reason.</p></details></div>
+</div>
+
+<div class="exp" id="exp15">
+  <h3>15. Constant returns with different factor intensities <span class="badge">Extension</span></h3>
+  <div class="settings"><span>x = K<sup>3/4</sup>L<sup>1/4</sup>, y = K<sup>1/4</sup>L<sup>3/4</sup></span><span>a quarter of the labor in sector x</span><span>price ratio 2</span><button class="b link" data-lab="d" data-load='{"tech":"intens","t":0.25,"rho":2,"layers":{"tan":0,"rev":1,"best":0}}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Both sectors have constant returns to scale, and sector x uses capital more heavily than sector y. Read the output, the MRT and sector x's inputs. Move sector x's share of the labor to 50% and to 75% and read them again. Describe the frontier.</p><details class="sol"><summary>Solution</summary><p>With a quarter of the labor, sector x has 4 of labor and 3 of capital; the output is (3.224, 6.447) and the MRT is −2, so at a ratio of 2 this is the firms' choice. At 50% sector x has (8, 3.6), the output is (4.395, 3.783) and the MRT is −2.582. At 75% it has (12, 3.857), the output is (5.123, 1.739) and the MRT is −3.055. The frontier runs from (0, 11.314) to (5.657, 0) and bows outward: a straight line between its ends would have y = 4.866 at x = 3.224, where the frontier has 6.447.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Find the efficient set of this economy and say why it is not the diagonal of the input box.</p><details class="sol"><summary>Solution</summary><p>For \(K^{\alpha}L^{\beta}\), \(MRTS = -\dfrac{\beta}{\alpha}\dfrac{K}{L}\). In sector x that is \(-\tfrac13 K_x/L_x\) and in sector y it is \(-3K_y/L_y\). Equal rates: \(K_x/L_x = 9\,K_y/L_y\). Sector x always uses nine times as much capital for each unit of labor as sector y does, so the two cannot both use the economy's proportion of 4 to 16. With \(L_x = 4\): \(K_x = 3\), a ratio of 0.75, and sector y has 1 of capital for 12 of labor, a ratio of 0.083. The efficient set is a curve above the diagonal.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Experiment 11 found a straight frontier with constant returns to scale. Here both sectors have constant returns and the frontier bows outward. What was experiment 11 assuming?</p><details class="sol"><summary>Solution</summary><p>That the two sectors have the same technology, and so use capital and labor in the same proportion. Then a batch of inputs released by sector y is exactly what sector x wants, and the cost of x in y is constant. Here sector x is capital-intensive in an economy with four times as much labor as capital. As it grows it has to take inputs in proportions that suit it less and less, and each further unit of x costs more y. Different factor intensities are a second reason for a rising opportunity cost, beside decreasing returns. "Constant returns give a straight frontier" is true of the deck's example because both sectors have the same α and β.</p></details></div>
+</div>
+
+<!-- =================================================================== PART 5 -->
+<h2 id="part5"><span class="partno">Part 5</span>The whole economy</h2>
+<p>Put the two halves together. The point the firms choose on the frontier is what there is to consume: its coordinates, \(x^*\) and \(y^*\), are the totals that Week 9 took as given. The consumers' Edgeworth box is drawn inside the production possibility set, with A's origin at the origin of the diagram and B's origin at the firms' output. A different point of the frontier gives the consumers a different box.</p>
+<p>A competitive equilibrium of this economy is an allocation, the two consumers' bundles and the two sectors' inputs, with four prices \(p_x\), \(p_y\), \(w\) and \(r\), such that each consumer's bundle maximizes utility given its income, each firm's inputs and output maximize its profit, and four markets clear: good x, good y, labor and capital. Only ratios of prices are found, so one good is the numeraire. Here it is y: \(p_y = 1\), and \(p_x\), \(w\) and \(r\) are stated in units of y. By Walras's law, when three of the four markets clear the fourth does too: three equations for three price ratios.</p>
+<p>A household's income is what its labor and capital are paid, \(w\bar L_i + r\bar K_i\). In this example it is more. Both firms have decreasing returns to scale, so at \(p = MC\) their revenue is more than their cost and they earn a profit, and a profit is income for whoever owns the firm. The lab pays the profit of the two firms to the two households, half each. With constant returns the profit is zero and the wage and rental income is the whole of a household's income.</p>
+<p>The lecture defines this equilibrium and stops. For the example it can be found. Each sector's cost is \(2\sqrt{wr}\,q^2\), so \(p = MC\) gives \(x = p_x/(4\sqrt{wr})\) and \(y = 1/(4\sqrt{wr})\): the firms choose the point of the frontier where \(x/y = p_x/p_y\). Each sector uses capital and labor in the proportion \(K/L = w/r\), and the two input markets clear when that is 4 to 16, so \(r = 4w\). The consumers have \(u = x^{a}y^{1-a}\) and spend the share \(a\) of their income on x. The panel does all of this for any price ratio you choose, with the wage and the rental rate that clear the input markets, and shows whether the two goods markets clear.</p>
+
+<section class="lab" id="lab-e" aria-label="Interactive: the production possibility frontier with the output the firms choose at a price ratio, the consumers' Edgeworth box inside it, their budget line and bundles, and the demand for each good beside its supply">
+  <div class="controls">
+    <div class="ctl">
+      <label class="t" for="e-rho">Price ratio, p<sub>x</sub>/p<sub>y</sub>: <span id="e-rho-v"></span></label>
+      <input type="range" id="e-rho" min="0.25" max="4" step="0.05" value="1">
+      <div class="hint">Good y is the numeraire: this is the price of x.</div>
+    </div>
+    <div class="btns one"><button class="b primary" type="button" id="e-go">Go to the ratio that clears the markets</button></div>
+    <div class="ctl">
+      <label class="t" for="e-a">Taste for x, the exponent a: <span id="e-a-v"></span></label>
+      <input type="range" id="e-a" min="0.2" max="0.8" step="0.05" value="0.5">
+      <div class="hint">Both consumers have u = x<sup>a</sup>y<sup>1−a</sup>.</div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="e-LA">Labor that A owns: <span id="e-LA-v"></span></label>
+      <input type="range" id="e-LA" min="0" max="16" step="1" value="8">
+    </div>
+    <div class="ctl">
+      <label class="t" for="e-KA">Capital that A owns: <span id="e-KA-v"></span></label>
+      <input type="range" id="e-KA" min="0" max="4" step="0.25" value="2">
+      <div class="hint">B owns the rest. Each owns half of each firm.</div>
+    </div>
+    <div class="resetrow"><button class="b link" type="button" id="e-reset">Restore defaults</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3>The consumers' box inside the frontier <span class="badge" id="e-badge"></span></h3>
+      <canvas id="e-plot" class="hero" role="img" aria-label="The frontier x squared plus y squared equals 8 with the firms' output on it, the consumers' Edgeworth box from the origin to that output, the consumers' budget line, their two bundles and the total they demand"></canvas>
+      <div class="legend toggles" data-for="e-plot"><label><input type="checkbox" data-layer="ppf" checked><i class="const"></i><span>the frontier</span></label><label><input type="checkbox" data-layer="rev" checked><i style="border-top:2px dashed var(--mean)"></i><span>the isorevenue line at the firms' output</span></label><label><input type="checkbox" data-layer="box" checked><i style="border-top-color:var(--ink)"></i><span>the consumers' box</span></label><label><input type="checkbox" data-layer="line" checked><i style="border-top-color:var(--ink);border-top-width:3px"></i><span>the consumers' budget line</span></label><label><input type="checkbox" data-layer="ic" checked><i class="truth"></i><span>each consumer's indifference curve at its bundle (A blue, B red)</span></label><label><input type="checkbox" data-layer="gap" checked><i style="border-top:6px solid var(--mean)"></i><span>the gap between the two bundles</span></label><label><input type="checkbox" data-layer="dem" checked><i style="border-top:3px solid var(--median)"></i><span>a cross at the total the consumers want</span></label></div>
+    </div>
+    <div class="panel">
+      <div class="status">
+        <div class="stat"><div class="k">The firms make (x, y)</div><div class="v" id="e-S"></div></div>
+        <div class="stat"><div class="k">The consumers want (x, y)</div><div class="v" id="e-D" style="color:var(--median)"></div></div>
+        <div class="stat"><div class="k">Excess demand for x</div><div class="v" id="e-zx"></div></div>
+        <div class="stat"><div class="k">Excess demand for y</div><div class="v" id="e-zy"></div></div>
+      </div>
+      <div class="status">
+        <div class="stat"><div class="k">Price ratio</div><div class="v" id="e-rr"></div></div>
+        <div class="stat"><div class="k">MRT at the firms' output</div><div class="v const" id="e-m"></div></div>
+        <div class="stat"><div class="k">Each consumer's MRS</div><div class="v" id="e-ms"></div></div>
+        <div class="stat"><div class="k">Value of the goods made</div><div class="v" id="e-rev"></div></div>
+      </div>
+      <div class="status">
+        <div class="stat"><div class="k">Wage, in units of y</div><div class="v" id="e-w"></div></div>
+        <div class="stat"><div class="k">Rental rate, in units of y</div><div class="v" id="e-r"></div></div>
+        <div class="stat"><div class="k">Paid to labor and capital</div><div class="v" id="e-fac"></div></div>
+        <div class="stat"><div class="k">Profit of the two firms</div><div class="v" id="e-pi"></div></div>
+      </div>
+      <div class="status">
+        <div class="stat"><div class="k">A's income</div><div class="v fit" id="e-iA"></div></div>
+        <div class="stat"><div class="k">B's income</div><div class="v truth" id="e-iB"></div></div>
+        <div class="stat"><div class="k">A buys (x, y)</div><div class="v fit" id="e-A"></div></div>
+        <div class="stat"><div class="k">B buys (x, y)</div><div class="v truth" id="e-B"></div></div>
+      </div>
+      <p class="cap" id="e-note"></p>
+    </div>
+  </div>
+</section>
+
+<h3>Guided experiments</h3>
+
+<div class="exp" id="exp16">
+  <h3>16. A price ratio that does not clear the markets <span class="badge">Core</span></h3>
+  <div class="settings"><span>price ratio 2</span><span>a = 0.5</span><span>A owns half of the labor and of the capital</span><button class="b link" data-lab="e" data-load='{"rho":2,"a":0.5,"LA":8,"KA":2}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read what the firms make, what the consumers want and the two excess demands. Lower the price ratio to 1.5 and then to 1, and read them again. Watch the consumers' box and the purple cross as you go.</p><details class="sol"><summary>Solution</summary><p>At a ratio of 2 the firms make (2.53, 1.265) and the consumers want (1.581, 3.162): 0.949 of x is left over and 1.897 of y is missing. The cross lies outside the box, above it. At 1.5 the firms make (2.353, 1.569) and the consumers want (1.7, 2.55): the excess demands are −0.654 and 0.981. At 1 the firms make (2, 2), the consumers want (2, 2), both excess demands are 0, and the cross sits on the corner of the box.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Check Walras's law for the two goods at a ratio of 2, and say why it holds in an economy with production.</p><details class="sol"><summary>Solution</summary><p>\(p_xZ_x + p_yZ_y = 2 \times (-0.949) + 1 \times 1.897 = 0\). It holds because the households spend all of their income, and their income is everything the firms take in: the firms' revenue is paid out as wages, as rent for capital and as profit. So the value of what the consumers want equals the value of what the firms make, \(2 \times 1.581 + 3.162 = 6.325 = 2 \times 2.53 + 1.265\). A surplus of one good is matched by a shortage of the other of the same value.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>As the relative price of x falls from 2 to 1, two things close the gap. What are they, and which of them was missing from the exchange economy of Week 9?</p><details class="sol"><summary>Solution</summary><p>The consumers substitute towards x, the good that has become cheaper: their budget line gets flatter and they buy more x and less y. And the firms move along the frontier away from x: they make less of the good whose price has fallen, 2.53 down to 2, and more of the other. The first is the demand side and was all there was in Week 9, where the totals were fixed. The second is the supply side. The box itself changes shape as the price changes, because what there is to consume is now a choice.</p></details></div>
+</div>
+
+<div class="exp" id="exp17">
+  <h3>17. The equilibrium of the whole economy <span class="badge">Core</span></h3>
+  <div class="settings"><span>price ratio 1</span><span>a = 0.5</span><span>A owns half of the labor and of the capital</span><button class="b link" data-lab="e" data-load='{"rho":1,"a":0.5,"LA":8,"KA":2}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read every number of the panel: the output, the MRT, the consumers' MRS, the wage, the rental rate, the value of the goods, what is paid to labor and capital, the profit, the two incomes and the two bundles.</p><details class="sol"><summary>Solution</summary><p>The firms make (2, 2). The MRT is −1, each consumer's MRS is 1 and the price ratio is 1. The wage is 0.0625 and the rental rate is 0.25, in units of y. The goods are worth 4; labor and capital are paid 2, and the two firms' profit is 2. Each household has an income of 2 and buys (1, 1). The isorevenue line touches the frontier at the corner of the consumers' box, and inside the box the two indifference curves touch each other on a budget line of the same slope.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Check that all four markets clear, and that sector x's output satisfies \(p_x = MC_x\).</p><details class="sol"><summary>Solution</summary><p>Goods: the consumers buy \(1 + 1 = 2\) of x and 2 of y, which is what is made. Inputs: a sector that makes q units uses \(L = 2q^2\) and \(K = q^2/2\); with \(q = 2\) that is 8 of labor and 2 of capital in each sector, 16 and 4 in all. Sector x: \(MC_x = 4\sqrt{wr}\,x = 4 \times \sqrt{0.0625 \times 0.25} \times 2 = 4 \times 0.125 \times 2 = 1 = p_x\). Its revenue is 2, its cost is \(8 \times 0.0625 + 2 \times 0.25 = 1\), and its profit is 1; the same for sector y.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>The households are paid 2 for their labor and capital, and the goods are worth 4. What would happen if the firms' profit were paid to no one?</p><details class="sol"><summary>Solution</summary><p>The households could buy half of what is made, and the markets for goods could not clear at any prices: with the profit left out, the value of what consumers demand is always the wage and rental bill, which here is half of the value of output. Every unit of revenue is someone's income. The households own the firms, and the profit comes back to them; the lab gives each half. With constant returns to scale the question does not come up, because payments to labor and capital use up the whole of revenue and profit is zero. With \(\alpha + \beta = \tfrac12\) they use up half of it.</p></details></div>
+</div>
+
+<div class="exp" id="exp18">
+  <h3>18. Tastes and ownership <span class="badge">Extension</span></h3>
+  <div class="settings"><span>a = 0.8: a stronger taste for x</span><span>price ratio 1</span><button class="b link" data-lab="e" data-load='{"rho":1,"a":0.8,"LA":8,"KA":2}' type="button">Load these settings</button></div>
+  <div class="settings"><span>a = 0.5</span><span>price ratio 1</span><span>A owns 8 of labor and 1 of capital</span><button class="b link" data-lab="e" data-load='{"rho":1,"a":0.5,"LA":8,"KA":1}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Load the first settings and read the excess demands; then press "Go to the ratio that clears the markets" and read the ratio, the output and the bundles. Load the second settings and read the two incomes, the two bundles and the output.</p><details class="sol"><summary>Solution</summary><p>With a = 0.8 and a ratio of 1 the firms make (2, 2) and the consumers want (3.2, 0.8): excess demands of 1.2 and −1.2. The markets clear at a ratio of 2, where the firms make (2.53, 1.265) and each household buys (1.265, 0.632). With a = 0.5 and A owning 8 of labor and 1 of capital, the incomes are 1.75 and 2.25, A buys (0.875, 0.875) and B buys (1.125, 1.125). The firms still make (2, 2) and the ratio that clears the markets is still 1.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Show that the ratio that clears the markets is \(\sqrt{a/(1-a)}\).</p><details class="sol"><summary>Solution</summary><p>The households' total income is the firms' revenue, \(\rho x + y\), and they spend the share \(a\) of it on x: the demand for x is \(a(\rho x + y)/\rho\). The firms make \(x = \rho y\). Setting demand equal to supply, \(a(\rho^2 y + y)/\rho = \rho y\), so \(a(\rho^2 + 1) = \rho^2\) and \(\rho^2 = a/(1 - a)\). With \(a = 0.5\) the ratio is 1; with \(a = 0.8\) it is \(\sqrt 4 = 2\); with \(a = 0.2\) it is 0.5. The stronger the taste for x, the higher its relative price and the further along the frontier the economy goes towards x.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Tastes move the economy along the frontier and ownership does not. Why not, and would that be true of every economy?</p><details class="sol"><summary>Solution</summary><p>Here both households spend the same share of income on x whatever their income, so the total demand for each good depends on total income and not on who has it. Moving capital from A to B changes who consumes what, (0.875, 0.875) against (1.125, 1.125), and leaves the output and every price where they were. It is the result of experiments 4 to 6 again: the same ratio supports every division. If the households had different tastes, a change in ownership would change total demand, the price ratio and the point on the frontier, as the transfer changed the ratio in experiment 7. What is made answers to what people want; who gets it answers to who owns the inputs and the firms.</p></details></div>
+</div>
+
+<h2 id="writeup">Write-up</h2>
+<ol class="q">
+  <li>From experiments 1 to 3, give the equilibrium allocation of Example 1 as fractions and in decimals, check that it is feasible, and give the utilities there and at the endowment. Say what prices (6, 8) and (2, 1) do, and why only the ratio of the prices is found.<details class="sol"><summary>Solution</summary><p>At \(p_x/p_y = 3/4\), A holds (11/6, 11/8) = (1.833, 1.375) and B holds (13/6, 13/8) = (2.167, 1.625), which add to 4 and 3. The utilities are 1.588 and 1.876, against 1.414 and 1.732 at the endowment. Prices (6, 8) have the same ratio and give the same allocation; at (2, 1) A demands (1, 2) and B demands (1.75, 3.5), with excess demands of −1.25 and 2.5. Demands depend on the ratio alone, and by Walras's law the two market-clearing conditions are one equation, so one ratio is all that can be found.</p></details></li>
+  <li>From experiments 2 and 4, state the first welfare theorem and give the argument for it. Give the equilibrium from the endowments (3, 1) and (2, 0.5) for A.<details class="sol"><summary>Solution</summary><p>Every competitive equilibrium allocation is Pareto efficient. Each consumer sets its rate of substitution equal to the price ratio, both face the same ratio, so the two rates are equal and no lens is left. From (3, 1) A ends with (2.167, 1.625) and from (2, 0.5) with (1.333, 1); the ratio is 0.75 and both rates of substitution are 0.75 each time, and both allocations are on \(y_A = \tfrac34 x_A\).</p></details></li>
+  <li>From experiments 5 and 6, state the second welfare theorem. Give the transfer that makes the equal division the equilibrium of Example 1, and the allocation and utilities after a transfer of 1.75 from B to A. Say why the transfer has to be a lump sum.<details class="sol"><summary>Solution</summary><p>With convex preferences, every Pareto efficient allocation is a competitive equilibrium after a suitable lump-sum transfer of income. A transfer of 0.25 units of y from B to A gives both an income of 3 and the allocation (2, 1.5) each, at the same ratio of 0.75. With 1.75, A ends with (3, 2.25) and B with (1, 0.75); the utilities are 2.598 and 0.866, and B is worse off than at the endowment, so the allocation is outside the core. A tax on a good would make the two consumers face different price ratios and take the allocation off the efficient set; a lump sum changes incomes and leaves the ratio alone.</p></details></li>
+  <li>From experiments 8 to 10, describe the input box. Give the outputs and the two rates of technical substitution at the division (12, 1) for sector x, the efficient set, and the outputs at three points of it. Derive the frontier.<details class="sol"><summary>Solution</summary><p>The box is 16 of labor wide and 4 of capital tall; sector x's inputs are read from the bottom left and sector y's from the top right. With (12, 1) for sector x each sector makes 1.861, and the rates are −0.083 and −0.75: not efficient. Equal rates give \(K_x = L_x/4\). On it, (2, 0.5) gives outputs (1, 2.646), (8, 2) gives (2, 2) and (12.5, 3.125) gives (2.5, 1.323). With \(L_x = 2x^2\) and \(L_y = 2y^2\), the labor constraint is \(x^2 + y^2 = 8\).</p></details></li>
+  <li>From experiments 11 to 13, give the three frontiers and their shapes. Give the MRT and \(MC_x/MC_y\) at (1, 2.646), (2, 2) and (2.53, 1.265), and the firms' output and revenue at price ratios of 1, 2 and 0.5.<details class="sol"><summary>Solution</summary><p>\(x^2 + y^2 = 8\) with decreasing returns, bowed outward; \(x + y = 8\) with constant returns, a straight line; \(\sqrt x + \sqrt y = 8\) with increasing returns, bowed inward. The MRT is −0.378, −1 and −2, and the ratio of marginal costs is 0.378, 1 and 2: \(MRT = -MC_x/MC_y = -x/y\). At a ratio of 1 the firms make (2, 2) and earn 4; at 2 they make (2.53, 1.265) and earn 6.325; at 0.5 they make (1.265, 2.53) and earn 3.162. Each is where the isorevenue line touches the frontier.</p></details></li>
+  <li>From experiments 16 and 17, give the excess demands for the two goods at a price ratio of 2, and describe the equilibrium of the whole economy: output, prices, incomes and bundles. List the conditions that hold there.<details class="sol"><summary>Solution</summary><p>At a ratio of 2 the firms make (2.53, 1.265) and the consumers want (1.581, 3.162): excess demands of −0.949 for x and 1.897 for y, whose values add to zero. The markets clear at a ratio of 1. The firms make (2, 2); the wage is 0.0625 and the rental rate 0.25 in units of y; labor and capital are paid 2 and profit is 2; each household has an income of 2 and buys (1, 1). There, \(MRS_A = MRS_B = p_x/p_y = MC_x/MC_y = 1\), the MRT is −1, each firm has \(p = MC\), and the markets for x, y, labor and capital all clear.</p></details></li>
+</ol>
+
+<h2 id="checklist">Before you move on</h2>
+<p>This is the last week of the course. You are ready for the Week 10 problem set and the practice final if you can do each of these without the page open.</p>
+<ol class="q">
+  <li>Find the equilibrium price ratio and allocation of a two-consumer exchange economy, and check that the allocation is feasible, efficient and in the core.</li>
+  <li>Say why only relative prices are determined, and what a numeraire is.</li>
+  <li>State the two welfare theorems, give the argument for the first, and say what each needs.</li>
+  <li>Find the lump-sum transfer that makes a given efficient allocation an equilibrium, and say when the supporting price ratio changes with the transfer.</li>
+  <li>Draw the Edgeworth box in input space, test a division with the two rates of technical substitution, and derive the efficient set.</li>
+  <li>Derive a production possibility frontier from the efficient set and a resource constraint, and read its shape from the returns to scale.</li>
+  <li>Explain why the MRT is \(-MC_x/MC_y\), and find the output that price-taking firms choose at a given price ratio.</li>
+  <li>Define a competitive equilibrium with production: the allocation, the prices, the three kinds of condition, and how many markets have to be checked.</li>
+</ol>
+
+<h2 id="scripts">Check the algebra in R or Python</h2>
+<p>There is no data set this week, so the scripts do not replicate an analysis. They compute the page's numbers a second way, so that you can check your own algebra against a machine. Each one finds the demands and the equilibrium allocation of Part 1 at several pairs of prices; finds the equilibrium of Part 2 for other endowments and for lump-sum transfers, in Example 1 and in the pair whose price ratio moves; evaluates the outputs and the rates of technical substitution of Part 3 at several divisions of the inputs; traces the frontiers of Part 4, with the slope, the ratio of marginal costs and the output of largest revenue at each price ratio; and for Part 5 works out the firms' output, the wage, the rental rate, the incomes and the excess demands at each price ratio, for other tastes and other owners. The last section prints the numbers of the problem set. The Python script derives the excess demand functions, the efficient set, the frontier and the cost function as formulas; the R script checks the same formulas at many points.</p>
+<div class="seg code-seg" role="group" aria-label="Choose a language">
+  <button type="button" data-lang="r" aria-pressed="true">R</button>
+  <button type="button" data-lang="py" aria-pressed="false">Python</button>
+</div>
+<div class="codewrap" id="code-r">
+  <div class="codebar"><span>week10_equilibrium.R <em>base R, no packages required</em></span><button class="b link copy" type="button" data-target="src-r">Copy script</button></div>
+  <pre><code id="src-r"><!-- script:week10_equilibrium.R --># Week 10, equilibrium, the welfare theorems and production: the numbers of the lab page, computed a second way.
+#
+# There is no data set this week. Each PART below is one Part of the lab, and prints the numbers its panel shows:
+# the equilibrium allocation of an exchange economy, the two welfare theorems with a lump-sum transfer, the
+# Edgeworth box in input space, the production possibility frontier with its slope and the output the firms
+# choose, and the equilibrium of the whole economy. The last section prints the numbers of the problem set.
+# Base R, no packages. Run it a section at a time and change the numbers.
+
+z &lt;- function(v) round(v, 9) + 0          # a number without a minus sign on a zero
+yn &lt;- function(ok) if (ok) "yes" else "no"
+
+# ================================================================ exchange
+# The deck's Example 1: both consumers have u = x^(1/2) y^(1/2); A is endowed with (1, 2) and B with (3, 1).
+W &lt;- 4; H &lt;- 3            # the box: all the x and all the y there is
+OMEGA &lt;- c(1, 2)          # A's endowment; B's is what is left, (3, 1)
+u &lt;- function(x, y) sqrt(x * y)
+
+# A spends the share sa of the value of its endowment on x, and B the share sb: A's bundle, then B's
+demands &lt;- function(px, py, om, w = W, h = H, sa = 0.5, sb = 0.5) {
+  ia &lt;- px * om[1] + py * om[2]; ib &lt;- px * (w - om[1]) + py * (h - om[2])
+  c(sa * ia / px, (1 - sa) * ia / py, sb * ib / px, (1 - sb) * ib / py)
+}
+# the price ratio p_x/p_y that clears the market for x, then A's bundle and B's bundle at it.
+# T is a lump-sum transfer from B to A, in units of y
+equilibrium &lt;- function(om, w = W, h = H, sa = 0.5, sb = 0.5, T = 0) {
+  rho &lt;- (sa * (om[2] + T) + sb * (h - om[2] - T)) / (w - sa * om[1] - sb * (w - om[1]))
+  ia &lt;- rho * om[1] + om[2] + T; ib &lt;- rho * (w - om[1]) + (h - om[2]) - T
+  c(rho, sa * ia / rho, (1 - sa) * ia, sb * ib / rho, (1 - sb) * ib)
+}
+# the ends of the core for two consumers with u = x^(1/2) y^(1/2)
+core &lt;- function(w, h, om) {
+  s &lt;- sqrt(h / w)
+  c(sqrt(om[1] * om[2]) / s, w - sqrt((w - om[1]) * (h - om[2])) / s)
+}
+
+# ---------------------------------------------------------------- PART 1: the equilibrium allocation
+cat("PART 1. Example 1: u = x^(1/2) y^(1/2) for both, A endowed with (1, 2) and B with (3, 1)\n")
+Zx &lt;- function(r) (r * 1 + 2) / (2 * r) + (r * 3 + 1) / (2 * r) - 4
+Zy &lt;- function(r) (r * 1 + 2) / 2 + (r * 3 + 1) / 2 - 3
+grid &lt;- 1:40 / 8
+cat(sprintf(" Z_x = 3/(2 rho) - 2 ; Z_y = 2 rho - 3/2 (the largest gap from these on a grid of ratios is %.1g) ; Z_x = 0 where rho = %.4f ; Z_y = 0 where rho = %.4f\n",
+            max(abs(Zx(grid) - (3 / (2 * grid) - 2)), abs(Zy(grid) - (2 * grid - 1.5))),
+            uniroot(Zx, c(0.1, 5), tol = 1e-12)$root, uniroot(Zy, c(0.1, 5), tol = 1e-12)$root))
+for (p in list(c(1, 1), c(2, 1), c(3, 4), c(6, 8), c(1.5, 2))) {
+  d &lt;- demands(p[1], p[2], OMEGA)
+  cat(sprintf("   prices (%g, %g), ratio %.3f: A demands (%.3f, %.3f), B demands (%.3f, %.3f); excess demand for x %.3f, for y %.3f\n",
+              p[1], p[2], p[1] / p[2], d[1], d[2], d[3], d[4], z(d[1] + d[3] - W), z(d[2] + d[4] - H)))
+}
+e &lt;- equilibrium(OMEGA)
+cat(sprintf(" at the ratio %.2f the demands add to %.3f of x and %.3f of y\n", e[1], e[2] + e[4], e[3] + e[5]))
+cat(sprintf("   A's bundle against the fractions (11/6, 11/8): gaps %.1g and %.1g; B's against (13/6, 13/8): gaps %.1g and %.1g\n",
+            abs(e[2] - 11 / 6), abs(e[3] - 11 / 8), abs(e[4] - 13 / 6), abs(e[5] - 13 / 8)))
+cat(sprintf("   MRS_A = %.3f, MRS_B = %.3f; y_A/x_A = %.3f, so the allocation is on the efficient set y = 3x/4\n", e[3] / e[2], e[5] / e[4], e[3] / e[2]))
+cat(sprintf("   utilities at the endowment %.3f and %.3f; at the equilibrium %.3f and %.3f\n", u(1, 2), u(3, 1), u(e[2], e[3]), u(e[4], e[5])))
+k &lt;- core(W, H, OMEGA)
+cat(sprintf("   the core runs from x = %.3f to x = %.3f, and A's x is %.3f\n", k[1], k[2], e[2]))
+
+# ---------------------------------------------------------------- PART 2: the two welfare theorems
+cat("\nPART 2. The first theorem: the equilibrium from other endowments\n")
+for (om in list(c(1, 2), c(3, 1), c(2, 0.5), c(0.5, 2.75), c(2, 1.5))) {
+  e &lt;- equilibrium(om)
+  cat(sprintf("   A endowed with (%g, %g): ratio %.3f; A gets (%.3f, %.3f), B gets (%.3f, %.3f); MRS_A = %.3f, MRS_B = %.3f; y_A/x_A = %.3f\n",
+              om[1], om[2], e[1], e[2], e[3], e[4], e[5], e[3] / e[2], e[5] / e[4], e[3] / e[2]))
+}
+cat(" The second theorem: a lump-sum transfer of T units of y from B to A, endowment (1, 2)\n")
+for (T in c(0, 0.25, 1, 1.75, -1.25)) {
+  e &lt;- equilibrium(OMEGA, T = T)
+  ia &lt;- e[1] * OMEGA[1] + OMEGA[2] + T
+  cat(sprintf("   T = %5.2f: ratio %.3f; incomes %.3f and %.3f; A gets (%.3f, %.3f), B gets (%.3f, %.3f); u_A = %.3f, u_B = %.3f; in the core: %s\n",
+              T, e[1], ia, e[1] * W + H - ia, e[2], e[3], e[4], e[5], u(e[2], e[3]), u(e[4], e[5]),
+              yn(u(e[2], e[3]) &gt;= u(1, 2) - 1e-9 &amp;&amp; u(e[4], e[5]) &gt;= u(3, 1) - 1e-9)))
+}
+# the transfer that makes A's bundle (x, 3x/4) the equilibrium is 3x/2 - 11/4: checked at a few bundles
+gap &lt;- max(abs(sapply(c(1, 1.5, 2, 3), function(x) equilibrium(OMEGA, T = 1.5 * x - 2.75)[2] - x)))
+cat(sprintf(" the transfer that makes A's bundle (x, 3x/4) the equilibrium: T = 3x/2 - 11/4 (A's x is then off by at most %.1g)\n", gap))
+cat(" Extension: A has ln x + ln y and B has x y^2; each is endowed with (10, 10)\n")
+gap &lt;- max(abs(sapply(c(-10, -5, 0, 5, 10), function(T) equilibrium(c(10, 10), 20, 20, 1 / 2, 1 / 3, T)[1] - (50 + T) / 70)))
+cat(sprintf("   the ratio that clears the market for x after a transfer T: T/70 + 5/7 (the largest gap from it at five transfers is %.1g)\n", gap))
+for (T in c(0, -10 / 3, 5)) {
+  e &lt;- equilibrium(c(10, 10), 20, 20, 1 / 2, 1 / 3, T)
+  inside &lt;- log(e[2]) + log(e[3]) &gt;= log(100) - 1e-9 &amp;&amp; e[4] * e[5]^2 &gt;= 1000 - 1e-9
+  cat(sprintf("   T = %6.3f: ratio %.3f; A gets (%.3f, %.3f), B gets (%.3f, %.3f); MRS_A = %.3f, MRS_B = %.3f; 20 x_A/(40 - x_A) = %.3f; u_A = %.3f, u_B = %.1f; in the core: %s\n",
+              T, e[1], e[2], e[3], e[4], e[5], e[3] / e[2], e[5] / (2 * e[4]), 20 * e[2] / (40 - e[2]), log(e[2]) + log(e[3]), e[4] * e[5]^2, yn(inside)))
+}
+
+# ================================================================ production
+# The deck's frontier example with numbers: both sectors have q = K^(1/4) L^(1/4); 4 units of capital, 16 of labor.
+KBAR &lt;- 4; LBAR &lt;- 16
+SAME &lt;- function(s) c(s / 2, s / 2, s / 2, s / 2)   # both sectors with K^(s/2) L^(s/2): returns to scale of s
+MIXED &lt;- c(1, 1, 0.25, 0.25)                        # sector x with increasing returns, sector y with decreasing
+INTENS &lt;- c(0.75, 0.25, 0.25, 0.75)                 # constant returns in both; x uses capital more, y labor more
+f &lt;- function(K, L, a = 0.25, b = 0.25) K^a * L^b
+
+# ---------------------------------------------------------------- PART 3: the Edgeworth box in input space
+cat(sprintf("\nPART 3. The input box is %g of labor wide and %g of capital tall; both sectors have K^(1/4) L^(1/4)\n", LBAR, KBAR))
+for (d in list(c(12, 1), c(8, 2), c(4, 3), c(12, 3), c(2, 0.5), c(12.5, 3.125), c(16, 4))) {
+  Lx &lt;- d[1]; Kx &lt;- d[2]; x &lt;- f(Kx, Lx); y &lt;- f(KBAR - Kx, LBAR - Lx)
+  my &lt;- if (Lx &lt; LBAR) sprintf("%.3f", -(KBAR - Kx) / (LBAR - Lx)) else "none"
+  cat(sprintf("   sector x has L = %g, K = %g; sector y has L = %g, K = %g: x = %.3f, y = %.3f; MRTS_x = %.3f, MRTS_y = %s; x^2 + y^2 = %.3f\n",
+              Lx, Kx, LBAR - Lx, KBAR - Kx, x, y, -Kx / Lx, my, x * x + y * y))
+}
+x0 &lt;- f(1, 12); y0 &lt;- f(3, 4)
+cat(sprintf(" from the division L = 12, K = 1: the same y and more x at L = %.3f, K = %.3f, where x = %.3f; the same x and more y at L = %.3f, K = %.3f, where y = %.3f\n",
+            LBAR - 2 * y0^2, (LBAR - 2 * y0^2) / 4, sqrt(8 - y0^2), 2 * x0^2, x0^2 / 2, sqrt(8 - x0^2)))
+cat(sprintf("   more of both in the same proportion: (%.3f, %.3f)\n", x0 * sqrt(8 / (x0^2 + y0^2)), y0 * sqrt(8 / (x0^2 + y0^2))))
+# the efficient set: K_x/L_x = (4 - K_x)/(16 - L_x), solved for K_x at a few values of L_x; K_x/L_x is always 1/4
+ratio &lt;- sapply(c(2, 8, 12.5), function(Lx) uniroot(function(Kx) Kx / Lx - (4 - Kx) / (16 - Lx), c(1e-6, 4 - 1e-6), tol = 1e-12)$root / Lx)
+cat(" the efficient set, where the two rates are equal: K_x/L_x =", paste(sprintf("%.4f", ratio), collapse = ", "), "at L_x = 2, 8 and 12.5\n")
+xs &lt;- c(0.5, 1, 2, 2.5)
+cat(sprintf(" the labor that x units need on it: L_x = 2 x^2 (output with L_x = 2 x^2 and K_x = L_x/4 is off from x by at most %.1g); so the frontier is 2 x^2 + 2 y^2 = 16\n",
+            max(abs(f(2 * xs^2 / 4, 2 * xs^2) - xs))))
+
+# ---------------------------------------------------------------- PART 4: the frontier, the MRT and the firms' choice
+cat("\nPART 4. The frontier when both sectors have K^(s/2) L^(s/2): x^(1/s) + y^(1/s) = 8\n")
+# the outputs when sector x has the share t of the labor and the division is efficient; also the capital it has
+point &lt;- function(t, tech) {
+  Lx &lt;- t * LBAR; c0 &lt;- (tech[2] / tech[1]) / (tech[4] / tech[3])
+  Kx &lt;- if (Lx &gt; 0) KBAR * Lx / (c0 * (LBAR - Lx) + Lx) else 0
+  c(f(Kx, Lx, tech[1], tech[2]), f(KBAR - Kx, LBAR - Lx, tech[3], tech[4]), Kx)
+}
+# the slope of the frontier, dy/dx, at the point with the share t
+mrt &lt;- function(t, tech, h = 1e-6) {
+  t &lt;- min(max(t, h), 1 - h)
+  p1 &lt;- point(t - h, tech); p2 &lt;- point(t + h, tech)
+  (p2[2] - p1[2]) / (p2[1] - p1[1])
+}
+# MC_x/MC_y. A sector's marginal cost is the wage over its marginal product of labor, so the ratio is MP_L of y over MP_L of x
+mc_ratio &lt;- function(t, tech) {
+  p &lt;- point(t, tech)
+  (tech[4] * p[2] / ((1 - t) * LBAR)) / (tech[2] * p[1] / (t * LBAR))
+}
+# the point of the frontier with the largest revenue rho x + y: the best of a grid, then refined between its neighbours
+best &lt;- function(rho, tech, n = 4000) {
+  rev &lt;- function(t) { p &lt;- point(t, tech); rho * p[1] + p[2] }
+  i &lt;- which.max(sapply(0:n / n, rev)) - 1
+  a &lt;- max(0, (i - 1) / n); b &lt;- min(1, (i + 1) / n)
+  for (j in 1:80) {
+    m1 &lt;- a + (b - a) / 3; m2 &lt;- b - (b - a) / 3
+    if (rev(m1) &lt; rev(m2)) a &lt;- m1 else b &lt;- m2
+  }
+  t &lt;- (a + b) / 2
+  c(t, point(t, tech)[1:2], rev(t))
+}
+for (s in c(0.5, 1, 2)) {
+  pts &lt;- paste(sapply(c(0, 0.25, 0.5, 0.75, 1), function(t) { p &lt;- point(t, SAME(s)); sprintf("(%.3f, %.3f)", p[1], p[2]) }), collapse = ", ")
+  cat(sprintf("   s = %g: the largest x is %.3f; at shares 0, 1/4, 1/2, 3/4 and 1: %s\n", s, 8^s, pts))
+}
+cat(" the slope of the frontier and the ratio of the marginal costs\n")
+for (case in list(list(0.5, c(0.125, 0.5, 0.8)), list(1, c(0.25, 0.5)), list(2, c(0.25, 0.5)))) {
+  s &lt;- case[[1]]
+  for (t in case[[2]]) {
+    p &lt;- point(t, SAME(s))
+    cat(sprintf("   s = %g at (%.3f, %.3f): MRT = %.3f, MC_x/MC_y = %.3f\n", s, p[1], p[2], mrt(t, SAME(s)), mc_ratio(t, SAME(s))))
+  }
+}
+# a sector's cost of q units: the least of w L + r q^4/L over L, against 2 sqrt(w r) q^2, at a few prices and outputs
+gap &lt;- 0
+for (w in c(0.5, 1, 3)) for (r in c(0.25, 2)) for (q in c(0.5, 1, 2)) {
+  least &lt;- optimize(function(L) w * L + r * q^4 / L, c(1e-6, 1e3), tol = 1e-12)$objective
+  gap &lt;- max(gap, abs(least - 2 * sqrt(w * r) * q^2))
+}
+cat(sprintf(" a sector's cost of q units with K^(1/4) L^(1/4): 2 sqrt(w r) q^2 (the least cost found by search differs by at most %.1g) ; marginal cost: 4 sqrt(w r) q ; so MC_x/MC_y = x/y\n", gap))
+cat(" revenue in units of y, rho x + y, on the frontier x^2 + y^2 = 8\n")
+for (r in c(1, 2, 0.5)) {
+  b &lt;- best(r, SAME(0.5))
+  cat(sprintf("   rho = %g: the largest revenue is %.3f at (%.3f, %.3f), where sector x has the share %.3f of the inputs and the MRT is %.3f; at (2, 2) revenue is %.3f\n",
+              r, b[4], b[2], b[3], b[1], mrt(b[1], SAME(0.5)), 2 * r + 2))
+}
+cat(" Extension: increasing returns, s = 2\n")
+for (r in c(1, 2)) {
+  yt &lt;- 64 / (1 + 1 / r)^2                # the tangency: sqrt(y/x) = rho with sqrt(x) + sqrt(y) = 8
+  xt &lt;- yt / r^2
+  b &lt;- best(r, SAME(2))
+  cat(sprintf("   rho = %g: the line touches the frontier at (%.3f, %.3f), where revenue is %.3f; the corners (64, 0) and (0, 64) give %.3f and %.3f; the largest on the frontier is %.3f\n",
+              r, xt, yt, r * xt + yt, 64 * r, 64, b[4]))
+}
+cat(" Extension: constant returns, s = 1, where the frontier is x + y = 8\n")
+for (r in c(1, 2, 0.5)) cat(sprintf("   rho = %g: revenue at (8, 0) %.3f, at (4, 4) %.3f, at (0, 8) %.3f\n", r, 8 * r, 4 * r + 4, 8))
+cat(" Extension: sector x has K L and sector y has K^(1/4) L^(1/4)\n")
+for (t in c(0, 0.125, 0.25, 0.5, 2 / 3, 0.75, 0.9, 1)) {
+  p &lt;- point(t, MIXED)
+  cat(sprintf("   share %.3f: (%.3f, %.3f)%s\n", t, p[1], p[2], if (t %in% c(0, 1)) "" else sprintf("; MRT = %.3f", mrt(t, MIXED))))
+}
+cat(" Extension: sector x has K^(3/4) L^(1/4) and sector y has K^(1/4) L^(3/4)\n")
+for (t in c(0, 0.125, 0.25, 0.5, 0.75, 1)) {
+  p &lt;- point(t, INTENS)
+  cat(sprintf("   sector x has L = %g, K = %.3f: (%.3f, %.3f)%s\n", t * LBAR, p[3], p[1], p[2],
+              if (t %in% c(0, 1)) "" else sprintf("; MRT = %.3f, MC_x/MC_y = %.3f", mrt(t, INTENS), mc_ratio(t, INTENS))))
+}
+cat(sprintf("   the straight line between the ends has y = %.3f at x = %.3f, where the frontier has y = %.3f\n", 11.314 * (1 - 3.224 / 5.657), 3.224, point(0.25, INTENS)[2]))
+for (r in c(2, 3)) {
+  b &lt;- best(r, INTENS)
+  cat(sprintf("   rho = %g: the largest revenue is %.3f at (%.3f, %.3f), where the MRT is %.3f\n", r, b[4], b[2], b[3], mrt(b[1], INTENS)))
+}
+
+# ---------------------------------------------------------------- PART 5: the whole economy
+cat("\nPART 5. Consumers with u = x^a y^(1-a), firms on x^2 + y^2 = 8, and y as the numeraire\n")
+# what the firms supply and the consumers demand at the price ratio rho, when the wage and the rental rate clear
+# the markets for labor and capital. own is the labor and the capital that A owns; the profit of the two firms is
+# paid to A and B, half each
+economy &lt;- function(rho, a = 0.5, own = c(8, 2), kbar = KBAR, lbar = LBAR) {
+  C &lt;- sqrt(kbar * lbar)                    # the frontier is x^2 + y^2 = C
+  y &lt;- sqrt(C / (1 + rho^2))                # the firms choose the point where x/y = rho
+  x &lt;- rho * y
+  # each sector's cost is 2 sqrt(w r) q^2, so p = MC is p = 4 sqrt(w r) q; both use K/L = w/r, which has to be kbar/lbar
+  w &lt;- 1 / (4 * y * sqrt(lbar / kbar))
+  r &lt;- w * lbar / kbar
+  revenue &lt;- rho * x + y; factor &lt;- w * lbar + r * kbar
+  profit &lt;- revenue - factor
+  ia &lt;- w * own[1] + r * own[2] + profit / 2
+  ib &lt;- revenue - ia
+  list(x = x, y = y, w = w, r = r, revenue = revenue, factor = factor, profit = profit, ia = ia, ib = ib,
+       A = c(a * ia / rho, (1 - a) * ia), B = c(a * ib / rho, (1 - a) * ib))
+}
+report &lt;- function(rho, a = 0.5, own = c(8, 2)) {
+  e &lt;- economy(rho, a, own)
+  dx &lt;- e$A[1] + e$B[1]; dy &lt;- e$A[2] + e$B[2]
+  cat(sprintf("   rho = %.3f, a = %g: the firms make (%.3f, %.3f); w = %.4f, r = %.4f; revenue %.3f, paid to labor and capital %.3f, profit %.3f\n",
+              rho, a, e$x, e$y, e$w, e$r, e$revenue, e$factor, e$profit))
+  cat(sprintf("               incomes %.3f and %.3f; A buys (%.3f, %.3f), B buys (%.3f, %.3f); demand (%.3f, %.3f); excess demand for x %.3f, for y %.3f; rho Z_x + Z_y = %.3f\n",
+              e$ia, e$ib, e$A[1], e$A[2], e$B[1], e$B[2], dx, dy, z(dx - e$x), z(dy - e$y), z(rho * (dx - e$x) + dy - e$y)))
+}
+for (r in c(2, 1.5, 1, 0.5)) report(r)
+e &lt;- economy(1)
+cat(sprintf(" at rho = 1: labor demanded %.3f and capital demanded %.3f (each sector uses L = 2 q^2 and K = q^2/2); MRS = %.3f for each consumer, MRT = %.3f\n",
+            2 * e$x^2 + 2 * e$y^2, e$x^2 / 2 + e$y^2 / 2, e$A[2] / e$A[1], -e$x / e$y))
+cat(" Extension: the taste for x. The ratio that clears the markets is sqrt(a/(1 - a))\n")
+report(1, 0.8)
+for (a in c(0.5, 0.8, 0.2, 0.65)) report(sqrt(a / (1 - a)), a)
+cat(" Extension: who owns the labor and the capital, at rho = 1\n")
+for (own in list(c(8, 2), c(8, 1), c(16, 0), c(4, 4))) {
+  e &lt;- economy(1, 0.5, own)
+  cat(sprintf("   A owns L = %g, K = %g: incomes %.3f and %.3f; A buys (%.3f, %.3f), B buys (%.3f, %.3f); the firms make (%.3f, %.3f)\n",
+              own[1], own[2], e$ia, e$ib, e$A[1], e$A[2], e$B[1], e$B[2], e$x, e$y))
+}
+
+# ---------------------------------------------------------------- the problem set
+cat("\nTHE PROBLEM SET\n")
+cat(" Statement 4: A has x^2 + y^2 and B has x^(1/2) y^(1/2), with 10 units of each good; A holds (7, 7)\n")
+b_ &lt;- seq(0.9, 10, length.out = 9101)
+cat(sprintf("   on B's indifference curve (10 - x)(10 - y) = 9 the largest x^2 + y^2 is %.3f, at (7, 7); on the line x + y = 14 A has %g at (7, 7) and %g at (10, 4)\n",
+            max((10 - 9 / b_)^2 + (10 - b_)^2), 98, 116))
+cat(" Statement 5: the two allocations of Problem 1, (5, 2.5) with (3, 1.5) and (4, 2) with (4, 2)\n")
+forms &lt;- list("x^(1/2) y^(1/2)" = function(x, y) sqrt(x * y), "x y" = function(x, y) x * y, "ln x + ln y" = function(x, y) log(x) + log(y))
+for (n in names(forms)) {
+  g &lt;- forms[[n]]
+  cat(sprintf("   with u = %s the utilities add to %.3f and to %.3f\n", n, g(5, 2.5) + g(3, 1.5), g(4, 2) + g(4, 2)))
+}
+cat(" Problem 1: u = x^(1/2) y^(1/2) for both, A endowed with (6, 2) and B with (2, 2)\n")
+k &lt;- core(8, 4, c(6, 2))
+cat(sprintf("   the efficient set is y = x/2; the core runs from x = %.3f to x = %.3f\n", k[1], k[2]))
+zx1 &lt;- function(r) (r * 6 + 2) / (2 * r) + (r * 2 + 2) / (2 * r) - 8
+zy1 &lt;- function(r) (r * 6 + 2) / 2 + (r * 2 + 2) / 2 - 4
+cat(sprintf("   Z_x = 2/rho - 4 ; Z_y = 4 rho - 2 (the largest gap from these on a grid of ratios is %.1g)\n", max(abs(zx1(grid) - (2 / grid - 4)), abs(zy1(grid) - (4 * grid - 2)))))
+e &lt;- equilibrium(c(6, 2), 8, 4)
+cat(sprintf("   ratio %.3f; A gets (%.3f, %.3f), B gets (%.3f, %.3f); MRS_A = %.3f, MRS_B = %.3f\n", e[1], e[2], e[3], e[4], e[5], e[3] / e[2], e[5] / e[4]))
+cat(sprintf("   utilities at the endowment %.3f and %.3f; at the equilibrium %.3f and %.3f; at the equal division (4, 2) %.3f each\n", u(6, 2), u(2, 2), u(e[2], e[3]), u(e[4], e[5]), u(4, 2)))
+for (p in list(c(1, 2), c(3, 6))) {
+  d &lt;- demands(p[1], p[2], c(6, 2), 8, 4)
+  cat(sprintf("   prices (%g, %g): A demands (%.3f, %.3f), B demands (%.3f, %.3f)\n", p[1], p[2], d[1], d[2], d[3], d[4]))
+}
+e &lt;- equilibrium(c(6, 2), 8, 4, T = -1)
+cat(sprintf("   incomes at the ratio 1/2: %.3f and %.3f; after a transfer of 1 from A to B: ratio %.3f, A gets (%.3f, %.3f), B gets (%.3f, %.3f)\n", 0.5 * 6 + 2, 0.5 * 2 + 2, e[1], e[2], e[3], e[4], e[5]))
+cat(" Problem 2 is the Extension pair of PART 2: ratio 5/7, A gets (12, 60/7) and B (8, 80/7); x_A = 10 needs a ratio of 2/3 and a transfer of 10/3 from A to B\n")
+zx2 &lt;- function(r) (10 * r + 10) / (2 * r) + (10 * r + 10) / (3 * r) - 20
+cat(sprintf("   Z_x = 25/(3 rho) - 35/3 (the largest gap from it on a grid of ratios is %.1g) ; the core of Week 9's Problem 3 runs from x_A = 11.86 to 12.14\n", max(abs(zx2(grid) - (25 / (3 * grid) - 35 / 3)))))
+cat(" Problem 3: both sectors have K^(1/4) L^(1/4), with 5 units of capital and 20 of labor\n")
+x &lt;- f(1, 10); y &lt;- f(4, 10)
+cat(sprintf("   sector x with L = 10, K = 1: x = %.3f, y = %.3f; MRTS_x = %.3f, MRTS_y = %.3f; x^2 + y^2 = %.3f against %.3f on the frontier\n", x, y, -1 / 10, -4 / 10, x * x + y * y, sqrt(5 * 20)))
+cat(sprintf("   x = 1 needs L = %g and K = %g; y = 3 needs L = %g and K = %g; MRT at (1, 3) = %.3f\n", 2, 0.5, 18, 4.5, -1 / 3))
+cat(sprintf("   with s = 1 the frontier is x + y = %.3f; with s = 2 it is sqrt(x) + sqrt(y) = %.3f\n", sqrt(100), sqrt(100)))
+e &lt;- economy(1, 0.5, c(10, 2.5), 5, 20)
+cat(sprintf("   with u = x^(1/2) y^(1/2): MRS = MRT at x = y = %.3f, a price ratio of 1; demand (%.3f, %.3f)\n", e$x, e$A[1] + e$B[1], e$A[2] + e$B[2]))
+cat(" Problem 4: the frontier of x = K + L and y = min{K, L} with 1 unit of capital and 2 of labor\n")
+for (x in c(0, 0.5, 1, 4 / 3, 2, 3)) {
+  # the most y that can be made beside x: y units take y of each input, and the rest, 3 - 2y, makes x
+  y &lt;- min(1, (3 - x) / 2)
+  cat(sprintf("   x = %.3f: the most y is %.3f; slope of the frontier there: %s\n", x, y, if (x &lt; 1) "0" else if (x == 1) "a kink" else "-1/2"))
+}
+cat(" Problem 5: A has min{x, y} and B has 2x + y; A is endowed with (1, 3) and B with (2, 2)\n")
+for (r in c(2, 1, 3)) {
+  ia &lt;- r * 1 + 3; ib &lt;- r * 2 + 2
+  t &lt;- ia / (r + 1)                          # A buys x = y = t
+  want &lt;- if (r == 2) sprintf("any bundle on its budget line; it takes the rest, (%.3f, %.3f), which costs %.3f", 3 - t, 5 - t, r * (3 - t) + 5 - t)
+          else if (r &lt; 2) sprintf("only x: %.3f units, and there are 3", ib / r) else sprintf("only y: %.3f units, and there are 5", ib)
+  cat(sprintf("   rho = %g: A's income %.3f, B's %.3f; A demands (%.3f, %.3f); B wants %s\n", r, ia, ib, t, t, want))
+}
+cat(sprintf("   at the allocation (5/3, 5/3) and (4/3, 10/3): u_A = %.3f against %g, u_B = %.3f against %g\n", 5 / 3, 1, 2 * 4 / 3 + 10 / 3, 6))<!-- /script --></code></pre>
+</div>
+<div class="codewrap" id="code-py" hidden>
+  <div class="codebar"><span>week10_equilibrium.py <em>needs numpy and sympy</em></span><button class="b link copy" type="button" data-target="src-py">Copy script</button></div>
+  <pre><code id="src-py"><!-- script:week10_equilibrium.py -->"""Week 10, equilibrium, the welfare theorems and production: the numbers of the lab page, computed a second way.
+
+There is no data set this week. Each PART below is one Part of the lab, and prints the numbers its panel shows:
+the equilibrium allocation of an exchange economy, the two welfare theorems with a lump-sum transfer, the
+Edgeworth box in input space, the production possibility frontier with its slope and the output the firms
+choose, and the equilibrium of the whole economy. The last section prints the numbers of the problem set.
+Needs numpy and sympy. Run it a section at a time and change the numbers.
+"""
+import numpy as np
+import sympy as sp
+
+
+def z(v):
+    """A number without a minus sign on a zero."""
+    return round(float(v), 9) + 0
+
+
+# ================================================================ exchange
+# The deck's Example 1: both consumers have u = x^(1/2) y^(1/2); A is endowed with (1, 2) and B with (3, 1).
+W, H = 4.0, 3.0            # the box: all the x and all the y there is
+OMEGA = (1.0, 2.0)         # A's endowment; B's is what is left, (3, 1)
+
+
+def u(x, y):
+    return np.sqrt(x * y)
+
+
+def demands(px, py, om, w=W, h=H, sa=0.5, sb=0.5):
+    """A spends the share sa of the value of its endowment on x, and B the share sb. Returns A's bundle and B's."""
+    ia, ib = px * om[0] + py * om[1], px * (w - om[0]) + py * (h - om[1])
+    return (sa * ia / px, (1 - sa) * ia / py), (sb * ib / px, (1 - sb) * ib / py)
+
+
+def equilibrium(om, w=W, h=H, sa=0.5, sb=0.5, T=0.0):
+    """The price ratio p_x/p_y that clears the market for x, with A's bundle and B's bundle at it.
+    T is a lump-sum transfer from B to A, in units of y."""
+    rho = (sa * (om[1] + T) + sb * (h - om[1] - T)) / (w - sa * om[0] - sb * (w - om[0]))
+    ia, ib = rho * om[0] + om[1] + T, rho * (w - om[0]) + (h - om[1]) - T
+    return rho, (sa * ia / rho, (1 - sa) * ia), (sb * ib / rho, (1 - sb) * ib)
+
+
+def core(w, h, om):
+    """The ends of the core for two consumers with u = x^(1/2) y^(1/2): the stretch of y = (h/w) x that leaves each at least as well off as the endowment."""
+    s = np.sqrt(h / w)
+    return np.sqrt(om[0] * om[1]) / s, w - np.sqrt((w - om[0]) * (h - om[1])) / s
+
+
+# ---------------------------------------------------------------- PART 1: the equilibrium allocation
+print("PART 1. Example 1: u = x^(1/2) y^(1/2) for both, A endowed with (1, 2) and B with (3, 1)")
+rho = sp.symbols("rho", positive=True)
+Zx = sp.simplify((rho * 1 + 2) / (2 * rho) + (rho * 3 + 1) / (2 * rho) - 4)
+Zy = sp.simplify((rho * 1 + 2) / 2 + (rho * 3 + 1) / 2 - 3)
+print(" Z_x =", Zx, "; Z_y =", Zy, "; Z_x = 0 where rho =", sp.solve(Zx, rho), "; Z_y = 0 where rho =", sp.solve(Zy, rho))
+for px, py in ((1, 1), (2, 1), (3, 4), (6, 8), (1.5, 2)):
+    (ax, ay), (bx, by) = demands(px, py, OMEGA)
+    print("   prices (%g, %g), ratio %.3f: A demands (%.3f, %.3f), B demands (%.3f, %.3f); excess demand for x %.3f, for y %.3f"
+          % (px, py, px / py, ax, ay, bx, by, z(ax + bx - W), z(ay + by - H)))
+r0, (ax, ay), (bx, by) = equilibrium(OMEGA)
+print(" at the ratio %.2f the demands add to %.3f of x and %.3f of y" % (r0, ax + bx, ay + by))
+print("   A's bundle as fractions: (%s, %s); B's: (%s, %s)" % (sp.Rational(11, 6), sp.Rational(11, 8), sp.Rational(13, 6), sp.Rational(13, 8)))
+print("   MRS_A = %.3f, MRS_B = %.3f; y_A/x_A = %.3f, so the allocation is on the efficient set y = 3x/4" % (ay / ax, by / bx, ay / ax))
+print("   utilities at the endowment %.3f and %.3f; at the equilibrium %.3f and %.3f" % (u(*OMEGA), u(W - OMEGA[0], H - OMEGA[1]), u(ax, ay), u(bx, by)))
+lo, hi = core(W, H, OMEGA)
+print("   the core runs from x = %.3f to x = %.3f, and A's x is %.3f" % (lo, hi, ax))
+
+# ---------------------------------------------------------------- PART 2: the two welfare theorems
+print("\nPART 2. The first theorem: the equilibrium from other endowments")
+for om in ((1.0, 2.0), (3.0, 1.0), (2.0, 0.5), (0.5, 2.75), (2.0, 1.5)):
+    r_, (ax, ay), (bx, by) = equilibrium(om)
+    print("   A endowed with (%g, %g): ratio %.3f; A gets (%.3f, %.3f), B gets (%.3f, %.3f); MRS_A = %.3f, MRS_B = %.3f; y_A/x_A = %.3f"
+          % (om[0], om[1], r_, ax, ay, bx, by, ay / ax, by / bx, ay / ax))
+print(" The second theorem: a lump-sum transfer of T units of y from B to A, endowment (1, 2)")
+ua0, ub0 = u(*OMEGA), u(W - OMEGA[0], H - OMEGA[1])
+for T in (0.0, 0.25, 1.0, 1.75, -1.25):
+    r_, (ax, ay), (bx, by) = equilibrium(OMEGA, T=T)
+    ia = r_ * OMEGA[0] + OMEGA[1] + T
+    print("   T = %5.2f: ratio %.3f; incomes %.3f and %.3f; A gets (%.3f, %.3f), B gets (%.3f, %.3f); u_A = %.3f, u_B = %.3f; in the core: %s"
+          % (T, r_, ia, r_ * W + H - ia, ax, ay, bx, by, u(ax, ay), u(bx, by), "yes" if u(ax, ay) &gt;= ua0 - 1e-9 and u(bx, by) &gt;= ub0 - 1e-9 else "no"))
+xs = sp.symbols("x", positive=True)
+print(" the transfer that makes A's bundle (x, 3x/4) the equilibrium: T =", sp.expand(sp.Rational(3, 4) * xs + sp.Rational(3, 4) * xs - (sp.Rational(3, 4) * 1 + 2)))
+print(" Extension: A has ln x + ln y and B has x y^2; each is endowed with (10, 10)")
+Ts = sp.symbols("T")
+m_a, m_b = 10 * rho + 10 + Ts, 10 * rho + 10 - Ts
+print("   the ratio that clears the market for x after a transfer T:", sp.solve(m_a / (2 * rho) + m_b / (3 * rho) - 20, rho)[0])
+ub = lambda x, y: x * y * y
+for T in (0.0, -10 / 3, 5.0):
+    r_, (ax, ay), (bx, by) = equilibrium((10.0, 10.0), 20.0, 20.0, 1 / 2, 1 / 3, T)
+    inside = np.log(ax) + np.log(ay) &gt;= np.log(100) - 1e-9 and ub(bx, by) &gt;= 1000 - 1e-9
+    print("   T = %6.3f: ratio %.3f; A gets (%.3f, %.3f), B gets (%.3f, %.3f); MRS_A = %.3f, MRS_B = %.3f; 20 x_A/(40 - x_A) = %.3f; u_A = %.3f, u_B = %.1f; in the core: %s"
+          % (T, r_, ax, ay, bx, by, ay / ax, by / (2 * bx), 20 * ax / (40 - ax), np.log(ax) + np.log(ay), ub(bx, by), "yes" if inside else "no"))
+
+# ================================================================ production
+# The deck's frontier example with numbers: both sectors have q = K^(1/4) L^(1/4); 4 units of capital, 16 of labor.
+KBAR, LBAR = 4.0, 16.0
+SAME = lambda s: (s / 2, s / 2, s / 2, s / 2)      # both sectors with K^(s/2) L^(s/2): returns to scale of s
+MIXED = (1.0, 1.0, 0.25, 0.25)                     # sector x with increasing returns, sector y with decreasing
+INTENS = (0.75, 0.25, 0.25, 0.75)                  # constant returns in both; x uses capital more, y labor more
+
+
+def f(K, L, a=0.25, b=0.25):
+    return K ** a * L ** b
+
+
+# ---------------------------------------------------------------- PART 3: the Edgeworth box in input space
+print("\nPART 3. The input box is %g of labor wide and %g of capital tall; both sectors have K^(1/4) L^(1/4)" % (LBAR, KBAR))
+for Lx, Kx in ((12, 1), (8, 2), (4, 3), (12, 3), (2, 0.5), (12.5, 3.125), (16, 4)):
+    x, y = f(Kx, Lx), f(KBAR - Kx, LBAR - Lx)
+    my = "%.3f" % (-(KBAR - Kx) / (LBAR - Lx)) if Lx &lt; LBAR else "none"
+    print("   sector x has L = %g, K = %g; sector y has L = %g, K = %g: x = %.3f, y = %.3f; MRTS_x = %.3f, MRTS_y = %s; x^2 + y^2 = %.3f"
+          % (Lx, Kx, LBAR - Lx, KBAR - Kx, x, y, -Kx / Lx, my, x * x + y * y))
+x0, y0 = f(1, 12), f(3, 4)
+print(" from the division L = 12, K = 1: the same y and more x at L = %.3f, K = %.3f, where x = %.3f; the same x and more y at L = %.3f, K = %.3f, where y = %.3f"
+      % (LBAR - 2 * y0 ** 2, (LBAR - 2 * y0 ** 2) / 4, np.sqrt(8 - y0 ** 2), 2 * x0 ** 2, x0 ** 2 / 2, np.sqrt(8 - x0 ** 2)))
+print("   more of both in the same proportion: (%.3f, %.3f)" % (x0 * np.sqrt(8 / (x0 ** 2 + y0 ** 2)), y0 * np.sqrt(8 / (x0 ** 2 + y0 ** 2))))
+Ks, Ls, xo, yo = sp.symbols("K_x L_x x y", positive=True)
+eff = sp.solve(sp.Eq(Ks / Ls, (4 - Ks) / (16 - Ls)), Ks)[0]
+need = sp.solve(sp.Eq(xo ** 4, eff * Ls), Ls)[0]
+print(" the efficient set, where the two rates are equal: K_x =", eff)
+print(" the labor that x units need on it: L_x =", need, "; so the frontier is", sp.Eq(need + need.subs(xo, yo), 16))
+
+# ---------------------------------------------------------------- PART 4: the frontier, the MRT and the firms' choice
+print("\nPART 4. The frontier when both sectors have K^(s/2) L^(s/2): x^(1/s) + y^(1/s) = 8")
+
+
+def point(t, tech):
+    """The outputs when sector x has the share t of the labor and the division is efficient; also the capital it has."""
+    ax, bx, ay, by = tech
+    Lx = t * LBAR
+    c = (bx / ax) / (by / ay)
+    Kx = KBAR * Lx / (c * (LBAR - Lx) + Lx) if Lx &gt; 0 else 0.0
+    return f(Kx, Lx, ax, bx), f(KBAR - Kx, LBAR - Lx, ay, by), Kx
+
+
+def mrt(t, tech, h=1e-6):
+    """The slope of the frontier, dy/dx, at the point with the share t."""
+    t = min(max(t, h), 1 - h)
+    x1, y1, _ = point(t - h, tech)
+    x2, y2, _ = point(t + h, tech)
+    return (y2 - y1) / (x2 - x1)
+
+
+def mc_ratio(t, tech):
+    """MC_x/MC_y. A sector's marginal cost is the wage over its marginal product of labor, so the ratio is MP_L of y over MP_L of x."""
+    ax, bx, ay, by = tech
+    x, y, _ = point(t, tech)
+    return (by * y / ((1 - t) * LBAR)) / (bx * x / (t * LBAR))
+
+
+def best(rho_, tech, n=4000):
+    """The point of the frontier with the largest revenue rho x + y: the best of a grid, then refined between its neighbours."""
+    rev = lambda t: rho_ * point(t, tech)[0] + point(t, tech)[1]
+    i = int(np.argmax([rev(k / n) for k in range(n + 1)]))
+    a, b = max(0.0, (i - 1) / n), min(1.0, (i + 1) / n)
+    for _ in range(80):
+        m1, m2 = a + (b - a) / 3, b - (b - a) / 3
+        if rev(m1) &lt; rev(m2):
+            a = m1
+        else:
+            b = m2
+    t = (a + b) / 2
+    return t, point(t, tech)[0], point(t, tech)[1], rev(t)
+
+
+for s in (0.5, 1.0, 2.0):
+    pts = ", ".join("(%.3f, %.3f)" % point(t, SAME(s))[:2] for t in (0, 0.25, 0.5, 0.75, 1))
+    print("   s = %g: the largest x is %.3f; at shares 0, 1/4, 1/2, 3/4 and 1: %s" % (s, 8 ** s, pts))
+print(" the slope of the frontier and the ratio of the marginal costs")
+for s, ts in ((0.5, (0.125, 0.5, 0.8)), (1.0, (0.25, 0.5)), (2.0, (0.25, 0.5))):
+    for t in ts:
+        x, y, _ = point(t, SAME(s))
+        print("   s = %g at (%.3f, %.3f): MRT = %.3f, MC_x/MC_y = %.3f" % (s, x, y, mrt(t, SAME(s)), mc_ratio(t, SAME(s))))
+ws, rs, q, Lv = sp.symbols("w r q L", positive=True)
+Lstar = sp.solve(sp.diff(ws * Lv + rs * q ** 4 / Lv, Lv), Lv)[0]
+cost = sp.simplify((ws * Lv + rs * q ** 4 / Lv).subs(Lv, Lstar))
+print(" a sector's cost of q units with K^(1/4) L^(1/4):", cost, "; marginal cost:", sp.diff(cost, q), "; so MC_x/MC_y = x/y")
+print(" revenue in units of y, rho x + y, on the frontier x^2 + y^2 = 8")
+for r_ in (1.0, 2.0, 0.5):
+    t, x, y, rev = best(r_, SAME(0.5))
+    print("   rho = %g: the largest revenue is %.3f at (%.3f, %.3f), where sector x has the share %.3f of the inputs and the MRT is %.3f; at (2, 2) revenue is %.3f"
+          % (r_, rev, x, y, t, mrt(t, SAME(0.5)), 2 * r_ + 2))
+print(" Extension: increasing returns, s = 2")
+for r_ in (1.0, 2.0):
+    yt = 64 / (1 + 1 / r_) ** 2                # the tangency: sqrt(y/x) = rho with sqrt(x) + sqrt(y) = 8
+    xt = yt / r_ ** 2
+    t, x, y, rev = best(r_, SAME(2.0))
+    print("   rho = %g: the line touches the frontier at (%.3f, %.3f), where revenue is %.3f; the corners (64, 0) and (0, 64) give %.3f and %.3f; the largest on the frontier is %.3f"
+          % (r_, xt, yt, r_ * xt + yt, 64 * r_, 64, rev))
+print(" Extension: constant returns, s = 1, where the frontier is x + y = 8")
+for r_ in (1.0, 2.0, 0.5):
+    t, x, y, rev = best(r_, SAME(1.0))
+    print("   rho = %g: revenue at (8, 0) %.3f, at (4, 4) %.3f, at (0, 8) %.3f" % (r_, 8 * r_, 4 * r_ + 4, 8))
+print(" Extension: sector x has K L and sector y has K^(1/4) L^(1/4)")
+for t in (0, 0.125, 0.25, 0.5, 2 / 3, 0.75, 0.9, 1):
+    x, y, _ = point(t, MIXED)
+    print("   share %.3f: (%.3f, %.3f)%s" % (t, x, y, "" if t in (0, 1) else "; MRT = %.3f" % mrt(t, MIXED)))
+print(" Extension: sector x has K^(3/4) L^(1/4) and sector y has K^(1/4) L^(3/4)")
+for t in (0, 0.125, 0.25, 0.5, 0.75, 1):
+    x, y, Kx = point(t, INTENS)
+    print("   sector x has L = %g, K = %.3f: (%.3f, %.3f)%s" % (t * LBAR, Kx, x, y, "" if t in (0, 1) else "; MRT = %.3f, MC_x/MC_y = %.3f" % (mrt(t, INTENS), mc_ratio(t, INTENS))))
+print("   the straight line between the ends has y = %.3f at x = %.3f, where the frontier has y = %.3f" % (11.314 * (1 - 3.224 / 5.657), 3.224, point(0.25, INTENS)[1]))
+for r_ in (2.0, 3.0):
+    t, x, y, rev = best(r_, INTENS)
+    print("   rho = %g: the largest revenue is %.3f at (%.3f, %.3f), where the MRT is %.3f" % (r_, rev, x, y, mrt(t, INTENS)))
+
+# ---------------------------------------------------------------- PART 5: the whole economy
+print("\nPART 5. Consumers with u = x^a y^(1-a), firms on x^2 + y^2 = 8, and y as the numeraire")
+
+
+def economy(rho_, a=0.5, own=(8.0, 2.0), kbar=KBAR, lbar=LBAR):
+    """What the firms supply and the consumers demand at the price ratio rho_, when the wage and the rental rate
+    clear the markets for labor and capital. own is the labor and the capital that A owns; the profit of the two
+    firms is paid to A and B, half each."""
+    C = np.sqrt(kbar * lbar)                    # the frontier is x^2 + y^2 = C
+    y = np.sqrt(C / (1 + rho_ ** 2))            # the firms choose the point where x/y = rho
+    x = rho_ * y
+    # each sector's cost is 2 sqrt(w r) q^2, so p = MC is p = 4 sqrt(w r) q; both use K/L = w/r, which has to be kbar/lbar
+    w = 1 / (4 * y * np.sqrt(lbar / kbar))
+    r = w * lbar / kbar
+    revenue, factor = rho_ * x + y, w * lbar + r * kbar
+    profit = revenue - factor
+    ia = w * own[0] + r * own[1] + profit / 2
+    ib = revenue - ia
+    return dict(x=x, y=y, w=w, r=r, revenue=revenue, factor=factor, profit=profit, ia=ia, ib=ib,
+                A=(a * ia / rho_, (1 - a) * ia), B=(a * ib / rho_, (1 - a) * ib))
+
+
+def report(rho_, a=0.5, own=(8.0, 2.0)):
+    e = economy(rho_, a, own)
+    dx, dy = e["A"][0] + e["B"][0], e["A"][1] + e["B"][1]
+    print("   rho = %.3f, a = %g: the firms make (%.3f, %.3f); w = %.4f, r = %.4f; revenue %.3f, paid to labor and capital %.3f, profit %.3f"
+          % (rho_, a, e["x"], e["y"], e["w"], e["r"], e["revenue"], e["factor"], e["profit"]))
+    print("               incomes %.3f and %.3f; A buys (%.3f, %.3f), B buys (%.3f, %.3f); demand (%.3f, %.3f); excess demand for x %.3f, for y %.3f; rho Z_x + Z_y = %.3f"
+          % (e["ia"], e["ib"], e["A"][0], e["A"][1], e["B"][0], e["B"][1], dx, dy, z(dx - e["x"]), z(dy - e["y"]), z(rho_ * (dx - e["x"]) + dy - e["y"])))
+
+
+for r_ in (2.0, 1.5, 1.0, 0.5):
+    report(r_)
+e = economy(1.0)
+print(" at rho = 1: labor demanded %.3f and capital demanded %.3f (each sector uses L = 2 q^2 and K = q^2/2); MRS = %.3f for each consumer, MRT = %.3f"
+      % (2 * e["x"] ** 2 + 2 * e["y"] ** 2, e["x"] ** 2 / 2 + e["y"] ** 2 / 2, e["A"][1] / e["A"][0], -e["x"] / e["y"]))
+print(" Extension: the taste for x. The ratio that clears the markets is sqrt(a/(1 - a))")
+report(1.0, 0.8)
+for a in (0.5, 0.8, 0.2, 0.65):
+    report(np.sqrt(a / (1 - a)), a)
+print(" Extension: who owns the labor and the capital, at rho = 1")
+for own in ((8.0, 2.0), (8.0, 1.0), (16.0, 0.0), (4.0, 4.0)):
+    e = economy(1.0, 0.5, own)
+    print("   A owns L = %g, K = %g: incomes %.3f and %.3f; A buys (%.3f, %.3f), B buys (%.3f, %.3f); the firms make (%.3f, %.3f)"
+          % (own[0], own[1], e["ia"], e["ib"], e["A"][0], e["A"][1], e["B"][0], e["B"][1], e["x"], e["y"]))
+
+# ---------------------------------------------------------------- the problem set
+print("\nTHE PROBLEM SET")
+print(" Statement 4: A has x^2 + y^2 and B has x^(1/2) y^(1/2), with 10 units of each good; A holds (7, 7)")
+most = max((10 - 9 / b_) ** 2 + (10 - b_) ** 2 for b_ in np.linspace(0.9, 10, 9101))
+print("   on B's indifference curve (10 - x)(10 - y) = 9 the largest x^2 + y^2 is %.3f, at (7, 7); on the line x + y = 14 A has %g at (7, 7) and %g at (10, 4)" % (most, 98, 116))
+print(" Statement 5: the two allocations of Problem 1, (5, 2.5) with (3, 1.5) and (4, 2) with (4, 2)")
+for name, g in (("x^(1/2) y^(1/2)", lambda x, y: np.sqrt(x * y)), ("x y", lambda x, y: x * y), ("ln x + ln y", lambda x, y: np.log(x) + np.log(y))):
+    print("   with u = %s the utilities add to %.3f and to %.3f" % (name, g(5, 2.5) + g(3, 1.5), g(4, 2) + g(4, 2)))
+print(" Problem 1: u = x^(1/2) y^(1/2) for both, A endowed with (6, 2) and B with (2, 2)")
+lo, hi = core(8.0, 4.0, (6.0, 2.0))
+print("   the efficient set is y = x/2; the core runs from x = %.3f to x = %.3f" % (lo, hi))
+print("   Z_x =", sp.simplify((rho * 6 + 2) / (2 * rho) + (rho * 2 + 2) / (2 * rho) - 8), "; Z_y =", sp.simplify((rho * 6 + 2) / 2 + (rho * 2 + 2) / 2 - 4))
+r_, (ax, ay), (bx, by) = equilibrium((6.0, 2.0), 8.0, 4.0)
+print("   ratio %.3f; A gets (%.3f, %.3f), B gets (%.3f, %.3f); MRS_A = %.3f, MRS_B = %.3f" % (r_, ax, ay, bx, by, ay / ax, by / bx))
+print("   utilities at the endowment %.3f and %.3f; at the equilibrium %.3f and %.3f; at the equal division (4, 2) %.3f each" % (u(6, 2), u(2, 2), u(ax, ay), u(bx, by), u(4, 2)))
+for px, py in ((1, 2), (3, 6)):
+    (ax, ay), (bx, by) = demands(px, py, (6.0, 2.0), 8.0, 4.0)
+    print("   prices (%g, %g): A demands (%.3f, %.3f), B demands (%.3f, %.3f)" % (px, py, ax, ay, bx, by))
+r_, (ax, ay), (bx, by) = equilibrium((6.0, 2.0), 8.0, 4.0, T=-1.0)
+print("   incomes at the ratio 1/2: %.3f and %.3f; after a transfer of 1 from A to B: ratio %.3f, A gets (%.3f, %.3f), B gets (%.3f, %.3f)" % (0.5 * 6 + 2, 0.5 * 2 + 2, r_, ax, ay, bx, by))
+print(" Problem 2 is the Extension pair of PART 2: ratio 5/7, A gets (12, 60/7) and B (8, 80/7); x_A = 10 needs a ratio of 2/3 and a transfer of 10/3 from A to B")
+print("   Z_x =", sp.simplify((10 * rho + 10) / (2 * rho) + (10 * rho + 10) / (3 * rho) - 20), "; the core of Week 9's Problem 3 runs from x_A = 11.86 to 12.14")
+print(" Problem 3: both sectors have K^(1/4) L^(1/4), with 5 units of capital and 20 of labor")
+x, y = f(1, 10), f(4, 10)
+print("   sector x with L = 10, K = 1: x = %.3f, y = %.3f; MRTS_x = %.3f, MRTS_y = %.3f; x^2 + y^2 = %.3f against %.3f on the frontier" % (x, y, -1 / 10, -4 / 10, x * x + y * y, np.sqrt(5 * 20)))
+print("   x = 1 needs L = %g and K = %g; y = 3 needs L = %g and K = %g; MRT at (1, 3) = %.3f" % (2, 0.5, 18, 4.5, -1 / 3))
+print("   with s = 1 the frontier is x + y = %.3f; with s = 2 it is sqrt(x) + sqrt(y) = %.3f" % (np.sqrt(100), np.sqrt(100)))
+e = economy(1.0, 0.5, (10.0, 2.5), 5.0, 20.0)
+print("   with u = x^(1/2) y^(1/2): MRS = MRT at x = y = %.3f, a price ratio of 1; demand (%.3f, %.3f)" % (e["x"], e["A"][0] + e["B"][0], e["A"][1] + e["B"][1]))
+print(" Problem 4: the frontier of x = K + L and y = min{K, L} with 1 unit of capital and 2 of labor")
+for x in (0.0, 0.5, 1.0, 4 / 3, 2.0, 3.0):
+    # the most y that can be made beside x: y units take y of each input, and the rest, 3 - 2y, makes x
+    y = min(1.0, (3 - x) / 2)
+    print("   x = %.3f: the most y is %.3f; slope of the frontier there: %s" % (x, y, "0" if x &lt; 1 else ("a kink" if x == 1 else "-1/2")))
+print(" Problem 5: A has min{x, y} and B has 2x + y; A is endowed with (1, 3) and B with (2, 2)")
+for r_ in (2.0, 1.0, 3.0):
+    ia, ib = r_ * 1 + 3, r_ * 2 + 2
+    t = ia / (r_ + 1)                          # A buys x = y = t
+    want = "any bundle on its budget line; it takes the rest, (%.3f, %.3f), which costs %.3f" % (3 - t, 5 - t, r_ * (3 - t) + 5 - t) if r_ == 2 \
+        else ("only x: %.3f units, and there are 3" % (ib / r_) if r_ &lt; 2 else "only y: %.3f units, and there are 5" % ib)
+    print("   rho = %g: A's income %.3f, B's %.3f; A demands (%.3f, %.3f); B wants %s" % (r_, ia, ib, t, t, want))
+print("   at the allocation (5/3, 5/3) and (4/3, 10/3): u_A = %.3f against %g, u_B = %.3f against %g" % (5 / 3, 1, 2 * 4 / 3 + 10 / 3, 6))<!-- /script --></code></pre>
+</div>
+</main>
+
+<script>
+(function(){
+'use strict';
+/* ============================================================ utilities */
+const $=id=>document.getElementById(id);
+const fmt=(v,d=2)=>Number.isFinite(v)?v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}):'–';
+const sig=v=>!Number.isFinite(v)?'–':(Math.abs(v)<1?v.toPrecision(3):fmt(v,2));
+const pair=(L,K)=>fmt(L,2)+', '+(K<1?K.toFixed(3):fmt(K,2));
+function theme(){const s=getComputedStyle(document.documentElement);const g=k=>s.getPropertyValue(k).trim();
+  return {ink:g('--ink'),muted:g('--muted'),rule:g('--rule'),ruleSoft:g('--rule-soft'),truth:g('--truth'),fit:g('--fit'),constc:g('--const'),dots:g('--dots'),mean:g('--mean'),median:g('--median'),panel:g('--panel')};}
+function alpha(hex,a){const h=hex.replace('#','');const n=parseInt(h.length===3?h.split('').map(c=>c+c).join(''):h,16);return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`;}
+function niceCeil(v){if(!(v>0))return 1;const mag=Math.pow(10,Math.floor(Math.log10(v)));const r=v/mag;const steps=[1,1.2,1.5,2,2.5,3,4,5,6,8,10];for(const s of steps)if(r<=s+1e-9)return s*mag;return 10*mag;}
+function niceTicks(lo,hi,count){const span=hi-lo;if(!(span>0))return[lo];const raw=span/count;const mag=Math.pow(10,Math.floor(Math.log10(raw)));const r=raw/mag;const step=(r<1.5?1:r<3?2:r<7?5:10)*mag;const t=[];for(let v=Math.ceil(lo/step-1e-9)*step;v<=hi+step*1e-9;v+=step)t.push(Math.abs(v)<step*1e-9?0:v);return t;}
+function tickFmt(v){const a=Math.abs(v);if(a>=1000)return Math.round(v).toLocaleString('en-US');if(Number.isInteger(v))return String(v);if(a>=10)return v.toFixed(1);return (+v.toFixed(3)).toString();}
+
+/* ============================================================ canvas frame */
+function setupCanvas(canvas){const dpr=window.devicePixelRatio||1;const r=canvas.getBoundingClientRect();const w=Math.max(40,Math.round(r.width)),h=Math.max(40,Math.round(r.height));
+  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}
+  const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);return{ctx,w,h};}
+function frame(canvas,o){
+  const {ctx,w,h}=setupCanvas(canvas);const th=theme();
+  const L=o.left??52,R=o.right??14,T=o.top??12,B=o.bottom??(o.xlabel?38:24);
+  const pw=w-L-R,ph=h-T-B;
+  const X=x=>L+(x-o.xmin)/(o.xmax-o.xmin)*pw;
+  const Y=y=>T+ph-(y-o.ymin)/(o.ymax-o.ymin)*ph;
+  const xInv=px=>o.xmin+(px-L)/pw*(o.xmax-o.xmin);
+  const yInv=py=>o.ymin+(T+ph-py)/ph*(o.ymax-o.ymin);
+  ctx.clearRect(0,0,w,h);
+  ctx.font='11px "IBM Plex Sans",sans-serif';ctx.lineWidth=1;
+  const xt=niceTicks(o.xmin,o.xmax,Math.max(3,Math.floor(pw/70)));
+  const yt=niceTicks(o.ymin,o.ymax,Math.max(3,Math.floor(ph/50)));
+  ctx.strokeStyle=th.ruleSoft;
+  for(const v of yt){ctx.beginPath();ctx.moveTo(L,Y(v));ctx.lineTo(L+pw,Y(v));ctx.stroke();}
+  for(const v of xt){ctx.beginPath();ctx.moveTo(X(v),T);ctx.lineTo(X(v),T+ph);ctx.stroke();}
+  ctx.strokeStyle=th.rule;ctx.beginPath();ctx.moveTo(L,T);ctx.lineTo(L,T+ph);ctx.lineTo(L+pw,T+ph);ctx.stroke();
+  ctx.fillStyle=th.muted;ctx.textAlign='center';ctx.textBaseline='top';
+  for(const v of xt)ctx.fillText(tickFmt(v),X(v),T+ph+4);
+  ctx.textAlign='right';ctx.textBaseline='middle';
+  for(const v of yt)ctx.fillText(tickFmt(v),L-5,Y(v));
+  if(o.xlabel){ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillText(o.xlabel,L+pw/2,h-2);}
+  if(o.ylabel){ctx.save();ctx.translate(11,T+ph/2);ctx.rotate(-Math.PI/2);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(o.ylabel,0,0);ctx.restore();}
+  const clip=()=>{ctx.save();ctx.beginPath();ctx.rect(L,T,pw,ph);ctx.clip();};
+  const unclip=()=>ctx.restore();
+  /* a curve y = f(x) between x0 and x1; values outside the frame are clipped, not drawn to */
+  const curve=(f,color,width,dash,x0,x1,n)=>{clip();ctx.strokeStyle=color;ctx.lineWidth=width||2;ctx.setLineDash(dash||[]);ctx.beginPath();const N=n||400;const a=x0??o.xmin,b=x1??o.xmax;let pen=false;
+    for(let i=0;i<=N;i++){const x=a+(b-a)*i/N;const y=f(x);if(!Number.isFinite(y)){pen=false;continue;}
+      const yy=Math.max(o.ymin-3*(o.ymax-o.ymin),Math.min(o.ymax+3*(o.ymax-o.ymin),y));if(!pen){ctx.moveTo(X(x),Y(yy));pen=true;}else ctx.lineTo(X(x),Y(yy));}
+    ctx.stroke();ctx.setLineDash([]);unclip();};
+  const poly=(pts,color,width,dash)=>{clip();ctx.strokeStyle=color;ctx.lineWidth=width||2;ctx.setLineDash(dash||[]);ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(X(p[0]),Y(p[1])):ctx.moveTo(X(p[0]),Y(p[1])));ctx.stroke();ctx.setLineDash([]);unclip();};
+  const seg=(x1,y1,x2,y2,color,width,dash)=>poly([[x1,y1],[x2,y2]],color,width,dash);
+  const dot=(x,y,color,r,ring)=>{ctx.save();ctx.fillStyle=color;ctx.beginPath();ctx.arc(X(x),Y(y),r||4.5,0,2*Math.PI);ctx.fill();if(ring){ctx.strokeStyle=th.panel;ctx.lineWidth=2;ctx.stroke();}ctx.restore();};
+  const label=(x,y,text,color,dx,dy,align)=>{ctx.save();ctx.fillStyle=color;ctx.font='600 11px "IBM Plex Sans",sans-serif';ctx.textAlign=align||'left';ctx.textBaseline='middle';ctx.fillText(text,X(x)+(dx??7),Y(y)+(dy??-9));ctx.restore();};
+  return{ctx,X,Y,xInv,yInv,L,T,pw,ph,w,h,th,curve,poly,seg,dot,label};
+}
+const redrawAll=[];
+function watch(canvases,fn){redrawAll.push(fn);const ro=new ResizeObserver(()=>fn());canvases.forEach(c=>ro.observe(c));}
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>redrawAll.forEach(f=>f()));
+new MutationObserver(()=>redrawAll.forEach(f=>f())).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+/* ============================================================ small interface helpers */
+function segSet(el,attr,value){el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[attr]===String(value))));}
+function segOn(el,attr,fn){el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!el.contains(b))return;segSet(el,attr,b.dataset[attr]);fn(b.dataset[attr]);});}
+function layer(canvasId,name){const box=document.querySelector(`.legend[data-for="${canvasId}"] input[data-layer="${name}"]`);return !box||box.checked;}
+function setLayer(canvasId,name,on){const box=document.querySelector(`.legend[data-for="${canvasId}"] input[data-layer="${name}"]`);if(box){box.checked=on;box.closest('label').classList.toggle('off',!on);}}
+function legends(canvasId,fn){document.querySelectorAll(`.legend[data-for="${canvasId}"] input[data-layer]`).forEach(box=>box.addEventListener('change',()=>{box.closest('label').classList.toggle('off',!box.checked);fn();}));}
+function num(id,fallback){const v=parseFloat($(id).value);return Number.isFinite(v)&&v>0?v:fallback;}
+/* drag on a canvas: fn gets the pointer position in canvas pixels */
+function draggable(canvas,fn){let down=false;const at=e=>{const r=canvas.getBoundingClientRect();fn(e.clientX-r.left,e.clientY-r.top);};
+  canvas.style.touchAction='none';canvas.style.cursor='grab';
+  canvas.addEventListener('pointerdown',e=>{down=true;canvas.setPointerCapture(e.pointerId);at(e);});
+  canvas.addEventListener('pointermove',e=>{if(down)at(e);});
+  const up=()=>{down=false;};canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);}
+const labs={};
+
+/* numbers as the page writes them: a true minus sign, no minus on a zero, and no zeros after the last digit */
+const fm=(v,d)=>{const s=fmt(v,d);return /^-0(\.0+)?$/.test(s)?s.slice(1):s.replace('-','−');};
+const tr=(v,d=3)=>{const s=fm(v,d);return s.indexOf('.')<0?s:s.replace(/0+$/,'').replace(/\.$/,'');};
+const pt=(x,y,d=3)=>`${tr(x,d)}, ${tr(y,d)}`;
+const pp=(x,y,d=3)=>`(${pt(x,y,d)})`;
+const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+/* the smallest t between a and b at which ok(t) is true, when ok is false below some point and true above it */
+function firstTrue(ok,a,b){if(ok(a))return a;for(let i=0;i<60;i++){const m=(a+b)/2;if(ok(m))b=m;else a=m;}return b;}
+
+/* ------------------------------------------------------------ preferences
+   u is the utility of a bundle; ic gives the indifference curve of level v as points (x, y) in the consumer's own
+   units; mrs is the marginal rate of substitution; share is the part of income spent on x */
+const BIG=1e4;
+const smooth=(f,hi)=>{const p=[];for(let i=1;i<=400;i++){const x=hi*i/400,y=f(x);if(Number.isFinite(y))p.push([x,Math.min(y,BIG)]);}return p;};
+const PREF={
+  cd:  {u:(x,y)=>Math.sqrt(Math.max(0,x)*Math.max(0,y)),ic:(v,hi)=>smooth(x=>v*v/x,hi),mrs:(x,y)=>y/x,share:1/2},
+  ln:  {u:(x,y)=>x>0&&y>0?Math.log(x)+Math.log(y):-Infinity,ic:(v,hi)=>smooth(x=>Math.exp(v)/x,hi),mrs:(x,y)=>y/x,share:1/2},
+  xy2: {u:(x,y)=>Math.max(0,x)*y*y,ic:(v,hi)=>smooth(x=>Math.sqrt(v/x),hi),mrs:(x,y)=>y/(2*x),share:1/3}
+};
+/* a pair of consumers in a box W wide and H tall. P(t) runs along the efficient set from A's origin (t = 0)
+   towards B's (t = 1); om is A's endowment; T is the range of the transfer slider */
+const PAIRS={
+  cd:   {W:4,H:3,om:[1,2],A:'cd',B:'cd',P:t=>[4*t,3*t],snap:0.05,T:[-2.5,3,0.05]},
+  curve:{W:20,H:20,om:[10,10],A:'ln',B:'xy2',P:t=>[20*t,400*t/(40-20*t)],snap:0.25,T:[-15,15,0.25]}
+};
+/* the equilibrium of a pair: the price ratio that clears the market for x, the two incomes in units of y and the
+   two bundles. T is a lump-sum transfer from B to A in units of y */
+function eqOf(pair,wx,wy,T){const p=PAIRS[pair],sa=PREF[p.A].share,sb=PREF[p.B].share;
+  const rho=(sa*(wy+T)+sb*(p.H-wy-T))/(p.W-sa*wx-sb*(p.W-wx));
+  const ia=rho*wx+wy+T,ib=rho*(p.W-wx)+(p.H-wy)-T;
+  return {rho,ia,ib,ax:sa*ia/rho,ay:(1-sa)*ia,bx:sb*ib/rho,by:(1-sb)*ib};}
+
+/* ------------------------------------------------------------ drawing a box */
+/* the frame of an Edgeworth box: one side's units along the bottom and the left, the other's along the top and the
+   right. lab holds the four axis labels and the names of the two corners */
+function boxFrame(canvas,W,H,lab,stretch){
+  const r=canvas.getBoundingClientRect(),w=Math.max(40,Math.round(r.width)),h=Math.max(40,Math.round(r.height));
+  const L0=50,R0=46,T=30,B=38,pw0=w-L0-R0,ph=h-T-B,pw=stretch?pw0:Math.min(pw0,1.6*ph*W/H),pad=(pw0-pw)/2;
+  const F=frame(canvas,{xmin:0,xmax:W,ymin:0,ymax:H,xlabel:lab.x,ylabel:lab.y,left:L0+pad,right:R0+pad,top:T,bottom:B});
+  const c=F.ctx,th=F.th;c.save();
+  c.strokeStyle=th.rule;c.lineWidth=1;c.strokeRect(F.L,F.T,F.pw,F.ph);
+  c.fillStyle=th.muted;c.font='11px "IBM Plex Sans",sans-serif';
+  c.textAlign='center';c.textBaseline='bottom';
+  for(const v of niceTicks(0,W,Math.max(3,Math.floor(F.pw/70))))c.fillText(tickFmt(v),F.X(W-v),F.T-3);
+  c.textBaseline='top';c.fillText(lab.xb,F.L+F.pw/2,2);
+  c.textAlign='left';c.textBaseline='middle';
+  for(const v of niceTicks(0,H,Math.max(3,Math.floor(F.ph/50))))c.fillText(tickFmt(v),F.L+F.pw+5,F.Y(H-v));
+  c.save();c.translate(F.L+F.pw+34,F.T+F.ph/2);c.rotate(Math.PI/2);c.textAlign='center';c.textBaseline='middle';c.fillText(lab.yb,0,0);c.restore();
+  c.font='700 12px "IBM Plex Sans",sans-serif';c.fillStyle=th.fit;c.textAlign='right';c.textBaseline='top';c.fillText(lab.a,F.L-8,F.T+F.ph+6);
+  c.fillStyle=th.truth;c.textAlign='left';c.textBaseline='bottom';c.fillText(lab.b,F.L+F.pw+8,F.T-6);
+  c.restore();return F;
+}
+const GOODS={x:'x held by A',y:'y held by A',xb:'x held by B, read from the right',yb:'y held by B, read from the top',a:'A',b:'B'};
+const INPUTS={x:'labor in sector x',y:'capital in sector x',xb:'labor in sector y, read from the right',yb:'capital in sector y, read from the top',a:'x',b:'y'};
+/* fills the part of the frame where test(x, y) is true */
+function shade(F,test,color){const c=F.ctx,s=2;c.save();c.fillStyle=color;
+  for(let px=0;px<F.pw;px+=s){const x=F.xInv(F.L+px+s/2);let from=null;
+    for(let py=0;py<=F.ph;py+=s){const on=py<F.ph&&test(x,F.yInv(F.T+py+s/2));
+      if(on&&from===null)from=py;if(!on&&from!==null){c.fillRect(F.L+px,F.T+from,Math.min(s,F.pw-px),py-from);from=null;}}}
+  c.restore();}
+/* one consumer's indifference curve of level v: B's is drawn turned about, from the far corner (W, H) */
+function icurve(F,pref,v,W,H,isB,color,width,dash){const pts=PREF[pref].ic(v,Math.max(W,H)*1.02);F.poly(isB?pts.map(p=>[W-p[0],H-p[1]]):pts,color,width,dash);}
+function cross(F,x,y,color){const c=F.ctx,X=F.X(x),Y=F.Y(y);c.save();c.strokeStyle=color;c.lineWidth=2;c.beginPath();c.moveTo(X-5,Y-5);c.lineTo(X+5,Y+5);c.moveTo(X-5,Y+5);c.lineTo(X+5,Y-5);c.stroke();c.restore();}
+/* the ends of the core: the stretch of the efficient set on which each consumer is at least as well off as at the
+   endowment. Along P, A's utility rises and B's falls */
+function coreOf(pair,om){
+  const p=PAIRS[pair],uA=PREF[p.A].u,uB=PREF[p.B].u,a0=uA(om[0],om[1]),b0=uB(p.W-om[0],p.H-om[1]);
+  const ga=t=>{const q=p.P(t);return uA(q[0],q[1])-a0;},gb=t=>{const q=p.P(t);return uB(p.W-q[0],p.H-q[1])-b0;};
+  const tm=firstTrue(t=>ga(t)>=gb(t),0,1),lo=firstTrue(t=>ga(t)>=-1e-12,0,tm),hi=1-firstTrue(s=>gb(1-s)>=-1e-12,0,1-tm);
+  return {lo:Math.min(lo,hi),hi:Math.max(lo,hi),a0,b0};
+}
+function drawSetAndCore(F,pair,om,showSet,showCore){const p=PAIRS[pair],th=F.th;
+  if(showSet){const pts=[];for(let i=0;i<=400;i++)pts.push(p.P(i/400));F.poly(pts,th.constc,2);}
+  if(showCore){const k=coreOf(pair,om),pts=[];for(let i=0;i<=200;i++)pts.push(p.P(k.lo+(k.hi-k.lo)*i/200));F.poly(pts,th.constc,6);}}
+const word=s=>s>0?'better off':s<0?'worse off':'as well off';
+
+/* ============================================================ PART 1: the equilibrium allocation */
+(function(){
+  const W=4,H=3,wx=1,wy=2,DEF={px:3,py:4};const S=Object.assign({},DEF);
+  const canvas=$('a-plot'),u=PREF.cd.u;
+  function write(){$('a-px').value=S.px;$('a-py').value=S.py;}
+  function badge(kind,text){const el=$('a-badge');el.textContent=text;el.className='badge '+kind;}
+  function draw(){
+    const {px,py}=S,rho=px/py,ia=rho*wx+wy,ib=rho*(W-wx)+(H-wy);
+    const ax=ia/(2*rho),ay=ia/2,bx=ib/(2*rho),by=ib/2,zx=ax+bx-W,zy=ay+by-H,qx=W-bx,qy=H-by;
+    $('a-px-v').textContent=tr(px,2);$('a-py-v').textContent=tr(py,2);
+    const F=boxFrame(canvas,W,H,GOODS),th=F.th;
+    if(layer('a-plot','icw')){icurve(F,'cd',u(wx,wy),W,H,false,th.fit,1.4,[5,4]);icurve(F,'cd',u(W-wx,H-wy),W,H,true,th.truth,1.4,[5,4]);}
+    drawSetAndCore(F,'cd',[wx,wy],layer('a-plot','set'),layer('a-plot','core'));
+    if(layer('a-plot','icd')){icurve(F,'cd',u(ax,ay),W,H,false,th.fit,2.2);icurve(F,'cd',u(bx,by),W,H,true,th.truth,2.2);}
+    if(layer('a-plot','line'))F.seg(-1,wy+rho*(wx+1),W+1,wy-rho*(W+1-wx),th.ink,2);
+    if(layer('a-plot','gap')&&Math.hypot(ax-qx,ay-qy)>1e-6)F.seg(ax,ay,qx,qy,th.mean,6);
+    cross(F,wx,wy,th.ink);F.label(wx,wy,'ω',th.ink,8,-10);
+    if(ax<=W&&ay<=H)F.dot(ax,ay,th.fit,6,true);if(qx>=0&&qx<=W&&qy>=0&&qy<=H)F.dot(qx,qy,th.truth,6,true);
+    const near=v=>Math.abs(v)<5e-7,clear=near(zx)&&near(zy);
+    $('a-r').textContent=tr(rho,3);$('a-A').textContent=pt(ax,ay);$('a-B').textContent=pt(bx,by);$('a-z').textContent=pt(zx,zy);
+    $('a-uA').textContent=tr(u(ax,ay),3);$('a-uB').textContent=tr(u(bx,by),3);$('a-uA0').textContent=tr(u(wx,wy),3);$('a-uB0').textContent=tr(u(W-wx,H-wy),3);
+    $('a-mA').textContent=tr(ay/ax,3);$('a-mB').textContent=tr(by/bx,3);
+    const k=coreOf('cd',[wx,wy]),inCore=clear&&u(ax,ay)>=k.a0-1e-9&&u(bx,by)>=k.b0-1e-9;
+    $('a-eff').textContent=clear?'yes':'–';$('a-in').textContent=clear?(inCore?'yes':'no'):'–';
+    if(clear){badge('ok','Both markets clear');
+      $('a-note').textContent=`At prices (${tr(px,2)}, ${tr(py,2)}) the ratio is ${tr(rho,3)} and the two demands are one point of the box: A holds ${pp(ax,ay)} and B holds ${pp(bx,by)}, which add to 4 of x and 3 of y. This is the equilibrium allocation.`;}
+    else{badge('bad',zx<0?'A surplus of x and a shortage of y':'A shortage of x and a surplus of y');
+      $('a-note').textContent=`At prices (${tr(px,2)}, ${tr(py,2)}) the ratio is ${tr(rho,3)}. The two demands are different points of the box, so there is no allocation yet: ${zx<0?`${tr(-zx,3)} of x is left over and ${tr(zy,3)} of y is missing. The relative price of x has to fall.`:`${tr(zx,3)} of x is missing and ${tr(-zy,3)} of y is left over. The relative price of x has to rise.`}`;}
+  }
+  ['px','py'].forEach(k=>$('a-'+k).addEventListener('input',()=>{S[k]=+$('a-'+k).value;draw();}));
+  legends('a-plot',draw);
+  function load(o){if(o.layers){Object.keys(o.layers).forEach(n=>setLayer('a-plot',n,!!o.layers[n]));o=Object.assign({},o);delete o.layers;}Object.assign(S,o);write();draw();}
+  $('a-reset').addEventListener('click',()=>load(DEF));
+  labs.a={load};watch([canvas],draw);write();draw();
+})();
+
+/* ============================================================ PART 2: the two welfare theorems */
+(function(){
+  const DEF={pair:'cd',wx:1,wy:2,T:0};const S=Object.assign({},DEF);let F0=null;
+  const canvas=$('b-plot'),pairSeg=$('b-pair');
+  /* the transfers that leave both consumers an income: more than A's whole income cannot be taken, nor more than B's */
+  function limits(){const p=PAIRS[S.pair];
+    if(S.pair==='cd'){const r=p.H/p.W;return [-(r*S.wx+S.wy),r*(p.W-S.wx)+(p.H-S.wy)];}
+    return [-(S.wy+S.wx/2),40-S.wx-S.wy];}
+  function write(){const p=PAIRS[S.pair];segSet(pairSeg,'pair',S.pair);
+    [['wx',p.W-p.snap*5],['wy',p.H-p.snap*5]].forEach(([k,m])=>{const el=$('b-'+k);el.min=p.snap*5;el.max=m;el.step=p.snap;el.value=S[k];});
+    const el=$('b-T');el.min=p.T[0];el.max=p.T[1];el.step=p.T[2];el.value=S.T;}
+  function badge(kind,text){const el=$('b-badge');el.textContent=text;el.className='badge '+kind;}
+  function draw(){
+    const p=PAIRS[S.pair],W=p.W,H=p.H,uA=PREF[p.A].u,uB=PREF[p.B].u,lim=limits();
+    S.T=clamp(S.T,0.96*lim[0],0.96*lim[1]);
+    const e=eqOf(S.pair,S.wx,S.wy,S.T),e0=eqOf(S.pair,S.wx,S.wy,0),{rho,ax,ay,bx,by}=e;
+    $('b-wx-v').textContent=tr(S.wx,2);$('b-wy-v').textContent=tr(S.wy,2);$('b-T-v').textContent=tr(S.T,3);
+    const F=boxFrame(canvas,W,H,GOODS),th=F.th;F0=F;
+    const a0=uA(S.wx,S.wy),b0=uB(W-S.wx,H-S.wy),a=uA(ax,ay),b=uB(bx,by);
+    if(layer('b-plot','icw')){icurve(F,p.A,a0,W,H,false,th.fit,1.4,[5,4]);icurve(F,p.B,b0,W,H,true,th.truth,1.4,[5,4]);}
+    drawSetAndCore(F,S.pair,[S.wx,S.wy],layer('b-plot','set'),layer('b-plot','core'));
+    if(layer('b-plot','icd')){icurve(F,p.A,a,W,H,false,th.fit,2.2);icurve(F,p.B,b,W,H,true,th.truth,2.2);}
+    const far=W+H;
+    if(layer('b-plot','line0')&&Math.abs(S.T)>1e-9)F.seg(-far,S.wy+e0.rho*(S.wx+far),W+far,S.wy-e0.rho*(W+far-S.wx),th.muted,1.6,[6,4]);
+    if(layer('b-plot','line'))F.seg(-far,ay+rho*(ax+far),W+far,ay-rho*(W+far-ax),th.ink,2);
+    if(layer('b-plot','move')&&Math.abs(S.T)>1e-9)F.seg(S.wx,S.wy,S.wx,S.wy+S.T,th.mean,5);
+    cross(F,S.wx,S.wy,th.ink);F.label(S.wx,S.wy,'ω',th.ink,8,-10);
+    F.dot(ax,ay,th.constc,6.5,true);
+    const big=v=>tr(v,Math.abs(v)>=100?1:3);
+    $('b-r').textContent=tr(rho,3);$('b-A').textContent=pt(ax,ay);$('b-B').textContent=pt(bx,by);
+    $('b-iA').textContent=tr(e.ia,3);$('b-iB').textContent=tr(e.ib,3);
+    $('b-mA').textContent=tr(PREF[p.A].mrs(ax,ay),3);$('b-mB').textContent=tr(PREF[p.B].mrs(bx,by),3);
+    $('b-uA').textContent=big(a);$('b-uB').textContent=big(b);
+    const tol=1e-9*Math.max(1,Math.abs(a0)+Math.abs(b0)),sa=a>a0+tol?1:a<a0-tol?-1:0,sb=b>b0+tol?1:b<b0-tol?-1:0;
+    $('b-wA').textContent=word(sa);$('b-wB').textContent=word(sb);
+    $('b-r0').textContent=tr(e0.rho,3);
+    const who=S.T>0?`${tr(S.T,3)} from B to A`:`${tr(-S.T,3)} from A to B`;
+    if(Math.abs(S.T)<1e-9){badge('ok','Pareto efficient, and in the core');
+      $('b-note').textContent=`With no transfer the markets clear at a ratio of ${tr(rho,3)}. A ends with ${pp(ax,ay)} and B with ${pp(bx,by)}. Both rates of substitution equal the price ratio, so the allocation is on the efficient set, and each consumer is at least as well off as at the endowment (${big(a0)} and ${big(b0)}).`;}
+    else{badge(sa>=0&&sb>=0?'ok':'',sa>=0&&sb>=0?'Pareto efficient, and in the core':'Pareto efficient, but outside the core');
+      $('b-note').textContent=`A lump-sum transfer worth ${who}, in units of y, ${Math.abs(rho-e0.rho)>5e-7?`moves the budget line and turns it: the ratio that clears the markets goes from ${tr(e0.rho,3)} to ${tr(rho,3)}`:`moves the budget line without turning it: the ratio stays at ${tr(rho,3)}`}. The equilibrium is on the efficient set. `+(sa>=0&&sb>=0?'Each consumer is still at least as well off as at the endowment.':`${sa<0?'A':'B'} is worse off than at the endowment (${big(sa<0?a:b)} against ${big(sa<0?a0:b0)}), so no trade from the endowment alone would reach it.`);}
+  }
+  ['wx','wy','T'].forEach(k=>$('b-'+k).addEventListener('input',()=>{S[k]=+$('b-'+k).value;draw();}));
+  function setPair(v){const p=PAIRS[v];S.pair=v;S.wx=p.om[0];S.wy=p.om[1];S.T=0;}
+  segOn(pairSeg,'pair',v=>{setPair(v);write();draw();});
+  draggable(canvas,(px,py)=>{if(!F0)return;const p=PAIRS[S.pair],s=p.snap,m=5*s;
+    S.wx=+clamp(Math.round(F0.xInv(px)/s)*s,m,p.W-m).toFixed(4);S.wy=+clamp(Math.round(F0.yInv(py)/s)*s,m,p.H-m).toFixed(4);write();draw();});
+  legends('b-plot',draw);
+  function load(o){if(o.pair&&o.pair!==S.pair)setPair(o.pair);Object.assign(S,o);write();draw();}
+  $('b-reset').addEventListener('click',()=>load(DEF));
+  labs.b={load};watch([canvas],draw);write();draw();
+})();
+
+/* ------------------------------------------------------------ technology
+   both sectors are Cobb-Douglas, q = K^a L^b. A technology is the four exponents: a and b of sector x, then of
+   sector y. There are 4 units of capital and 16 of labor */
+const KBAR=4,LBAR=16;
+const f=(K,L,a,b)=>Math.pow(Math.max(0,K),a)*Math.pow(Math.max(0,L),b);
+const same=s=>[s/2,s/2,s/2,s/2];
+const TECH={mixed:[1,1,0.25,0.25],intens:[0.75,0.25,0.25,0.75]};
+/* the efficient division in which sector x has the share t of the labor, and the outputs it gives */
+function onSet(t,tech){const Lx=t*LBAR,c=(tech[1]/tech[0])/(tech[3]/tech[2]),Kx=Lx>0?KBAR*Lx/(c*(LBAR-Lx)+Lx):0;
+  return {Lx,Kx,x:f(Kx,Lx,tech[0],tech[1]),y:f(KBAR-Kx,LBAR-Lx,tech[2],tech[3])};}
+/* the slope of the frontier there, dy/dx */
+function slopeAt(t,tech){const h=1e-6,u=clamp(t,h,1-h),p=onSet(u-h,tech),q=onSet(u+h,tech);return (q.y-p.y)/(q.x-p.x);}
+/* MC_x/MC_y: a sector's marginal cost is the wage over its marginal product of labor */
+function mcRatio(t,tech){const u=clamp(t,1e-6,1-1e-6),p=onSet(u,tech);return (tech[3]*p.y/((1-u)*LBAR))/(tech[1]*p.x/(u*LBAR));}
+/* the share with the largest revenue rho x + y: the best of a grid, then refined between its neighbours */
+function bestShare(rho,tech){const n=4000,rev=t=>{const p=onSet(t,tech);return rho*p.x+p.y;};let bi=0,bv=-Infinity;
+  for(let i=0;i<=n;i++){const v=rev(i/n);if(v>bv+1e-12){bv=v;bi=i;}}
+  let a=Math.max(0,(bi-1)/n),b=Math.min(1,(bi+1)/n);
+  for(let j=0;j<80;j++){const m1=a+(b-a)/3,m2=b-(b-a)/3;if(rev(m1)<rev(m2))a=m1;else b=m2;}
+  const t=(a+b)/2;return {t,rev:rev(t)};}
+/* a frame with the same scale on both axes, for a frontier that is part of a circle */
+function squareFrame(canvas,max,xlabel,ylabel){
+  const r=canvas.getBoundingClientRect(),w=Math.max(40,Math.round(r.width)),h=Math.max(40,Math.round(r.height));
+  const L0=52,R0=14,T=12,B=38,pw0=w-L0-R0,ph=h-T-B,pw=Math.min(pw0,ph),pad=(pw0-pw)/2;
+  return frame(canvas,{xmin:0,xmax:max,ymin:0,ymax:max,xlabel,ylabel,left:L0+pad,right:R0+pad,top:T,bottom:B});}
+
+/* ============================================================ PART 3: the Edgeworth box in input space */
+(function(){
+  const tech=same(0.5),DEF={Lx:12,Kx:1};const S=Object.assign({},DEF);let F0=null,trail=[];
+  const left=$('c-left'),right=$('c-right');
+  const fx=(K,L)=>f(K,L,0.25,0.25);
+  function write(){$('c-Lx').value=S.Lx;$('c-Kx').value=S.Kx;}
+  function badge(kind,text){const el=$('c-badge');el.textContent=text;el.className='badge '+kind;}
+  function draw(){
+    const {Lx,Kx}=S,Ly=LBAR-Lx,Ky=KBAR-Kx,x=fx(Kx,Lx),y=fx(Ky,Ly);
+    $('c-Lx-v').textContent=tr(Lx,2);$('c-Kx-v').textContent=tr(Kx,4);
+    const last=trail[trail.length-1];if(!last||Math.hypot(last[0]-x,last[1]-y)>1e-9){trail.push([x,y]);if(trail.length>600)trail.shift();}
+    /* the input box */
+    const F=boxFrame(left,LBAR,KBAR,INPUTS,true),th=F.th;F0=F;
+    if(layer('c-left','lens'))shade(F,(L,K)=>fx(K,L)>=x-1e-9&&fx(KBAR-K,LBAR-L)>=y-1e-9,alpha(th.median,0.22));
+    if(layer('c-left','set'))F.seg(0,0,LBAR,KBAR,th.constc,2);
+    if(layer('c-left','iso')){
+      if(x>0)F.curve(L=>Math.pow(x,4)/L,th.fit,2.2,null,0.02,LBAR,500);
+      if(y>0)F.curve(L=>KBAR-Math.pow(y,4)/(LBAR-L),th.truth,2.2,null,0,LBAR-0.02,500);}
+    F.dot(Lx,Kx,th.mean,6.5,true);
+    /* the same division in output space */
+    const G=squareFrame(right,3,'units of x made','units of y made'),R8=Math.sqrt(8);
+    if(layer('c-right','pps'))shade(G,(a,b)=>a*a+b*b<=8,alpha(th.constc,0.1));
+    if(layer('c-right','ppf'))G.curve(a=>Math.sqrt(Math.max(0,8-a*a)),th.constc,2.4,null,0,R8,400);
+    if(layer('c-right','trail'))trail.forEach(q=>G.dot(q[0],q[1],alpha(th.dots,0.55),2.2));
+    G.dot(x,y,th.mean,6.5,true);
+    const eff=Math.abs(8-x*x-y*y)<5e-7,rate=(K,L)=>L>1e-9?tr(-K/L,3):'–';
+    $('c-X').textContent=pt(Lx,Kx,3);$('c-Y').textContent=pt(Ly,Ky,3);$('c-x').textContent=tr(x,3);$('c-y').textContent=tr(y,3);
+    $('c-mx').textContent=rate(Kx,Lx);$('c-my').textContent=rate(Ky,Ly);$('c-sum').textContent=tr(x*x+y*y,3);$('c-eff').textContent=eff?'yes':'no';
+    if(eff){badge('ok','Efficient: on the frontier');
+      $('c-note').textContent=`The two isoquants touch and no lens is left: more of one good can only be had with less of the other. The outputs ${pp(x,y)} are a point of the frontier, where x² + y² = 8.`;}
+    else{const s=Math.sqrt(8/(x*x+y*y));
+      badge('bad','Not efficient: inside the frontier');
+      $('c-note').textContent=`The two isoquants cross, and every division in the lens between them gives more of both goods. With the same capital and labor the economy could make ${tr(Math.sqrt(8-y*y),3)} of x beside the same ${tr(y,3)} of y, or ${tr(s*x,3)} and ${tr(s*y,3)}. The outputs ${pp(x,y)} are inside the frontier.`;}
+  }
+  ['Lx','Kx'].forEach(k=>$('c-'+k).addEventListener('input',()=>{S[k]=+$('c-'+k).value;draw();}));
+  draggable(left,(px,py)=>{if(!F0)return;S.Lx=clamp(Math.round(F0.xInv(px)*4)/4,0,LBAR);S.Kx=clamp(Math.round(F0.yInv(py)*16)/16,0,KBAR);write();draw();});
+  document.querySelectorAll('button[data-c-go]').forEach(btn=>btn.addEventListener('click',()=>{
+    const w=btn.getAttribute('data-c-go'),x=fx(S.Kx,S.Lx),y=fx(KBAR-S.Kx,LBAR-S.Lx);
+    if(w==='clear'){trail=[];draw();return;}
+    /* on the efficient set sector x has L = 2x^2: keep one output and give the other all that is left */
+    const L=w==='x'?LBAR-2*y*y:2*x*x;S.Lx=clamp(L,0,LBAR);S.Kx=S.Lx/4;write();draw();}));
+  legends('c-left',draw);legends('c-right',draw);
+  function load(o){if(o.layers){Object.keys(o.layers).forEach(n=>{setLayer('c-left',n,!!o.layers[n]);setLayer('c-right',n,!!o.layers[n]);});o=Object.assign({},o);delete o.layers;}
+    if(o.clear){trail=[];o=Object.assign({},o);delete o.clear;}
+    Object.assign(S,o);write();draw();}
+  $('c-reset').addEventListener('click',()=>{trail=[];load(Object.assign({layers:{ppf:1,pps:1,trail:1,lens:1,iso:1,set:1}},DEF));});
+  labs.c={load};watch([left,right],draw);write();draw();
+})();
+
+/* ============================================================ PART 4: the frontier, the MRT and the firms' choice */
+(function(){
+  const DEF={tech:'same',s:0.5,t:0.5,rho:1};const S=Object.assign({},DEF);
+  const canvas=$('d-plot'),techSeg=$('d-tech');
+  const techOf=()=>S.tech==='same'?same(S.s):TECH[S.tech];
+  function write(){segSet(techSeg,'tech',S.tech);['s','t','rho'].forEach(k=>$('d-'+k).value=S[k]);$('d-s').disabled=S.tech!=='same';}
+  function badge(kind,text){const el=$('d-badge');el.textContent=text;el.className='badge '+kind;}
+  function draw(){
+    const tech=techOf(),p=onSet(S.t,tech),ends=[onSet(0,tech),onSet(1,tech)],xmax=ends[1].x,ymax=ends[0].y;
+    const m=slopeAt(S.t,tech),mc=mcRatio(S.t,tech),rev=S.rho*p.x+p.y,b=bestShare(S.rho,tech),pb=onSet(b.t,tech);
+    $('d-s-v').textContent=S.tech==='same'?tr(S.s,2):'–';$('d-t-v').textContent=tr(100*S.t,1)+'%';$('d-rho-v').textContent=tr(S.rho,2);
+    const F=frame(canvas,{xmin:0,xmax:niceCeil(xmax*1.12),ymin:0,ymax:niceCeil(ymax*1.12),xlabel:'units of x made',ylabel:'units of y made',left:54}),th=F.th;
+    const pts=[];for(let i=0;i<=600;i++){const q=onSet(i/600,tech);pts.push([q.x,q.y]);}
+    if(layer('d-plot','set')){const c=F.ctx;c.save();c.beginPath();c.moveTo(F.X(0),F.Y(0));pts.forEach(q=>c.lineTo(F.X(q[0]),F.Y(q[1])));c.closePath();c.fillStyle=alpha(th.constc,0.1);c.fill();c.restore();}
+    if(layer('d-plot','ppf'))F.poly(pts,th.constc,2.4);
+    const far=10*(xmax+ymax);
+    if(layer('d-plot','best'))F.seg(pb.x-far,pb.y+S.rho*far,pb.x+far,pb.y-S.rho*far,th.mean,1.6,[6,4]);
+    if(layer('d-plot','tan')&&Number.isFinite(m))F.seg(p.x-far,p.y-m*far,p.x+far,p.y+m*far,th.muted,1.4,[3,3]);
+    if(layer('d-plot','rev'))F.seg(p.x-far,p.y+S.rho*far,p.x+far,p.y-S.rho*far,th.mean,2.2);
+    F.dot(p.x,p.y,th.ink,6,true);
+    const d=v=>tr(v,Math.abs(v)>=100?1:3),inner=S.t>1e-9&&S.t<1-1e-9;
+    $('d-q').textContent=`${d(p.x)}, ${d(p.y)}`;$('d-m').textContent=inner?d(m):'–';$('d-mc').textContent=inner?d(mc):'–';$('d-in').textContent=pt(p.Lx,p.Kx,3);
+    $('d-rev').textContent=d(rev);$('d-best').textContent=d(b.rev);$('d-bq').textContent=`${d(pb.x)}, ${d(pb.y)}`;
+    const tol=1e-6*Math.max(1,b.rev),top=rev>=b.rev-tol,touch=inner&&Math.abs(-m-S.rho)<2e-4*Math.max(1,S.rho);
+    const flat=Math.abs(S.rho*xmax-ymax)<tol&&Math.abs(S.rho*onSet(0.37,tech).x+onSet(0.37,tech).y-ymax)<tol;
+    $('d-ok').textContent=top?'yes':'no';
+    if(flat){badge('ok','Every output on the frontier earns the same');$('d-bq').textContent='every point';
+      $('d-note').textContent=`The frontier is a straight line with the slope of the isorevenue line, so revenue is ${d(b.rev)} at every point of it. The price ratio does not settle what is made.`;}
+    else if(top){badge('ok','Revenue is as large as it can be');
+      $('d-note').textContent=touch?`The isorevenue line touches the frontier at (${d(p.x)}, ${d(p.y)}): the MRT, ${d(m)}, has the magnitude of the price ratio, ${tr(S.rho,3)}, and so does the ratio of the two marginal costs. No output the economy can make earns more than ${d(rev)}.`
+        :`No output the economy can make earns more than ${d(rev)}. The firms are at an end of the frontier, where the line and the frontier do not have the same slope: one good is not made at all.`;}
+    else if(touch){badge('bad','Tangent, but revenue is at its smallest');
+      $('d-note').textContent=`The isorevenue line touches the frontier at (${d(p.x)}, ${d(p.y)}), but from below: the set is not convex, and every other point of the frontier earns more than ${d(rev)}. The largest revenue, ${d(b.rev)}, is at (${d(pb.x)}, ${d(pb.y)}).`;}
+    else{const more=S.rho>-m;badge('bad',`More ${more?'x':'y'} would earn more`);
+      $('d-note').textContent=`The isorevenue line cuts through the set here. One more unit of x costs ${inner?d(-m):'–'} of y and sells for ${tr(S.rho,3)} of y, so revenue ${more?'rises':'falls'} as the firms make more x. Revenue is ${d(rev)}; the largest on the frontier is ${d(b.rev)}, at (${d(pb.x)}, ${d(pb.y)}).`;}
+  }
+  ['s','t','rho'].forEach(k=>$('d-'+k).addEventListener('input',()=>{S[k]=+$('d-'+k).value;draw();}));
+  segOn(techSeg,'tech',v=>{S.tech=v;write();draw();});
+  $('d-go').addEventListener('click',()=>{S.t=bestShare(S.rho,techOf()).t;write();draw();});
+  legends('d-plot',draw);
+  function load(o){if(o.layers){Object.keys(o.layers).forEach(n=>setLayer('d-plot',n,!!o.layers[n]));o=Object.assign({},o);delete o.layers;}Object.assign(S,o);write();draw();}
+  $('d-reset').addEventListener('click',()=>load(Object.assign({layers:{ppf:1,set:1,rev:1,tan:0,best:0}},DEF)));
+  labs.d={load};watch([canvas],draw);write();draw();
+})();
+
+/* ============================================================ PART 5: the whole economy */
+(function(){
+  /* both sectors have K^(1/4) L^(1/4), so the frontier is x^2 + y^2 = 8; consumers have u = x^a y^(1-a); y is the numeraire */
+  const DEF={rho:1,a:0.5,LA:8,KA:2};const S=Object.assign({},DEF);
+  const canvas=$('e-plot');
+  function econ(rho,a,LA,KA){
+    const y=Math.sqrt(8/(1+rho*rho)),x=rho*y;          /* the firms choose the point of the frontier where x/y = rho */
+    const w=1/(8*y),r=4*w;                              /* p = MC in each sector, and K/L = w/r = 1/4 uses all the inputs */
+    const revenue=rho*x+y,factor=w*LBAR+r*KBAR,profit=revenue-factor;
+    const ia=w*LA+r*KA+profit/2,ib=revenue-ia;          /* each household is paid for its labor and capital, and half of the profit */
+    return {x,y,w,r,revenue,factor,profit,ia,ib,ax:a*ia/rho,ay:(1-a)*ia,bx:a*ib/rho,by:(1-a)*ib};}
+  function write(){['rho','a','LA','KA'].forEach(k=>$('e-'+k).value=S[k]);}
+  function badge(kind,text){const el=$('e-badge');el.textContent=text;el.className='badge '+kind;}
+  function draw(){
+    const {rho,a}=S,e=econ(rho,a,S.LA,S.KA),dx=e.ax+e.bx,dy=e.ay+e.by,zx=dx-e.x,zy=dy-e.y,qx=e.x-e.bx,qy=e.y-e.by;
+    $('e-rho-v').textContent=tr(rho,3);$('e-a-v').textContent=tr(a,2);$('e-LA-v').textContent=`${tr(S.LA,2)} of 16`;$('e-KA-v').textContent=`${tr(S.KA,2)} of 4`;
+    const F=squareFrame(canvas,3.6,'units of x','units of y'),th=F.th,R8=Math.sqrt(8),far=20;
+    if(layer('e-plot','ppf')){shade(F,(u,v)=>u*u+v*v<=8,alpha(th.constc,0.08));F.curve(u=>Math.sqrt(Math.max(0,8-u*u)),th.constc,2.4,null,0,R8,400);}
+    if(layer('e-plot','rev'))F.seg(e.x-far,e.y+rho*far,e.x+far,e.y-rho*far,th.mean,1.6,[6,4]);
+    if(layer('e-plot','box')){const c=F.ctx;c.save();c.strokeStyle=th.ink;c.lineWidth=1.4;c.strokeRect(F.X(0),F.Y(e.y),F.X(e.x)-F.X(0),F.Y(0)-F.Y(e.y));c.restore();}
+    if(layer('e-plot','ic')){const ic=(v,hi)=>smooth(u=>Math.pow(v/Math.pow(u,a),1/(1-a)),hi);
+      const va=Math.pow(e.ax,a)*Math.pow(e.ay,1-a),vb=Math.pow(e.bx,a)*Math.pow(e.by,1-a);
+      F.poly(ic(va,6),th.fit,2);F.poly(ic(vb,6).map(q=>[e.x-q[0],e.y-q[1]]),th.truth,2);}
+    if(layer('e-plot','line'))F.seg(-far,e.ia+rho*far,far,e.ia-rho*far,th.ink,2);
+    if(layer('e-plot','gap')&&Math.hypot(e.ax-qx,e.ay-qy)>1e-6)F.seg(e.ax,e.ay,qx,qy,th.mean,6);
+    const inside=(u,v)=>u>=0&&u<=3.6&&v>=0&&v<=3.6;
+    if(inside(e.ax,e.ay))F.dot(e.ax,e.ay,th.fit,5.5,true);if(inside(qx,qy))F.dot(qx,qy,th.truth,5.5,true);
+    if(layer('e-plot','dem')&&inside(dx,dy))cross(F,dx,dy,th.median);
+    F.dot(e.x,e.y,th.ink,6,true);
+    F.label(0,0,'A',th.fit,6,-10);F.label(e.x,e.y,'B',th.truth,8,-10);
+    $('e-S').textContent=pt(e.x,e.y);$('e-D').textContent=pt(dx,dy);$('e-zx').textContent=tr(zx,3);$('e-zy').textContent=tr(zy,3);
+    $('e-w').textContent=tr(e.w,4);$('e-r').textContent=tr(e.r,4);$('e-pi').textContent=tr(e.profit,3);$('e-m').textContent=tr(-e.x/e.y,3);
+    $('e-iA').textContent=tr(e.ia,3);$('e-iB').textContent=tr(e.ib,3);$('e-A').textContent=pt(e.ax,e.ay);$('e-B').textContent=pt(e.bx,e.by);
+    $('e-ms').textContent=tr(a/(1-a)*e.ay/e.ax,3);$('e-rev').textContent=tr(e.revenue,3);$('e-fac').textContent=tr(e.factor,3);$('e-rr').textContent=tr(rho,3);
+    const near=v=>Math.abs(v)<5e-7;
+    if(near(zx)&&near(zy)){badge('ok','All four markets clear');
+      $('e-note').textContent=`At a price ratio of ${tr(rho,3)} the firms make ${pp(e.x,e.y)} and the consumers buy exactly that: A takes ${pp(e.ax,e.ay)} and B takes ${pp(e.bx,e.by)}. Each consumer's MRS, the MRT in magnitude and the price ratio are all ${tr(rho,3)}. The wage is ${tr(e.w,4)} and the rental rate ${tr(e.r,4)}, in units of y.`;}
+    else{badge('bad',zx<0?'A surplus of x and a shortage of y':'A shortage of x and a surplus of y');
+      $('e-note').textContent=`At a price ratio of ${tr(rho,3)} the firms make ${pp(e.x,e.y)} and the consumers want ${pp(dx,dy)}: ${zx<0?`${tr(-zx,3)} of x is left over and ${tr(zy,3)} of y is missing. The relative price of x has to fall.`:`${tr(zx,3)} of x is missing and ${tr(-zy,3)} of y is left over. The relative price of x has to rise.`} The markets for labor and capital clear at the wage and the rental rate shown.`;}
+  }
+  ['rho','a','LA','KA'].forEach(k=>$('e-'+k).addEventListener('input',()=>{S[k]=+$('e-'+k).value;draw();}));
+  $('e-go').addEventListener('click',()=>{S.rho=Math.sqrt(S.a/(1-S.a));write();draw();});
+  legends('e-plot',draw);
+  function load(o){if(o.star){o=Object.assign({},o,{rho:Math.sqrt((o.a??S.a)/(1-(o.a??S.a)))});delete o.star;}Object.assign(S,o);write();draw();}
+  $('e-reset').addEventListener('click',()=>load(DEF));
+  labs.e={load};watch([canvas],draw);write();draw();
+})();
+
+/* show one of two side-by-side panels at full width, or both */
+document.querySelectorAll('.two').forEach(two=>{
+  const panes=[...two.querySelectorAll(':scope > .panel')];
+  two.addEventListener('click',e=>{const b=e.target.closest('.paneseg button');if(!b)return;const me=b.closest('.panel'),other=panes.find(p=>p!==me);
+    if(b.dataset.act==='hide'){me.hidden=true;other.hidden=false;other.classList.add('span2');}else{panes.forEach(p=>{p.hidden=false;p.classList.remove('span2');});}
+    const both=panes.every(p=>!p.hidden);
+    panes.forEach(p=>p.querySelectorAll('.paneseg button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.act==='both'&&both))));
+  });
+});
+
+/* ============================================================ settings buttons, the script tabs, the equations */
+document.querySelectorAll('button[data-lab][data-load]').forEach(b=>b.addEventListener('click',()=>{
+  labs[b.dataset.lab].load(JSON.parse(b.dataset.load));
+  $('lab-'+b.dataset.lab).scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+}));
+const codeSeg=document.querySelector('.code-seg');
+if(codeSeg)segOn(codeSeg,'lang',lang=>{$('code-r').hidden=lang!=='r';$('code-py').hidden=lang!=='py';});
+document.querySelectorAll('button.copy').forEach(b=>b.addEventListener('click',()=>{
+  navigator.clipboard.writeText($(b.dataset.target).textContent).then(()=>{const t=b.textContent;b.textContent='Copied';setTimeout(()=>{b.textContent=t;},1500);});
+}));
+window.addEventListener('DOMContentLoaded',()=>{
+  if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code'],throwOnError:false});
+});
+})();
+</script>
+</body>
+</html>

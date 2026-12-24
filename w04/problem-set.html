@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Week 4 Problem Set: The Lagrangian and the Long-Run Cost Function</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../katex/katex.min.css">
+<script defer src="../katex/katex.min.js"></script>
+<script defer src="../katex/auto-render.min.js"></script>
+<style>
+/* The problem-set page: one column of prose in the lab pages' type and colors, with a Solution under every part.
+   Printed, it is the questions alone. */
+:root{
+  --bg:#F3F6FA; --panel:#FFFFFF; --ink:#1B2733; --muted:#51606F; --rule:#D3DEE9; --rule-soft:#E6EDF4;
+  --accent:#0074C8; --accent-ink:#FFFFFF; --fit:#003B70; --truth:#C8372D; --const:#2E7D32; --mean:#B45309; --focus:#0074C8;
+  --font:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  box-sizing:border-box;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#00182F; --panel:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --accent:#75BEE9; --accent-ink:#00182F; --fit:#8CCBF0; --truth:#F0564A; --const:#7BD38F; --mean:#F2B46A; --focus:#9FD2F1; color-scheme:dark;
+  }
+}
+*,*::before,*::after{box-sizing:inherit;}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;}
+main{max-width:820px;margin:0 auto;padding:28px 18px 80px;}
+h1{font-size:clamp(1.6rem,3.2vw,2.2rem);line-height:1.15;font-weight:600;letter-spacing:-.01em;margin:0 0 10px;text-wrap:balance;}
+h2{font-size:1.3rem;font-weight:600;margin:44px 0 8px;}
+h2 .partno{display:block;font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:4px;}
+h3{font-size:1.05rem;font-weight:600;margin:30px 0 6px;}
+h3 .tag{font-size:.72rem;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--rule-soft);color:var(--muted);margin-left:8px;vertical-align:middle;}
+p{margin:0 0 12px;}
+a{color:var(--accent);}
+.links{font-size:.95rem;margin:0 0 .6rem;}
+.lede{font-size:1.06rem;color:var(--muted);}
+.katex{font-size:1.06em;}
+.katex-display{margin:.6em 0;overflow-x:auto;overflow-y:hidden;}
+.problem{border-top:1px solid var(--rule);margin-top:26px;}
+ol.parts{list-style:lower-alpha;padding-left:26px;margin:10px 0 0;}
+ol.parts > li{margin:0 0 14px;padding:10px 14px;background:var(--panel);border:1px solid var(--rule);border-radius:8px;}
+ol.parts > li::marker{font-weight:600;color:var(--accent);}
+ol.parts > li > p:last-of-type{margin-bottom:0;}
+.sol{margin-top:10px;border-top:1px dashed var(--rule);padding-top:6px;}
+.sol summary{cursor:pointer;font-weight:600;font-size:.86rem;color:var(--accent);list-style:none;display:inline-block;padding:3px 10px;border:1px solid var(--accent);border-radius:999px;user-select:none;}
+.sol summary::-webkit-details-marker{display:none;}
+.sol summary::before{content:'Show ';}
+.sol[open] summary::before{content:'Hide ';}
+.sol[open] summary{background:var(--accent);color:var(--accent-ink);}
+.sol p{margin:10px 0 2px;font-size:.96rem;}
+.sol table{border-collapse:collapse;font-size:.94rem;margin:8px 0 4px;font-variant-numeric:tabular-nums;}
+.sol th,.sol td{padding:5px 12px;border-bottom:1px solid var(--rule-soft);text-align:left;}
+.sol th{font-weight:600;color:var(--muted);font-size:.84rem;}
+figure{margin:10px 0 4px;}
+figure svg{display:block;max-width:420px;width:100%;height:auto;}
+figcaption{font-size:.84rem;color:var(--muted);margin-top:4px;}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 4px;}
+.tools button{font:inherit;font-size:.88rem;font-weight:600;padding:6px 12px;border-radius:7px;border:1px solid var(--accent);background:var(--panel);color:var(--accent);cursor:pointer;}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;}
+@media print{
+  :root{--bg:#fff;--panel:#fff;--ink:#000;--muted:#333;--rule:#bbb;--accent:#000;}
+  body{font-size:11.5pt;}
+  main{max-width:none;padding:0;}
+  .sol,.tools,.links,.screen-only{display:none!important;}
+  ol.parts > li{border:0;padding:2px 0;break-inside:avoid;}
+  .problem{break-inside:auto;}
+  h2,h3{break-after:avoid;break-inside:avoid;}
+  h2{margin-top:22pt;}
+  a{color:inherit;text-decoration:none;}
+}
+</style>
+</head>
+<body>
+<main>
+<p class="links"><a href="./">Week 4 lab</a> · <a href="Week%204%20-%20The%20Lagrangian%20and%20the%20Long-Run%20Cost%20Function.pptx" download>Week 4 slides (PowerPoint)</a> · <a href="problem-set.pdf">Questions only (PDF)</a></p>
+<h1>Week 4 problem set: The Lagrangian and the long-run cost function</h1>
+<p class="lede">The Theory of Production, Week 4. Three statements to evaluate and five problems on choosing both inputs to produce a given output at the lowest cost.</p>
+<p>Throughout, a firm produces output \(q\) from capital \(K\) and labor \(L\), pays the rental rate \(r\) for capital and the wage \(w\) for labor, and takes both prices as given. Labor is on the horizontal axis of every diagram. The marginal rate of technical substitution is the slope of an isoquant, \(MRTS = -MP_L/MP_K\).</p>
+<p class="screen-only">Every part has a Solution underneath it. It stays closed until you open it: work the part first, then check. Problems marked Extension go beyond what the Week 4 lecture covers.</p>
+<div class="tools"><button type="button" id="open-all">Show all solutions</button><button type="button" id="close-all">Hide all solutions</button></div>
+
+<h2 id="part1"><span class="partno">Part I</span>Evaluate each statement</h2>
+<p>Say whether each statement is true, false or true only under a condition, and explain. Use a diagram or an equation where it helps.</p>
+<ol class="parts">
+  <!-- source: Problem Set 2, Part I, statement f -->
+  <li class="ps-part"><p>For a two-input Cobb-Douglas technology, the marginal cost of production in the long run, as a function of output, rises if the technology has increasing returns to scale.</p>
+  <details class="sol"><summary>Solution</summary>
+  <p>False. For \(q = K^{\alpha}L^{\beta}\) the long-run cost function is</p>
+  <p>\[C(q, w, r) = \Omega\,q^{\frac{1}{\alpha+\beta}},\]</p>
+  <p>where \(\Omega\) collects the input prices and the exponents and does not depend on \(q\). Marginal cost is \(MC(q) = \frac{\Omega}{\alpha+\beta}\,q^{\frac{1-(\alpha+\beta)}{\alpha+\beta}}\). With increasing returns to scale, \(\alpha + \beta > 1\), the exponent on \(q\) is negative: the cost function is concave and marginal cost falls as output rises. Marginal cost rises only if \(\alpha + \beta < 1\), decreasing returns, and it is constant if \(\alpha + \beta = 1\). Problem 1 is the constant case.</p>
+  </details></li>
+
+  <!-- source: Practice Midterm 1B, Part I, statement a -->
+  <li class="ps-part"><p>If the technology is not convex, a bundle at which the ratio of input prices equals the magnitude of the MRTS may fail to minimize the firm's long-run cost of producing a given output.</p>
+  <details class="sol"><summary>Solution</summary>
+  <p>True. The tangency condition \(MP_L/MP_K = w/r\) comes from the first-order conditions, and those hold wherever the cost stops changing as the firm moves along the isoquant. With an isoquant that is not bowed toward the origin everywhere, that can happen at more than one bundle.</p>
+  <figure>
+  <svg viewBox="0 0 420 300" role="img" aria-label="A nonconvex isoquant with two bundles, A and B, where an isocost line is tangent to it; the line through A is lower">
+    <line x1="46" y1="262" x2="404" y2="262" stroke="var(--rule)" stroke-width="1.5"/><line x1="46" y1="262" x2="46" y2="22" stroke="var(--rule)" stroke-width="1.5"/>
+    <text x="404" y="284" font-size="12" fill="var(--muted)" text-anchor="end">labor L</text><text x="52" y="24" font-size="12" fill="var(--muted)">capital K</text>
+    <line x1="46.0" y1="146.3" x2="328.5" y2="262.0" stroke="var(--const)" stroke-width="2" stroke-dasharray="6 4"/>
+    <line x1="46.0" y1="116.7" x2="400.8" y2="262.0" stroke="var(--mean)" stroke-width="2"/>
+    <polyline points="78.2,25.0 80.0,37.4 81.8,48.7 83.6,58.8 85.4,68.1 87.2,76.5 89.0,84.2 90.8,91.3 92.5,97.9 94.3,104.0 96.1,109.6 97.9,114.9 99.7,119.8 101.5,124.4 103.3,128.7 105.1,132.7 106.9,136.5 108.7,140.1 110.4,143.5 112.2,146.7 114.0,149.7 115.8,152.6 117.6,155.3 119.4,157.9 121.2,160.4 123.0,162.7 124.8,165.0 126.5,167.1 128.3,169.1 130.1,171.1 131.9,173.0 133.7,174.7 135.5,176.4 137.3,178.1 139.1,179.6 140.9,181.1 142.7,182.5 144.4,183.9 146.2,185.2 148.0,186.4 149.8,187.6 151.6,188.7 153.4,189.7 155.2,190.7 157.0,191.6 158.8,192.4 160.6,193.2 162.3,193.9 164.1,194.6 165.9,195.1 167.7,195.6 169.5,196.0 171.3,196.3 173.1,196.6 174.9,196.7 176.7,196.8 178.5,196.8 180.2,196.7 182.0,196.5 183.8,196.1 185.6,195.7 187.4,195.2 189.2,194.6 191.0,193.9 192.8,193.1 194.6,192.1 196.4,191.1 198.2,190.0 199.9,188.8 201.7,187.6 203.5,186.2 205.3,184.8 207.1,183.3 208.9,181.8 210.7,180.2 212.5,178.6 214.3,177.0 216.1,175.4 217.8,173.7 219.6,172.1 221.4,170.6 223.2,169.1 225.0,167.6 226.8,166.2 228.6,165.0 230.4,163.8 232.2,162.8 234.0,161.8 235.7,161.1 237.5,160.4 239.3,160.0 241.1,159.7 242.9,159.6 244.7,159.7 246.5,159.9 248.3,160.3 250.1,161.0 251.9,161.7 253.6,162.7 255.4,163.9 257.2,165.2 259.0,166.6 260.8,168.2 262.6,170.0 264.4,171.8 266.2,173.8 268.0,175.9 269.8,178.0 271.5,180.2 273.3,182.5 275.1,184.8 276.9,187.2 278.7,189.5 280.5,191.9 282.3,194.3 284.1,196.6 285.9,198.9 287.7,201.1 289.4,203.3 291.2,205.5 293.0,207.5 294.8,209.5 296.6,211.5 298.4,213.3 300.2,215.0 302.0,216.7 303.8,218.3 305.6,219.8 307.3,221.2 309.1,222.5 310.9,223.8 312.7,224.9 314.5,226.0 316.3,227.0 318.1,227.9 319.9,228.8 321.7,229.6 323.5,230.3 325.2,231.0 327.0,231.6 328.8,232.2 330.6,232.7 332.4,233.2 334.2,233.7 336.0,234.1 337.8,234.5 339.6,234.8 341.4,235.1 343.1,235.4 344.9,235.7 346.7,236.0 348.5,236.2 350.3,236.5 352.1,236.7 353.9,236.9 355.7,237.1 357.5,237.3 359.2,237.4 361.0,237.6 362.8,237.8 364.6,237.9 366.4,238.1 368.2,238.2 370.0,238.4 371.8,238.5 373.6,238.6 375.4,238.8 377.1,238.9 378.9,239.0 380.7,239.2 382.5,239.3 384.3,239.4 386.1,239.5 387.9,239.7 389.7,239.8 391.5,239.9 393.3,240.0 395.1,240.1 396.8,240.2 398.6,240.3 400.4,240.5 402.2,240.6 404.0,240.7" fill="none" stroke="var(--fit)" stroke-width="2.5"/>
+    <circle cx="160.7" cy="193.3" r="5" fill="var(--const)"/><text x="142.7" y="209.3" font-size="13" font-weight="600" fill="var(--const)">A</text>
+    <circle cx="322.6" cy="230.0" r="5" fill="var(--mean)"/><text x="331.6" y="221.0" font-size="13" font-weight="600" fill="var(--mean)">B</text>
+    <text x="350.4" y="230.5" font-size="12" fill="var(--fit)">isoquant</text>
+  </svg>
+  <figcaption>Bundles A and B both satisfy the tangency condition. Only A is on the lowest isocost line that reaches the isoquant.</figcaption></figure>
+  <p>In the figure the isocost lines through A and B are parallel, so both bundles satisfy the condition, but the line through B is farther from the origin: B costs more than A for the same output. A bundle between them where the slopes are also equal would be a local maximum of cost. Tangency is necessary for an interior minimum and is not sufficient unless the isoquant is convex. Part 5 of the lab has a technology whose only tangency is the most expensive bundle.</p>
+  </details></li>
+
+  <!-- source: Question Pool, Part I, the statement on input demand and a constant expansion path (written out) -->
+  <li class="ps-part"><p>With a fixed-proportions technology, \(q = \min\{\alpha L, \beta K\}\), the cost-minimizing bundle for a given output is the same at every pair of positive input prices.</p>
+  <details class="sol"><summary>Solution</summary>
+  <p>True. The isoquant for \(q\) is L-shaped with its corner at \(L = q/\alpha\), \(K = q/\beta\). Any other bundle on it has more of one input and no more output, so it costs more whenever that input's price is positive. Every isocost line with a negative slope therefore first touches the isoquant at the corner, whatever its slope. The conditional input demands, \(L^* = q/\alpha\) and \(K^* = q/\beta\), do not contain the prices at all, and the expansion path \(K = (\alpha/\beta)L\) is the same ray at every price ratio. The cost does respond to prices: \(C = (w/\alpha + r/\beta)\,q\). Problem 2 derives this.</p>
+  </details></li>
+</ol>
+
+<h2 id="part2"><span class="partno">Part II</span>Problems</h2>
+
+<section class="problem" id="p1">
+  <!-- source: Problem Set 2, Part II, #2 h to k. Parts a to g are in the Week 3 set. -->
+  <h3>Problem 1. From the bundle to the cost function</h3>
+  <p>A firm has the technology \(q = K^{1/2}L^{1/2}\). Labor costs $100 a unit and capital $1,000 a unit. In the Week 3 problem set you found that with capital fixed at 100 units its short-run cost function is \(C_{SR}(q) = q^2 + 100{,}000\), and that in the long run its cost-minimizing bundle is</p>
+  <p>\[K^*(q) = \frac{q}{\sqrt{10}}, \qquad L^*(q) = \sqrt{10}\,q,\]</p>
+  <p>which lies on the output expansion path \(K = \tfrac{1}{10}L\). Take these as given.</p>
+  <ol class="parts">
+    <li class="ps-part"><p>Find the long-run total cost as a function of output.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>Put the bundle into \(wL + rK\):</p>
+    <p>\[C(q) = 100\,\sqrt{10}\,q + 1000\,\frac{q}{\sqrt{10}} = 100\sqrt{10}\,q + 100\sqrt{10}\,q = 200\sqrt{10}\,q \approx 632.46\,q.\]</p>
+    <p>The firm spends the same amount on each input, which is a feature of equal exponents. The general formula gives the same thing: \(C = 2\sqrt{wr}\,q = 2\sqrt{100{,}000}\,q\).</p>
+    </details></li>
+    <li class="ps-part"><p>Compute the long-run marginal and average cost functions. Compare them with the short-run ones for the plant of 100 units.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>\(MC(q) = \dfrac{dC}{dq} = 200\sqrt{10} \approx 632.46\) and \(AC(q) = \dfrac{C(q)}{q} = 200\sqrt{10}\). They are equal and constant: this is a constant returns to scale technology, and its long-run cost function is a straight line through the origin.</p>
+    <p>In the short run, \(MC_{SR}(q) = 2q\) and \(AC_{SR}(q) = q + 100{,}000/q\). Short-run average cost is U-shaped with its minimum where \(2q = q + 100{,}000/q\), at \(q = \sqrt{100{,}000} \approx 316.23\), and its value there is \(316.23 + 316.23 = 632.46\). So the short-run average cost curve lies above the long-run one at every output except 316.23, where they touch. That is the output for which a plant of 100 units is the right size: \(K^*(316.23) = 316.23/\sqrt{10} = 100\).</p>
+    </details></li>
+    <li class="ps-part"><p>Over what range of output does the firm have economies of scale in the long run, where there are no fixed costs?</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>Over none. Economies of scale means average cost falls as output rises, and here long-run average cost is the same at every output. Average cost is at its minimum everywhere, so every output is an efficient scale. The economies of scale in Week 3 came from spreading the rent on a fixed plant over more units; in the long run there is no fixed plant to spread.</p>
+    </details></li>
+    <li class="ps-part"><p>The price of labor rises to $1,000 a unit. How do the cost-minimizing bundle and your answers to parts a and b change?</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>The tangency condition is \(MP_L/MP_K = K/L = w/r\). With \(w = r = 1000\) it becomes \(K = L\), and the isoquant \(\sqrt{KL} = q\) then gives \(K^*(q) = L^*(q) = q\). Labor falls from \(3.16q\) to \(q\) and capital rises from \(0.316q\) to \(q\): the firm substitutes away from the input that became dearer.</p>
+    <p>\[C(q) = 1000q + 1000q = 2000\,q, \qquad MC(q) = AC(q) = 2000.\]</p>
+    <p>Marginal and average cost are still constant and equal, as they must be under constant returns. The wage rose tenfold and the cost of each unit rose from 632.46 to 2,000, a factor of \(\sqrt{10} \approx 3.16\). Keeping the old bundle would have cost \(1000(3.16q) + 1000(0.316q) \approx 3{,}479\,q\).</p>
+    </details></li>
+  </ol>
+</section>
+
+<section class="problem" id="p2">
+  <!-- source: Problem Set 2, Part II, #3 e to g. Parts a to d are in the Week 2 and Week 3 sets. -->
+  <h3>Problem 2. Fixed proportions</h3>
+  <p>A technology produces one output from two inputs,</p>
+  <p>\[q = \min\{\alpha L,\; \beta K\},\]</p>
+  <p>where \(\alpha\) and \(\beta\) are positive productivity parameters. Both inputs are variable.</p>
+  <ol class="parts">
+    <li class="ps-part"><p>Find the output expansion path of the cost-minimizing firm.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>The isoquants are L-shaped. On the flat arm more labor adds no output and on the upright arm more capital adds none, so the firm never chooses a bundle off the corners. An isocost line with any negative slope touches an isoquant first at its corner, so there is no tangency to compute. The corners are where the two arguments of the min are equal:</p>
+    <p>\[\beta K = \alpha L \quad\Longrightarrow\quad K = \frac{\alpha}{\beta}\,L.\]</p>
+    <p>This ray is the expansion path at every pair of positive prices.</p>
+    </details></li>
+    <li class="ps-part"><p>Use the expansion path to find the conditional input demands as functions of \((q, w, r)\).</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>On the path \(q = \alpha L = \beta K\), so</p>
+    <p>\[L^*(q, w, r) = \frac{q}{\alpha}, \qquad K^*(q, w, r) = \frac{q}{\beta}.\]</p>
+    <p>Neither depends on the input prices. With inputs that must be used in a fixed ratio there is nothing to substitute, so a change in the slope of the isocost line does not move the bundle.</p>
+    </details></li>
+    <li class="ps-part"><p>Find the long-run total cost as a function of \((q, w, r)\).</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>\[C(q, w, r) = wL^* + rK^* = \Bigl(\frac{w}{\alpha} + \frac{r}{\beta}\Bigr)q.\]</p>
+    <p>It is linear in output, because the technology has constant returns to scale, and linear in each input price, because the bundle does not respond to prices.</p>
+    </details></li>
+  </ol>
+</section>
+
+<section class="problem" id="p3">
+  <!-- source: Practice Midterm 1A, Part II, #2 d. Parts a to c are in the Week 2 set. -->
+  <h3>Problem 3. The expansion path of a CES technology</h3>
+  <p>Consider the two-input technology</p>
+  <p>\[q = A\Bigl[\alpha K^{\frac{\sigma-1}{\sigma}} + \beta L^{\frac{\sigma-1}{\sigma}}\Bigr]^{\frac{\gamma\sigma}{\sigma-1}},\]</p>
+  <p>with positive parameters \(A, \alpha, \beta, \gamma\) and \(\sigma \neq 1\).</p>
+  <ol class="parts">
+    <li class="ps-part"><p>Find the output expansion path: the equation that gives the cost-minimizing balance of the two inputs at any output, when the input prices \((w, r)\) are constant.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>The expansion path is the tangency condition. Write \(B\) for the bracket. The marginal products are</p>
+    <p>\[MP_K = \frac{\gamma\sigma}{\sigma-1}\,A\,B^{\frac{\gamma\sigma}{\sigma-1}-1}\cdot\frac{\sigma-1}{\sigma}\,\alpha K^{-\frac{1}{\sigma}}, \qquad MP_L = \frac{\gamma\sigma}{\sigma-1}\,A\,B^{\frac{\gamma\sigma}{\sigma-1}-1}\cdot\frac{\sigma-1}{\sigma}\,\beta L^{-\frac{1}{\sigma}}.\]</p>
+    <p>Everything in front of \(\alpha K^{-1/\sigma}\) and \(\beta L^{-1/\sigma}\) is common to both and cancels in the ratio:</p>
+    <p>\[\frac{MP_L}{MP_K} = \frac{\beta}{\alpha}\Bigl(\frac{K}{L}\Bigr)^{\frac{1}{\sigma}} = \frac{w}{r} \quad\Longrightarrow\quad K = \Bigl(\frac{\alpha}{\beta}\,\frac{w}{r}\Bigr)^{\sigma} L.\]</p>
+    <p>The path is a ray from the origin. Its slope, the capital-labor ratio, is \(\bigl(\tfrac{\alpha}{\beta}\tfrac{w}{r}\bigr)^{\sigma}\): the same form as the Cobb-Douglas ray \(K = \tfrac{\alpha}{\beta}\tfrac{w}{r}L\), raised to the power \(\sigma\). The larger \(\sigma\) is, the more the ratio moves when relative prices change. Neither \(A\) nor \(\gamma\) appears, so scaling the technology up or changing its returns to scale leaves the path where it is.</p>
+    </details></li>
+  </ol>
+</section>
+
+<section class="problem" id="p4">
+  <!-- source: Practice Midterm 1B, Part II, #1 b and c. Part a is in the Week 3 set. -->
+  <h3>Problem 4. Perfect substitutes <span class="tag">Extension</span></h3>
+  <p>A technology is given by</p>
+  <p>\[q = 3L + 4K.\]</p>
+  <ol class="parts">
+    <li class="ps-part"><p>Both inputs are variable. Find the cost-minimizing input bundle, \(L^*(q, w, r)\) and \(K^*(q, w, r)\). A picture helps, and there is more than one case.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>Solve the technology for capital to get an isoquant: \(K = \tfrac{q}{4} - \tfrac{3}{4}L\). The isoquants are parallel straight lines with slope \(-3/4\). The isocost lines are straight lines with slope \(-w/r\). Two straight lines are tangent only if they coincide, so the answer depends on which is steeper.</p>
+    <table>
+      <tr><th>Case</th><th>Isocost against isoquant</th><th>\(L^*\)</th><th>\(K^*\)</th></tr>
+      <tr><td>\(w/r > 3/4\)</td><td>isocost steeper</td><td>\(0\)</td><td>\(q/4\)</td></tr>
+      <tr><td>\(w/r = 3/4\)</td><td>the same slope</td><td colspan="2">any bundle with \(3L + 4K = q\)</td></tr>
+      <tr><td>\(w/r < 3/4\)</td><td>isocost flatter</td><td>\(q/3\)</td><td>\(0\)</td></tr>
+    </table>
+    <p>In the first and third cases the minimum is a corner, not a bundle where the MRTS equals the price ratio. The reading in output per dollar is the same: labor gives \(3/w\) units per dollar and capital \(4/r\), at every bundle, so the firm buys only the input with the larger number. \(3/w < 4/r\) is \(w/r > 3/4\).</p>
+    </details></li>
+    <li class="ps-part"><p>Find the long-run total cost as a function of output and the input prices.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>In the first case the cost is \(r\,q/4\) and in the third it is \(w\,q/3\). In the middle case every bundle on the isoquant costs the same, and \(r/4 = w/3\). All three are covered by</p>
+    <p>\[C(q, w, r) = q\,\min\Bigl\{\frac{w}{3},\; \frac{r}{4}\Bigr\}.\]</p>
+    <p>The firm pays for each unit of output the lower of the two costs of making it: \(w/3\) with labor alone or \(r/4\) with capital alone.</p>
+    </details></li>
+  </ol>
+</section>
+
+<section class="problem" id="p5">
+  <!-- new for this course: the Lagrangian with exponents that do not add to one, and homogeneity in prices -->
+  <h3>Problem 5. A Lagrangian with decreasing returns</h3>
+  <p>A firm has the technology \(q = K^{1/4}L^{1/2}\) and faces the input prices \((w, r)\).</p>
+  <ol class="parts">
+    <li class="ps-part"><p>Write the Lagrangian for the long-run cost-minimization problem and its three first-order conditions.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>\[\mathcal{L}(K, L, \lambda) = wL + rK + \lambda\bigl(q - K^{1/4}L^{1/2}\bigr).\]</p>
+    <p>\[\frac{\partial\mathcal{L}}{\partial L} = w - \tfrac12\lambda K^{1/4}L^{-1/2} = 0, \qquad \frac{\partial\mathcal{L}}{\partial K} = r - \tfrac14\lambda K^{-3/4}L^{1/2} = 0, \qquad \frac{\partial\mathcal{L}}{\partial\lambda} = q - K^{1/4}L^{1/2} = 0.\]</p>
+    </details></li>
+    <li class="ps-part"><p>Eliminate \(\lambda\) to find the equation of the output expansion path.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>Move the terms in \(\lambda\) to the right-hand side and divide the first condition by the second:</p>
+    <p>\[\frac{w}{r} = \frac{\tfrac12 K^{1/4}L^{-1/2}}{\tfrac14 K^{-3/4}L^{1/2}} = \frac{2K}{L} \quad\Longrightarrow\quad K = \frac{w}{2r}\,L.\]</p>
+    <p>This is the tangency condition \(MP_L/MP_K = w/r\), and it matches the general Cobb-Douglas ray \(K = \tfrac{\alpha}{\beta}\tfrac{w}{r}L\) with \(\alpha = \tfrac14\) and \(\beta = \tfrac12\).</p>
+    </details></li>
+    <li class="ps-part"><p>Find the conditional input demands, \(L^*(q, w, r)\) and \(K^*(q, w, r)\).</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>Put the path into the third condition: \(q = \bigl(\tfrac{w}{2r}L\bigr)^{1/4}L^{1/2} = \bigl(\tfrac{w}{2r}\bigr)^{1/4}L^{3/4}\). Solve for \(L\) by raising both sides to the power \(4/3\), then use the path for \(K\):</p>
+    <p>\[L^*(q, w, r) = q^{4/3}\Bigl(\frac{2r}{w}\Bigr)^{1/3}, \qquad K^*(q, w, r) = \frac{w}{2r}L^* = q^{4/3}\Bigl(\frac{w}{2r}\Bigr)^{2/3}.\]</p>
+    <p>A check on the signs: labor demand falls when the wage rises and rises with the rental rate, and capital demand does the reverse.</p>
+    </details></li>
+    <li class="ps-part"><p>Find the long-run cost function \(C(q, w, r)\) and the marginal cost. Does marginal cost rise or fall with output, and what property of the technology decides it?</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>\[C = wL^* + rK^* = q^{4/3}\Bigl[w^{2/3}(2r)^{1/3} + r^{1/3}\Bigl(\frac{w}{2}\Bigr)^{2/3}\Bigr] = \frac{3}{2^{2/3}}\,w^{2/3}r^{1/3}\,q^{4/3} \approx 1.89\,w^{2/3}r^{1/3}\,q^{4/3}.\]</p>
+    <p>The last step uses \(2^{1/3} + 2^{-2/3} = 2^{-2/3}(2 + 1)\). Marginal cost is</p>
+    <p>\[MC(q) = \frac{4}{3}\cdot\frac{3}{2^{2/3}}\,w^{2/3}r^{1/3}\,q^{1/3} = 2^{4/3}\,w^{2/3}r^{1/3}\,q^{1/3},\]</p>
+    <p>which rises with output. The exponents add to \(\tfrac34 < 1\), decreasing returns to scale, so the exponent on \(q\) in the cost function is \(1/(\alpha+\beta) = \tfrac43 > 1\) and the cost function is convex.</p>
+    </details></li>
+    <li class="ps-part"><p>Let \((w, r) = (20, 1000)\). Compute the cost-minimizing bundle and its cost for 10 units of output, and the value of \(\lambda\). What does \(\lambda\) measure?</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>\(2r/w = 100\) and \(10^{4/3} = 21.54\), so \(L^* = 21.54 \times 100^{1/3} = 21.54 \times 4.642 = 100\) and \(K^* = \tfrac{20}{2000}(100) = 1\). The cost is \(20(100) + 1000(1) = 3{,}000\). Check: \(1^{1/4}\,100^{1/2} = 10\).</p>
+    <p>From the first condition, \(\lambda = w/MP_L\). At this bundle \(MP_L = \tfrac12(1)^{1/4}(100)^{-1/2} = 0.05\), so \(\lambda = 20/0.05 = 400\); the second condition gives the same, \(r/MP_K = 1000/2.5 = 400\). It is the long-run marginal cost at 10 units, in dollars per unit: \(MC(10) = \tfrac43\,C(10)/10 = \tfrac43(300) = 400\). You can load these exponents into Part 1 of the lab and read the same numbers.</p>
+    </details></li>
+    <li class="ps-part"><p>Both input prices double. Without solving the problem again, say what happens to the cost-minimizing bundle and to the cost of each output. Name the two properties.</p>
+    <details class="sol"><summary>Solution</summary>
+    <p>The bundle does not change. \(L^*\) and \(K^*\) contain the prices only through the ratio \(w/r\), which is unchanged when both prices double: the conditional input demands are homogeneous of degree zero in input prices. The cost doubles: \((2w)^{2/3}(2r)^{1/3} = 2\,w^{2/3}r^{1/3}\), so \(C(q, 2w, 2r) = 2\,C(q, w, r)\). The cost function is homogeneous of degree one in input prices. Both hold for any technology, because doubling both prices leaves every isocost line where it was and doubles the dollars it stands for.</p>
+    </details></li>
+  </ol>
+</section>
+</main>
+<script>
+document.getElementById('open-all').addEventListener('click',()=>document.querySelectorAll('details.sol').forEach(d=>{d.open=true;}));
+document.getElementById('close-all').addEventListener('click',()=>document.querySelectorAll('details.sol').forEach(d=>{d.open=false;}));
+window.addEventListener('DOMContentLoaded',()=>{
+  if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false});
+});
+</script>
+</body>
+</html>

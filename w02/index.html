@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Week 2: Isoquants, Substitution and Returns to Scale</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../katex/katex.min.css">
+<script defer src="../katex/katex.min.js"></script>
+<script defer src="../katex/auto-render.min.js"></script>
+<style>
+/* Layout: one column of prose at 70ch with full-width lab sections (sticky controls left, canvases right); same token system as the class's gradient-descent lab. */
+:root{
+  --bg:#F3F6FA; --panel:#FFFFFF; --ink:#1B2733; --muted:#51606F; --rule:#D3DEE9; --rule-soft:#E6EDF4;
+  --truth:#C8372D; --fit:#003B70; --const:#2E7D32; --dots:#6B7C8D; --mean:#B45309; --median:#6D28D9; --bar:#C5D3E0; --noise:#6D28D9;
+  --accent:#0074C8; --accent-ink:#FFFFFF; --warn-bg:#FFF4E5; --warn-ink:#7A4B00; --ok-bg:#E6F4EA; --ok-ink:#1E6B3A; --bad-bg:#FBE9E7; --bad-ink:#8E2A22;
+  --focus:#0074C8;
+  --font:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  box-sizing:border-box;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#00182F; --panel:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --truth:#F0564A; --fit:#8CCBF0; --const:#7BD38F; --dots:#9DB0C3; --mean:#F2B46A; --median:#C4A6FF; --bar:#234A72; --noise:#C4A6FF;
+    --accent:#75BEE9; --accent-ink:#00182F; --warn-bg:#3A2A10; --warn-ink:#F2C37B; --ok-bg:#15301F; --ok-ink:#8FD3A4; --bad-bg:#3B1A17; --bad-ink:#F3A099;
+    --focus:#9FD2F1; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#00182F; --panel:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+  --truth:#F0564A; --fit:#8CCBF0; --const:#7BD38F; --dots:#9DB0C3; --mean:#F2B46A; --median:#C4A6FF; --bar:#234A72; --noise:#C4A6FF;
+  --accent:#75BEE9; --accent-ink:#00182F; --warn-bg:#3A2A10; --warn-ink:#F2C37B; --ok-bg:#15301F; --ok-ink:#8FD3A4; --bad-bg:#3B1A17; --bad-ink:#F3A099;
+  --focus:#9FD2F1; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit;}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+main{max-width:1180px;margin:0 auto;padding-block:28px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));}
+h1{font-size:clamp(1.7rem,3.4vw,2.5rem);line-height:1.15;font-weight:600;letter-spacing:-.01em;margin:0 0 10px;max-width:24ch;text-wrap:balance;}
+h2{font-size:1.4rem;font-weight:600;margin:56px 0 10px;letter-spacing:-.005em;text-wrap:balance;}
+h2 .partno{display:block;font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:4px;}
+h3{font-size:1.05rem;font-weight:600;margin:0 0 6px;}
+h2 + h3, .lab + h3{margin-top:28px;}
+p{margin:0 0 12px;max-width:70ch;}
+a{color:var(--accent);}
+.lede{font-size:1.08rem;color:var(--muted);max-width:66ch;}
+.toc{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.9rem;margin:6px 0 14px;padding:0;list-style:none;}
+.toc li a{text-decoration:none;border-bottom:1px solid var(--rule);}
+.math{font-family:"Times New Roman",Times,Georgia,serif;font-size:1.08em;font-style:italic;}
+.math b{font-style:normal;font-weight:600;}
+.math .r{font-style:normal;}
+.math .det,.det{color:var(--noise);} .math .sto,.sto{color:var(--truth);}
+.formula{margin:8px 0 14px;padding:12px 16px;background:var(--panel);border:1px solid var(--rule);border-radius:8px;overflow-x:auto;max-width:70ch;}
+.formula .math{font-size:1.15rem;}
+.formula p{margin:0;max-width:none;}
+.formula p + p{margin-top:8px;}
+
+/* ---------- the labs ---------- */
+.lab{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;align-items:start;margin-top:22px;}
+@media (max-width:860px){.lab{grid-template-columns:1fr;}}
+.controls{position:sticky;top:12px;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:16px 16px 14px;min-width:0;}
+@media (max-width:860px){.controls{position:static;}}
+.ctl{margin-bottom:14px;}
+.ctl:last-child{margin-bottom:0;}
+.ctl .t{display:block;font-weight:600;font-size:.92rem;margin-bottom:5px;}
+.ctl .hint{font-size:.8rem;color:var(--muted);margin-top:4px;line-height:1.35;}
+.row{display:flex;gap:8px;align-items:center;}
+.row > *{min-width:0;}
+input[type=number],input[type=text],select{font:inherit;font-size:.92rem;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:6px 8px;width:100%;}
+input[type=number]{font-variant-numeric:tabular-nums;}
+input[type=range]{width:100%;accent-color:var(--accent);margin:4px 0 0;}
+.seg{display:flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden;}
+.seg button{flex:1;font:inherit;font-size:.84rem;padding:6px 3px;background:var(--bg);color:var(--ink);border:0;border-right:1px solid var(--rule);cursor:pointer;white-space:nowrap;min-width:0;}
+.seg button:last-child{border-right:0;}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:600;}
+.seg.wrap{flex-wrap:wrap;}
+.seg.wrap button{flex:1 1 30%;border-bottom:1px solid var(--rule);}
+.seg.wrap button:nth-last-child(-n+3){border-bottom:0;}
+.seg.wrap button:nth-child(3n){border-right:0;}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:.92rem;cursor:pointer;}
+.check input{margin-top:5px;accent-color:var(--accent);}
+.params{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.params .g{display:flex;flex-direction:column;gap:2px;}
+.params .g span{font-size:.78rem;color:var(--muted);}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 16px;}
+.btns.one{grid-template-columns:1fr;}
+button.b{font:inherit;font-size:.95rem;font-weight:600;padding:9px 10px;border-radius:7px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer;}
+button.b.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);}
+.btns button.b.primary{grid-column:1 / -1;font-size:1.02rem;padding:11px;}
+button.b.secondary{border-color:var(--accent);color:var(--accent);background:var(--panel);font-size:.9rem;padding:7px 10px;}
+button.b:disabled{opacity:.45;cursor:default;}
+button.b.link{border:0;background:none;color:var(--accent);padding:2px 0;font-weight:500;font-size:.86rem;text-decoration:underline;text-underline-offset:3px;}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;}
+.resetrow{margin-top:10px;padding-top:10px;border-top:1px solid var(--rule-soft);}
+.seedbox{display:flex;gap:8px;align-items:center;}
+.seedbox input[type=number]{flex:1;}
+.seedbox .check{flex:none;white-space:nowrap;}
+
+.stage{display:flex;flex-direction:column;gap:16px;min-width:0;}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px 14px 10px;min-width:0;}
+.panel h3{font-size:.95rem;font-weight:600;margin:0 0 8px;color:var(--ink);}
+.panel .cap{font-size:.82rem;color:var(--muted);margin:6px 0 0;max-width:none;line-height:1.4;}
+canvas{display:block;width:100%;max-width:100%;}
+canvas.hero{height:400px;}
+@media (max-width:600px){canvas.hero{height:300px;}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media (max-width:700px){.two{grid-template-columns:1fr;}}
+.two canvas{height:280px;}
+canvas.mid{height:300px;}
+.legend{display:flex;gap:14px;font-size:.82rem;color:var(--muted);margin-top:8px;flex-wrap:wrap;}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px solid var(--fit);vertical-align:middle;margin-right:6px;}
+.legend i.truth{border-top-color:var(--truth);}
+.legend i.truth.dash{border-top-style:dashed;}
+.legend i.truth.dgp{border-top:5px dotted var(--truth);}
+.legend i.fit{border-top-color:var(--fit);}
+.legend i.fit.dash{border-top-style:dashed;}
+.legend i.const{border-top-color:var(--const);}
+.legend i.const.dash{border-top-style:dashed;}
+.legend i.mean{border-top:3px dotted var(--mean);}
+.legend i.median{border-top:3px dotted var(--median);}
+.legend i.bar{width:14px;height:12px;border:0;background:var(--bar);}
+.legend i.dot{width:8px;height:8px;border:0;border-radius:50%;background:var(--dots);}
+.legend i.faint{border-top:2px solid var(--fit);opacity:.35;}
+.legend.toggles label{display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--ink);}
+.legend.toggles label i{margin-right:0;}
+.legend.toggles input{margin:0;accent-color:var(--accent);}
+.legend.toggles label.off{color:var(--muted);text-decoration:line-through;}
+.legend i.band{width:14px;height:12px;border:0;background:var(--fit);opacity:.2;}
+.status{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px;margin-top:12px;padding-top:12px;border-top:1px solid var(--rule-soft);}
+.status.three{grid-template-columns:repeat(3,minmax(0,1fr));}
+@media (max-width:600px){.status,.status.three{grid-template-columns:repeat(2,minmax(0,1fr));}}
+.stat .k{font-size:.74rem;color:var(--muted);line-height:1.2;}
+.stat .v{font-size:1.15rem;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.stat .v.truth{color:var(--truth);} .stat .v.fit{color:var(--fit);} .stat .v.const{color:var(--const);}
+.statusline{margin-top:10px;font-size:.9rem;color:var(--muted);min-height:1.4em;}
+.draws{margin-top:8px;font-size:.86rem;color:var(--muted);font-variant-numeric:tabular-nums;font-family:var(--mono);word-break:break-word;}
+.draws b{color:var(--ink);font-family:var(--font);font-weight:600;}
+.badge{display:inline-block;font-size:.8rem;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--rule-soft);color:var(--muted);vertical-align:middle;}
+.badge.ok{background:var(--ok-bg);color:var(--ok-ink);}
+.badge.warn{background:var(--warn-bg);color:var(--warn-ink);}
+.badge.bad{background:var(--bad-bg);color:var(--bad-ink);}
+table.cmp{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.93rem;margin-top:4px;}
+table.cmp th,table.cmp td{text-align:right;padding:7px 10px;border-bottom:1px solid var(--rule-soft);}
+table.cmp th:first-child,table.cmp td:first-child{text-align:left;}
+table.cmp th{font-weight:600;font-size:.82rem;color:var(--muted);}
+table.cmp td.truth{color:var(--truth);font-weight:600;}
+table.cmp td.fit{color:var(--fit);font-weight:600;}
+table.cmp td.const{color:var(--const);font-weight:600;}
+table.cmp tr.sum td{border-top:2px solid var(--rule);}
+.cmp-wrap{overflow-x:auto;}
+.empty{color:var(--muted);font-size:.92rem;padding:10px 0 4px;}
+.popref{font-size:.86rem;color:var(--muted);margin-top:8px;line-height:1.5;}
+.popref b{color:var(--ink);font-weight:600;}
+
+/* ---------- prose blocks ---------- */
+.block{border-left:4px solid var(--rule);padding:10px 16px;margin:14px 0;background:var(--panel);border-radius:0 8px 8px 0;max-width:72ch;}
+.block p{max-width:none;}
+.block p:last-child{margin-bottom:0;}
+.block.try{border-color:var(--accent);}
+.block.think{border-color:var(--fit);}
+.block.gotcha{border-color:var(--truth);}
+.block.check{border-color:var(--const);}
+.block .tag{font-weight:600;font-size:.86rem;margin:0 0 4px;}
+.block.try .tag{color:var(--accent);}
+.block.think .tag{color:var(--fit);}
+.block.gotcha .tag{color:var(--truth);}
+.block.check .tag{color:var(--const);}
+.sol{margin-top:10px;border-top:1px dashed var(--rule);padding-top:6px;}
+.sol summary{cursor:pointer;font-weight:600;font-size:.86rem;color:var(--accent);list-style:none;display:inline-block;padding:3px 10px;border:1px solid var(--accent);border-radius:999px;user-select:none;}
+.sol summary::-webkit-details-marker{display:none;}
+.sol summary::before{content:'Show ';}
+.sol[open] summary::before{content:'Hide ';}
+.sol[open] summary{background:var(--accent);color:var(--accent-ink);}
+.sol p{margin:10px 0 2px;font-size:.95rem;max-width:none;}
+ol.q li .sol{margin-top:8px;}
+.exp{margin:26px 0;padding-top:4px;border-top:1px solid var(--rule);max-width:76ch;}
+.exp h3{margin-top:18px;}
+.settings{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.9rem;font-variant-numeric:tabular-nums;margin:6px 0 10px;align-items:center;}
+.settings span{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:3px 9px;}
+.elements{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0 6px;max-width:980px;}
+.elements div{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:12px 14px;font-size:.92rem;min-width:0;}
+.elements div > b{display:block;margin-bottom:4px;}
+.elements div > span{color:var(--muted);}
+ol.q{max-width:72ch;padding-left:22px;}
+ol.q li{margin-bottom:10px;}
+.code-seg{max-width:260px;margin:14px 0 10px;}
+.codewrap{max-width:980px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);overflow:hidden;margin-bottom:18px;}
+.codebar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 14px;border-bottom:1px solid var(--rule-soft);font-size:.88rem;font-weight:600;}
+.codebar em{font-style:normal;font-weight:400;color:var(--muted);margin-left:8px;}
+.codewrap pre{margin:0;padding:14px 16px;overflow:auto;max-height:72vh;font-family:var(--mono);font-size:12.5px;line-height:1.5;color:var(--ink);tab-size:4;}
+.codewrap code{font-family:inherit;}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;scroll-behavior:auto!important;}}
+/* ---------- show or hide one of two side-by-side panels ---------- */
+.phead{display:flex;align-items:center;justify-content:space-between;gap:6px 10px;flex-wrap:wrap;margin-bottom:6px;}
+.phead h3{margin:0;flex:1 1 150px;}
+.phead .paneseg{width:auto;flex:none;margin-left:auto;}
+.phead .paneseg button{flex:none;padding:3px 10px;font-size:.74rem;}
+.two > .panel[hidden]{display:none!important;}
+.two > .panel.span2{grid-column:1 / -1;}
+@media (max-width:700px){.phead .paneseg{display:none;}}
+
+
+/* a Checkpoint block is a block, not the flex row of a checkbox label */
+.block.check{display:block;cursor:default;font-size:inherit;gap:0;}
+/* ---------- this course: equations, and the Core or Extension mark on an experiment ---------- */
+.katex{font-size:1.06em;}
+.formula .katex-display{margin:.35em 0;}
+.formula{max-width:78ch;}
+.exp h3 .badge{margin-left:8px;font-size:.72rem;}
+.params label.g{cursor:default;}
+.params .g b{color:var(--ink);font-weight:600;}
+.legend .katex{font-size:1em;}
+.status{grid-template-columns:repeat(4,minmax(0,1fr));}
+@media (max-width:600px){.status,.status.three{grid-template-columns:repeat(2,minmax(0,1fr));}}
+.stat .v{font-size:1.05rem;}
+table.cmp td .math{font-size:1em;}
+</style>
+<style id="pa-uniform">
+/* pa-uniform: one style for every lab page. The same block is in every page, and it is the block the Predictive Analytics
+   course uses (copied from that course's Style/uniform.css on 15 December 2026), so the sites look alike.
+   Edit shared/uniform.css, then run   py shared/unify.py   from the course folder to write it into every lab page again.
+   Palette: University of San Diego. Founders Blue #003B70, Immaculata Blue #0074C8, Torero Blue #75BEE9, white and gray.
+   Blue carries the page itself (links, buttons, switches). Red, green, amber and purple are kept for data series and for right/wrong feedback. */
+:root{
+  --pa-font:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --pa-mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --pa-do:#0074C8; --pa-think:#003B70; --pa-gotcha:#C8372D; --pa-check:#2E7D32;
+  --bg:#F3F6FA; --panel:#FFFFFF; --surface:#FFFFFF; --ink:#1B2733; --muted:#51606F; --rule:#D3DEE9; --rule-soft:#E6EDF4;
+  --accent:#0074C8; --accent-ink:#FFFFFF; --focus:#0074C8;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --pa-do:#75BEE9; --pa-think:#A9D5F2; --pa-gotcha:#F0564A; --pa-check:#7BD38F;
+    --bg:#00182F; --panel:#06284A; --surface:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --accent:#75BEE9; --accent-ink:#00182F; --focus:#9FD2F1; }
+}
+:root[data-theme="dark"]{ --pa-do:#75BEE9; --pa-think:#A9D5F2; --pa-gotcha:#F0564A; --pa-check:#7BD38F;
+    --bg:#00182F; --panel:#06284A; --surface:#06284A; --ink:#E4EDF6; --muted:#A5B6C8; --rule:#1D4470; --rule-soft:#0F325A;
+    --accent:#75BEE9; --accent-ink:#00182F; --focus:#9FD2F1; }
+
+/* type: one family for text and headings; Times stays for mathematics where a page sets it */
+html body{font-family:var(--pa-font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+html h1,html h2,html h3,html h4{font-family:var(--pa-font);font-weight:600}
+html h1{font-size:clamp(1.7rem,3.4vw,2.5rem);line-height:1.15;letter-spacing:-.01em}
+html h2{font-size:1.4rem;line-height:1.2;letter-spacing:-.005em}
+html h3{font-size:1.05rem}
+html h2 .partno,html h2 .num{display:block;font-family:var(--pa-font);font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 4px}
+html code,html pre,html kbd,html samp{font-family:var(--pa-mono)}
+html a{color:var(--accent)}
+html button.primary,html button.b.primary,html .btn:not(.quiet){background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+
+/* Solution tabs: a pill that reads "Show Solution", then "Hide Solution" */
+html details.sol{margin:10px 0 2px;padding:0;border:0;border-radius:0;background:none}
+html details.sol summary,html details.sol[open] summary{cursor:pointer;font-family:var(--pa-font);font-weight:600;font-size:.86rem;line-height:1.5;color:var(--accent);list-style:none;display:inline-block;padding:3px 10px;margin:0;border:1px solid var(--accent);border-radius:999px;background:none;-webkit-user-select:none;user-select:none}
+html details.sol summary::-webkit-details-marker{display:none}
+html details.sol summary::before{content:'Show '}
+html details.sol[open] summary::before{content:'Hide '}
+html details.sol summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+html details.sol p,html details.sol .ans{font-size:.95rem}
+html ol.q details.sol{margin:8px 0 14px}
+
+/* Do this, Checkpoint, Think about it, Gotcha: white card, colored rule on the left, colored label */
+html .block{border-left:4px solid var(--rule);border-radius:0 8px 8px 0;padding:10px 16px;margin:14px 0}
+html .note.do,html .note.think,html .note.gotcha,html .note.check{border-left:4px solid var(--c);border-radius:0 8px 8px 0;padding:10px 16px;margin:14px 0}
+html .block{background:var(--panel)}
+html .block .tag,html .note .kind{display:block;font-family:var(--pa-font);font-weight:600;font-size:.86rem;margin:0 0 4px}
+html .block.try,html .block.dothis{border-left-color:var(--pa-do)}
+html .block.try .tag,html .block.dothis .tag{color:var(--pa-do)}
+html .block.think{border-left-color:var(--pa-think)}
+html .block.think .tag{color:var(--pa-think)}
+html .block.gotcha{border-left-color:var(--pa-gotcha)}
+html .block.gotcha .tag{color:var(--pa-gotcha)}
+html .block.check{border-left-color:var(--pa-check)}
+html .block.check .tag{color:var(--pa-check)}
+html .note.do,html .prompts .do{--c:var(--pa-do)}
+html .note.think,html .prompts .think{--c:var(--pa-think)}
+html .note.gotcha,html .prompts .gotcha{--c:var(--pa-gotcha)}
+html .note.check,html .prompts .check{--c:var(--pa-check)}
+
+/* legend entries that switch a plot element on and off: a checkbox, the key, the name; faded when off */
+html .legend{font-family:var(--pa-font);font-size:.82rem;color:var(--muted);gap:6px 14px}
+html label.lgck,html .legend.toggles label,html .legend label.tog,html .legend label.lgi{display:inline-flex!important;align-items:center;gap:6px!important;margin-left:0!important;cursor:pointer;-webkit-user-select:none;user-select:none;color:inherit!important;text-decoration:none!important}
+html label.lgck input,html .legend.toggles label input,html .legend label.tog input,html .legend label.lgi input{margin:0!important;width:14px;height:14px;accent-color:var(--accent);flex:none;order:-1}
+html label.lgck i,html .legend.toggles label i,html .legend label.tog i,html .legend label.lgi i{margin-right:0}
+html label.lgck:has(input:not(:checked)),html .legend.toggles label:has(input:not(:checked)),html .legend label.tog:has(input:not(:checked)),html .legend label.lgi:has(input:not(:checked)),html .legend label.off{opacity:.55!important}
+html .legend label[hidden]{display:none!important}
+
+/* the Hide / Both switch at the top of each plot window */
+html .paneseg,html .seg[data-pane-seg]{width:auto;flex:none;padding:0;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:none}
+html .paneseg button,html button[data-pane-mode]{flex:none;min-width:0;font:inherit;font-family:var(--pa-font);font-size:.74rem;font-weight:400;line-height:1.3;padding:3px 10px;margin:0;border:0;border-right:1px solid var(--rule);border-radius:0;background:var(--bg);color:var(--ink);cursor:pointer;white-space:nowrap}
+html .paneseg button+button,html button[data-pane-mode]+button[data-pane-mode]{border-left:0}
+html .paneseg button:last-child,html button[data-pane-mode]:last-child{border-right:0}
+html .paneseg button:hover,html button[data-pane-mode]:hover{background:var(--rule-soft,var(--bg))}
+html .seg button[aria-pressed="true"],html .paneseg button[aria-pressed="true"],html button[data-pane-mode][aria-pressed="true"]{background:var(--accent);color:var(--accent-ink,#fff);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<p class="slides-link" style="margin:0 0 0.6rem;font-size:0.95rem;"><a href="Week%202%20-%20Isoquants%2C%20Substitution%20and%20Returns%20to%20Scale.pptx" download style="color:var(--accent);">Download the Week 2 slides (PowerPoint)</a> · <a href="problem-set.html" style="color:var(--accent);">Week 2 problem set</a></p>
+<h1>Week 2: Isoquants, substitution and returns to scale</h1>
+<p class="lede">The Theory of Production, Week 2. Five parts on the shape of a technology in input space. You draw the isoquant maps of three technologies, compute the rate at which one input replaces another, test a technology set for convexity, scale both inputs at once, and measure how sharply an isoquant bends.</p>
+<ul class="toc">
+  <li><a href="#part1">Part 1. Three technologies, three maps</a></li>
+  <li><a href="#part2">Part 2. The MRTS</a></li>
+  <li><a href="#part3">Part 3. Convexity and diminishing MRTS</a></li>
+  <li><a href="#part4">Part 4. Returns to scale</a></li>
+  <li><a href="#part5">Part 5. The elasticity of substitution</a></li>
+  <li><a href="#writeup">Write-up</a></li>
+  <li><a href="#scripts">R and Python scripts</a></li>
+</ul>
+<p>This lab follows the Week 2 deck and its two recordings: the lecture on the properties of technologies, and a ten-minute clip from a later lecture on the elasticity of substitution. Week 1 ended by naming the slope of an isoquant the marginal rate of technical substitution, the MRTS. This week computes it, and asks three questions about the shape of a technology: how easily one input replaces another, whether the technology set is convex, and what happens to output when every input is scaled together.</p>
+<p>The deck answers each question for three worked examples, and the page uses them with the deck's numbers:</p>
+<div class="elements">
+  <div><b>Linear</b><span>\(q = 2K + 4L\). The inputs are perfect substitutes. The lecture's picture is an assembly line where capital is robots: a worker adds 4 units and a robot adds 2.</span></div>
+  <div><b>Cobb-Douglas</b><span>\(q = K^{1/2}L^{1/2}\). The technology of Week 1, and the one that Weeks 3 to 5 build their cost functions on.</span></div>
+  <div><b>Fixed proportions</b><span>\(q = \min\{K, 2L\}\). The inputs are perfect complements: every worker needs two units of capital, and extra of either one alone adds nothing. Also called the Leontief technology.</span></div>
+</div>
+<p>Labor is on the horizontal axis and capital on the vertical axis of every input-space plot, and a bundle is written \((L, K)\). The MRTS is negative, because isoquants slope down; where the page speaks of its size it means the magnitude \(|MRTS|\).</p>
+<p>Every Do this, Checkpoint and Think about it prompt, and every write-up question, has a Solution tab underneath it. It stays closed until you open it; work the prompt first, then check. On each plot, the checkboxes in the legend hide or show each item. Where two panels sit side by side, the Hide and Both buttons above them let one panel take the full width. Experiments are marked Core or Extension; the Core ones cover what the lectures teach.</p>
+
+<!-- =================================================================== PART 1 -->
+<h2 id="part1"><span class="partno">Part 1</span>Three technologies, three maps</h2>
+<p>An isoquant holds the bundles that make exactly one level of output, and an isoquant map is a set of them for several levels. The deck's working rule for drawing one is to fix the output and solve the production function for the variable on the vertical axis, here capital, so that the slope and the intercept can be read off.</p>
+<p>The right panel draws the isoquant map of the technology you choose, with one isoquant in green. The left panel is an input-output slice of the same technology: output against one input, with the other held fixed. The dashed blue line in the map is the path that slice walks along, and the dots mark where it crosses each isoquant.</p>
+
+<section class="lab" id="lab-a" aria-label="Interactive: the isoquant map and an input-output slice of a linear, a Cobb-Douglas and a fixed-proportions technology">
+  <div class="controls">
+    <div class="ctl">
+      <span class="t">Technology</span>
+      <div class="seg" role="group" aria-label="Choose a technology" id="a-tech"><button type="button" data-t="lin" aria-pressed="true">Linear</button><button type="button" data-t="cd" style="flex:1.8">Cobb-Douglas</button><button type="button" data-t="fix">Fixed</button></div>
+    </div>
+    <div class="ctl">
+      <span class="t">The slice varies</span>
+      <div class="seg" role="group" aria-label="Choose the input that the slice varies" id="a-ax"><button type="button" data-ax="L" aria-pressed="true">Labor</button><button type="button" data-ax="K">Capital</button></div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="a-h"><span id="a-h-name">Capital held fixed</span>: <span id="a-h-v">0</span></label>
+      <input type="range" id="a-h" min="0" max="10" step="1" value="0">
+      <div class="hint">The dashed blue line in the map.</div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="a-q">Output of the green isoquant: <span id="a-q-v">16</span></label>
+      <input type="range" id="a-q" min="4" max="40" step="4" value="16">
+    </div>
+    <div class="resetrow"><button class="b link" type="button" id="a-reset">Restore defaults</button></div>
+  </div>
+  <div class="stage">
+    <div class="two">
+      <div class="panel">
+        <div class="phead"><h3 id="a-left-title">Output against labor</h3><div class="seg paneseg" role="group" aria-label="Show or hide this panel"><button type="button" data-act="hide">Hide</button><button type="button" data-act="both" aria-pressed="true">Both</button></div></div>
+        <canvas id="a-left" role="img" aria-label="Output against one input with the other held fixed, with the points where it reaches each output of the map"></canvas>
+        <div class="legend toggles" data-for="a-left"><label><input type="checkbox" data-layer="f" checked><i class="fit"></i><span>the slice</span></label><label><input type="checkbox" data-layer="level" checked><i class="const dash"></i><span>the output of the green isoquant</span></label><label><input type="checkbox" data-layer="cross" checked><i style="border-top:0;width:9px;height:9px;border-radius:50%;background:var(--dots)"></i><span>where the slice reaches each output of the map</span></label></div>
+      </div>
+      <div class="panel">
+        <div class="phead"><h3 id="a-right-title">The isoquant map</h3><div class="seg paneseg" role="group" aria-label="Show or hide this panel"><button type="button" data-act="hide">Hide</button><button type="button" data-act="both" aria-pressed="true">Both</button></div></div>
+        <canvas id="a-right" role="img" aria-label="The isoquant map in labor and capital, with one isoquant highlighted and the line along which the slice is cut"></canvas>
+        <div class="legend toggles" data-for="a-right"><label><input type="checkbox" data-layer="map" checked><i style="border-top:2px solid var(--dots)"></i><span>the map</span></label><label><input type="checkbox" data-layer="iso" checked><i class="const"></i><span>one isoquant</span></label><label><input type="checkbox" data-layer="held" checked><i class="fit dash"></i><span>the input held fixed</span></label><label><input type="checkbox" data-layer="cross" checked><i style="border-top:0;width:9px;height:9px;border-radius:50%;background:var(--dots)"></i><span>crossings</span></label></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="status">
+        <div class="stat"><div class="k">Technology</div><div class="v" id="a-name"></div></div>
+        <div class="stat"><div class="k">The slice</div><div class="v fit" id="a-slice"></div></div>
+        <div class="stat"><div class="k">Slope of the slice (the marginal product)</div><div class="v fit" id="a-mp"></div></div>
+        <div class="stat"><div class="k">The green isoquant</div><div class="v const" id="a-iso"></div></div>
+      </div>
+      <p class="cap" id="a-note"></p>
+    </div>
+  </div>
+</section>
+
+<h3>Guided experiments</h3>
+<p>Each experiment loads settings into the panel above it. Press the button, follow the instructions, and record what you see; the write-up asks about it.</p>
+
+<div class="exp" id="exp1">
+  <h3>1. Parallel lines <span class="badge">Core</span></h3>
+  <div class="settings"><span>linear</span><span>slice in labor, capital at 0</span><span>isoquant for 16</span><button class="b link" data-lab="a" data-load='{"t":"lin","ax":"L","h":0,"q":16}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the slice and the green isoquant. Find where the isoquant meets each axis. Then make the slice vary capital, with labor held at 0, and read it again.</p><details class="sol"><summary>Solution</summary><p>With no capital the slice is \(q = 4L\): a straight line from the origin with slope 4, reaching 8 at 2 workers, 16 at 4, 24 at 6, 32 at 8 and 40 at 10. The green isoquant is \(K = 8 - 2L\). It meets the vertical axis at 8 units of capital and the horizontal axis at 4 workers: 16 units take 8 robots and no workers, or 4 workers and no robots. With no labor the slice in capital is \(q = 2K\), a line of slope 2, reaching 8 at 4 units of capital and 16 at 8. Every isoquant in the map is a straight line parallel to the green one.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Setting \(2K + 4L = 16\) and solving for capital gives \(K = 8 - 2L\). On the two slices through the origin, the marginal product and the average product are the same number: 4 for labor and 2 for capital.</p><details class="sol"><summary>Solution</summary><p>\(2K = 16 - 4L\), so \(K = 8 - 2L\): intercept 8, slope \(-2\). For any output \(q\) the isoquant is \(K = q/2 - 2L\), with the same slope and a different intercept, which is why the map is a set of parallel lines. With \(K = 0\), \(q = 4L\): the marginal product of labor is the slope, 4, and the average product is \(q/L = 4L/L = 4\). With \(L = 0\), \(q = 2K\) and both are 2. Neither marginal product falls as its input rises, so this technology does not have diminishing marginal product.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Put the slice back to labor and raise the capital held fixed from 0 to 4. What changes in the slice and what does not? What does that say about whether capital is needed to produce?</p><details class="sol"><summary>Solution</summary><p>The slice becomes \(q = 8 + 4L\): it shifts up by 8, the output of the 4 robots, and keeps its slope of 4. A worker adds 4 units whatever the number of robots. With no workers at all the plant still makes 8, and with no robots the workers still make \(4L\): neither input is essential. Each input does its work alone, and the two outputs add. That is what makes them perfect substitutes.</p></details></div>
+</div>
+
+<div class="exp" id="exp2">
+  <h3>2. Curves bowed toward the origin <span class="badge">Core</span></h3>
+  <div class="settings"><span>Cobb-Douglas</span><span>slice in labor, capital at 1</span><span>isoquant for 4</span><button class="b link" data-lab="a" data-load='{"t":"cd","ax":"L","h":1,"q":4}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the slice and the green isoquant. Set the capital held fixed to 0, then to 4, and read where the slice reaches 2, 4 and 6 units each time.</p><details class="sol"><summary>Solution</summary><p>With \(K = 1\) the slice is \(q = \sqrt L\), the deck's picture: it reaches 2 units at 4 workers, and the other outputs of the map are off the plot. The green isoquant is \(K = 16/L\). With no capital the slice lies flat on the axis: output is zero however much labor is used. With \(K = 4\) the slice is \(q = 2\sqrt L\), reaching 2 at 1 worker, 4 at 4 workers and 6 at 9 workers. Each extra 2 units of output takes more extra workers than the last: 1, then 3, then 5.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The isoquant for \(q\) units is \(K = q^2/L\). Both inputs are essential, and labor has diminishing marginal product at every positive level.</p><details class="sol"><summary>Solution</summary><p>Square both sides of \(q = K^{1/2}L^{1/2}\): \(q^2 = KL\), so \(K = q^2/L\), a constant over \(L\). For 4 units it is \(16/L\), passing through (2, 8), (4, 4) and (8, 2). If either input is zero the product \(KL\) is zero, so nothing is made. The marginal product of labor is \(MP_L = \tfrac12 K^{1/2}L^{-1/2}\), and its slope is \(\partial MP_L/\partial L = -\tfrac14 K^{1/2}L^{-3/2}\). That is negative because \(K\) and \(L\) are positive, so each further worker adds less.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>The isoquants of the linear technology touch both axes. These never do. What does that difference mean for a firm that tries to do without one of its inputs?</p><details class="sol"><summary>Solution</summary><p>A linear isoquant reaching an axis means the output can be made with none of one input: 16 units from 8 robots alone, or from 4 workers alone. A Cobb-Douglas isoquant only approaches the axes. As labor shrinks toward zero the capital needed, \(q^2/L\), grows without limit, so a firm can economize on an input but never dispense with it. In Week 3 this is why a firm with the linear technology will often buy only one input, and a firm with this one always buys some of both.</p></details></div>
+</div>
+
+<div class="exp" id="exp3">
+  <h3>3. Right angles <span class="badge">Core</span></h3>
+  <div class="settings"><span>fixed proportions</span><span>slice in labor, capital at 4</span><span>isoquant for 4</span><button class="b link" data-lab="a" data-load='{"t":"fix","ax":"L","h":4,"q":4}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read where the corners of the isoquants lie. Read the slice in labor with capital at 4. Then make the slice vary capital, set the labor held fixed to 2, and read it again.</p><details class="sol"><summary>Solution</summary><p>The corners are at (1, 2), (2, 4), (3, 6) and (4, 8), on the dotted ray \(K = 2L\). With 4 units of capital the slice is \(q = \min\{4, 2L\}\): it rises with slope 2 to 4 units of output at 2 workers and is flat after. Past 2 workers the dashed line runs along the flat arm of the isoquant for 4, which is why output stops rising. With 2 workers the slice in capital is \(q = \min\{K, 4\}\): slope 1 up to 4 units of capital, then flat at 4, along the vertical arm of the same isoquant.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The corners are where the two arguments of the min are equal, \(K = 2L\). In either slice the kink is where the input that varies stops being the scarce one.</p><details class="sol"><summary>Solution</summary><p>Output is the smaller of \(K\) and \(2L\). If \(K \lt 2L\) capital is the scarce input and \(q = K\); if \(K \gt 2L\) labor is scarce and \(q = 2L\). The isoquant for \(q\) has its corner where both equal \(q\): \(L = q/2\) and \(K = q\). In the labor slice with capital at 4, labor is scarce while \(2L \lt 4\), so each worker adds 2; from \(L = 2\) on, capital is scarce and more labor adds nothing, "because we do not have enough" of the other input to go with it, as the lecture puts it for capital. The slices are piecewise linear, and past the kink neither monotonicity nor diminishing marginal product holds in the strict sense.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>The lecture remarks that for \(q = \min\{K, L^2\}\) the corners would lie on a curve. Where, and what would stay the same?</p><details class="sol"><summary>Solution</summary><p>The corners are still where the two arguments are equal, now \(K = L^2\): a parabola through (1, 1), (2, 4) and (3, 9), in place of a ray. Each isoquant is still a right angle with its corner on that curve, a vertical arm above it and a flat arm to its right. What changes is that the ratio of capital to labor at the corner, \(K/L = L\), rises with output, so the proportions are fixed at each output but not the same across outputs.</p></details></div>
+</div>
+
+<!-- =================================================================== PART 2 -->
+<h2 id="part2"><span class="partno">Part 2</span>The MRTS</h2>
+<p>The marginal rate of technical substitution is the slope of an isoquant at a bundle: \(dK/dL\) with output held fixed. The deck computes it from the production function \(q = f(K, L)\) by taking the total differential,</p>
+<div class="formula"><p>\[dq = \frac{\partial f}{\partial K}\,dK + \frac{\partial f}{\partial L}\,dL = MP_K\,dK + MP_L\,dL.\]</p></div>
+<p>In the lecture's words: \(dK\) is a small change in capital, and multiplied by the marginal product of capital it is the change in output that comes from capital alone. The same holds for labor, and the two add up to the whole change in output. Each term is a first-order approximation, exact only in the limit of a small step. Along an isoquant output does not change, so the two terms cancel:</p>
+<div class="formula"><p>\[0 = MP_K\,dK + MP_L\,dL \quad\Longrightarrow\quad MRTS = \frac{dK}{dL} = -\frac{MP_L}{MP_K}.\]</p></div>
+<p>If both marginal products are positive the MRTS is negative. Some sources report its magnitude, \(|dK/dL|\), and call that the MRTS; this course keeps the sign.</p>
+<p>The panel takes one step along an isoquant: \(dL\) more labor, and the change in capital \(dK\) that keeps output where it was. It shows the two terms of the differential for that step. Drag the bundle along the green isoquant, or use the slider.</p>
+
+<section class="lab" id="lab-b" aria-label="Interactive: a step along an isoquant, the two terms of the total differential and the slope of the tangent">
+  <div class="controls">
+    <div class="ctl">
+      <span class="t">Technology</span>
+      <div class="seg" role="group" aria-label="Choose a technology" id="b-tech"><button type="button" data-t="lin" aria-pressed="true">Linear</button><button type="button" data-t="cd" style="flex:1.8">Cobb-Douglas</button><button type="button" data-t="fix">Fixed</button></div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="b-q">Output of the isoquant: <span id="b-q-v">16</span></label>
+      <input type="range" id="b-q" min="4" max="40" step="4" value="16">
+    </div>
+    <div class="ctl">
+      <label class="t" for="b-pos">Bundle (L, K): <span id="b-pos-v">2.00, 4.00</span></label>
+      <input type="range" id="b-pos" min="0" max="40" step="1" value="20">
+      <div class="hint">Slides the bundle along the isoquant, a tenth of a unit at a time.</div>
+    </div>
+    <div class="ctl">
+      <span class="t">Step in labor, dL</span>
+      <div class="seg" role="group" aria-label="Choose the size of the step in labor" id="b-step"><button type="button" data-s="1" aria-pressed="true">1</button><button type="button" data-s="0.5">0.5</button><button type="button" data-s="0.1">0.1</button><button type="button" data-s="0.01">0.01</button></div>
+    </div>
+    <div class="resetrow"><button class="b link" type="button" id="b-reset">Restore defaults</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3>A step along the isoquant</h3>
+      <canvas id="b-plot" class="hero" role="img" aria-label="An isoquant with a bundle on it, the tangent line at the bundle, and a step of dL in labor and dK in capital to the next bundle on the isoquant"></canvas>
+      <div class="legend toggles" data-for="b-plot"><label><input type="checkbox" data-layer="iso" checked><i class="const"></i><span>the isoquant</span></label><label><input type="checkbox" data-layer="tan" checked><i style="border-top:3px solid var(--mean)"></i><span>tangent at the bundle: its slope is the MRTS</span></label><label><input type="checkbox" data-layer="step" checked><i class="truth"></i><span>the step: dL across, dK down</span></label><label><input type="checkbox" data-layer="map" checked><i style="border-top:2px solid var(--dots)"></i><span>other isoquants</span></label></div>
+    </div>
+    <div class="panel">
+      <div class="status">
+        <div class="stat"><div class="k">Bundle (L, K)</div><div class="v" id="b-bundle"></div></div>
+        <div class="stat"><div class="k">Marginal product of labor</div><div class="v" id="b-mpl"></div></div>
+        <div class="stat"><div class="k">Marginal product of capital</div><div class="v" id="b-mpk"></div></div>
+        <div class="stat"><div class="k">MRTS = −MP_L / MP_K</div><div class="v" id="b-mrts"></div></div>
+      </div>
+      <div class="status">
+        <div class="stat"><div class="k">The step: dL, dK</div><div class="v truth" id="b-dl"></div></div>
+        <div class="stat"><div class="k">MP_L · dL</div><div class="v" id="b-t1"></div></div>
+        <div class="stat"><div class="k">MP_K · dK</div><div class="v" id="b-t2"></div></div>
+        <div class="stat"><div class="k">Their sum</div><div class="v" id="b-sum"></div></div>
+        <div class="stat"><div class="k">dK / dL for this step</div><div class="v truth" id="b-sec"></div></div>
+      </div>
+      <p class="cap" id="b-note"></p>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp4">
+  <h3>4. One worker for two robots <span class="badge">Core</span></h3>
+  <div class="settings"><span>linear</span><span>isoquant for 16</span><span>bundle (2, 4)</span><span>step of 1</span><button class="b link" data-lab="b" data-load='{"t":"lin","q":16,"L":2,"K":4,"step":1}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the two marginal products, the step, the two terms and their sum. Slide the bundle to other places on the isoquant, change the output of the isoquant, and change the step. What moves?</p><details class="sol"><summary>Solution</summary><p>The marginal product of labor is 4.000 and of capital 2.000. One more worker (\(dL = +1\)) goes with two robots fewer (\(dK = -2\)). Labor adds \(4 \times 1 = +4\) and capital takes away \(2 \times 2 = -4\): the sum is zero and output stays at 16. The MRTS is −2.0000. None of this moves: at every bundle, on every isoquant, for every step, the marginal products are 4 and 2, the two terms cancel exactly and the slope is −2.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>\(MRTS = -MP_L/MP_K = -4/2 = -2\), which is the slope of \(K = 8 - 2L\) found in Part 1.</p><details class="sol"><summary>Solution</summary><p>The marginal products are the partial derivatives of \(2K + 4L\): \(MP_L = 4\) and \(MP_K = 2\). Their ratio with a minus sign is \(-2\). Part 1 found the isoquant by solving for capital, \(K = 8 - 2L\), and its slope is the coefficient on \(L\), also \(-2\). The two routes agree, as they must: the first is the general formula and the second is the isoquant differentiated directly. Here the terms cancel exactly for a step of any size because the marginal products are constants, so the first-order approximation is the whole truth.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Read the MRTS of −2 in both directions, as the lecture does: what replaces one worker, and what replaces one robot?</p><details class="sol"><summary>Solution</summary><p>Giving up one worker loses 4 units of output, and it takes two robots, at 2 units each, to make them up. Giving up one robot loses 2 units, which half a worker makes up. The MRTS is a rate of exchange between the inputs set by the technology alone, and it measures the value of one input in units of the other. No prices are involved yet. Week 3 compares this rate with the rate at which the market exchanges the inputs, the ratio of their prices.</p></details></div>
+</div>
+
+<div class="exp" id="exp5">
+  <h3>5. A slope that changes <span class="badge">Core</span></h3>
+  <div class="settings"><span>Cobb-Douglas</span><span>isoquant for 4</span><span>bundle (4, 4)</span><span>step of 1</span><button class="b link" data-lab="b" data-load='{"t":"cd","q":4,"L":4,"K":4,"step":1}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the two terms and their sum with a step of 1, then 0.1, then 0.01, and the value of \(dK/dL\) for each step. Then put the step back to 1 and slide the bundle to (2, 8) and to (8, 2), reading the MRTS at each.</p><details class="sol"><summary>Solution</summary><p>At (4, 4) both marginal products are 0.500 and the MRTS is −1.0000. With a step of 1, staying on the isoquant takes \(dK = -0.8000\); the terms are +0.5000 and −0.4000, they miss cancelling by 0.1000, and \(dK/dL\) for the step is −0.8000. With a step of 0.1: \(dK = -0.0976\), terms +0.0500 and −0.0488, sum +0.0012, \(dK/dL = -0.9756\). With a step of 0.01: \(dK = -0.0100\), sum +0.0000 to four places, \(dK/dL = -0.9975\). As the step shrinks the terms cancel and the step's slope closes on −1. At (2, 8) the MRTS is −4.0000 and at (8, 2) it is −0.2500.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>For \(q = K^{1/2}L^{1/2}\), \(MRTS = -MP_L/MP_K = -K/L\).</p><details class="sol"><summary>Solution</summary><p>\(MP_L = \tfrac12 K^{1/2}L^{-1/2}\) and \(MP_K = \tfrac12 K^{-1/2}L^{1/2}\). Dividing, the halves cancel and the powers combine: \(MP_L/MP_K = K^{1/2 + 1/2}L^{-1/2 - 1/2} = K/L\). So the MRTS is \(-K/L\): \(-4/4 = -1\), \(-8/2 = -4\) and \(-2/8 = -0.25\). It is the same formula Week 1 found by differentiating \(K = q^2/L\). An answer of \(K/L\), without the minus sign, describes an isoquant that slopes up.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>With a step of 1 the two terms did not cancel, though the firm stayed exactly on the isoquant. Which is wrong, the differential or the step?</p><details class="sol"><summary>Solution</summary><p>Neither. The move from (4, 4) to (5, 3.2) keeps output at exactly 4. The terms \(MP_L\,dL\) and \(MP_K\,dK\) use the marginal products at the starting bundle for the whole step, and along the step the marginal product of labor falls and that of capital rises. The differential is a first-order approximation, the tangent line standing in for the curve, and its error shrinks faster than the step does: from 0.1 to 0.0012 when the step falls from 1 to 0.1. The MRTS is the limit, the slope at a point, and no finite step has exactly that slope on a curved isoquant.</p></details></div>
+</div>
+
+<div class="exp" id="exp6">
+  <h3>6. No slope at the corner <span class="badge">Core</span></h3>
+  <div class="settings"><span>fixed proportions</span><span>isoquant for 4</span><span>bundle (3, 4)</span><button class="b link" data-lab="b" data-load='{"t":"fix","q":4,"L":3,"K":4,"step":1}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the marginal products and the MRTS on the flat arm, at (3, 4). Drag the bundle up the vertical arm to (2, 6) and read them again. Then put it on the corner, (2, 4).</p><details class="sol"><summary>Solution</summary><p>On the flat arm the marginal product of labor is 0.000 and of capital 1.000, and the slope of the isoquant is 0. On the vertical arm they are 2.000 and 0.000, and the isoquant is vertical: it has no finite slope. At the corner neither marginal product is defined, and neither is the MRTS. The panel takes no step here, because no small move along the isoquant trades a little of one input for a little of the other.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>On the flat arm the marginal product of labor is zero; on the vertical arm the marginal product of capital is zero. At the corner each input has one marginal product for an increase and another for a decrease.</p><details class="sol"><summary>Solution</summary><p>On the flat arm \(K \lt 2L\), so \(q = K\): labor is in excess, another worker adds nothing, and another unit of capital adds 1. On the vertical arm \(K \gt 2L\), so \(q = 2L\): capital is in excess, another unit adds nothing, and another worker adds 2. At the corner (2, 4) one more worker adds 0 and one fewer loses 2; one more unit of capital adds 0 and one fewer loses 1. A derivative needs the same answer from both sides, so neither marginal product exists there, and neither does their ratio. So the marginal product of either input is not zero everywhere on the isoquant: which one is zero depends on the arm.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>A firm with this technology is at (3, 4), making 4 units. What is it doing wrong, and does that depend on what the inputs cost?</p><details class="sol"><summary>Solution</summary><p>It employs 3 workers where 2 would make the same 4 units: the third adds nothing. As long as a worker costs anything at all, the bundle (2, 4) makes the same output for less. The same goes for any bundle on the vertical arm, which carries capital that adds nothing. So whatever the two prices are, as long as both are positive, the firm belongs at the corner. Week 3 shows this as the cost-minimizing bundle of a fixed-proportions technology: it does not respond to input prices at all.</p></details></div>
+</div>
+
+<!-- =================================================================== PART 3 -->
+<h2 id="part3"><span class="partno">Part 3</span>Convexity and diminishing MRTS</h2>
+<p>A set is convex if, for any two points in it, the whole line segment that joins them lies in the set. It is strictly convex if the segment, apart from its two ends, lies in the interior of the set and never along the boundary. The lecture's examples: a star is not convex, a pentagon is convex but not strictly, and a circle is strictly convex; the real numbers from 0 to 4 are a convex set, and the integers from 0 to 4 are not, since two and a quarter lies between 2 and 3 and is not an integer.</p>
+<p>The set this Part tests is the technology set in input space: all the bundles that can make at least a given output, which is the isoquant and everything above and to the right of it. The panel shades it. A and B are two bundles on the isoquant, and M is a bundle on the segment between them. The test is whether M makes at least as much as A and B do.</p>
+
+<section class="lab" id="lab-c" aria-label="Interactive: two bundles on an isoquant, the segment between them, and the output of a bundle on the segment">
+  <div class="controls">
+    <div class="ctl">
+      <span class="t">Technology</span>
+      <div class="seg" role="group" aria-label="Choose a technology" id="c-tech"><button type="button" data-t="lin">Linear</button><button type="button" data-t="cd" aria-pressed="true" style="flex:1.8">Cobb-Douglas</button><button type="button" data-t="fix">Fixed</button></div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="c-q">Output of the isoquant: <span id="c-q-v">4</span></label>
+      <input type="range" id="c-q" min="1" max="9" step="1" value="4">
+    </div>
+    <div class="ctl">
+      <label class="t" for="c-a">Bundle A (L, K): <span id="c-a-v">2.00, 8.00</span></label>
+      <input type="range" id="c-a" min="0" max="84" step="1" value="4">
+      <label class="t" for="c-b">Bundle B (L, K): <span id="c-b-v">8.00, 2.00</span></label>
+      <input type="range" id="c-b" min="0" max="84" step="1" value="64">
+    </div>
+    <div class="ctl">
+      <span class="t">Bundle B is</span>
+      <div class="seg" role="group" aria-label="Choose where bundle B is" id="c-mode"><button type="button" data-m="iso" aria-pressed="true">On A's isoquant</button><button type="button" data-m="ray">Half of A</button></div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="c-s">M: share of the way from A to B: <span id="c-s-v">0.50</span></label>
+      <input type="range" id="c-s" min="0" max="1" step="0.05" value="0.5">
+    </div>
+    <div class="resetrow"><button class="b link" type="button" id="c-reset">Restore defaults</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3>The segment test <span class="badge" id="c-badge"></span></h3>
+      <canvas id="c-plot" class="hero" role="img" aria-label="The set of bundles that make at least the chosen output, two bundles A and B, the segment between them and a bundle M on it"></canvas>
+      <div class="legend toggles" data-for="c-plot"><label><input type="checkbox" data-layer="set" checked><i style="border-top:0;width:14px;height:10px;background:var(--const);opacity:.3"></i><span>bundles that make at least this output</span></label><label><input type="checkbox" data-layer="iso" checked><i class="const"></i><span>the isoquant</span></label><label><input type="checkbox" data-layer="seg" checked><i class="fit dash"></i><span>the segment from A to B, and M on it</span></label><label><input type="checkbox" data-layer="tan" checked><i style="border-top:3px solid var(--mean)"></i><span>tangents at A and B</span></label></div>
+    </div>
+    <div class="panel">
+      <div class="status">
+        <div class="stat"><div class="k">Bundle A (L, K)</div><div class="v fit" id="c-A"></div></div>
+        <div class="stat"><div class="k">|MRTS| at A</div><div class="v fit" id="c-ma"></div></div>
+        <div class="stat"><div class="k">Bundle B (L, K)</div><div class="v fit" id="c-B"></div></div>
+        <div class="stat"><div class="k">|MRTS| at B</div><div class="v fit" id="c-mb"></div></div>
+      </div>
+      <div class="status">
+        <div class="stat"><div class="k">Output at A, at B</div><div class="v" id="c-ends"></div></div>
+        <div class="stat"><div class="k">Bundle M</div><div class="v truth" id="c-M"></div></div>
+        <div class="stat"><div class="k">Output at M</div><div class="v truth" id="c-fm"></div></div>
+        <div class="stat"><div class="k">Weighted average of the outputs at A and B</div><div class="v" id="c-avg"></div></div>
+      </div>
+      <p class="cap" id="c-note"></p>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp7">
+  <h3>7. The segment test <span class="badge">Core</span></h3>
+  <div class="settings"><span>Cobb-Douglas</span><span>isoquant for 4</span><span>A (2, 8), B (8, 2)</span><span>M halfway</span><button class="b link" data-lab="c" data-load='{"t":"cd","q":4,"AL":2,"AK":8,"BL":8,"BK":2,"s":0.5,"mode":"iso"}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read bundle M and its output. Slide M from A to B and watch its output. Then move A and B to other places on the isoquant and repeat.</p><details class="sol"><summary>Solution</summary><p>Halfway between (2, 8) and (8, 2) is M = (5, 5), which makes 5.000 against the 4 that A and B make. A quarter of the way, at (3.5, 6.5), M makes 4.770, and the same at three quarters. Output along the segment is above 4 everywhere except at the two ends, so the whole segment apart from its ends lies inside the shaded set, off the isoquant. The same happens for any two different bundles on this isoquant.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The set of bundles that make at least 4 units is strictly convex for this technology. If two bundles on one isoquant with a diminishing MRTS make \(q\), their average makes more than \(q\).</p><details class="sol"><summary>Solution</summary><p>The average of (2, 8) and (8, 2) is (5, 5), and \(\sqrt{5 \times 5} = 5 \gt 4\). In general, for two different bundles with \(K_A L_A = K_B L_B = q^2\), the midpoint has \(K_M L_M = \tfrac14(K_A + K_B)(L_A + L_B) = \tfrac14\bigl(2q^2 + K_A L_B + K_B L_A\bigr)\), and \(K_A L_B + K_B L_A \gt 2q^2\) whenever the bundles differ, by the inequality between the arithmetic and the geometric mean. On the graph: the isoquant bows toward the origin, so the chord between two of its points passes above it, through bundles on higher isoquants.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>The lecture says convexity is taught now because it matters later, when these sets are the constraints of an optimization. What would a firm lose if its isoquant bowed the other way?</p><details class="sol"><summary>Solution</summary><p>With an isoquant bowed toward the origin, mixing two bundles is productive: the firm that averages A and B makes more than at either. With an isoquant bowed away from the origin the reverse holds: an average of two bundles on the isoquant makes less, and the firm does best at an extreme, using mostly one input. For the optimization of Week 3 the consequence is that a tangency between the isoquant and a line of constant cost finds the cheapest bundle when the set is convex, and can find the most expensive one when it is not. Convexity is what makes the tangency condition trustworthy.</p></details></div>
+</div>
+
+<div class="exp" id="exp8">
+  <h3>8. Flat stretches and corners <span class="badge">Core</span></h3>
+  <div class="settings"><span>linear</span><span>isoquant for 16</span><span>A (1, 6), B (3, 2)</span><span>M halfway</span><button class="b link" data-lab="c" data-load='{"t":"lin","q":16,"AL":1,"AK":6,"BL":3,"BK":2,"s":0.5,"mode":"iso"}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the output at M for the linear technology and slide M along the segment. Then choose the fixed-proportions technology, which loads A = (2, 8) on the vertical arm and B = (6, 4) on the flat arm, and read M. Last, move A to (3, 4) and B to (7, 4), both on the flat arm.</p><details class="sol"><summary>Solution</summary><p>Linear: M = (2, 4) makes 16.000, the same as A and B, and so does every other point of the segment. The segment lies along the isoquant. Fixed proportions, across the corner: M = (4, 6) makes 6.000, more than the 4 at either end; a quarter of the way it makes 6.000 and at three quarters 5.000. With both bundles on the flat arm, M = (5, 4) makes 4.000, and the segment runs along the isoquant again. In no case does M make less than the ends.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Both sets are convex, and neither is strictly convex: each has a boundary with a straight stretch. The deck calls them weakly convex.</p><details class="sol"><summary>Solution</summary><p>Convex: no segment between two bundles of the set ever leaves it, since the output along the segment never falls below the output at the ends. Not strictly convex: there are pairs of bundles whose segment lies along the boundary. For the linear technology that is every pair on one isoquant, because the isoquant is itself a straight line. For fixed proportions it is every pair on the same arm. Strict convexity asks for every segment to pass through the interior, and one exception is enough to fail it.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>A student in the lecture asks whether convexity is a property of a set or of a function. What is the answer, and how are the two connected here?</p><details class="sol"><summary>Solution</summary><p>Convexity as defined here is a property of a set: a collection of numbers or of points, an area. A function is involved because the edge of the set is the graph of one. The set of points above a convex function (one shaped like a bowl) is a convex set, and so is the set of points below a concave function (one shaped like a dome). The isoquant \(K = 16/L\) is a convex function of \(L\), and the bundles on and above it form a convex set. The lecture adds that the intersection of two convex sets is convex, so the region above a convex function and below a concave one is convex too.</p></details></div>
+</div>
+
+<div class="exp" id="exp9">
+  <h3>9. Diminishing MRTS <span class="badge">Core</span></h3>
+  <div class="settings"><span>Cobb-Douglas</span><span>isoquant for 4</span><span>A (2, 8), B (8, 2)</span><button class="b link" data-lab="c" data-load='{"t":"cd","q":4,"AL":2,"AK":8,"BL":8,"BK":2,"s":0.5,"mode":"iso"}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the size of the MRTS at A and at B, and look at the two tangents. Slide A slowly from the top of the isoquant to the bottom and watch \(|MRTS|\). Then choose the linear technology and do the same.</p><details class="sol"><summary>Solution</summary><p>At A = (2, 8) the size of the MRTS is 4.0000 and at B = (8, 2) it is 0.2500; at (4, 4) it is 1.0000. Sliding A down the isoquant, toward more labor and less capital, the tangent turns steadily flatter and \(|MRTS|\) falls all the way. For the linear technology it is 2.0000 at every bundle: the tangent is the isoquant itself and never turns.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Along \(K = 16/L\), \(|MRTS| = K/L = 16/L^2\), which falls as \(L\) rises. A strictly convex technology set in input space has a diminishing MRTS.</p><details class="sol"><summary>Solution</summary><p>Substitute \(K = 16/L\) into \(K/L\): \(16/L^2\), which is 4 at \(L = 2\), 1 at \(L = 4\) and 0.25 at \(L = 8\). More labor in the denominator and less capital in the numerator both push it down. The link to convexity is the shape of the curve: an isoquant that bows toward the origin gets flatter from left to right, and a slope that gets flatter is a magnitude that diminishes. The linear technology has a constant MRTS, and the fixed-proportions technology jumps from vertical to flat at the corner, so neither has a diminishing MRTS in the smooth sense.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>The MRTS went from −4 to −1 to −0.25. Is it diminishing?</p><details class="sol"><summary>Solution</summary><p>As a number it is rising: −0.25 is greater than −4. What diminishes is its magnitude, the amount of capital that one more worker can replace. The lecture spells this out, and the deck's wording is "diminishes in magnitude". The name "diminishing MRTS" always refers to the size. In words: the more labor the firm already uses relative to capital, the less capital it can give up for one more worker and still hold its output.</p></details></div>
+</div>
+
+<div class="exp" id="exp10">
+  <h3>10. Strictly convex, however it is sliced? <span class="badge">Extension</span></h3>
+  <div class="settings"><span>Cobb-Douglas</span><span>A (4, 4)</span><span>B is half of A</span><span>M halfway</span><button class="b link" data-lab="c" data-load='{"t":"cd","q":4,"AL":4,"AK":4,"s":0.5,"mode":"ray"}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>B is now (2, 2), half of A, on the same ray from the origin and on a lower isoquant. Read the outputs at A, B and M, and the weighted average of the outputs at the ends. Slide M, and slide A along its isoquant.</p><details class="sol"><summary>Solution</summary><p>A makes 4.00 and B makes 2.00. M = (3, 3) makes 3.000, and the average of the two ends is 3.000. A quarter of the way, M = (3.5, 3.5) makes 3.500 against an average of 3.500. Wherever M and A are, the output at M equals the weighted average exactly: along a ray from the origin, output rises in a straight line.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>The lecture says twice that this Cobb-Douglas technology is strictly convex however it is sliced. Each slice is. The technology set as a whole, the points \((q, K, L)\) with \(q \le K^{1/2}L^{1/2}\), is convex but not strictly convex.</p><details class="sol"><summary>Solution</summary><p>Take two points on the frontier of the whole set, \((4, 4, 4)\) and \((2, 2, 2)\), written \((q, K, L)\). Their midpoint is \((3, 3, 3)\), and \(\sqrt{3 \times 3} = 3\): the midpoint is on the frontier too, not in the interior. Strict convexity fails for this pair, and for every pair on one ray, because \(f(\lambda K, \lambda L) = \lambda f(K, L)\) makes output linear in the scale. The slide's claim is about the slices, and it holds: with one input fixed the function is strictly concave (experiment 2), and with output fixed the isoquant is strictly convex (experiment 7). A ray is not one of those slices: along it both inputs and output change together. With exponents that add to less than one, the whole set is strictly convex.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Choose the linear technology, then fixed proportions, with B still half of A. What do you find, and what do the three technologies have in common that explains it?</p><details class="sol"><summary>Solution</summary><p>The same: M makes exactly the weighted average of the ends, for every position of M. All three examples of the deck have constant returns to scale, and constant returns means that scaling a bundle scales its output in proportion. So along any ray from the origin output is a straight line, whatever the isoquants look like. The shape of an isoquant is about substitution between inputs at one output. The behavior along a ray is about scale. They are separate properties, and Part 4 takes up the second.</p></details></div>
+</div>
+
+<!-- =================================================================== PART 4 -->
+<h2 id="part4"><span class="partno">Part 4</span>Returns to scale</h2>
+<p>Diminishing marginal product asks what happens to output when one input grows and the other stays fixed. Returns to scale asks what happens when all inputs grow together, in proportion. Multiply both inputs by a constant \(\lambda \gt 1\) and compare the new output with \(\lambda\) times the old one:</p>
+<div class="formula"><p>\[f(\lambda K, \lambda L) \lt \lambda f(K, L)\ \text{: decreasing,} \qquad f(\lambda K, \lambda L) = \lambda f(K, L)\ \text{: constant,} \qquad f(\lambda K, \lambda L) \gt \lambda f(K, L)\ \text{: increasing.}\]</p></div>
+<p>With \(\lambda = 2\), the lecture's example: double all inputs, and ask whether output less than doubles, exactly doubles or more than doubles. A function is homogeneous of degree \(\alpha\) if \(f(\lambda K, \lambda L) = \lambda^{\alpha} f(K, L)\). Constant returns to scale is homogeneity of degree one.</p>
+<p>The panel starts from the bundle (4, 4) and scales it. The left side shows the bundle moving out along its ray, with the isoquant through each end and, dashed, the isoquant for \(\lambda\) times the starting output. The right side plots output against the scale: the technology's own curve and the straight line \(\lambda f(K, L)\).</p>
+
+<section class="lab" id="lab-d" aria-label="Interactive: scale a bundle along a ray and compare the output with the scaled output, for three technologies and for Cobb-Douglas exponents you choose">
+  <div class="controls">
+    <div class="ctl">
+      <span class="t">Technology</span>
+      <div class="seg" role="group" aria-label="Choose a technology" id="d-tech"><button type="button" data-t="lin">Linear</button><button type="button" data-t="cd" aria-pressed="true" style="flex:1.8">Cobb-Douglas</button><button type="button" data-t="fix">Fixed</button></div>
+      <div class="hint" id="d-formula"></div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="d-a">Exponent on capital, a: <span id="d-a-v">0.50</span></label>
+      <input type="range" id="d-a" min="0.05" max="1.5" step="0.05" value="0.5">
+      <label class="t" for="d-b">Exponent on labor, b: <span id="d-b-v">0.50</span></label>
+      <input type="range" id="d-b" min="0.05" max="1.5" step="0.05" value="0.5">
+      <div class="hint">For the Cobb-Douglas technology only.</div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="d-lam">Scale λ: <span id="d-lam-v">2.00</span></label>
+      <input type="range" id="d-lam" min="0.25" max="3" step="0.05" value="2">
+    </div>
+    <div class="resetrow"><button class="b link" type="button" id="d-reset">Restore defaults</button></div>
+  </div>
+  <div class="stage">
+    <div class="two">
+      <div class="panel">
+        <div class="phead"><h3>Input space</h3><div class="seg paneseg" role="group" aria-label="Show or hide this panel"><button type="button" data-act="hide">Hide</button><button type="button" data-act="both" aria-pressed="true">Both</button></div></div>
+        <canvas id="d-left" role="img" aria-label="The bundle (4, 4) and the scaled bundle on a ray from the origin, with the isoquant through each"></canvas>
+        <div class="legend toggles" data-for="d-left"><label><input type="checkbox" data-layer="iso" checked><i class="fit"></i><span>isoquants through the bundle and the scaled bundle</span></label><label><input type="checkbox" data-layer="would" checked><i style="border-top:2px dashed var(--muted)"></i><span>isoquant for λ times the starting output</span></label><label><input type="checkbox" data-layer="ray" checked><i style="border-top:2px dotted var(--dots)"></i><span>the ray</span></label></div>
+      </div>
+      <div class="panel">
+        <div class="phead"><h3>Output against scale <span class="badge" id="d-badge"></span></h3><div class="seg paneseg" role="group" aria-label="Show or hide this panel"><button type="button" data-act="hide">Hide</button><button type="button" data-act="both" aria-pressed="true">Both</button></div></div>
+        <canvas id="d-right" role="img" aria-label="Output of the scaled bundle against the scale, with the straight line that constant returns would give"></canvas>
+        <div class="legend toggles" data-for="d-right"><label><input type="checkbox" data-layer="curve" checked><i class="truth"></i><span>f(λK, λL)</span></label><label><input type="checkbox" data-layer="line" checked><i class="fit dash"></i><span>λ · f(K, L)</span></label><label><input type="checkbox" data-layer="one" checked><i style="border-top:2px dotted var(--dots)"></i><span>λ = 1</span></label></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="status">
+        <div class="stat"><div class="k">f(K, L) at (4, 4)</div><div class="v fit" id="d-f0"></div></div>
+        <div class="stat"><div class="k">f(λK, λL)</div><div class="v truth" id="d-f1"></div></div>
+        <div class="stat"><div class="k">λ · f(K, L)</div><div class="v fit" id="d-lf"></div></div>
+        <div class="stat"><div class="k">f(λK, λL) ÷ f(K, L)</div><div class="v" id="d-ratio"></div></div>
+        <div class="stat"><div class="k">Degree of homogeneity</div><div class="v" id="d-deg"></div></div>
+      </div>
+      <div class="status">
+        <div class="stat"><div class="k">MP of labor at (4, 4)</div><div class="v" id="d-mp0"></div></div>
+        <div class="stat"><div class="k">… with labor alone scaled</div><div class="v" id="d-mp1"></div></div>
+        <div class="stat"><div class="k">… with both inputs scaled</div><div class="v" id="d-mp2"></div></div>
+      </div>
+      <p class="cap" id="d-note"></p>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp11">
+  <h3>11. Three examples, one answer <span class="badge">Core</span></h3>
+  <div class="settings"><span>linear</span><span>λ = 2</span><button class="b link" data-lab="d" data-load='{"t":"lin","a":0.5,"b":0.5,"lam":2}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>For the linear technology read the output at (4, 4), the output of the doubled bundle, and twice the starting output. Set λ to 3. Then do the same for the Cobb-Douglas technology and for fixed proportions.</p><details class="sol"><summary>Solution</summary><p>Linear: 24.000 at (4, 4), 48.000 at (8, 8), which is exactly twice; with λ = 3, 72.000. Cobb-Douglas: 4.000, 8.000 and 12.000. Fixed proportions: 4.000, 8.000 and 12.000. In each case the red curve in the right panel lies on the dashed line, and the dashed isoquant in the left panel lies under the red one. All three have constant returns to scale.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>Each of the three is homogeneous of degree one: \(\lambda\) factors out of the production function.</p><details class="sol"><summary>Solution</summary><p>Linear: \(2(\lambda K) + 4(\lambda L) = \lambda(2K + 4L)\). Cobb-Douglas: \((\lambda K)^{1/2}(\lambda L)^{1/2} = \lambda^{1/2}\lambda^{1/2}K^{1/2}L^{1/2} = \lambda K^{1/2}L^{1/2}\). Fixed proportions: \(\min\{\lambda K, 2\lambda L\} = \lambda\min\{K, 2L\}\), because multiplying two numbers by the same positive constant does not change which is smaller. In each, \(f(\lambda K, \lambda L) = \lambda f(K, L)\). The same factoring shows that every technology that is linear in its inputs has constant returns, with any number of inputs.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>A firm can always build a second plant identical to its first and run the two side by side. What does that argument say about decreasing returns to scale?</p><details class="sol"><summary>Solution</summary><p>Two identical plants use twice the inputs and make twice the output, so doubling all inputs can always at least double output. This is the replication argument. It says that true decreasing returns should not occur if every input really is doubled. Where a technology appears to have decreasing returns, some input was left out of the list and could not be doubled: the manager's attention, a site, a licence. The argument is consistent with constant returns and with increasing returns, and it is the reason constant returns is the usual benchmark for the long run.</p></details></div>
+</div>
+
+<div class="exp" id="exp12">
+  <h3>12. Exponents that do not add to one <span class="badge">Core</span></h3>
+  <div class="settings"><span>Cobb-Douglas</span><span>a = 0.25, b = 0.25</span><span>λ = 2</span><button class="b link" data-lab="d" data-load='{"t":"cd","a":0.25,"b":0.25,"lam":2}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the three outputs, the ratio and the degree of homogeneity. Then set both exponents to 0.75 and read them again. Compare the dashed isoquant with the red one in the left panel each time.</p><details class="sol"><summary>Solution</summary><p>With exponents of 0.25 each: 2.000 at (4, 4) and 2.828 at (8, 8), against 4.000 for twice the starting output. Output is multiplied by 1.414; the degree is 0.50; decreasing returns. The doubled bundle falls short of the dashed isoquant. With 0.75 each: 8.000 at (4, 4) and 22.627 at (8, 8), against 16.000. Output is multiplied by 2.828; the degree is 1.50; increasing returns. The doubled bundle is beyond the dashed isoquant.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>\(q = K^{a}L^{b}\) is homogeneous of degree \(a + b\): it has decreasing, constant or increasing returns to scale as \(a + b\) is less than, equal to or greater than one.</p><details class="sol"><summary>Solution</summary><p>\((\lambda K)^{a}(\lambda L)^{b} = \lambda^{a}\lambda^{b}K^{a}L^{b} = \lambda^{a + b}K^{a}L^{b}\). With \(\lambda \gt 1\), \(\lambda^{a+b}\) is less than \(\lambda\) when \(a + b \lt 1\), equal when \(a + b = 1\) and greater when \(a + b \gt 1\). The numbers: \(2^{0.5} = 1.414\) and \(2^{1.5} = 2.828\). Weeks 3 and 4 show the same sum deciding the shape of the long-run cost function.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Put the exponents back to 0.25 each and set λ to 0.5. Which is larger now, \(f(\lambda K, \lambda L)\) or \(\lambda f(K, L)\)? Why does the definition say \(\lambda \gt 1\)?</p><details class="sol"><summary>Solution</summary><p>With λ = 0.5 the halved bundle makes 1.414, against 1.000 for half the starting output: \(f(\lambda K, \lambda L)\) is now the larger, though the technology has decreasing returns. Shrinking a firm with decreasing returns cuts its output by less than in proportion. The inequalities in the definition hold as written only for \(\lambda \gt 1\). For \(\lambda\) between 0 and 1 each one turns round, and at \(\lambda = 1\) they say nothing. A definition "for some \(\lambda \gt 0\)" would label this technology both ways.</p></details></div>
+</div>
+
+<div class="exp" id="exp13">
+  <h3>13. Diminishing marginal product, increasing returns <span class="badge">Core</span></h3>
+  <div class="settings"><span>Cobb-Douglas</span><span>a = 0.75, b = 0.75</span><span>λ = 2</span><button class="b link" data-lab="d" data-load='{"t":"cd","a":0.75,"b":0.75,"lam":2}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the marginal product of labor at (4, 4), then with labor alone doubled, then with both inputs doubled.</p><details class="sol"><summary>Solution</summary><p>1.500 at (4, 4). With labor alone doubled, at (8, 4), it falls to 1.261. With both doubled, at (8, 8), it rises to 2.121. The technology has increasing returns to scale, with degree 1.50, and it has diminishing marginal product of labor at the same time.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>A technology can have diminishing marginal product in every input and increasing returns to scale: any Cobb-Douglas technology with each exponent below one and a sum above one.</p><details class="sol"><summary>Solution</summary><p>\(MP_L = b\,K^{a}L^{b-1}\) and \(\partial MP_L/\partial L = b(b-1)K^{a}L^{b-2}\), which is negative whenever \(b \lt 1\): more labor with capital fixed lowers the marginal product of labor. The same holds for capital when \(a \lt 1\). Returns to scale depend on \(a + b\), and 0.75 + 0.75 = 1.5 is above one. The two properties answer different questions. Diminishing marginal product moves along an input-output slice, with the other input held fixed. Returns to scale moves out along a ray, with both inputs growing. Along the ray, the extra capital raises the marginal product of labor by more than the extra labor lowers it.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Is there a technology with constant returns to scale and no diminishing marginal product? With diminishing marginal product in both inputs and constant returns?</p><details class="sol"><summary>Solution</summary><p>Both, among this week's examples. The linear technology has constant returns and constant marginal products, 4 and 2, that never diminish. The Cobb-Douglas technology with exponents of one half has constant returns and a marginal product that falls in each input. So knowing the returns to scale of a technology does not settle whether its marginal products diminish, and knowing that they diminish does not settle its returns to scale.</p></details></div>
+</div>
+
+<!-- =================================================================== PART 5 -->
+<h2 id="part5"><span class="partno">Part 5</span>The elasticity of substitution</h2>
+<p>The three examples sit at very different places on one scale. On a linear isoquant the firm can swap inputs at a constant rate all the way to an axis. On a right-angled isoquant it cannot swap at all. The Cobb-Douglas isoquant is between them. The elasticity of substitution puts a number on where a technology lies: it measures how far the input ratio \(K/L\) moves along an isoquant when the slope of the isoquant changes by one percent,</p>
+<div class="formula"><p>\[\sigma = \frac{\%\Delta (K/L)}{\%\Delta |MRTS|} = \frac{d \ln (K/L)}{d \ln |MRTS|}.\]</p></div>
+<p>The second form is the definition of an elasticity as a derivative in logs. On the deck's diagram, \(K/L\) at a bundle is the slope of the ray from the origin to it, and \(|MRTS|\) is the steepness of the tangent line there. So \(\sigma\) compares how much the ray turns with how much the tangent turns, between two bundles on one isoquant. A sharply bent isoquant lets the tangent turn a lot while the ray hardly moves: \(\sigma\) is small. A nearly straight one sends the ray swinging at the first change in slope: \(\sigma\) is large.</p>
+<p>The slides for this topic come from a later lecture, where the two tangent lines are labelled as isocost lines with slopes \(-w/r\). Those are Week 3's. For now, read each line as a tangent to the isoquant, whose slope is the MRTS at that bundle.</p>
+<p>The technology in the panel is the constant elasticity of substitution (CES) production function with a weight of one half on each input,</p>
+<div class="formula"><p>\[q = \Bigl(\tfrac12 K^{\frac{\sigma - 1}{\sigma}} + \tfrac12 L^{\frac{\sigma - 1}{\sigma}}\Bigr)^{\frac{\sigma}{\sigma - 1}}, \qquad |MRTS| = \left(\frac{K}{L}\right)^{1/\sigma},\]</p></div>
+<p>whose elasticity of substitution is the constant \(\sigma\) at every bundle. The weights make \(\sigma = 1\) the technology \(q = K^{1/2}L^{1/2}\). The isoquant is the one for 10 units. Bundle A is (10, 10), where the isoquant has slope −1. Bundle B is the bundle where the isoquant is as many times as steep as at A as you choose.</p>
+
+<section class="lab" id="lab-e" aria-label="Interactive: two bundles on a CES isoquant with their tangents and rays, and the input ratio against the size of the MRTS on log scales">
+  <div class="controls">
+    <div class="ctl">
+      <label class="t" for="e-sigma">Elasticity of substitution σ: <span id="e-sigma-v">1</span></label>
+      <input type="range" id="e-sigma" min="0" max="10" step="1" value="5">
+      <div class="hint">Eleven values from 0.05 to 10.</div>
+    </div>
+    <div class="ctl">
+      <label class="t" for="e-m">Steepness at B, as a multiple of the steepness at A: <span id="e-m-v">2.00</span></label>
+      <input type="range" id="e-m" min="0.25" max="4" step="0.05" value="2">
+      <div class="hint">|MRTS| is 1 at A, so this is |MRTS| at B.</div>
+    </div>
+    <div class="resetrow"><button class="b link" type="button" id="e-reset">Restore defaults</button></div>
+  </div>
+  <div class="stage">
+    <div class="two">
+      <div class="panel">
+        <div class="phead"><h3>Input space: the isoquant for 10 units</h3><div class="seg paneseg" role="group" aria-label="Show or hide this panel"><button type="button" data-act="hide">Hide</button><button type="button" data-act="both" aria-pressed="true">Both</button></div></div>
+        <canvas id="e-left" role="img" aria-label="A CES isoquant with two bundles on it, the rays from the origin through them and the tangent lines at them"></canvas>
+        <div class="legend toggles" data-for="e-left"><label><input type="checkbox" data-layer="isoq" checked><i style="border-top:3px solid var(--ink)"></i><span>isoquant</span></label><label><input type="checkbox" data-layer="rays" checked><i class="fit"></i><span>rays from the origin (their slopes are K/L)</span></label><label><input type="checkbox" data-layer="tan" checked><i class="fit dash"></i><span>tangent lines (their slopes are the MRTS)</span></label></div>
+      </div>
+      <div class="panel">
+        <div class="phead"><h3>Input ratio against steepness, in logs</h3><div class="seg paneseg" role="group" aria-label="Show or hide this panel"><button type="button" data-act="hide">Hide</button><button type="button" data-act="both" aria-pressed="true">Both</button></div></div>
+        <canvas id="e-right" role="img" aria-label="The log of the capital-labor ratio against the log of the size of the MRTS: a straight line whose slope is the elasticity of substitution"></canvas>
+        <div class="legend toggles" data-for="e-right"><label><input type="checkbox" data-layer="line" checked><i style="border-top:3px solid var(--ink)"></i><span>ln(K/L) = σ·ln|MRTS|</span></label><label><input type="checkbox" data-layer="pts" checked><i class="const"></i><span>the move from A to B: run, then rise</span></label></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="status">
+        <div class="stat"><div class="k">Bundle A (L, K)</div><div class="v fit" id="e-A"></div></div>
+        <div class="stat"><div class="k">Bundle B (L, K)</div><div class="v truth" id="e-B"></div></div>
+        <div class="stat"><div class="k">|MRTS|: at A, at B</div><div class="v" id="e-mr"></div></div>
+        <div class="stat"><div class="k">K/L: at A, at B</div><div class="v" id="e-kl"></div></div>
+      </div>
+      <div class="status">
+        <div class="stat"><div class="k">Change in ln(K/L) ÷ change in ln|MRTS|</div><div class="v const" id="e-dln"></div></div>
+        <div class="stat"><div class="k">Percentage change in K/L ÷ percentage change in |MRTS|</div><div class="v" id="e-pct"></div></div>
+      </div>
+      <p class="cap" id="e-note"></p>
+    </div>
+  </div>
+</section>
+
+<div class="exp" id="exp14">
+  <h3>14. How far the bundle moves <span class="badge">Core</span></h3>
+  <div class="settings"><span>σ = 1</span><span>B twice as steep as A</span><button class="b link" data-lab="e" data-load='{"sigma":1,"m":2}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read bundle B, the input ratio at B and the ratio of the two log changes. Then set σ to 0.5 and to 2 and read them again. In the left panel, compare how far the red ray has turned away from the blue one each time.</p><details class="sol"><summary>Solution</summary><p>Bundle A is (10.00, 10.00) for every σ, with \(K/L = 1\) and \(|MRTS| = 1\). With σ = 1, the bundle where the isoquant is twice as steep is B = (7.07, 14.14): \(K/L\) is 2.000 and the ratio of log changes is 1.000. With σ = 0.5, B = (8.54, 12.07): \(K/L\) is 1.414 and the ratio is 0.500. With σ = 2, B = (4.44, 17.78): \(K/L\) is 4.000 and the ratio is 2.000. The same doubling of the slope is reached a short way along the isoquant when σ is small and a long way along it when σ is large.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>For this technology \(K/L = |MRTS|^{\sigma}\), so \(\ln(K/L) = \sigma \ln|MRTS|\): the line in the right panel, with slope σ.</p><details class="sol"><summary>Solution</summary><p>Write \(p = (\sigma - 1)/\sigma\), so that \(q^{p} = \tfrac12 K^{p} + \tfrac12 L^{p}\). Differentiating both sides, \(MP_L = \tfrac12 (q/L)^{1-p}\) and \(MP_K = \tfrac12 (q/K)^{1-p}\), so \(|MRTS| = MP_L/MP_K = (K/L)^{1-p} = (K/L)^{1/\sigma}\), since \(1 - p = 1/\sigma\). Raise both sides to the power σ: \(K/L = |MRTS|^{\sigma}\). In logs it is a straight line through the origin with slope σ, and that slope is \(d\ln(K/L)/d\ln|MRTS|\), the elasticity of substitution. When the steepness doubles, \(\ln|MRTS|\) rises by \(\ln 2 = 0.693\) and \(\ln(K/L)\) by σ times that: the green run and rise.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>The definition is built from two slopes that can be seen in the left panel. Which two, and why percentage changes and not plain changes?</p><details class="sol"><summary>Solution</summary><p>The numerator is the percentage change in the slope of the ray from the origin to the bundle, \(K/L\): the ray through B against the ray through A. The denominator is the percentage change in the steepness of the tangent, \(|MRTS|\): the tangent at B against the tangent at A. Percentage changes are used so that the answer does not depend on units. Measuring capital in thousands of machines in place of machines would rescale both slopes, and their plain changes with them, and leave both percentage changes as they were.</p></details></div>
+</div>
+
+<div class="exp" id="exp15">
+  <h3>15. Small steps and percentage changes <span class="badge">Core</span></h3>
+  <div class="settings"><span>σ = 0.5</span><span>B twice as steep as A</span><button class="b link" data-lab="e" data-load='{"sigma":0.5,"m":2}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>Read the two ratios in the second row of readouts: the one in logs and the one in plain percentage changes. Then lower the steepness at B to 1.05 and read them again. Repeat with σ = 2.</p><details class="sol"><summary>Solution</summary><p>With σ = 0.5 and B twice as steep, the size of the MRTS rises by 100 percent and \(K/L\) by 41.4 percent: the ratio of percentage changes is 0.414, and the ratio of log changes is 0.500. With B 1.05 times as steep, the percentage ratio is 0.494 and the log ratio is still 0.500. With σ = 2: 3.000 for a doubling and 2.050 for a step to 1.05, against 2.000 in logs both times. The log ratio gives σ exactly for a step of any size. The percentage ratio gives σ only as the step becomes small.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>An elasticity is a ratio of percentage changes for a small change, which is why it is computed as a derivative in logs. In the problem set's notation, with \(q = [\alpha L^{\rho} + (1-\alpha)K^{\rho}]^{1/\rho}\), the elasticity of substitution is \(1/(1 - \rho)\).</p><details class="sol"><summary>Solution</summary><p>For a small change \(d\ln x = dx/x\), the proportional change in \(x\), so \(d\ln(K/L)/d\ln|MRTS|\) is the limit of the percentage ratio. For a large change the two differ, as a doubling shows: \(K/L\) goes from 1 to \(2^{0.5} = 1.414\), up 41.4 percent, and \(0.414/1 = 0.414\); in logs, \(\ln 1.414/\ln 2 = 0.5\). For the other notation: the technology there has \(|MRTS| = \frac{\alpha}{1-\alpha}(K/L)^{1-\rho}\), so \(\ln|MRTS| = \text{constant} + (1-\rho)\ln(K/L)\) and \(\sigma = 1/(1-\rho)\). The panel's exponent \((\sigma - 1)/\sigma\) is that \(\rho\): \(\rho = -1\) is σ = 0.5, \(\rho = 0\) is σ = 1 and \(\rho = 0.5\) is σ = 2.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>The elasticity of substitution is a single number for this technology. Is that true of every technology?</p><details class="sol"><summary>Solution</summary><p>No. It is the special property that gives the CES technology its name: constant elasticity of substitution. In general σ is defined at each bundle and can differ from one bundle to another along an isoquant, in the way the MRTS itself does. On the log plot a general technology would trace a curve whose slope at each point is the elasticity there. For the CES family the curve is a straight line. The Cobb-Douglas technology is the member with a slope of exactly one.</p></details></div>
+</div>
+
+<div class="exp" id="exp16">
+  <h3>16. The two ends <span class="badge">Core</span></h3>
+  <div class="settings"><span>σ = 0.05</span><span>B twice as steep as A</span><button class="b link" data-lab="e" data-load='{"sigma":0.05,"m":2}' type="button">Load these settings</button></div>
+  <div class="block try"><p class="tag">Do this</p><p>With σ = 0.05, read bundle B, then move the steepness at B across its whole range, from 0.25 to 4. Then set σ to 10, put the steepness back to 2 and read B; lower it to 1.05 and read B again.</p><details class="sol"><summary>Solution</summary><p>With σ = 0.05 the isoquant is close to a right angle with its corner at (10, 10). Where it is twice as steep as at A the bundle has only moved to (9.86, 10.20), and across the whole range of the slider B stays between (10.46, 9.76) and (9.76, 10.46): the slope swings from 0.25 to 4 within a short distance of the corner. With σ = 10 the isoquant is close to the straight line \(K = 20 - L\). The bundle where it is twice as steep as at A is (0.02, 21.55), at the far end, with \(K/L\) of 1,024. Even at 1.05 times as steep B is (7.63, 12.43): a five percent change in slope is a long way along the isoquant.</p></details></div>
+  <div class="block check"><p class="tag">Checkpoint</p><p>As σ falls to zero the technology becomes \(q = \min\{K, L\}\), fixed proportions. As σ grows without limit it becomes \(q = (K + L)/2\), linear. At σ = 1 it is Cobb-Douglas. The elasticity of substitution of a linear technology is infinite.</p><details class="sol"><summary>Solution</summary><p>For a linear technology the MRTS is the same at every bundle, so along an isoquant \(K/L\) changes while \(|MRTS|\) does not change at all: the denominator of σ is zero and the ratio is infinite. That is perfect substitutability, a constant rate of exchange between the inputs however much of each is used. For fixed proportions the reverse holds: on either side of the corner the slope takes every value between vertical and flat while \(K/L\) stays where it is, so the numerator is zero and σ is zero. The three examples of Parts 1 to 4 are the points 0, 1 and infinity on this one scale, and the panel's slider runs between them.</p></details></div>
+  <div class="block think"><p class="tag">Think about it</p><p>Why would a firm, or someone studying an industry, care what the elasticity of substitution is?</p><details class="sol"><summary>Solution</summary><p>It says how much room a firm has to change its mix of inputs. With a small σ the firm is close to locked into one ratio of capital to labor, and it will keep close to that ratio whatever happens to the cost of either input. With a large σ a small change in the terms on which the inputs can be exchanged moves the firm far along its isoquant, toward mostly one input. The question behind much applied work, how far firms replace workers with machines when wages rise, is a question about this number. Week 3 brings in the input prices, and Week 5 returns to this picture with the tangent lines read as lines of constant cost.</p></details></div>
+</div>
+
+<!-- =================================================================== WRITE-UP -->
+<h2 id="writeup">Write-up</h2>
+<ol class="q">
+  <li>From experiments 1 to 3, write the equation of the isoquant for 16 units of the linear technology and for 4 units of the Cobb-Douglas technology, give the corner of the isoquant for 4 units of the fixed-proportions technology, and describe each isoquant map in a few words. For each technology say whether both inputs are essential.<details class="sol"><summary>Solution</summary><p>Linear: \(K = 8 - 2L\); parallel straight lines with slope −2; neither input is essential, since 4 workers alone or 8 units of capital alone make 16. Cobb-Douglas: \(K = 16/L\); curves bowed toward the origin that never reach an axis; both inputs are essential. Fixed proportions: the corner is at (2, 4); right angles with their corners on the ray \(K = 2L\); both inputs are essential, since output is the smaller of \(K\) and \(2L\).</p></details></li>
+  <li>From experiments 4 and 5, report the MRTS of the linear technology, and the MRTS of the Cobb-Douglas technology at (2, 8), (4, 4) and (8, 2). For the step of 1 from (4, 4), report the two terms of the total differential and their sum, and explain in two or three sentences why they do not cancel.<details class="sol"><summary>Solution</summary><p>Linear: −2 at every bundle. Cobb-Douglas: −4, −1 and −0.25, from \(MRTS = -K/L\). The step from (4, 4) to (5, 3.2) has \(MP_L\,dL = +0.5\) and \(MP_K\,dK = -0.4\), which sum to +0.1, though output is unchanged. The two terms use the marginal products at the starting bundle for the whole step, and the marginal products change along it. The differential is a first-order approximation: with a step of 0.01 the sum is zero to four places and \(dK/dL\) is −0.9975, closing on the MRTS of −1.</p></details></li>
+  <li>From experiment 6, give the marginal product of each input on the flat arm, on the vertical arm and at the corner of an isoquant of \(q = \min\{K, 2L\}\), and say where the MRTS is defined.<details class="sol"><summary>Solution</summary><p>Flat arm: \(MP_L = 0\), \(MP_K = 1\), and the slope is 0. Vertical arm: \(MP_L = 2\), \(MP_K = 0\), and the isoquant is vertical, with no finite slope. Corner: neither marginal product is defined, because an increase and a decrease in an input give different answers (0 and 2 for labor, 0 and 1 for capital), and the MRTS is not defined.</p></details></li>
+  <li>From experiments 7 to 9, make a table with a row for each technology and columns for the output at M when A and B are on one isoquant, whether the set of bundles making at least that output is convex, whether it is strictly convex, and what the size of the MRTS does along the isoquant.<details class="sol"><summary>Solution</summary><p>Cobb-Douglas (A (2, 8), B (8, 2), isoquant for 4): M makes 5.000, more than the ends; convex; strictly convex; \(|MRTS|\) falls from 4 to 1 to 0.25 as labor rises. Linear (A (1, 6), B (3, 2), isoquant for 16): M makes 16.000, the same as the ends; convex; not strictly; \(|MRTS|\) is 2 throughout. Fixed proportions (isoquant for 4): M makes 6.000 across the corner and 4.000 along one arm; convex; not strictly; the slope jumps from vertical to flat at the corner.</p></details></li>
+  <li>From experiments 11 to 13, report \(f(4, 4)\), \(f(8, 8)\) and the degree of homogeneity for the three worked examples and for the Cobb-Douglas technology with exponents of 0.25 each and of 0.75 each, and name the returns to scale of each. Then use the readouts of experiment 13 to explain how a technology can have diminishing marginal product and increasing returns to scale together.<details class="sol"><summary>Solution</summary><p>Linear: 24 and 48, degree 1, constant. Cobb-Douglas with one half each: 4 and 8, degree 1, constant. Fixed proportions: 4 and 8, degree 1, constant. Exponents of 0.25: 2.000 and 2.828, degree 0.5, decreasing. Exponents of 0.75: 8.000 and 22.627, degree 1.5, increasing. With exponents of 0.75 the marginal product of labor is 1.500 at (4, 4). Doubling labor alone lowers it to 1.261, which is diminishing marginal product. Doubling both inputs raises it to 2.121 and multiplies output by 2.828, which is increasing returns. The first holds the other input fixed and the second scales both.</p></details></li>
+  <li>From experiments 14 to 16, report bundle B and its input ratio where the isoquant is twice as steep as at A, for σ = 0.5, 1 and 2, and the ratio of log changes for each. State what technology the CES function becomes as σ goes to zero, at σ = 1, and as σ grows without limit.<details class="sol"><summary>Solution</summary><p>σ = 0.5: B = (8.54, 12.07), \(K/L = 1.414\), ratio 0.500. σ = 1: B = (7.07, 14.14), \(K/L = 2\), ratio 1.000. σ = 2: B = (4.44, 17.78), \(K/L = 4\), ratio 2.000. In each case \(K/L = |MRTS|^{\sigma} = 2^{\sigma}\). As σ goes to zero the technology becomes fixed proportions, \(\min\{K, L\}\); at σ = 1 it is the Cobb-Douglas technology \(K^{1/2}L^{1/2}\); as σ grows without limit it becomes the linear technology \((K + L)/2\), whose elasticity of substitution is infinite.</p></details></li>
+</ol>
+
+<h2 id="checklist">Before you move on</h2>
+<p>You are ready for the Week 2 problem set and for Week 3 if you can do each of these without the page open.</p>
+<ol class="q">
+  <li>Draw the isoquant map of a linear, a Cobb-Douglas and a fixed-proportions technology, by solving for the input on the vertical axis.</li>
+  <li>Derive \(MRTS = -MP_L/MP_K\) from the total differential, compute it for a given production function, and say what its sign and its size mean.</li>
+  <li>State what makes a set convex and strictly convex, test a technology set in input space with a segment, and connect strict convexity with a diminishing MRTS.</li>
+  <li>Test a production function for decreasing, constant or increasing returns to scale, and explain why that is a different question from diminishing marginal product.</li>
+  <li>Define the elasticity of substitution from an isoquant, and say what its value is for the linear, the Cobb-Douglas and the fixed-proportions technology.</li>
+</ol>
+
+<h2 id="scripts">Check the algebra in R or Python</h2>
+<p>There is no data set this week, so the scripts do not replicate an analysis. They compute the page's numbers a second way, so that you can check your own algebra against a machine. Each one tabulates the slices and isoquants of Part 1, takes the steps of Part 2 along an isoquant and adds up the two terms of the differential, runs the segment test of Part 3, scales the bundle (4, 4) for Part 4, and finds the bundles and the two ratios of Part 5 from numerical marginal products. The Python script also derives the MRTS and the degree of homogeneity symbolically. Run them a section at a time and change the numbers.</p>
+<div class="seg code-seg" role="group" aria-label="Choose a language">
+  <button type="button" data-lang="r" aria-pressed="true">R</button>
+  <button type="button" data-lang="py" aria-pressed="false">Python</button>
+</div>
+<div class="codewrap" id="code-r">
+  <div class="codebar"><span>week02_isoquants.R <em>base R, no packages required</em></span><button class="b link copy" type="button" data-target="src-r">Copy script</button></div>
+  <pre><code id="src-r"><!-- script:week02_isoquants.R -->###########################################################################
+####  WEEK 2: ISOQUANTS, SUBSTITUTION AND RETURNS TO SCALE             ####
+####  A NUMERICAL CHECK OF THE ALGEBRA ON THE LAB PAGE                 ####
+####  Base R only: no packages are needed. Run it section by section.  ####
+###########################################################################
+
+#THE THREE TECHNOLOGIES OF THE DECK. CAPITAL K AND LABOR L MAKE OUTPUT q.
+linear &lt;- function(K, L) 2 * K + 4 * L                      #PERFECT SUBSTITUTES
+cobb   &lt;- function(K, L, a = 0.5, b = 0.5) K^a * L^b        #COBB-DOUGLAS, EXPONENT a ON K AND b ON L
+fixed  &lt;- function(K, L) pmin(K, 2 * L)                     #FIXED PROPORTIONS (LEONTIEF)
+
+#A MARGINAL PRODUCT IS A PARTIAL DERIVATIVE. HERE IT IS TAKEN NUMERICALLY, WITH A SMALL STEP h.
+MP_L &lt;- function(f, K, L, h = 1e-6) (f(K, L + h) - f(K, L - h)) / (2 * h)
+MP_K &lt;- function(f, K, L, h = 1e-6) (f(K + h, L) - f(K - h, L)) / (2 * h)
+
+###########################################################################
+##PART 1: THREE TECHNOLOGIES, THREE MAPS                                 ##
+###########################################################################
+
+#LINEAR. WITH NO CAPITAL q = 4L; WITH NO LABOR q = 2K. THE ISOQUANT FOR 16 UNITS IS K = 8 - 2L.
+L &lt;- 0:4
+rbind(L = L, q_with_K_0 = linear(0, L), K_on_isoquant_16 = 8 - 2 * L, check_q = linear(8 - 2 * L, L))
+
+#COBB-DOUGLAS. WITH K = 1, q = sqrt(L). THE ISOQUANT FOR q UNITS IS K = q^2 / L.
+L &lt;- c(1, 2, 4, 8)
+round(rbind(L = L, q_with_K_1 = cobb(1, L), q_with_K_0 = cobb(0, L), K_on_isoquant_4 = 16 / L), 3)
+
+#FIXED PROPORTIONS. THE CORNER OF THE ISOQUANT FOR q UNITS IS WHERE K = 2L = q.
+q &lt;- c(2, 4, 6)
+rbind(q = q, corner_L = q / 2, corner_K = q)
+rbind(L = c(1, 2, 3, 5), q_with_K_4 = fixed(4, c(1, 2, 3, 5)))
+rbind(K = c(2, 4, 6, 8), q_with_L_2 = fixed(c(2, 4, 6, 8), 2))
+#WITH K = 4 OUTPUT RISES BY 2 PER WORKER UP TO 2 WORKERS AND IS FLAT AT 4 AFTER.
+#WITH L = 2 OUTPUT RISES BY 1 PER UNIT OF CAPITAL UP TO 4 UNITS AND IS FLAT AT 4 AFTER.
+
+###########################################################################
+##PART 2: THE MARGINAL RATE OF TECHNICAL SUBSTITUTION                    ##
+###########################################################################
+
+#ALONG AN ISOQUANT 0 = MP_K dK + MP_L dL, SO dK/dL = -MP_L / MP_K.
+MRTS &lt;- function(f, K, L) -MP_L(f, K, L) / MP_K(f, K, L)
+round(c(linear_at_2_4 = MRTS(linear, 4, 2), linear_at_3_2 = MRTS(linear, 2, 3)), 4)
+#-2 AT EVERY BUNDLE.
+
+#THE TOTAL DIFFERENTIAL WITH NUMBERS. LINEAR, FROM (L, K) = (2, 4) ON THE ISOQUANT FOR 16, ONE MORE WORKER:
+dL &lt;- 1; dK &lt;- (8 - 2 * 3) - 4
+c(dL = dL, dK = dK, MP_L_dL = 4 * dL, MP_K_dK = 2 * dK, sum = 4 * dL + 2 * dK)
+#COBB-DOUGLAS, FROM (4, 4) ON THE ISOQUANT FOR 4 (K = 16 / L), WITH SMALLER AND SMALLER STEPS:
+t(sapply(c(1, 0.1, 0.01), function(dL) {
+  dK &lt;- 16 / (4 + dL) - 4
+  round(c(dL = dL, dK = dK, MP_L_dL = MP_L(cobb, 4, 4) * dL, MP_K_dK = MP_K(cobb, 4, 4) * dK,
+          sum = MP_L(cobb, 4, 4) * dL + MP_K(cobb, 4, 4) * dK, dK_over_dL = dK / dL), 5) }))
+#THE SUM IS 0.1 WITH A STEP OF 1, 0.0012 WITH 0.1 AND 0.00001 WITH 0.01, AND dK/dL GOES TO -1 = -K/L.
+
+bundles &lt;- rbind(c(2, 8), c(4, 4), c(8, 2))                 #EACH ROW IS (L, K)
+round(cbind(L = bundles[, 1], K = bundles[, 2], q = cobb(bundles[, 2], bundles[, 1]),
+            MP_L = MP_L(cobb, bundles[, 2], bundles[, 1]), MP_K = MP_K(cobb, bundles[, 2], bundles[, 1]),
+            MRTS = MRTS(cobb, bundles[, 2], bundles[, 1]), minus_K_over_L = -bundles[, 2] / bundles[, 1]), 3)
+#-4, -1 AND -0.25: THE SAME ISOQUANT, THREE SLOPES.
+
+#FIXED PROPORTIONS: ONE MORE UNIT OF AN INPUT, AND ONE FEWER, FROM THREE BUNDLES ON THE ISOQUANT FOR 4.
+bundles &lt;- rbind(flat_arm = c(3, 4), vertical_arm = c(2, 6), corner = c(2, 4))
+cbind(L = bundles[, 1], K = bundles[, 2],
+      one_more_worker_adds  = fixed(bundles[, 2], bundles[, 1] + 1) - fixed(bundles[, 2], bundles[, 1]),
+      one_more_capital_adds = fixed(bundles[, 2] + 1, bundles[, 1]) - fixed(bundles[, 2], bundles[, 1]),
+      one_worker_fewer_loses  = fixed(bundles[, 2], bundles[, 1]) - fixed(bundles[, 2], bundles[, 1] - 1),
+      one_capital_fewer_loses = fixed(bundles[, 2], bundles[, 1]) - fixed(bundles[, 2] - 1, bundles[, 1]))
+#ON THE FLAT ARM LABOR ADDS NOTHING; ON THE VERTICAL ARM CAPITAL ADDS NOTHING. AT THE CORNER NEITHER
+#ADDS ANYTHING AND TAKING EITHER AWAY LOSES OUTPUT: THE ISOQUANT HAS NO SINGLE SLOPE THERE.
+
+###########################################################################
+##PART 3: CONVEXITY AND DIMINISHING MRTS                                 ##
+###########################################################################
+
+#TWO BUNDLES A AND B, AND THE BUNDLE A SHARE t OF THE WAY FROM A TO B: (1 - t) A + t B. BUNDLES ARE (L, K).
+along &lt;- function(f, A, B, t) f((1 - t) * A[2] + t * B[2], (1 - t) * A[1] + t * B[1])
+shares &lt;- c(0, 0.25, 0.5, 0.75, 1)
+round(rbind(share_of_the_way = shares,
+            cobb_douglas   = along(cobb,   c(2, 8), c(8, 2), shares),
+            linear         = along(linear, c(1, 6), c(3, 2), shares),
+            fixed_two_arms = along(fixed,  c(2, 8), c(6, 4), shares),
+            fixed_flat_arm = along(fixed,  c(3, 4), c(7, 4), shares)), 2)
+#COBB-DOUGLAS: 4.77, 5.00, 4.77, ALL ABOVE 4. LINEAR: 16 ALL THE WAY. FIXED PROPORTIONS: 6, 6, 5 ACROSS
+#THE CORNER AND 4 ALL THE WAY ALONG ONE ARM. NEVER BELOW THE OUTPUT AT THE ENDS.
+
+#DIMINISHING MRTS: ALONG THE COBB-DOUGLAS ISOQUANT FOR 4, |MRTS| = K / L = 16 / L^2.
+L &lt;- c(2, 4, 8)
+rbind(L = L, K = 16 / L, size_of_MRTS = round(abs(MRTS(cobb, 16 / L, L)), 4))
+
+#TWO BUNDLES ON ONE RAY: A = (4, 4) AND HALF OF IT. OUTPUT HALFWAY AGAINST THE AVERAGE OF THE ENDS.
+rbind(cobb_douglas = c(at_A = cobb(4, 4),   at_half_of_A = cobb(2, 2),   halfway = cobb(3, 3),   average_of_ends = (cobb(4, 4) + cobb(2, 2)) / 2),
+      linear       = c(linear(4, 4), linear(2, 2), linear(3, 3), (linear(4, 4) + linear(2, 2)) / 2),
+      fixed        = c(fixed(4, 4),  fixed(2, 2),  fixed(3, 3),  (fixed(4, 4) + fixed(2, 2)) / 2))
+#EQUAL EVERY TIME: ALONG A RAY FROM THE ORIGIN ALL THREE TECHNOLOGIES ARE STRAIGHT LINES.
+
+###########################################################################
+##PART 4: RETURNS TO SCALE                                               ##
+###########################################################################
+
+#SCALE THE BUNDLE (L, K) = (4, 4) BY lambda AND COMPARE f(lambda K, lambda L) WITH lambda f(K, L).
+rbind(linear       = c(f = linear(4, 4), scaled_by_2 = linear(8, 8), scaled_by_3 = linear(12, 12)),
+      cobb_douglas = c(cobb(4, 4),   cobb(8, 8),   cobb(12, 12)),
+      fixed        = c(fixed(4, 4),  fixed(8, 8),  fixed(12, 12)))
+#24, 48, 72; 4, 8, 12; 4, 8, 12: EXACTLY DOUBLE AND TRIPLE. CONSTANT RETURNS.
+
+#COBB-DOUGLAS WITH OTHER EXPONENTS: f(lambda K, lambda L) = lambda^(a + b) f(K, L).
+cases &lt;- expand.grid(lambda = c(2, 0.5), a = c(0.25, 0.5, 0.75))
+cases$b &lt;- cases$a
+cases$f &lt;- cobb(4, 4, cases$a, cases$b)
+cases$f_scaled &lt;- cobb(4 * cases$lambda, 4 * cases$lambda, cases$a, cases$b)
+cases$lambda_times_f &lt;- cases$lambda * cases$f
+cases$ratio &lt;- cases$f_scaled / cases$f
+cases$lambda_to_the_sum &lt;- cases$lambda^(cases$a + cases$b)
+round(cases, 3)
+#WITH lambda = 2: 2.828 AGAINST 4 (DECREASING), 8 AGAINST 8 (CONSTANT), 22.627 AGAINST 16 (INCREASING).
+#WITH lambda = 0.5 THE INEQUALITIES TURN ROUND: 1.414 AGAINST 1, AND 2.828 AGAINST 4.
+
+#DIMINISHING MARGINAL PRODUCT TOGETHER WITH INCREASING RETURNS: a = b = 0.75.
+big &lt;- function(K, L) cobb(K, L, 0.75, 0.75)
+round(c(MP_L_at_4_4 = MP_L(big, 4, 4), labor_alone_doubled = MP_L(big, 4, 8), both_doubled = MP_L(big, 8, 8)), 3)
+#1.500, 1.261, 2.121. MORE LABOR ALONE LOWERS ITS MARGINAL PRODUCT; MORE OF BOTH INPUTS RAISES IT.
+
+###########################################################################
+##PART 5: THE ELASTICITY OF SUBSTITUTION                                 ##
+###########################################################################
+
+#THE CES TECHNOLOGY q = (K^p/2 + L^p/2)^(1/p) WITH p = (sigma - 1)/sigma.
+#THE WEIGHTS OF 1/2 MAKE sigma = 1 THE TECHNOLOGY q = K^(1/2) * L^(1/2).
+ces &lt;- function(K, L, sigma) {
+  if (abs(sigma - 1) &lt; 1e-9) return(sqrt(K * L))
+  p &lt;- (sigma - 1) / sigma
+  (K^p / 2 + L^p / 2)^(1 / p)
+}
+#THE BUNDLE (L, K) ON THE ISOQUANT FOR q UNITS WHOSE INPUT RATIO K/L IS k.
+bundle &lt;- function(q, k, sigma) { L &lt;- q / ces(k, 1, sigma); c(L = L, K = k * L) }
+#THE SIZE OF THE SLOPE OF THE ISOQUANT, FROM NUMERICAL MARGINAL PRODUCTS, NOT FROM A FORMULA.
+steepness &lt;- function(K, L, sigma) { f &lt;- function(K, L) ces(K, L, sigma); MP_L(f, K, L) / MP_K(f, K, L) }
+
+#BUNDLE A HAS K/L = 1. BUNDLE B IS WHERE THE ISOQUANT FOR 10 UNITS IS m TIMES AS STEEP AS AT A:
+#K/L = m^sigma THERE, BECAUSE |MRTS| = (K/L)^(1/sigma).
+compare &lt;- function(m) t(sapply(c(0.05, 0.5, 1, 2, 10), function(sigma) {
+  A &lt;- bundle(10, 1, sigma); B &lt;- bundle(10, m^sigma, sigma)
+  sA &lt;- steepness(A[["K"]], A[["L"]], sigma); sB &lt;- steepness(B[["K"]], B[["L"]], sigma)
+  kA &lt;- A[["K"]] / A[["L"]]; kB &lt;- B[["K"]] / B[["L"]]
+  round(c(sigma = sigma, L_A = A[["L"]], K_A = A[["K"]], L_B = B[["L"]], K_B = B[["K"]], MRTS_A = sA, MRTS_B = sB,
+          K_over_L_B = kB, ratio_of_log_changes = log(kB / kA) / log(sB / sA),
+          ratio_of_percentage_changes = (kB / kA - 1) / (sB / sA - 1)), 3) }))
+compare(2)
+compare(1.05)
+#THE RATIO OF THE LOG CHANGES IS sigma EVERY TIME. THE RATIO OF THE PLAIN PERCENTAGE CHANGES IS sigma
+#ONLY FOR A SMALL STEP: WITH m = 2 IT IS 0.414 FOR sigma = 0.5 AND 3 FOR sigma = 2; WITH m = 1.05, 0.494 AND 2.050.
+
+#THE TWO ENDS. AS sigma FALLS TO ZERO THE TECHNOLOGY BECOMES min(K, L); AS IT GROWS, (K + L)/2.
+sigma &lt;- c(0.01, 0.05, 1, 10, 1000)
+round(rbind(sigma = sigma, f_at_K_20_L_5 = sapply(sigma, function(s) ces(20, 5, s))), 3)
+c(min = min(20, 5), cobb_douglas = sqrt(20 * 5), average = (20 + 5) / 2)
+
+#IN THE PROBLEM SET THE SAME TECHNOLOGY IS WRITTEN WITH rho: sigma = 1 / (1 - rho).
+rho &lt;- c(-1, 0, 0.5, 0.9)
+rbind(rho = rho, sigma = 1 / (1 - rho))<!-- /script --></code></pre>
+</div>
+<div class="codewrap" id="code-py" hidden>
+  <div class="codebar"><span>week02_isoquants.py <em>needs numpy and sympy</em></span><button class="b link copy" type="button" data-target="src-py">Copy script</button></div>
+  <pre><code id="src-py"><!-- script:week02_isoquants.py -->###########################################################################
+####  WEEK 2: ISOQUANTS, SUBSTITUTION AND RETURNS TO SCALE             ####
+####  A NUMERICAL AND SYMBOLIC CHECK OF THE ALGEBRA ON THE LAB PAGE    ####
+####  Needs numpy and sympy. Run it section by section.                ####
+###########################################################################
+import numpy as np
+import sympy as sp
+
+#THE THREE TECHNOLOGIES OF THE DECK. CAPITAL K AND LABOR L MAKE OUTPUT q.
+def linear(K, L): return 2 * K + 4 * L                 #PERFECT SUBSTITUTES
+def cobb(K, L, a=0.5, b=0.5): return K**a * L**b       #COBB-DOUGLAS, EXPONENT a ON K AND b ON L
+def fixed(K, L): return np.minimum(K, 2 * L)           #FIXED PROPORTIONS (LEONTIEF)
+
+###########################################################################
+##PART 1: THREE TECHNOLOGIES, THREE MAPS                                 ##
+###########################################################################
+
+print("PART 1")
+#LINEAR. WITH NO CAPITAL q = 4L; WITH NO LABOR q = 2K. THE ISOQUANT FOR 16 UNITS IS K = 8 - 2L.
+for L in (0, 1, 2, 3, 4):
+    K = 8 - 2 * L
+    print("  linear: L = %d: with K = 0, q = %2d; on the isoquant for 16, K = %d and f(K, L) = %d" % (L, linear(0, L), K, linear(K, L)))
+#COBB-DOUGLAS. WITH K = 1, q = sqrt(L). THE ISOQUANT FOR q UNITS IS K = q^2 / L.
+for L in (1, 2, 4, 8):
+    print("  Cobb-Douglas: L = %d: with K = 1, q = %.3f; with K = 0, q = %.0f; on the isoquant for 4, K = %5.2f" % (L, cobb(1, L), cobb(0, L), 16 / L))
+#FIXED PROPORTIONS. THE CORNER OF THE ISOQUANT FOR q UNITS IS WHERE K = 2L = q.
+for q in (2, 4, 6):
+    print("  fixed proportions: the isoquant for %d has its corner at (L, K) = (%d, %d), on the ray K = 2L" % (q, q / 2, q))
+print("  fixed proportions, K = 4, L = 1, 2, 3, 5: q =", [int(fixed(4, L)) for L in (1, 2, 3, 5)])
+print("  fixed proportions, L = 2, K = 2, 4, 6, 8: q =", [int(fixed(K, 2)) for K in (2, 4, 6, 8)])
+#WITH K = 4 OUTPUT RISES BY 2 PER WORKER UP TO 2 WORKERS AND IS FLAT AT 4 AFTER.
+#WITH L = 2 OUTPUT RISES BY 1 PER UNIT OF CAPITAL UP TO 4 UNITS AND IS FLAT AT 4 AFTER.
+
+###########################################################################
+##PART 2: THE MARGINAL RATE OF TECHNICAL SUBSTITUTION                    ##
+###########################################################################
+
+#ALONG AN ISOQUANT 0 = MP_K dK + MP_L dL, SO dK/dL = -MP_L / MP_K. IN SYMBOLS:
+K_, L_, a_, b_ = sp.symbols("K L a b", positive=True)
+print("PART 2")
+for name, expr in (("linear", 2 * K_ + 4 * L_), ("Cobb-Douglas, 1/2 and 1/2", sp.sqrt(K_ * L_)), ("Cobb-Douglas, a and b", K_**a_ * L_**b_)):
+    print("  %-26s MP_L = %s, MP_K = %s, MRTS = %s" % (name, sp.simplify(sp.diff(expr, L_)), sp.simplify(sp.diff(expr, K_)),
+                                                     sp.simplify(-sp.diff(expr, L_) / sp.diff(expr, K_))))
+#-2 FOR THE LINEAR TECHNOLOGY, -K/L FOR THE DECK'S COBB-DOUGLAS, AND -(b/a)(K/L) IN GENERAL.
+
+#THE TOTAL DIFFERENTIAL WITH NUMBERS. LINEAR, FROM (L, K) = (2, 4) ON THE ISOQUANT FOR 16, ONE MORE WORKER:
+dL = 1; dK = (8 - 2 * 3) - 4
+print("  linear: dL = %d, dK = %d: MP_L*dL = %+d, MP_K*dK = %+d, sum %d" % (dL, dK, 4 * dL, 2 * dK, 4 * dL + 2 * dK))
+#COBB-DOUGLAS, FROM (4, 4) ON THE ISOQUANT FOR 4 (K = 16 / L), WITH SMALLER AND SMALLER STEPS:
+MPL, MPK = 0.5 * np.sqrt(4 / 4), 0.5 * np.sqrt(4 / 4)
+for dL in (1, 0.1, 0.01):
+    dK = 16 / (4 + dL) - 4
+    print("  Cobb-Douglas: dL = %4.2f, dK = %8.5f: MP_L*dL = %+.5f, MP_K*dK = %+.5f, sum %+.5f; dK/dL = %.4f" % (
+        dL, dK, MPL * dL, MPK * dK, MPL * dL + MPK * dK, dK / dL))
+#THE SUM IS 0.1 WITH A STEP OF 1, 0.0012 WITH 0.1 AND 0.00001 WITH 0.01, AND dK/dL GOES TO -1 = -K/L.
+for L, K in ((2, 8), (4, 4), (8, 2)):
+    print("  Cobb-Douglas at (%d, %d): q = %.0f, MP_L = %.3f, MP_K = %.3f, MRTS = %.2f" % (
+        L, K, cobb(K, L), 0.5 * np.sqrt(K / L), 0.5 * np.sqrt(L / K), -K / L))
+#-4, -1 AND -0.25: THE SAME ISOQUANT, THREE SLOPES.
+
+#FIXED PROPORTIONS: ONE MORE UNIT OF AN INPUT, FROM THREE BUNDLES ON THE ISOQUANT FOR 4.
+for name, L, K in (("flat arm", 3, 4), ("vertical arm", 2, 6), ("corner", 2, 4)):
+    print("  fixed proportions, %-12s (%d, %d): one more worker adds %d, one more unit of capital adds %d; one worker fewer loses %d, one unit of capital fewer loses %d" % (
+        name, L, K, fixed(K, L + 1) - fixed(K, L), fixed(K + 1, L) - fixed(K, L), fixed(K, L) - fixed(K, L - 1), fixed(K, L) - fixed(K - 1, L)))
+#ON THE FLAT ARM LABOR ADDS NOTHING; ON THE VERTICAL ARM CAPITAL ADDS NOTHING. AT THE CORNER NEITHER
+#ADDS ANYTHING AND TAKING EITHER AWAY LOSES OUTPUT: THE ISOQUANT HAS NO SINGLE SLOPE THERE.
+
+###########################################################################
+##PART 3: CONVEXITY AND DIMINISHING MRTS                                 ##
+###########################################################################
+
+#TWO BUNDLES A AND B, AND THE BUNDLE A SHARE t OF THE WAY FROM A TO B: (1 - t) A + t B.
+def along(f, A, B, t): return f((1 - t) * A[1] + t * B[1], (1 - t) * A[0] + t * B[0])      #BUNDLES ARE (L, K)
+print("PART 3")
+cases = (("Cobb-Douglas", cobb, (2, 8), (8, 2)), ("linear", linear, (1, 6), (3, 2)),
+         ("fixed, two arms", fixed, (2, 8), (6, 4)), ("fixed, flat arm", fixed, (3, 4), (7, 4)))
+for name, f, A, B in cases:
+    print("  %-16s A = %s and B = %s make %g and %g; a quarter, half and three quarters of the way: %s" % (
+        name, A, B, f(A[1], A[0]), f(B[1], B[0]), ", ".join("%.2f" % along(f, A, B, t) for t in (0.25, 0.5, 0.75))))
+#COBB-DOUGLAS: 4.77, 5.00, 4.77, ALL ABOVE 4. LINEAR: 16 ALL THE WAY. FIXED PROPORTIONS: 6, 6, 5 ACROSS
+#THE CORNER AND 4 ALL THE WAY ALONG ONE ARM. NEVER BELOW THE OUTPUT AT THE ENDS.
+
+#DIMINISHING MRTS: ALONG THE COBB-DOUGLAS ISOQUANT FOR 4, |MRTS| = K / L = 16 / L^2.
+print("  |MRTS| at L = 2, 4, 8:", [16 / L**2 for L in (2, 4, 8)], "  linear: 2 at every bundle")
+
+#TWO BUNDLES ON ONE RAY: A = (4, 4) AND HALF OF IT. OUTPUT ALONG THE SEGMENT AGAINST THE AVERAGE OF THE ENDS.
+for name, f in (("Cobb-Douglas", cobb), ("linear", linear), ("fixed", fixed)):
+    A, B = (4, 4), (2, 2)
+    print("  %-13s on a ray: ends %g and %g; halfway %g; the average of the ends %g" % (
+        name, f(4, 4), f(2, 2), along(f, A, B, 0.5), (f(4, 4) + f(2, 2)) / 2))
+#EQUAL EVERY TIME: ALONG A RAY FROM THE ORIGIN ALL THREE TECHNOLOGIES ARE STRAIGHT LINES.
+
+###########################################################################
+##PART 4: RETURNS TO SCALE                                               ##
+###########################################################################
+
+#SCALE THE BUNDLE (L, K) = (4, 4) BY lambda AND COMPARE f(lambda K, lambda L) WITH lambda f(K, L).
+print("PART 4")
+for name, f in (("linear", linear), ("Cobb-Douglas", cobb), ("fixed", fixed)):
+    print("  %-13s f(4, 4) = %2.0f; scaled by 2: %2.0f; by 3: %2.0f" % (name, f(4, 4), f(8, 8), f(12, 12)))
+#24, 48, 72; 4, 8, 12; 4, 8, 12: EXACTLY DOUBLE AND TRIPLE. CONSTANT RETURNS.
+lam = sp.symbols("lambda", positive=True)
+for name, expr in (("linear", 2 * K_ + 4 * L_), ("Cobb-Douglas, a and b", K_**a_ * L_**b_)):
+    scaled = expr.subs({K_: lam * K_, L_: lam * L_}, simultaneous=True)
+    print("  %-22s f(lambda K, lambda L) / f(K, L) = %s" % (name, sp.simplify(scaled / expr)))
+#lambda AND lambda^(a + b): A COBB-DOUGLAS TECHNOLOGY IS HOMOGENEOUS OF DEGREE a + b.
+#FIXED PROPORTIONS: min(lambda K, 2 lambda L) = lambda min(K, 2L), BECAUSE lambda IS POSITIVE. AT A FEW BUNDLES:
+print("  fixed: f(2.5 K, 2.5 L) / f(K, L) at (L, K) = (1, 5), (3, 4), (2, 4):", [float(fixed(2.5 * K, 2.5 * L) / fixed(K, L)) for L, K in ((1, 5), (3, 4), (2, 4))])
+
+for a, b in ((0.25, 0.25), (0.5, 0.5), (0.75, 0.75)):
+    for lam_ in (2, 0.5):
+        base, scaled = cobb(4, 4, a, b), cobb(4 * lam_, 4 * lam_, a, b)
+        print("  a = %.2f, b = %.2f, lambda = %.1f: f = %.3f, f scaled = %.3f, lambda*f = %.3f, ratio %.3f" % (
+            a, b, lam_, base, scaled, lam_ * base, scaled / base))
+#WITH lambda = 2: 2.828 AGAINST 4 (DECREASING), 8 AGAINST 8 (CONSTANT), 22.627 AGAINST 16 (INCREASING).
+#WITH lambda = 0.5 THE INEQUALITIES TURN ROUND: 1.414 AGAINST 1, AND 2.828 AGAINST 4.
+
+#DIMINISHING MARGINAL PRODUCT TOGETHER WITH INCREASING RETURNS: a = b = 0.75.
+def MPL(K, L, a, b): return b * K**a * L**(b - 1)
+print("  a = b = 0.75: MP_L at (4, 4) = %.3f; with labor alone doubled, at (8, 4) = %.3f; with both doubled, at (8, 8) = %.3f" % (
+    MPL(4, 4, 0.75, 0.75), MPL(4, 8, 0.75, 0.75), MPL(8, 8, 0.75, 0.75)))
+print("  the slope of MP_L in L:", sp.simplify(sp.diff(K_**a_ * L_**b_, L_, 2)), "  negative whenever b &lt; 1")
+#1.500, 1.261, 2.121. MORE LABOR ALONE LOWERS ITS MARGINAL PRODUCT; MORE OF BOTH INPUTS RAISES IT.
+
+###########################################################################
+##PART 5: THE ELASTICITY OF SUBSTITUTION                                 ##
+###########################################################################
+
+#THE CES TECHNOLOGY q = (K^p/2 + L^p/2)^(1/p) WITH p = (sigma - 1)/sigma.
+#THE WEIGHTS OF 1/2 MAKE sigma = 1 THE TECHNOLOGY q = K^(1/2) * L^(1/2).
+sg = sp.symbols("sigma", positive=True)
+p_ = (sg - 1) / sg
+ces_ = (K_**p_ / 2 + L_**p_ / 2)**(1 / p_)
+print("PART 5")
+print("  |MRTS| = MP_L / MP_K =", sp.simplify(sp.diff(ces_, L_) / sp.diff(ces_, K_)))
+#(K/L)^(1/sigma). SO ln(K/L) = sigma * ln|MRTS|, AND THE ELASTICITY OF SUBSTITUTION IS sigma.
+
+def ces(K, L, sigma):
+    if abs(sigma - 1) &lt; 1e-9: return np.sqrt(K * L)
+    p = (sigma - 1) / sigma
+    return (K**p / 2 + L**p / 2)**(1 / p)
+def bundle(q, k, sigma):
+    """The bundle (L, K) on the isoquant for q units whose input ratio K/L is k."""
+    L = q / ces(k, 1.0, sigma)
+    return L, k * L
+def mrts(K, L, sigma, h=1e-6):
+    """The magnitude of the slope of the isoquant, from numerical marginal products, not from the formula."""
+    return ((ces(K, L + h, sigma) - ces(K, L - h, sigma)) / (2 * h)) / ((ces(K + h, L, sigma) - ces(K - h, L, sigma)) / (2 * h))
+
+#BUNDLE A HAS K/L = 1. BUNDLE B IS WHERE THE ISOQUANT FOR 10 UNITS IS m TIMES AS STEEP AS AT A.
+for m in (2, 1.05):
+    for sigma in (0.05, 0.5, 1, 2, 10):
+        LA, KA = bundle(10, 1.0, sigma)
+        LB, KB = bundle(10, m**sigma, sigma)
+        sA, sB = mrts(KA, LA, sigma), mrts(KB, LB, sigma)
+        kA, kB = KA / LA, KB / LB
+        print("  m = %.2f, sigma = %5.2f: A (%.2f, %.2f), B (%.2f, %.2f); |MRTS| %.3f to %.3f; K/L %.3f to %.3f; log changes %.3f; percentage changes %.3f" % (
+            m, sigma, LA, KA, LB, KB, sA, sB, kA, kB, np.log(kB / kA) / np.log(sB / sA), (kB / kA - 1) / (sB / sA - 1)))
+#THE RATIO OF THE LOG CHANGES IS sigma EVERY TIME. THE RATIO OF THE PLAIN PERCENTAGE CHANGES IS sigma
+#ONLY FOR A SMALL STEP: WITH m = 2 IT IS 0.414 FOR sigma = 0.5 AND 3 FOR sigma = 2; WITH m = 1.05, 0.494 AND 2.050.
+
+#THE TWO ENDS. AS sigma FALLS TO ZERO THE TECHNOLOGY BECOMES min(K, L); AS IT GROWS, (K + L)/2.
+for sigma in (0.01, 0.05, 1, 10, 1000):
+    print("  sigma = %7.2f: f(K = 20, L = 5) = %.3f" % (sigma, ces(20.0, 5.0, sigma)))
+print("  min(20, 5) = 5, sqrt(20 * 5) = 10, (20 + 5)/2 = 12.5")
+
+#IN THE PROBLEM SET THE SAME TECHNOLOGY IS WRITTEN WITH rho: sigma = 1 / (1 - rho).
+for rho in (-1.0, 0.0, 0.5, 0.9):
+    print("  rho = %4.1f: sigma = %.1f" % (rho, 1 / (1 - rho)))<!-- /script --></code></pre>
+</div>
+</main>
+
+<script>
+(function(){
+'use strict';
+/* ============================================================ utilities */
+const $=id=>document.getElementById(id);
+const fmt=(v,d=2)=>Number.isFinite(v)?v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}):'–';
+const sig=v=>!Number.isFinite(v)?'–':(Math.abs(v)<1?v.toPrecision(3):fmt(v,2));
+const pair=(L,K)=>fmt(L,2)+', '+(K<1?K.toFixed(3):fmt(K,2));
+function theme(){const s=getComputedStyle(document.documentElement);const g=k=>s.getPropertyValue(k).trim();
+  return {ink:g('--ink'),muted:g('--muted'),rule:g('--rule'),ruleSoft:g('--rule-soft'),truth:g('--truth'),fit:g('--fit'),constc:g('--const'),dots:g('--dots'),mean:g('--mean'),median:g('--median'),panel:g('--panel')};}
+function alpha(hex,a){const h=hex.replace('#','');const n=parseInt(h.length===3?h.split('').map(c=>c+c).join(''):h,16);return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`;}
+function niceCeil(v){if(!(v>0))return 1;const mag=Math.pow(10,Math.floor(Math.log10(v)));const r=v/mag;const steps=[1,1.2,1.5,2,2.5,3,4,5,6,8,10];for(const s of steps)if(r<=s+1e-9)return s*mag;return 10*mag;}
+function niceTicks(lo,hi,count){const span=hi-lo;if(!(span>0))return[lo];const raw=span/count;const mag=Math.pow(10,Math.floor(Math.log10(raw)));const r=raw/mag;const step=(r<1.5?1:r<3?2:r<7?5:10)*mag;const t=[];for(let v=Math.ceil(lo/step-1e-9)*step;v<=hi+step*1e-9;v+=step)t.push(Math.abs(v)<step*1e-9?0:v);return t;}
+function tickFmt(v){const a=Math.abs(v);if(a>=1000)return Math.round(v).toLocaleString('en-US');if(Number.isInteger(v))return String(v);if(a>=10)return v.toFixed(1);return (+v.toFixed(3)).toString();}
+
+/* ============================================================ canvas frame */
+function setupCanvas(canvas){const dpr=window.devicePixelRatio||1;const r=canvas.getBoundingClientRect();const w=Math.max(40,Math.round(r.width)),h=Math.max(40,Math.round(r.height));
+  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}
+  const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);return{ctx,w,h};}
+function frame(canvas,o){
+  const {ctx,w,h}=setupCanvas(canvas);const th=theme();
+  const L=o.left??52,R=o.right??14,T=o.top??12,B=o.bottom??(o.xlabel?38:24);
+  const pw=w-L-R,ph=h-T-B;
+  const X=x=>L+(x-o.xmin)/(o.xmax-o.xmin)*pw;
+  const Y=y=>T+ph-(y-o.ymin)/(o.ymax-o.ymin)*ph;
+  const xInv=px=>o.xmin+(px-L)/pw*(o.xmax-o.xmin);
+  const yInv=py=>o.ymin+(T+ph-py)/ph*(o.ymax-o.ymin);
+  ctx.clearRect(0,0,w,h);
+  ctx.font='11px "IBM Plex Sans",sans-serif';ctx.lineWidth=1;
+  const xt=niceTicks(o.xmin,o.xmax,Math.max(3,Math.floor(pw/70)));
+  const yt=niceTicks(o.ymin,o.ymax,Math.max(3,Math.floor(ph/50)));
+  ctx.strokeStyle=th.ruleSoft;
+  for(const v of yt){ctx.beginPath();ctx.moveTo(L,Y(v));ctx.lineTo(L+pw,Y(v));ctx.stroke();}
+  for(const v of xt){ctx.beginPath();ctx.moveTo(X(v),T);ctx.lineTo(X(v),T+ph);ctx.stroke();}
+  ctx.strokeStyle=th.rule;ctx.beginPath();ctx.moveTo(L,T);ctx.lineTo(L,T+ph);ctx.lineTo(L+pw,T+ph);ctx.stroke();
+  ctx.fillStyle=th.muted;ctx.textAlign='center';ctx.textBaseline='top';
+  for(const v of xt)ctx.fillText(tickFmt(v),X(v),T+ph+4);
+  ctx.textAlign='right';ctx.textBaseline='middle';
+  for(const v of yt)ctx.fillText(tickFmt(v),L-5,Y(v));
+  if(o.xlabel){ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillText(o.xlabel,L+pw/2,h-2);}
+  if(o.ylabel){ctx.save();ctx.translate(11,T+ph/2);ctx.rotate(-Math.PI/2);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(o.ylabel,0,0);ctx.restore();}
+  const clip=()=>{ctx.save();ctx.beginPath();ctx.rect(L,T,pw,ph);ctx.clip();};
+  const unclip=()=>ctx.restore();
+  /* a curve y = f(x) between x0 and x1; values outside the frame are clipped, not drawn to */
+  const curve=(f,color,width,dash,x0,x1,n)=>{clip();ctx.strokeStyle=color;ctx.lineWidth=width||2;ctx.setLineDash(dash||[]);ctx.beginPath();const N=n||400;const a=x0??o.xmin,b=x1??o.xmax;let pen=false;
+    for(let i=0;i<=N;i++){const x=a+(b-a)*i/N;const y=f(x);if(!Number.isFinite(y)){pen=false;continue;}
+      const yy=Math.max(o.ymin-3*(o.ymax-o.ymin),Math.min(o.ymax+3*(o.ymax-o.ymin),y));if(!pen){ctx.moveTo(X(x),Y(yy));pen=true;}else ctx.lineTo(X(x),Y(yy));}
+    ctx.stroke();ctx.setLineDash([]);unclip();};
+  const poly=(pts,color,width,dash)=>{clip();ctx.strokeStyle=color;ctx.lineWidth=width||2;ctx.setLineDash(dash||[]);ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(X(p[0]),Y(p[1])):ctx.moveTo(X(p[0]),Y(p[1])));ctx.stroke();ctx.setLineDash([]);unclip();};
+  const seg=(x1,y1,x2,y2,color,width,dash)=>poly([[x1,y1],[x2,y2]],color,width,dash);
+  const dot=(x,y,color,r,ring)=>{ctx.save();ctx.fillStyle=color;ctx.beginPath();ctx.arc(X(x),Y(y),r||4.5,0,2*Math.PI);ctx.fill();if(ring){ctx.strokeStyle=th.panel;ctx.lineWidth=2;ctx.stroke();}ctx.restore();};
+  const label=(x,y,text,color,dx,dy,align)=>{ctx.save();ctx.fillStyle=color;ctx.font='600 11px "IBM Plex Sans",sans-serif';ctx.textAlign=align||'left';ctx.textBaseline='middle';ctx.fillText(text,X(x)+(dx??7),Y(y)+(dy??-9));ctx.restore();};
+  return{ctx,X,Y,xInv,yInv,L,T,pw,ph,w,h,th,curve,poly,seg,dot,label};
+}
+const redrawAll=[];
+function watch(canvases,fn){redrawAll.push(fn);const ro=new ResizeObserver(()=>fn());canvases.forEach(c=>ro.observe(c));}
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>redrawAll.forEach(f=>f()));
+new MutationObserver(()=>redrawAll.forEach(f=>f())).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+/* ============================================================ small interface helpers */
+function segSet(el,attr,value){el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[attr]===String(value))));}
+function segOn(el,attr,fn){el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!el.contains(b))return;segSet(el,attr,b.dataset[attr]);fn(b.dataset[attr]);});}
+function layer(canvasId,name){const box=document.querySelector(`.legend[data-for="${canvasId}"] input[data-layer="${name}"]`);return !box||box.checked;}
+function setLayer(canvasId,name,on){const box=document.querySelector(`.legend[data-for="${canvasId}"] input[data-layer="${name}"]`);if(box){box.checked=on;box.closest('label').classList.toggle('off',!on);}}
+function legends(canvasId,fn){document.querySelectorAll(`.legend[data-for="${canvasId}"] input[data-layer]`).forEach(box=>box.addEventListener('change',()=>{box.closest('label').classList.toggle('off',!box.checked);fn();}));}
+function num(id,fallback){const v=parseFloat($(id).value);return Number.isFinite(v)&&v>0?v:fallback;}
+/* drag on a canvas: fn gets the pointer position in canvas pixels */
+function draggable(canvas,fn){let down=false;const at=e=>{const r=canvas.getBoundingClientRect();fn(e.clientX-r.left,e.clientY-r.top);};
+  canvas.style.touchAction='none';canvas.style.cursor='grab';
+  canvas.addEventListener('pointerdown',e=>{down=true;canvas.setPointerCapture(e.pointerId);at(e);});
+  canvas.addEventListener('pointermove',e=>{if(down)at(e);});
+  const up=()=>{down=false;};canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);}
+const labs={};
+
+/* The three worked examples of the deck: q = 2K + 4L, q = K^a L^b (a = b = 1/2 unless a Part says otherwise) and q = min{K, 2L}.
+   Each technology knows its output, its marginal products, and how to draw its isoquant for q units on a frame. */
+function techOf(t,a,b){
+  a=a??0.5;b=b??0.5;
+  if(t==='lin')return{t,name:'q = 2K + 4L',f:(K,L)=>2*K+4*L,mpl:()=>4,mpk:()=>2,
+    isoK:q=>(L=>q/2-2*L),
+    draw:(F,q,color,width,dash,LM,KM)=>F.seg(0,q/2,q/4,0,color,width,dash)};
+  if(t==='fix')return{t,name:'q = min{K, 2L}',f:(K,L)=>Math.min(K,2*L),
+    mpl:(K,L)=>K>2*L+1e-9?2:(K<2*L-1e-9?0:NaN),mpk:(K,L)=>K<2*L-1e-9?1:(K>2*L+1e-9?0:NaN),
+    isoK:null,
+    draw:(F,q,color,width,dash,LM,KM)=>F.poly([[q/2,KM*3],[q/2,q],[LM*3,q]],color,width,dash)};
+  return{t:'cd',name:(a===0.5&&b===0.5)?'q = K^½ · L^½':`q = K^${a.toFixed(2)} · L^${b.toFixed(2)}`,
+    f:(K,L)=>Math.pow(Math.max(0,K),a)*Math.pow(Math.max(0,L),b),
+    mpl:(K,L)=>b*Math.pow(K,a)*Math.pow(L,b-1),mpk:(K,L)=>a*Math.pow(K,a-1)*Math.pow(L,b),
+    isoK:q=>(L=>Math.pow(q/Math.pow(L,b),1/a)),
+    draw:(F,q,color,width,dash,LM,KM)=>{const g=L=>Math.pow(q/Math.pow(L,b),1/a);const x0=Math.pow(q/Math.pow(KM*1.5,a),1/b);F.curve(g,color,width,dash,Math.max(1e-3,x0),LM,600);}};
+}
+/* the outputs whose isoquants make up each map, and the range of the output slider */
+const MAP={lin:[8,16,24,32,40],cd:[2,4,6,8],fix:[2,4,6,8]};
+const QR={lin:{min:4,max:40,step:4,def:16},cd:{min:1,max:9,step:1,def:4},fix:{min:1,max:9,step:1,def:4}};
+function setQ(id,t,q){const el=$(id),r=QR[t];el.min=r.min;el.max=r.max;el.step=r.step;el.value=q;}
+const LM=10,KM=10;
+/* the bundles (L, K) on the isoquant for q units, a tenth of a unit apart, from its upper left end to its lower right end */
+function isoList(t,q){
+  const pts=[],r1=v=>Math.round(v*10)/10;
+  if(t==='lin'){for(let L=Math.max(0,Math.ceil((q/2-KM)/2*10-1e-9)/10);L<=Math.min(LM,q/4)+1e-9;L=r1(L+0.1))pts.push([L,q/2-2*L]);}
+  else if(t==='cd'){for(let L=Math.ceil(q*q/KM*10-1e-9)/10;L<=LM+1e-9;L=r1(L+0.1))pts.push([L,q*q/L]);}
+  else{for(let K=KM;K>q+1e-9;K=r1(K-0.1))pts.push([q/2,K]);for(let L=q/2;L<=LM+1e-9;L=r1(L+0.1))pts.push([L,q]);}
+  return pts;
+}
+function nearest(list,L,K){let best=0,d=Infinity;list.forEach((p,i)=>{const e=Math.hypot(p[0]-L,p[1]-K);if(e<d){d=e;best=i;}});return best;}
+/* the slope of the isoquant at a bundle, as text: a number where there is one */
+function mrtsText(T,K,L,size){
+  if(T.t==='fix'){if(K>2*L+1e-9)return 'vertical';if(K<2*L-1e-9)return '0.0000';return 'not defined';}
+  const m=T.mpl(K,L)/T.mpk(K,L);return (size?'':'−')+m.toFixed(4);
+}
+function shadeAbove(F,list,color){const c=F.ctx;c.save();c.beginPath();c.rect(F.L,F.T,F.pw,F.ph);c.clip();c.fillStyle=color;c.beginPath();
+  list.forEach((p,i)=>i?c.lineTo(F.X(p[0]),F.Y(p[1])):c.moveTo(F.X(p[0]),F.Y(p[1])));
+  const last=list[list.length-1],first=list[0];c.lineTo(F.X(LM),F.Y(last[1]));c.lineTo(F.X(LM),F.Y(KM));c.lineTo(F.X(first[0]),F.Y(KM));c.closePath();c.fill();c.restore();}
+const bundleText=(L,K)=>`${fmt(L,2)}, ${fmt(K,2)}`;
+
+/* ============================================================ PART 1: three technologies, three maps */
+(function(){
+  const HDEF={lin:0,cd:1,fix:4};
+  const DEF={t:'lin',ax:'L',h:0,q:16};const S=Object.assign({},DEF);
+  const left=$('a-left'),right=$('a-right'),seg=$('a-tech'),axs=$('a-ax');
+  function read(){S.h=+$('a-h').value;S.q=+$('a-q').value;}
+  function write(){segSet(seg,'t',S.t);segSet(axs,'ax',S.ax);$('a-h').value=S.h;setQ('a-q',S.t,S.q);}
+  /* where the slice reaches a given output: the amount of the varied input, or null if it never does */
+  function reach(lvl){const {t,ax,h}=S;
+    if(t==='lin')return ax==='L'?(lvl-2*h)/4:(lvl-4*h)/2;
+    if(t==='cd')return h>0?lvl*lvl/h:null;
+    return ax==='L'?(lvl<=h?lvl/2:null):(lvl<=2*h?lvl:null);}
+  function draw(){
+    const {t,ax,h,q}=S;const T=techOf(t);const lab=ax==='L';const slice=x=>lab?T.f(h,x):T.f(x,h);
+    $('a-h-v').textContent=h;$('a-q-v').textContent=q;$('a-h-name').textContent=lab?'Capital held fixed':'Labor held fixed';
+    $('a-left-title').textContent=lab?`Output against labor, capital at ${h}`:`Output against capital, labor at ${h}`;
+    $('a-right-title').textContent='The isoquant map';
+    let F=frame(left,{xmin:0,xmax:10,ymin:0,ymax:niceCeil(Math.max(1,1.05*slice(10))),xlabel:lab?'labor L':'capital K',ylabel:'output q'});let th=F.th;
+    if(layer('a-left','level'))F.seg(0,q,10,q,th.constc,1.5,[4,4]);
+    if(layer('a-left','f'))F.curve(slice,th.fit,2.5,null,0,10,600);
+    const marks=[];
+    MAP[t].concat(MAP[t].includes(q)?[]:[q]).sort((u,v)=>u-v).forEach(lvl=>{const x=reach(lvl);if(x!==null&&x>=-1e-9&&x<=10+1e-9)marks.push([Math.max(0,x),lvl]);});
+    if(layer('a-left','cross'))marks.forEach(m=>F.dot(m[0],m[1],m[1]===q?th.constc:th.dots,m[1]===q?5.5:4,true));
+    F=frame(right,{xmin:0,xmax:LM,ymin:0,ymax:KM,xlabel:'labor L',ylabel:'capital K'});th=F.th;
+    if(t==='fix'&&layer('a-right','map'))F.seg(0,0,LM/2,KM,th.dots,1,[2,3]);
+    if(layer('a-right','map'))MAP[t].forEach(lvl=>{T.draw(F,lvl,alpha(th.dots,0.85),1.5,null,LM,KM);});
+    if(layer('a-right','held')){if(lab)F.seg(0,h,LM,h,th.fit,2,[5,4]);else F.seg(h,0,h,KM,th.fit,2,[5,4]);}
+    if(layer('a-right','iso'))T.draw(F,q,th.constc,3,null,LM,KM);
+    if(layer('a-right','map'))MAP[t].forEach(lvl=>{if(t==='lin')F.label(lvl/8,lvl/4,'q = '+lvl,th.muted,5,-7);
+      else if(t==='cd')F.label(LM,lvl*lvl/LM,'q = '+lvl,th.muted,-4,-8,'right');else F.label(LM,lvl,'q = '+lvl,th.muted,-4,-8,'right');});
+    if(layer('a-right','cross'))marks.forEach(m=>{const p=lab?[m[0],h]:[h,m[0]];F.dot(p[0],p[1],m[1]===q?th.constc:th.dots,m[1]===q?5.5:4,true);});
+    $('a-name').textContent=T.name;
+    const r3=v=>(+v.toFixed(3)).toString();
+    $('a-slice').textContent=t==='lin'?(lab?(h===0?'q = 4L':`q = ${2*h} + 4L`):(h===0?'q = 2K':`q = 2K + ${4*h}`))
+      :(t==='cd'?(h===0?'q = 0':(h===1?`q = √${lab?'L':'K'}`:`q = ${r3(Math.sqrt(h))}·√${lab?'L':'K'}`))
+      :(lab?`q = min{${h}, 2L}`:`q = min{K, ${2*h}}`));
+    $('a-iso').textContent=t==='lin'?`K = ${q/2} − 2L`:(t==='cd'?`K = ${q*q} / L`:`corner at (${q/2}, ${q})`);
+    $('a-mp').textContent=h===0&&t!=='lin'?'0':(t==='lin'?(lab?'4':'2'):(t==='cd'?'falling':(lab?'2, then 0':'1, then 0')));
+    const v=lab?'L':'K';const hit=marks.map(m=>`${m[1]} at ${v} = ${r3(m[0])}`);
+    let note=hit.length?`Along the dashed line, output reaches ${hit.join(', ')}.`:'Along the dashed line, output reaches none of the outputs drawn in the map.';
+    if(t==='fix'&&h>0)note+=lab?` Past L = ${h/2} the dashed line runs along the flat arm of the isoquant for ${h}, so output stays at ${h}.`:` Past K = ${2*h} the dashed line runs along the vertical arm of the isoquant for ${2*h}, so output stays at ${2*h}.`;
+    if(t==='cd'&&h===0)note=`With no ${lab?'capital':'labor'} this technology makes nothing, however much ${lab?'labor':'capital'} is used.`;
+    $('a-note').textContent=note;
+  }
+  ['a-h','a-q'].forEach(id=>$(id).addEventListener('input',()=>{read();draw();}));
+  segOn(seg,'t',v=>{S.t=v;S.h=HDEF[v];S.q=QR[v].def;write();draw();});
+  segOn(axs,'ax',v=>{S.ax=v;draw();});
+  legends('a-left',draw);legends('a-right',draw);
+  function load(o){Object.assign(S,o);write();draw();}
+  $('a-reset').addEventListener('click',()=>load(DEF));
+  labs.a={load};watch([left,right],draw);write();draw();
+})();
+
+/* ============================================================ PART 2: the marginal rate of technical substitution */
+(function(){
+  const DEF={t:'lin',q:16,L:2,K:4,step:1};const S=Object.assign({},DEF);let list=[],F=null;
+  const canvas=$('b-plot'),seg=$('b-tech'),steps=$('b-step');
+  function snap(){list=isoList(S.t,S.q);const i=nearest(list,S.L,S.K);S.L=list[i][0];S.K=list[i][1];$('b-pos').max=list.length-1;$('b-pos').value=i;}
+  function write(){segSet(seg,'t',S.t);segSet(steps,'s',S.step);setQ('b-q',S.t,S.q);snap();}
+  function draw(){
+    const {t,q,L,K,step}=S;const T=techOf(t);
+    $('b-q-v').textContent=q;$('b-pos-v').textContent=bundleText(L,K);
+    F=frame(canvas,{xmin:0,xmax:LM,ymin:0,ymax:KM,xlabel:'labor L',ylabel:'capital K'});const th=F.th;
+    if(layer('b-plot','map'))MAP[t].forEach(lvl=>{if(lvl!==q)T.draw(F,lvl,alpha(th.dots,0.7),1.2,null,LM,KM);});
+    if(layer('b-plot','iso'))T.draw(F,q,th.constc,3,null,LM,KM);
+    const mpl=T.mpl(K,L),mpk=T.mpk(K,L);let has=false,dK=NaN;
+    if(T.isoK){const m=-mpl/mpk;if(layer('b-plot','tan'))F.seg(0,K-m*L,LM,K+m*(LM-L),th.mean,2);
+      dK=T.isoK(q)(L+step)-K;has=K+dK>=-1e-9;
+      if(has&&layer('b-plot','step')){F.poly([[L,K],[L+step,K],[L+step,K+dK]],th.truth,2);F.dot(L+step,K+dK,th.truth,4,true);}}
+    F.dot(L,K,th.ink,6,true);
+    $('b-bundle').textContent=bundleText(L,K);
+    $('b-mpl').textContent=Number.isFinite(mpl)?mpl.toFixed(3):'not defined';$('b-mpk').textContent=Number.isFinite(mpk)?mpk.toFixed(3):'not defined';
+    $('b-mrts').textContent=mrtsText(T,K,L,false);
+    const sg=(v,d)=>(v>=0?'+':'−')+Math.abs(v).toFixed(d);
+    if(T.isoK&&has){$('b-dl').textContent=`${sg(step,2)}, ${sg(dK,4)}`;$('b-t1').textContent=sg(mpl*step,4);$('b-t2').textContent=sg(mpk*dK,4);
+      $('b-sum').textContent=sg(mpl*step+mpk*dK,4);$('b-sec').textContent='−'+Math.abs(dK/step).toFixed(4);}
+    else['b-dl','b-t1','b-t2','b-sum','b-sec'].forEach(id=>$(id).textContent='–');
+    let note;
+    if(t==='fix'){note=K>2*L+1e-9?`On the vertical arm capital is in excess: one more unit of capital adds nothing, and one more worker adds 2. The isoquant is vertical here and has no finite slope.`
+        :(K<2*L-1e-9?`On the flat arm labor is in excess: one more worker adds nothing, and one more unit of capital adds 1. The isoquant is flat here, with slope 0.`
+        :`At the corner K = 2L. More of either input alone adds nothing, and less of either loses output. The isoquant has a different slope on each side, so the MRTS is not defined.`);}
+    else if(!has)note='A step this long runs past the end of the isoquant, where capital would be negative. Choose a shorter step or move the bundle left.';
+    else{const s=mpl*step+mpk*dK;note=Math.abs(s)<5e-5?`With ${step} more of labor, giving up ${Math.abs(dK).toFixed(4)} of capital keeps output at ${q}. Labor adds ${(mpl*step).toFixed(4)} and capital takes away ${Math.abs(mpk*dK).toFixed(4)}: the two terms cancel.`
+        :`With ${step} more of labor, giving up ${Math.abs(dK).toFixed(4)} of capital keeps output at ${q}. The two terms miss cancelling by ${Math.abs(s).toFixed(4)}, because the marginal products change along the step. A shorter step brings dK/dL closer to the MRTS.`;}
+    $('b-note').textContent=note;
+  }
+  $('b-q').addEventListener('input',()=>{S.q=+$('b-q').value;snap();draw();});
+  $('b-pos').addEventListener('input',()=>{const p=list[+$('b-pos').value];S.L=p[0];S.K=p[1];draw();});
+  segOn(seg,'t',v=>{S.t=v;S.q=QR[v].def;if(v==='lin'){S.L=2;S.K=4;}else if(v==='cd'){S.L=4;S.K=4;}else{S.L=3;S.K=4;}write();draw();});
+  segOn(steps,'s',v=>{S.step=+v;draw();});
+  draggable(canvas,(px,py)=>{if(!F)return;const i=nearest(list,F.xInv(px),F.yInv(py));S.L=list[i][0];S.K=list[i][1];$('b-pos').value=i;draw();});
+  legends('b-plot',draw);
+  function load(o){Object.assign(S,o);write();draw();}
+  $('b-reset').addEventListener('click',()=>load(DEF));
+  labs.b={load};watch([canvas],draw);write();draw();
+})();
+
+/* ============================================================ PART 3: convexity and diminishing MRTS */
+(function(){
+  const DEF={t:'cd',q:4,AL:2,AK:8,BL:8,BK:2,s:0.5,mode:'iso'};const S=Object.assign({},DEF);let list=[],F=null,grab='A';
+  const canvas=$('c-plot'),seg=$('c-tech'),modes=$('c-mode');
+  function snap(){list=isoList(S.t,S.q);let i=nearest(list,S.AL,S.AK);S.AL=list[i][0];S.AK=list[i][1];$('c-a').max=list.length-1;$('c-a').value=i;
+    i=nearest(list,S.BL,S.BK);$('c-b').max=list.length-1;$('c-b').value=i;if(S.mode==='iso'){S.BL=list[i][0];S.BK=list[i][1];}else{S.BL=S.AL/2;S.BK=S.AK/2;}}
+  function write(){segSet(seg,'t',S.t);segSet(modes,'m',S.mode);setQ('c-q',S.t,S.q);$('c-s').value=S.s;snap();}
+  function badge(kind,text){const b=$('c-badge');b.textContent=text;b.className='badge '+kind;}
+  function draw(){
+    const {t,q,AL,AK,BL,BK,s,mode}=S;const T=techOf(t);const ML=(1-s)*AL+s*BL,MK=(1-s)*AK+s*BK;
+    const fA=T.f(AK,AL),fB=T.f(BK,BL),fM=T.f(MK,ML),avg=(1-s)*fA+s*fB;
+    $('c-q-v').textContent=q;$('c-a-v').textContent=bundleText(AL,AK);$('c-b-v').textContent=bundleText(BL,BK);$('c-s-v').textContent=s.toFixed(2);$('c-b').disabled=mode!=='iso';
+    F=frame(canvas,{xmin:0,xmax:LM,ymin:0,ymax:KM,xlabel:'labor L',ylabel:'capital K'});const th=F.th;
+    if(layer('c-plot','set'))shadeAbove(F,list,alpha(th.constc,0.14));
+    if(mode==='ray'){T.draw(F,fB,alpha(th.dots,0.9),1.5,[5,4],LM,KM);F.seg(0,0,LM,LM*AK/AL,th.dots,1,[2,3]);}
+    if(layer('c-plot','iso'))T.draw(F,q,th.constc,3,null,LM,KM);
+    if(layer('c-plot','tan')&&T.isoK){[[AL,AK],[BL,BK]].forEach(p=>{const m=-T.mpl(p[1],p[0])/T.mpk(p[1],p[0]);const half=1.6/Math.hypot(1,m);F.seg(p[0]-half,p[1]-m*half,p[0]+half,p[1]+m*half,th.mean,2);});}
+    if(layer('c-plot','seg'))F.seg(AL,AK,BL,BK,th.fit,2,[5,4]);
+    F.dot(AL,AK,th.fit,6,true);F.label(AL,AK,'A',th.fit,9,-9);F.dot(BL,BK,th.fit,6,true);F.label(BL,BK,'B',th.fit,9,-9);
+    if(layer('c-plot','seg')){F.dot(ML,MK,th.truth,5.5,true);F.label(ML,MK,'M',th.truth,9,-9);}
+    $('c-A').textContent=bundleText(AL,AK);$('c-B').textContent=bundleText(BL,BK);$('c-M').textContent=bundleText(ML,MK);
+    $('c-ma').textContent=mrtsText(T,AK,AL,true);$('c-mb').textContent=mrtsText(T,BK,BL,true);
+    $('c-fm').textContent=fmt(fM,3);$('c-avg').textContent=fmt(avg,3);$('c-ends').textContent=`${fmt(fA,2)}, ${fmt(fB,2)}`;
+    const d=fM-avg;const same=Math.hypot(AL-BL,AK-BK)<1e-9||s===0||s===1;
+    if(same){badge('', 'M is at an end');}
+    else if(d>1e-9)badge('ok',mode==='iso'?'M makes more: inside the set':'M makes more than the average');
+    else if(d>-1e-9)badge('warn',mode==='iso'?'M makes the same: on the boundary':'M makes exactly the average');
+    else badge('bad','M makes less');
+    $('c-note').textContent=same?'Move the slider to put M strictly between A and B, and A and B apart.'
+      :(mode==='iso'?(d>1e-9?`A and B both make ${fmt(q,2)}. The bundle M, ${fmt(100*s,0)} percent of the way from A to B, makes ${fmt(fM,3)}: more than either end. This stretch of the segment is in the interior of the set.`
+                        :`A and B both make ${fmt(q,2)}, and so does M. The segment between them lies along the isoquant, on the boundary of the set and not in its interior.`)
+       :(Math.abs(d)<=1e-9?`B is half of A, on the same ray from the origin, and makes ${fmt(fB,2)}. M makes ${fmt(fM,3)}, exactly the weighted average of the two ends: along a ray, output is a straight line in the scale.`
+                        :`B is half of A and makes ${fmt(fB,2)}. M makes ${fmt(fM,3)}, against a weighted average of ${fmt(avg,3)} for the two ends.`));
+  }
+  $('c-q').addEventListener('input',()=>{S.q=+$('c-q').value;snap();draw();});
+  $('c-a').addEventListener('input',()=>{const p=list[+$('c-a').value];S.AL=p[0];S.AK=p[1];if(S.mode==='ray'){S.BL=S.AL/2;S.BK=S.AK/2;}draw();});
+  $('c-b').addEventListener('input',()=>{const p=list[+$('c-b').value];S.BL=p[0];S.BK=p[1];draw();});
+  $('c-s').addEventListener('input',()=>{S.s=+$('c-s').value;draw();});
+  segOn(seg,'t',v=>{S.t=v;S.q=QR[v].def;if(v==='lin'){S.AL=1;S.AK=6;S.BL=3;S.BK=2;}else if(v==='cd'){S.AL=2;S.AK=8;S.BL=8;S.BK=2;}else{S.AL=2;S.AK=8;S.BL=6;S.BK=4;}write();draw();});
+  segOn(modes,'m',v=>{S.mode=v;if(v==='iso'){const p=list[+$('c-b').value];S.BL=p[0];S.BK=p[1];}else{S.BL=S.AL/2;S.BK=S.AK/2;}draw();});
+  canvas.addEventListener('pointerdown',e=>{if(!F)return;const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+    grab=(S.mode==='iso'&&Math.hypot(F.X(S.BL)-x,F.Y(S.BK)-y)<Math.hypot(F.X(S.AL)-x,F.Y(S.AK)-y))?'B':'A';},true);
+  draggable(canvas,(px,py)=>{if(!F)return;const i=nearest(list,F.xInv(px),F.yInv(py));
+    if(grab==='B'){S.BL=list[i][0];S.BK=list[i][1];$('c-b').value=i;}else{S.AL=list[i][0];S.AK=list[i][1];$('c-a').value=i;if(S.mode==='ray'){S.BL=S.AL/2;S.BK=S.AK/2;}}draw();});
+  legends('c-plot',draw);
+  function load(o){Object.assign(S,o);write();draw();}
+  $('c-reset').addEventListener('click',()=>load(DEF));
+  labs.c={load};watch([canvas],draw);write();draw();
+})();
+
+/* ============================================================ PART 4: returns to scale */
+(function(){
+  const DEF={t:'cd',a:0.5,b:0.5,lam:2};const S=Object.assign({},DEF);const L0=4,K0=4,M=20,LAMMAX=3;
+  const left=$('d-left'),right=$('d-right'),seg=$('d-tech');
+  function read(){S.a=+$('d-a').value;S.b=+$('d-b').value;S.lam=+$('d-lam').value;}
+  function write(){segSet(seg,'t',S.t);$('d-a').value=S.a;$('d-b').value=S.b;$('d-lam').value=S.lam;}
+  function badge(kind,text){const el=$('d-badge');el.textContent=text;el.className='badge '+kind;}
+  function draw(){
+    const {t,a,b,lam}=S;const T=techOf(t,a,b);const f0=T.f(K0,L0),f1=T.f(lam*K0,lam*L0),deg=t==='cd'?a+b:1;
+    $('d-a-v').textContent=a.toFixed(2);$('d-b-v').textContent=b.toFixed(2);$('d-lam-v').textContent=lam.toFixed(2);$('d-a').disabled=t!=='cd';$('d-b').disabled=t!=='cd';
+    $('d-formula').textContent=T.name;
+    let F=frame(left,{xmin:0,xmax:M,ymin:0,ymax:M,xlabel:'labor L',ylabel:'capital K'});let th=F.th;
+    if(layer('d-left','ray'))F.seg(0,0,M,M*K0/L0,th.dots,1.5,[3,3]);
+    if(layer('d-left','would'))T.draw(F,lam*f0,th.muted,1.5,[6,4],M,M);
+    if(layer('d-left','iso')){T.draw(F,f0,th.fit,2.5,null,M,M);T.draw(F,f1,th.truth,2.5,null,M,M);}
+    F.dot(L0,K0,th.fit,5.5,true);F.label(L0,K0,`(4, 4): q = ${fmt(f0,2)}`,th.fit,12,15);
+    if(lam*L0<=M){F.dot(lam*L0,lam*K0,th.truth,5.5,true);F.label(lam*L0,lam*K0,`q = ${fmt(f1,2)}`,th.truth,12,15);}
+    const g=x=>T.f(x*K0,x*L0);
+    F=frame(right,{xmin:0,xmax:LAMMAX,ymin:0,ymax:niceCeil(1.05*Math.max(g(LAMMAX),LAMMAX*f0)),xlabel:'scale λ',ylabel:'output q',left:56});th=F.th;
+    if(layer('d-right','line'))F.seg(0,0,LAMMAX,LAMMAX*f0,th.fit,2,[6,4]);
+    if(layer('d-right','curve'))F.curve(g,th.truth,2.5,null,0,LAMMAX,600);
+    if(layer('d-right','one'))F.seg(1,0,1,f0,th.dots,1,[3,3]);
+    if(layer('d-right','line'))F.dot(lam,lam*f0,th.fit,4.5,true);
+    if(layer('d-right','curve'))F.dot(lam,f1,th.truth,5.5,true);
+    $('d-f0').textContent=fmt(f0,3);$('d-f1').textContent=fmt(f1,3);$('d-lf').textContent=fmt(lam*f0,3);$('d-ratio').textContent=fmt(f1/f0,3);$('d-deg').textContent=deg.toFixed(2);
+    const m=(K,L)=>{const v=T.mpl(K,L);return Number.isFinite(v)?v.toFixed(3):'not defined';};
+    $('d-mp0').textContent=m(K0,L0);$('d-mp1').textContent=m(K0,lam*L0);$('d-mp2').textContent=m(lam*K0,lam*L0);
+    if(Math.abs(deg-1)<1e-9)badge('ok','constant returns to scale');else if(deg<1)badge('warn','decreasing returns to scale');else badge('bad','increasing returns to scale');
+    const cmp=Math.abs(f1-lam*f0)<1e-9?'exactly':(f1>lam*f0?'more than':'less than');
+    $('d-note').textContent=Math.abs(lam-1)<1e-9?'With λ = 1 nothing is scaled. Move the slider.'
+      :(lam>1?`Both inputs are multiplied by ${lam.toFixed(2)}, and output is multiplied by ${fmt(f1/f0,3)}: ${cmp} ${lam.toFixed(2)} times as much.`
+             :`Both inputs are cut to ${lam.toFixed(2)} of what they were, and output falls to ${fmt(f1/f0,3)} of what it was: ${cmp} ${lam.toFixed(2)}. Below λ = 1 the comparison points the other way, which is why returns to scale are defined for λ above 1.`);
+  }
+  ['d-a','d-b','d-lam'].forEach(id=>$(id).addEventListener('input',()=>{read();draw();}));
+  segOn(seg,'t',v=>{S.t=v;draw();});
+  legends('d-left',draw);legends('d-right',draw);
+  function load(o){Object.assign(S,o);write();draw();}
+  $('d-reset').addEventListener('click',()=>load(DEF));
+  labs.d={load};watch([left,right],draw);write();draw();
+})();
+
+/* ============================================================ PART 5: the elasticity of substitution */
+(function(){
+  const SIG=[0.05,0.1,0.25,0.5,0.75,1,1.5,2,3,5,10];
+  const DEF={sigma:1,m:2};const S=Object.assign({},DEF);const Q=10,M=25;
+  const left=$('e-left'),right=$('e-right');
+  /* output per unit of labor at the input ratio k = K/L, for q = (K^p/2 + L^p/2)^(1/p) with p = (sigma - 1)/sigma */
+  const perL=(k,s)=>{if(Math.abs(s-1)<1e-9)return Math.sqrt(k);const p=(s-1)/s;return Math.pow(0.5*Math.pow(k,p)+0.5,1/p);};
+  const at=(k,s)=>{const L=Q/perL(k,s);return{L,K:k*L,k};};
+  const isoK=(L,s)=>{if(Math.abs(s-1)<1e-9)return Q*Q/L;const p=(s-1)/s;const v=2*Math.pow(Q,p)-Math.pow(L,p);return v>0?Math.pow(v,1/p):NaN;};
+  function read(){S.sigma=SIG[+$('e-sigma').value];S.m=+$('e-m').value;}
+  function write(){$('e-sigma').value=Math.max(0,SIG.indexOf(S.sigma));$('e-m').value=S.m;}
+  function draw(){
+    const {sigma:s,m}=S;const A=at(1,s),B=at(Math.pow(m,s),s);
+    $('e-sigma-v').textContent=s;$('e-m-v').textContent=m.toFixed(2);
+    let F=frame(left,{xmin:0,xmax:M,ymin:0,ymax:M,xlabel:'labor L',ylabel:'capital K'});let th=F.th;
+    if(layer('e-left','tan')){F.seg(0,A.K+A.L,A.K+A.L,0,th.fit,1.5,[6,4]);F.seg(0,B.K+m*B.L,B.L+B.K/m,0,th.truth,1.5,[6,4]);}
+    if(layer('e-left','rays')){F.seg(0,0,M,A.k*M,th.fit,1.5);F.seg(0,0,M,B.k*M,th.truth,1.5);}
+    if(layer('e-left','isoq'))F.curve(x=>isoK(x,s),th.ink,2.5,null,M/2000,M,2000);
+    if(B.L<=M&&B.K<=M){F.dot(B.L,B.K,th.truth,5.5,true);F.label(B.L,B.K,'B',th.truth,9,-9);}
+    F.dot(A.L,A.K,th.fit,5.5,true);F.label(A.L,A.K,'A',th.fit,9,-9);
+    const xb=Math.log(m),yb=s*xb;
+    F=frame(right,{xmin:-1.5,xmax:1.5,ymin:-3,ymax:3,xlabel:'ln |MRTS|',ylabel:'ln(K/L)'});th=F.th;
+    if(layer('e-right','line'))F.seg(-1.5,-1.5*s,1.5,1.5*s,th.ink,2.5);
+    if(layer('e-right','pts')){
+      if(Math.abs(xb)>1e-9)F.poly([[0,0],[xb,0],[xb,yb]],th.constc,2);
+      if(Math.abs(yb)<=3){F.dot(xb,yb,th.truth,5.5,true);F.label(xb,yb,'B',th.truth,9,-9);}
+      F.dot(0,0,th.fit,5.5,true);F.label(0,0,'A',th.fit,9,-9);}
+    $('e-A').textContent=bundleText(A.L,A.K);$('e-B').textContent=bundleText(B.L,B.K);
+    $('e-mr').textContent='1.000, '+m.toFixed(3);$('e-kl').textContent='1.000, '+(B.k>=1000?fmt(B.k,0):B.k.toFixed(3));
+    const same=Math.abs(m-1)<1e-9;const sgn=v=>(v>=0?'+':'−')+Math.abs(v).toFixed(3);
+    $('e-dln').textContent=same?'–':(Math.log(B.k)/Math.log(m)).toFixed(3);
+    $('e-pct').textContent=same?'–':((B.k-1)/(m-1)).toFixed(3);
+    $('e-note').textContent=same?'The isoquant is as steep at B as at A, so A and B are the same bundle.'
+      :`From A to B the size of the MRTS ${m>1?'rises':'falls'} by ${fmt(100*Math.abs(m-1),1)} percent and the input ratio K/L ${m>1?'rises':'falls'} by ${fmt(100*Math.abs(B.k-1),1)} percent. In logs the two changes are ${sgn(xb)} and ${sgn(yb)}, and their ratio is the elasticity of substitution, ${s}.`;
+  }
+  ['e-sigma','e-m'].forEach(id=>$(id).addEventListener('input',()=>{read();draw();}));
+  legends('e-left',draw);legends('e-right',draw);
+  function load(o){Object.assign(S,o);write();draw();}
+  $('e-reset').addEventListener('click',()=>load(DEF));
+  labs.e={load};watch([left,right],draw);write();draw();
+})();
+
+/* show one of two side-by-side panels at full width, or both */
+document.querySelectorAll('.two').forEach(two=>{
+  const panes=[...two.querySelectorAll(':scope > .panel')];
+  two.addEventListener('click',e=>{const b=e.target.closest('.paneseg button');if(!b)return;const me=b.closest('.panel'),other=panes.find(p=>p!==me);
+    if(b.dataset.act==='hide'){me.hidden=true;other.hidden=false;other.classList.add('span2');}else{panes.forEach(p=>{p.hidden=false;p.classList.remove('span2');});}
+    const both=panes.every(p=>!p.hidden);
+    panes.forEach(p=>p.querySelectorAll('.paneseg button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.act==='both'&&both))));
+  });
+});
+
+/* ============================================================ settings buttons, the script tabs, the equations */
+document.querySelectorAll('button[data-lab][data-load]').forEach(b=>b.addEventListener('click',()=>{
+  labs[b.dataset.lab].load(JSON.parse(b.dataset.load));
+  $('lab-'+b.dataset.lab).scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+}));
+const codeSeg=document.querySelector('.code-seg');
+if(codeSeg)segOn(codeSeg,'lang',lang=>{$('code-r').hidden=lang!=='r';$('code-py').hidden=lang!=='py';});
+document.querySelectorAll('button.copy').forEach(b=>b.addEventListener('click',()=>{
+  navigator.clipboard.writeText($(b.dataset.target).textContent).then(()=>{const t=b.textContent;b.textContent='Copied';setTimeout(()=>{b.textContent=t;},1500);});
+}));
+window.addEventListener('DOMContentLoaded',()=>{
+  if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code'],throwOnError:false});
+});
+})();
+</script>
+</body>
+</html>
